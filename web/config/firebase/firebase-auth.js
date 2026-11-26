@@ -10,6 +10,8 @@ import {
 import {
     supabase
 } from "../../config/supabase/supabase-config.js";
+
+import ProfileService from "../../services/profile.service.js";
 import {
 
     createUserWithEmailAndPassword,
@@ -105,7 +107,7 @@ document.addEventListener(
 
                 uid:user.uid,
 
-                full_name:name,
+                display_name:name,
 
                 username:username,
 
@@ -125,7 +127,7 @@ document.addEventListener(
 
                 rank:"Explorer",
 
-                class:"Life Hero",
+                hero_class:"Life Hero",
 
                 faction:"Neutral",
 
@@ -280,6 +282,8 @@ document.addEventListener(
                 provider
 
             );
+
+            await ProfileService.ensureProfile();
 
             ui.hideLoading();
 

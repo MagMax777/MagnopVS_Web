@@ -1309,7 +1309,7 @@ GETTERS
 
         return this.profile
 
-            ? this.profile.full_name
+            ? this.profile.display_name
 
             : "";
 
