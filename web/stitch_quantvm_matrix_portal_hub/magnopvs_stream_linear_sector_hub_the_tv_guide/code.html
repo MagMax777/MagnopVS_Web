@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPVS Quantvm | Linear Sector Hub</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&amp;family=Space+Grotesk:wght@300;400;500;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Audiowide&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --quantum-blue: #00f0ff;
+            --portal-magenta: #fe00fe;
+            --void-black: #0e0e0e;
+        }
+
+        body {
+            background-color: #131313;
+            color: #e5e2e1;
+            overflow-x: hidden;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .glass-panel {
+            background: rgba(20, 20, 20, 0.7);
+            backdrop-filter: blur(30px) saturate(150%);
+            -webkit-backdrop-filter: blur(30px) saturate(150%);
+            border: 1px solid rgba(0, 240, 255, 0.1);
+        }
+
+        .portal-node {
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .portal-node::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 60%);
+            opacity: 0.6;
+        }
+
+        .portal-node:hover {
+            transform: scale(1.02);
+            border-color: var(--quantum-blue);
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+        }
+
+        .portal-node:hover .node-content {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .node-content {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.4s ease;
+        }
+
+        .divine-button {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .divine-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(0, 240, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .divine-button:hover::before {
+            width: 300%;
+            height: 300%;
+        }
+
+        .chronos-line {
+            background: linear-gradient(90deg, transparent, var(--quantum-blue), transparent);
+            height: 1px;
+            opacity: 0.3;
+        }
+
+        .scanline {
+            background: linear-gradient(to bottom, rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .bloom-text {
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0e0e0e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--quantum-blue);
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.8; }
+        }
+
+        .animate-pulse-slow {
+            animation: pulse-glow 4s ease-in-out infinite;
+        }
+
+        .audiowide {
+            font-family: 'Audiowide', cursive;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-fixed": "#7df4ff",
+                        "primary-container": "#00f0ff",
+                        "secondary-container": "#fe00fe",
+                        "primary": "#dbfcff",
+                        "on-primary-fixed-variant": "#004f54",
+                        "error-container": "#93000a",
+                        "surface-container-lowest": "#0e0e0e",
+                        "on-error": "#690005",
+                        "secondary": "#ffabf3",
+                        "outline-variant": "#3b494b",
+                        "on-tertiary": "#480081",
+                        "tertiary-fixed": "#efdbff",
+                        "surface-tint": "#00dbe9",
+                        "inverse-surface": "#e5e2e1",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "surface": "#131313",
+                        "surface-bright": "#3a3939",
+                        "surface-container-low": "#1c1b1b",
+                        "on-error-container": "#ffdad6",
+                        "surface-container-high": "#2a2a2a",
+                        "secondary-fixed": "#ffd7f5",
+                        "inverse-on-surface": "#313030",
+                        "on-secondary-container": "#500050",
+                        "on-secondary-fixed-variant": "#810081",
+                        "surface-dim": "#131313",
+                        "outline": "#849495",
+                        "background": "#131313",
+                        "primary-fixed-dim": "#00dbe9",
+                        "surface-container-highest": "#353534",
+                        "on-surface": "#e5e2e1",
+                        "on-primary": "#00363a",
+                        "on-tertiary-fixed-variant": "#6700b5",
+                        "on-primary-fixed": "#002022",
+                        "error": "#ffb4ab",
+                        "tertiary-container": "#e9d0ff",
+                        "surface-variant": "#353534",
+                        "on-tertiary-fixed": "#2c0051",
+                        "on-tertiary-container": "#8523dd",
+                        "tertiary-fixed-dim": "#dcb8ff",
+                        "tertiary": "#fdf3ff",
+                        "inverse-primary": "#006970",
+                        "on-primary-container": "#006970",
+                        "on-secondary-fixed": "#380038",
+                        "on-background": "#e5e2e1",
+                        "on-secondary": "#5b005b",
+                        "on-surface-variant": "#b9cacb",
+                        "surface-container": "#201f1f"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "safe-margin": "5vw",
+                        "gutter": "2rem",
+                        "node-gap": "4rem",
+                        "internal-padding": "1.5rem"
+                    },
+                    "fontFamily": {
+                        "headline-xl": ["Syne"],
+                        "body-md": ["Space Grotesk"],
+                        "headline-xl-mobile": ["Syne"],
+                        "tactical-lg": ["Space Grotesk"],
+                        "label-mono": ["JetBrains Mono"],
+                        "monumental-display": ["Syne"]
+                    },
+                    "fontSize": {
+                        "headline-xl": ["48px", {"lineHeight": "56px", "letterSpacing": "0.02em", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-xl-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                        "tactical-lg": ["20px", {"lineHeight": "28px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "label-mono": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                        "monumental-display": ["84px", {"lineHeight": "90px", "letterSpacing": "-0.04em", "fontWeight": "800"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background selection:bg-primary-container selection:text-on-primary">
+<!-- Ambient WebGL Background -->
+
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-safe-margin h-20 bg-surface-glass border-b border-quantum-blue/30 backdrop-blur-2xl shadow-[0_0_30px_rgba(0,245,255,0.1)]">
+<div class="flex items-center gap-4">
+<span class="audiowide font-display-lg text-headline-xl text-primary-container drop-shadow-[0_0_10px_rgba(0,245,255,0.5)]">MAGNOPVS</span>
+<div class="hidden md:flex gap-8 ml-12">
+<a class="text-primary-container font-bold border-b-2 border-primary-container pb-1 cursor-pointer active:scale-95 duration-200" href="#">Nexus</a>
+<a class="text-on-surface-variant font-medium hover:text-primary-fixed hover:drop-shadow-[0_0_8px_rgba(0,245,255,0.4)] transition-all cursor-pointer active:scale-95 duration-200" href="#">Portals</a>
+<a class="text-on-surface-variant font-medium hover:text-primary-fixed hover:drop-shadow-[0_0_8px_rgba(0,245,255,0.4)] transition-all cursor-pointer active:scale-95 duration-200" href="#">Data-Streams</a>
+<a class="text-on-surface-variant font-medium hover:text-primary-fixed hover:drop-shadow-[0_0_8px_rgba(0,245,255,0.4)] transition-all cursor-pointer active:scale-95 duration-200" href="#">Archive</a>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-4 text-on-surface-variant">
+<span class="material-symbols-outlined hover:text-primary-container cursor-pointer transition-colors" data-icon="hub">hub</span>
+<span class="material-symbols-outlined hover:text-primary-container cursor-pointer transition-colors" data-icon="monitor_heart">monitor_heart</span>
+</div>
+<div class="h-10 w-10 rounded-full border border-primary-container/30 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A futuristic portrait of a high-tech operator, wearing glowing cyan augmented reality lenses and a sleek obsidian cybernetic suit. The background is a dense grid of digital data streams and cosmic nebulae. The lighting is dramatic, high-contrast, with a cinematic teal and magenta color palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4zrGOAI1GwJ7Hd5bMYgzGyMCCjayaBC34OTGFwCJULebR-k4kkK4ZIEkftQ75nz4VT4UzyZs3hsgrlgB1pmEa34TcS3UFVe62ZiNm1VSBNrJSnH0ofsmyaMDi1nB1mTufQippyc2cdPvVPOwGL04lOyy46lvfrf1aH009Fi_WZXXV1lYluf0yPkz9_prtjGnLH84xH2NuOiqYa07NV6tTc_CjlHgzue1OguI2SdeyfByH3DZw1f3bl3x0LuVin2Q9MK5SrtLtk02v"/>
+</div>
+</div>
+</header>
+<!-- Side Navigation (Web) -->
+<nav class="hidden lg:flex flex-col fixed left-0 top-20 h-[calc(100vh-80px)] w-64 z-40 bg-void-black/80 border-r border-quantum-blue/15 backdrop-blur-xl">
+<div class="p-6">
+<div class="flex items-center gap-3 mb-8">
+<div class="w-2 h-2 rounded-full bg-primary-container animate-pulse shadow-[0_0_8px_#00f0ff]"></div>
+<div>
+<p class="text-label-mono font-label-mono text-primary-container uppercase tracking-widest">System Core</p>
+<p class="text-on-surface-variant text-xs opacity-60">Stability: 99.9%</p>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex items-center gap-4 px-4 py-3 bg-primary-container/10 text-primary-container border-r-4 border-primary-container cursor-pointer">
+<span class="material-symbols-outlined" data-icon="hub">hub</span>
+<span class="font-label-mono text-sm uppercase tracking-wider">Nexus</span>
+</div>
+<div class="flex items-center gap-4 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high hover:text-primary-fixed-dim transition-colors cursor-pointer group">
+<span class="material-symbols-outlined group-hover:text-primary-container" data-icon="portal">fort</span>
+<span class="font-label-mono text-sm uppercase tracking-wider">Portals</span>
+</div>
+<div class="flex items-center gap-4 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high hover:text-primary-fixed-dim transition-colors cursor-pointer group">
+<span class="material-symbols-outlined group-hover:text-primary-container" data-icon="analytics">analytics</span>
+<span class="font-label-mono text-sm uppercase tracking-wider">Streams</span>
+</div>
+<div class="flex items-center gap-4 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high hover:text-primary-fixed-dim transition-colors cursor-pointer group">
+<span class="material-symbols-outlined group-hover:text-primary-container" data-icon="inventory_2">inventory_2</span>
+<span class="font-label-mono text-sm uppercase tracking-wider">Archive</span>
+</div>
+</div>
+</div>
+<div class="mt-auto p-6 space-y-4 border-t border-white/5">
+<div class="flex items-center gap-4 px-4 py-2 text-on-surface-variant hover:text-white transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-sm" data-icon="settings">settings</span>
+<span class="font-label-mono text-xs uppercase">Settings</span>
+</div>
+<div class="flex items-center gap-4 px-4 py-2 text-on-surface-variant hover:text-error transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-sm" data-icon="logout">logout</span>
+<span class="font-label-mono text-xs uppercase">Disconnect</span>
+</div>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="pt-20 pb-24 lg:pl-64 min-h-screen">
+<div class="max-w-[1800px] mx-auto px-6 py-8">
+<!-- Massive Cinematic Player -->
+<section class="relative aspect-video w-full rounded-xl overflow-hidden glass-panel border border-primary-container/20 shadow-2xl group">
+<div class="absolute inset-0 bg-cover bg-center" data-alt="A breathtaking cinematic wide-shot of a cosmic nebula in deep space, featuring vibrant swirls of cyan, magenta, and deep indigo gases. A massive, ancient alien structure is silhouetted against a brilliant white star. Volumetric lighting and lens flares create a high-fidelity, AAA science fiction movie aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBLM0V8EqW-_wIX1XeuTRZVanovP5M2yr8Tc4XzD3GgCZENA-MNqFviQPSi4tjTE8HmobZ8YFDHLaCASuJ_rhtKXhadY1ts3qpzLttRQ2RK2bRvHFa9b1FWWV9kvaysRslPtFlcVvkRWS3z19-HhdADmu-z_vygu1GRpfKzlDnrSPLKxDB-MiWcGp8OpINlNJdnh6Yg98f902KKEML9vSmCkMR2n36rXs-bU74JKUz-zGa2WLEHUxVDdgSNHI7-VZ6JNdKrBzXqpLZY')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40"></div>
+<!-- Player Overlays -->
+<div class="absolute top-6 left-6 flex items-center gap-3">
+<div class="px-3 py-1 bg-primary-container text-on-primary-container font-label-mono text-[10px] uppercase tracking-tighter rounded">Live</div>
+<h2 class="font-headline-xl text-primary text-xl tracking-tight audiowide">Sector 7-G: Chronicles</h2>
+</div>
+<div class="absolute top-6 right-6 flex flex-col items-end gap-2 font-label-mono text-[10px] text-primary-container/80">
+<div class="flex items-center gap-2">
+<span>BITRATE RESONANCE:</span>
+<span class="text-primary-container">48.2 GBPS</span>
+</div>
+<div class="flex items-center gap-2">
+<span>REALITY STABILITY:</span>
+<span class="text-secondary-container">94.8%</span>
+</div>
+</div>
+<!-- Central Play Interaction -->
+<div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+<button class="w-24 h-24 rounded-full border border-primary-container/40 flex items-center justify-center glass-panel divine-button group/btn">
+<span class="material-symbols-outlined text-5xl text-primary-container group-hover/btn:scale-125 transition-transform" data-icon="play_arrow" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+</div>
+<!-- Player Progress/Controls -->
+<div class="absolute bottom-6 left-6 right-6 flex flex-col gap-4">
+<div class="h-[2px] w-full bg-white/10 relative overflow-hidden">
+<div class="absolute h-full bg-primary-container w-2/3 shadow-[0_0_10px_#00f0ff]"></div>
+</div>
+<div class="flex justify-between items-center text-on-surface-variant font-label-mono text-xs">
+<div class="flex gap-6">
+<span class="material-symbols-outlined cursor-pointer hover:text-primary-container" data-icon="volume_up">volume_up</span>
+<span class="material-symbols-outlined cursor-pointer hover:text-primary-container" data-icon="closed_caption">closed_caption</span>
+<span class="material-symbols-outlined cursor-pointer hover:text-primary-container" data-icon="settings">settings</span>
+</div>
+<div class="flex gap-4">
+<span class="text-primary-container">01:42:55</span>
+<span class="material-symbols-outlined cursor-pointer hover:text-primary-container" data-icon="fullscreen">fullscreen</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Sector Hub Selector / Guide -->
+<section class="mt-12">
+<div class="flex justify-between items-end mb-6">
+<div>
+<h3 class="font-headline-xl text-primary text-2xl audiowide uppercase">Linear Sector Guide</h3>
+<p class="text-on-surface-variant text-sm font-body-md opacity-70">Synthesized streams across the Matrix</p>
+</div>
+<div class="flex gap-4 font-label-mono text-xs uppercase tracking-widest text-on-surface-variant">
+<span class="text-primary-container border-b border-primary-container">Active Channels</span>
+<span class="hover:text-primary-container transition-colors cursor-pointer">Saved Sectors</span>
+</div>
+</div>
+<!-- Time-Stream TV Guide Interface -->
+<div class="glass-panel rounded-xl overflow-hidden border border-white/5">
+<!-- Time Header -->
+<div class="flex bg-surface-container-low border-b border-white/5 font-label-mono text-[10px] text-on-surface-variant/50 uppercase">
+<div class="w-64 p-3 border-r border-white/5 shrink-0">Channel</div>
+<div class="flex-1 flex">
+<div class="w-1/4 p-3 border-r border-white/5">20:00 - Nexus Prime</div>
+<div class="w-1/4 p-3 border-r border-white/5">20:30 - Data Burst</div>
+<div class="w-1/4 p-3 border-r border-white/5">21:00 - Void Echoes</div>
+<div class="w-1/4 p-3">21:30 - Signal Drift</div>
+</div>
+</div>
+<!-- Channel Rows -->
+<div class="divide-y divide-white/5">
+<!-- Row 1: Active -->
+<div class="flex group hover:bg-primary-container/5 transition-colors">
+<div class="w-64 p-4 border-r border-white/5 shrink-0 flex items-center gap-4">
+<div class="w-10 h-10 rounded border border-primary-container/20 flex items-center justify-center bg-black/40">
+<span class="material-symbols-outlined text-primary-container" data-icon="auto_awesome_motion">auto_awesome_motion</span>
+</div>
+<div class="overflow-hidden">
+<p class="font-bold text-xs text-primary truncate uppercase">Sector 7-G</p>
+<p class="text-[10px] text-on-surface-variant/60 font-label-mono">CH: 001</p>
+</div>
+</div>
+<div class="flex-1 flex overflow-hidden">
+<div class="w-2/3 p-4 bg-primary-container/10 border-r border-primary-container/30 relative">
+<div class="absolute left-0 top-0 h-full w-[2px] bg-primary-container animate-pulse-slow"></div>
+<p class="text-xs font-bold text-primary-container">Chronicles: The Great Collapse</p>
+<p class="text-[10px] text-on-surface-variant">Live Now • 12.4k Initiates</p>
+</div>
+<div class="w-1/3 p-4 opacity-50 hover:opacity-100 transition-opacity cursor-pointer">
+<p class="text-xs text-on-surface">Data Archives</p>
+<p class="text-[10px] text-on-surface-variant">Starts in 14m</p>
+</div>
+</div>
+</div>
+<!-- Row 2 -->
+<div class="flex group hover:bg-secondary-container/5 transition-colors">
+<div class="w-64 p-4 border-r border-white/5 shrink-0 flex items-center gap-4">
+<div class="w-10 h-10 rounded border border-secondary-container/20 flex items-center justify-center bg-black/40">
+<span class="material-symbols-outlined text-secondary-container" data-icon="cyclone">cyclone</span>
+</div>
+<div class="overflow-hidden">
+<p class="font-bold text-xs text-secondary truncate uppercase">Caosfera</p>
+<p class="text-[10px] text-on-surface-variant/60 font-label-mono">CH: 042</p>
+</div>
+</div>
+<div class="flex-1 flex overflow-hidden">
+<div class="w-1/4 p-4 opacity-50 border-r border-white/5">
+<p class="text-xs text-on-surface">Entropy Flow</p>
+<p class="text-[10px] text-on-surface-variant">Ended</p>
+</div>
+<div class="w-1/2 p-4 bg-secondary-container/10 border-r border-secondary-container/30">
+<p class="text-xs font-bold text-secondary">Primordial Streams: Vol. IX</p>
+<p class="text-[10px] text-on-surface-variant">Live Now • 8.1k Initiates</p>
+</div>
+<div class="w-1/4 p-4 opacity-50">
+<p class="text-xs text-on-surface">Neural Reset</p>
+</div>
+</div>
+</div>
+<!-- Row 3 -->
+<div class="flex group hover:bg-primary-container/5 transition-colors">
+<div class="w-64 p-4 border-r border-white/5 shrink-0 flex items-center gap-4">
+<div class="w-10 h-10 rounded border border-primary-container/20 flex items-center justify-center bg-black/40">
+<span class="material-symbols-outlined text-primary-container" data-icon="sports_kabaddi">sports_kabaddi</span>
+</div>
+<div class="overflow-hidden">
+<p class="font-bold text-xs text-primary truncate uppercase">MagnoBall</p>
+<p class="text-[10px] text-on-surface-variant/60 font-label-mono">CH: 999</p>
+</div>
+</div>
+<div class="flex-1 flex overflow-hidden">
+<div class="w-3/4 p-4 bg-primary-container/10 border-r border-primary-container/30">
+<p class="text-xs font-bold text-primary-container">Live Arena: Finals - Zenith vs Nadir</p>
+<p class="text-[10px] text-on-surface-variant">Live Now • 1.2M Initiates</p>
+</div>
+<div class="w-1/4 p-4 opacity-50">
+<p class="text-xs text-on-surface">Post-Match Synthesis</p>
+</div>
+</div>
+</div>
+<!-- Row 4 -->
+<div class="flex group hover:bg-white/5 transition-colors">
+<div class="w-64 p-4 border-r border-white/5 shrink-0 flex items-center gap-4 opacity-70">
+<div class="w-10 h-10 rounded border border-white/10 flex items-center justify-center bg-black/40">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="history_edu">history_edu</span>
+</div>
+<div class="overflow-hidden">
+<p class="font-bold text-xs text-on-surface truncate uppercase">The Archive</p>
+<p class="text-[10px] text-on-surface-variant/60 font-label-mono">CH: 000</p>
+</div>
+</div>
+<div class="flex-1 flex overflow-hidden">
+<div class="w-1/2 p-4 border-r border-white/5 opacity-50">
+<p class="text-xs text-on-surface">The First Singularity</p>
+</div>
+<div class="w-1/2 p-4 opacity-30">
+<p class="text-xs text-on-surface">Digital Ghost Theory</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Orbital Featured Nodes -->
+<section class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="portal-node h-64 rounded-xl border border-white/5 glass-panel group cursor-pointer">
+<img class="absolute inset-0 w-full h-full object-cover" data-alt="A macro shot of a glowing liquid crystal structure, pulsating with bioluminescent cyan light. Tiny electrical sparks dance along the crystalline edges. The aesthetic is organic-tech, deeply immersive, and visually complex, set against a black velvet background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZ9Sr5efI5s8cCk7Gay0sM7Lmi2mw6lXfBro17fSidkogktKuZXEeQgy_ieimWBJDw3JJ0JANv43XgRi9wLuStUnGK8A1B5hUtjYlANz7QzR4Xq1nDSJuDn2PWoBlyyR7iU3RlidZX6PvZRUpE7kBypXOfZjH6FuiPZaVrzhLKkUxypeaT1eieNdSAz4mEzW-2XuiVhTPDl4aNJQdZElCbWIbqqrNAvpI9fjAyh1uq8Ug35DRxxD0k7q-0H8PAcgoraW427k149hiX"/>
+<div class="absolute inset-0 bg-black/40 group-hover:bg-primary-container/20 transition-all duration-700"></div>
+<div class="absolute inset-0 p-8 flex flex-col justify-end">
+<div class="node-content">
+<span class="font-label-mono text-[10px] text-primary-container uppercase tracking-widest block mb-2">Featured Sector</span>
+<h4 class="font-headline-xl text-primary text-xl audiowide">Neural Flux</h4>
+<p class="font-body-md text-xs text-on-surface-variant mt-2 max-w-[200px]">Dive into the collective unconscious of the Neo-Tokyo cluster.</p>
+</div>
+</div>
+</div>
+<div class="portal-node h-64 rounded-xl border border-white/5 glass-panel group cursor-pointer">
+<img class="absolute inset-0 w-full h-full object-cover" data-alt="An ethereal digital artwork depicting a gateway of pure white light at the center of a swirling violet galaxy. Floating stone fragments orbit the gateway, inscribed with ancient futuristic runes. Cinematic depth, volumetric god rays, and a heavy sense of spiritual technological transcendence." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4_KF4FemQjKgwStufnJ1r2-M13dv9vbviyoFjlTlFNR5BY6-jpkdCoitjPQ880J91fOpRzhmgC8yrtMFSPWTAj_NNlzAFn0jPer83itZkXFZJxOh5w-nYuWL0sPdVBBKjDB6yzY2XYyYHPSp-pid1OpCMTyrJBjr1BJZ3vDUmL5IbKOU8w-wfavYVFFoNbOaf_inpFgIawqGzanCim3BPPHdGRPmCuCb6C5NpXhKzF3FFlvxkbBO1olSbs2Y_K-ex4fzlALzTfApJ"/>
+<div class="absolute inset-0 bg-black/40 group-hover:bg-secondary-container/20 transition-all duration-700"></div>
+<div class="absolute inset-0 p-8 flex flex-col justify-end">
+<div class="node-content">
+<span class="font-label-mono text-[10px] text-secondary-container uppercase tracking-widest block mb-2">Divine Portal</span>
+<h4 class="font-headline-xl text-primary text-xl audiowide">Etheric Nexus</h4>
+<p class="font-body-md text-xs text-on-surface-variant mt-2 max-w-[200px]">Direct uplink to the Alchemical Grid server far beyond the void.</p>
+</div>
+</div>
+</div>
+<div class="portal-node h-64 rounded-xl border border-white/5 glass-panel group cursor-pointer">
+<img class="absolute inset-0 w-full h-full object-cover" data-alt="A highly detailed close-up of a futuristic synthesizer interface with hundreds of glowing faders, knobs, and digital wave readouts in vibrant neon blue and orange. Dark brushed metal textures and subtle lens blurs. High-fidelity audio visualization aesthetics." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsQ2QvyF9AvpZNdFWcbXubTYARErPPR-g_EpR1vjoxc1POa4nLVFgcBOhpl0xWabuNbafn2XVJTb3JHf-naLYYKNhUijlaZmfVZ6cOMXvX19_rgxfqpGAWc55jo_a9V-_x9-s4A1iha4SEVaaAxv20ZiAJx40ZmpxJUt8No8c8CbUIIqZ2HOlC8UP5FHnlJDOpjuacvwAcUpezaYj85MUP0_ufB_TfmoSTg-9t_A3DsIsKW5N-qKmaJxZ_2tnSnf-Fvi-weGn-nrLI"/>
+<div class="absolute inset-0 bg-black/40 group-hover:bg-primary-container/20 transition-all duration-700"></div>
+<div class="absolute inset-0 p-8 flex flex-col justify-end">
+<div class="node-content">
+<span class="font-label-mono text-[10px] text-primary-container uppercase tracking-widest block mb-2">Sound Stream</span>
+<h4 class="font-headline-xl text-primary text-xl audiowide">Static Dreams</h4>
+<p class="font-body-md text-xs text-on-surface-variant mt-2 max-w-[200px]">Generative ambient frequencies for deep meditation and data mining.</p>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Bottom Navigation Bar (Mobile) -->
+<nav class="lg:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-6 py-4 bg-surface-glass border-t border-quantum-blue/30 backdrop-blur-2xl shadow-[0_-10px_30px_rgba(0,245,255,0.15)]">
+<div class="flex flex-col items-center justify-center text-primary-container scale-110">
+<span class="material-symbols-outlined" data-icon="center_focus_strong" style="font-variation-settings: 'FILL' 1;">center_focus_strong</span>
+<span class="text-[8px] font-label-mono uppercase mt-1">Nexus</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant/70">
+<span class="material-symbols-outlined" data-icon="auto_awesome_motion">auto_awesome_motion</span>
+<span class="text-[8px] font-label-mono uppercase mt-1">Portals</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant/70">
+<span class="material-symbols-outlined" data-icon="dynamic_feed">dynamic_feed</span>
+<span class="text-[8px] font-label-mono uppercase mt-1">Streams</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant/70">
+<span class="material-symbols-outlined" data-icon="history_edu">history_edu</span>
+<span class="text-[8px] font-label-mono uppercase mt-1">Archive</span>
+</div>
+</nav>
+<div class="scanline fixed inset-0 z-[100] opacity-20 pointer-events-none"></div>
+<script>
+        // Simple micro-interaction for Guide scrolling
+        const guideRows = document.querySelectorAll('.flex-1.flex.overflow-hidden');
+        guideRows.forEach(row => {
+            row.addEventListener('wheel', (e) => {
+                if (e.deltaY !== 0) {
+                    e.preventDefault();
+                    row.scrollLeft += e.deltaY;
+                }
+            });
+        });
+
+        // Dynamic pulse for Reality Stability
+        setInterval(() => {
+            const stabilityElement = document.querySelector('.text-secondary-container');
+            if (stabilityElement) {
+                const randomStability = (94 + Math.random() * 2).toFixed(1);
+                stabilityElement.textContent = `${randomStability}%`;
+            }
+        }, 3000);
+    </script>
+</body></html>

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS Admin Terminal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Space+Grotesk:wght@300;400;500;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..900&amp;family=Sora:wght@100..900&amp;family=Space+Grotesk:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(6, 8, 16, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(162, 224, 255, 0.1);
+        }
+        .energy-stroke {
+            border: 1px solid;
+            border-image-source: linear-gradient(90deg, rgba(162, 224, 255, 0) 0%, rgba(162, 224, 255, 0.5) 50%, rgba(162, 224, 255, 0) 100%);
+            border-image-slice: 1;
+        }
+        .hex-grid {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cpath fill='%23a2e0ff' fill-opacity='0.03' d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.91v12.68l10.99 6.34L25 30.59V17.91L13.99 11.57 3 17.91z'/%3E%3C/svg%3E");
+        }
+        .scanline {
+            background: linear-gradient(to bottom, transparent 50%, rgba(162, 224, 255, 0.05) 50%);
+            background-size: 100% 4px;
+        }
+        .chamfer-btn {
+            clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0% 30%);
+        }
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+        .status-pulse {
+            animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-primary": "#003546",
+                        "on-tertiary-fixed": "#35003f",
+                        "on-tertiary-container": "#820097",
+                        "inverse-surface": "#e1e1ee",
+                        "primary-container": "#5bc8f5",
+                        "surface-bright": "#373942",
+                        "surface-tint": "#6bd3ff",
+                        "surface-container-high": "#272a33",
+                        "background": "#11131c",
+                        "inverse-primary": "#006685",
+                        "on-secondary-container": "#00725a",
+                        "secondary-container": "#24ffcd",
+                        "inverse-on-surface": "#2e3039",
+                        "on-tertiary-fixed-variant": "#7b008f",
+                        "on-error": "#690005",
+                        "secondary": "#ffffff",
+                        "tertiary-fixed-dim": "#faabff",
+                        "on-tertiary": "#570066",
+                        "on-primary-fixed-variant": "#004d65",
+                        "on-primary-fixed": "#001f2a",
+                        "secondary-fixed": "#24ffcd",
+                        "surface-container-low": "#191b24",
+                        "on-background": "#e1e1ee",
+                        "on-surface-variant": "#bdc8cf",
+                        "primary": "#a2e0ff",
+                        "on-primary-container": "#00526b",
+                        "surface-container": "#1d1f28",
+                        "on-secondary-fixed": "#002118",
+                        "error": "#ffb4ab",
+                        "primary-fixed-dim": "#6bd3ff",
+                        "on-error-container": "#ffdad6",
+                        "tertiary-container": "#f69aff",
+                        "secondary-fixed-dim": "#00e0b3",
+                        "surface-dim": "#11131c",
+                        "primary-fixed": "#bee9ff",
+                        "on-surface": "#e1e1ee",
+                        "tertiary": "#fec5ff",
+                        "outline-variant": "#3e484e",
+                        "error-container": "#93000a",
+                        "surface-variant": "#32343e",
+                        "on-secondary-fixed-variant": "#00513f",
+                        "tertiary-fixed": "#ffd6fe",
+                        "surface-container-lowest": "#0b0e16",
+                        "surface-container-highest": "#32343e",
+                        "surface": "#11131c",
+                        "outline": "#889299",
+                        "on-secondary": "#00382b",
+                        "glass-panel": "rgba(6, 8, 16, 0.7)",
+                        "glass-border": "rgba(162, 224, 255, 0.2)"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "unit": "4px",
+                        "gutter": "24px",
+                        "margin-desktop": "64px",
+                        "container-max": "1440px",
+                        "margin-mobile": "16px",
+                        "component-gap": "32px"
+                    },
+                    fontFamily: {
+                        "label-caps": ["JetBrains Mono"],
+                        "body-md": ["Space Grotesk"],
+                        "display-lg": ["Sora"],
+                        "body-lg": ["Space Grotesk"],
+                        "technical-data": ["JetBrains Mono"],
+                        "headline-md": ["Sora"],
+                        "headline-lg": ["Sora"],
+                        "label-nav": ["Space Grotesk"],
+                        "title-lg": ["Sora"]
+                    },
+                    fontSize: {
+                        "label-caps": ["12px", {"lineHeight": "1", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "technical-data": ["14px", {"lineHeight": "1.5", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                        "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                        "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "label-nav": ["14px", {"lineHeight": "1", "fontWeight": "600", "letterSpacing": "0.05em"}],
+                        "title-lg": ["20px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "label-tiny": ["10px", {"lineHeight": "1", "fontWeight": "700"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md text-body-md selection:bg-primary/30 selection:text-primary min-h-screen overflow-x-hidden">
+<!-- Background Hex Grid & Shader -->
+<div class="fixed inset-0 z-0 hex-grid opacity-30"></div>
+
+<!-- Top Navigation -->
+<nav class="fixed top-0 w-full h-16 bg-glass-panel backdrop-blur-xl border-b border-glass-border flex justify-between items-center px-gutter-desktop z-50 shadow-[0_0_20px_rgba(152,203,255,0.15)]">
+<div class="flex items-center gap-8">
+<span class="font-title-lg text-title-lg font-bold tracking-tighter text-primary">MagnopVS</span>
+<div class="hidden md:flex gap-6">
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors duration-300 active:scale-95" href="#">Matrix</a>
+<a class="font-label-nav text-label-nav text-primary border-b-2 border-primary pb-1" href="#">Nexus</a>
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors duration-300 active:scale-95" href="#">Archive</a>
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors duration-300 active:scale-95" href="#">Marketplace</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative group">
+<span class="material-symbols-outlined text-primary cursor-pointer hover:scale-110 transition-transform">account_circle</span>
+</div>
+</div>
+</nav>
+<!-- Side Navigation -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-96px)] w-20 hover:w-64 transition-all duration-300 bg-glass-panel backdrop-blur-xl border-r border-glass-border flex flex-col items-center py-component-gap z-40 group shadow-[0_0_20px_rgba(152,203,255,0.1)]">
+<div class="flex flex-col gap-8 w-full px-4">
+<div class="flex items-center gap-4 group-hover:bg-surface-container-high p-2 rounded-lg transition-all text-on-surface-variant hover:text-primary">
+<span class="material-symbols-outlined shrink-0" data-icon="analytics">analytics</span>
+<span class="font-label-nav text-label-nav opacity-0 group-hover:opacity-100 transition-opacity">Telemetry</span>
+</div>
+<div class="flex items-center gap-4 bg-primary-fixed-dim/10 p-2 rounded-lg transition-all text-primary">
+<span class="material-symbols-outlined shrink-0" data-icon="hub">hub</span>
+<span class="font-label-nav text-label-nav opacity-0 group-hover:opacity-100 transition-opacity">Nodes</span>
+</div>
+<div class="flex items-center gap-4 group-hover:bg-surface-container-high p-2 rounded-lg transition-all text-on-surface-variant hover:text-primary">
+<span class="material-symbols-outlined shrink-0" data-icon="explore">explore</span>
+<span class="font-label-nav text-label-nav opacity-0 group-hover:opacity-100 transition-opacity">Mission</span>
+</div>
+<div class="flex items-center gap-4 group-hover:bg-surface-container-high p-2 rounded-lg transition-all text-on-surface-variant hover:text-primary">
+<span class="material-symbols-outlined shrink-0" data-icon="account_box">account_box</span>
+<span class="font-label-nav text-label-nav opacity-0 group-hover:opacity-100 transition-opacity">Operator</span>
+</div>
+</div>
+<div class="mt-auto flex flex-col gap-4 w-full px-4 border-t border-glass-border pt-8">
+<button class="bg-primary text-on-primary font-label-caps text-label-caps h-10 w-full overflow-hidden chamfer-btn active:scale-95 transition-transform">
+<span class="opacity-0 group-hover:opacity-100 transition-opacity">SYNC MATRIX</span>
+<span class="material-symbols-outlined absolute left-1/2 -translate-x-1/2 group-hover:hidden" data-icon="sync">sync</span>
+</button>
+<div class="flex items-center gap-4 group-hover:bg-surface-container-high p-2 rounded-lg transition-all text-on-surface-variant hover:text-primary">
+<span class="material-symbols-outlined shrink-0" data-icon="settings">settings</span>
+<span class="font-label-nav text-label-nav opacity-0 group-hover:opacity-100 transition-opacity">Settings</span>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-20 mr-0 md:mr-80 pt-24 pb-12 px-gutter-desktop transition-all duration-300 relative z-10">
+<!-- Header Controls -->
+<header class="flex justify-between items-end mb-12">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-primary uppercase tracking-widest mb-2">Nexus Terminal</h1>
+<p class="font-technical-data text-technical-data text-on-surface-variant">ACTIVE_SESSION: ADMIN_01 | MODE: CONTENT_ORCHESTRATION</p>
+</div>
+<div class="flex gap-4">
+<button class="px-6 py-2 border border-primary/30 text-primary font-label-caps text-label-caps hover:bg-primary/10 transition-colors chamfer-btn">
+                    DEPLOY NODE
+                </button>
+<button class="px-6 py-2 bg-secondary-fixed text-on-secondary-fixed font-label-caps text-label-caps hover:brightness-110 transition-all chamfer-btn">
+                    REFRESH DATA
+                </button>
+</div>
+</header>
+<!-- Stats Overview (HUD Style) -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-12">
+<div class="glass-panel p-4 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-8 h-8 opacity-20 border-t-2 border-r-2 border-primary"></div>
+<p class="font-label-caps text-label-caps text-on-surface-variant mb-1">TOTAL SAGAS</p>
+<p class="font-display-lg text-headline-lg text-primary">12</p>
+</div>
+<div class="glass-panel p-4 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-8 h-8 opacity-20 border-t-2 border-r-2 border-secondary-fixed"></div>
+<p class="font-label-caps text-label-caps text-on-surface-variant mb-1">ACTIVE NODES</p>
+<p class="font-display-lg text-headline-lg text-secondary-fixed">142</p>
+</div>
+<div class="glass-panel p-4 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-8 h-8 opacity-20 border-t-2 border-r-2 border-tertiary"></div>
+<p class="font-label-caps text-label-caps text-on-surface-variant mb-1">LATENCY</p>
+<p class="font-display-lg text-headline-lg text-tertiary">12ms</p>
+</div>
+<div class="glass-panel p-4 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-8 h-8 opacity-20 border-t-2 border-r-2 border-error"></div>
+<p class="font-label-caps text-label-caps text-on-surface-variant mb-1">ERRORS</p>
+<p class="font-display-lg text-headline-lg text-error">0</p>
+</div>
+</div>
+<!-- Bento Grid for Sagas -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+<!-- Featured Saga: Tokyo 3000 -->
+<div class="md:col-span-8 group relative overflow-hidden glass-panel rounded-none border-l-4 border-l-primary cursor-pointer hover:shadow-[0_0_30px_rgba(162,224,255,0.1)] transition-all">
+<div class="absolute inset-0 scanline pointer-events-none opacity-20"></div>
+<div class="p-6 flex gap-6">
+<div class="w-1/3 aspect-square bg-surface-variant relative overflow-hidden">
+<img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" data-alt="A futuristic neon-drenched Tokyo street in the year 3000, seen from a high cinematic angle. Massive holographic advertisements float between skyscraper-sized data towers. The scene is rendered in deep magentas and electric cyans, with a rainy, atmospheric high-fidelity AAA game aesthetic. High-tech architecture and flying vehicles create a sense of vertical scale." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmhota_MCzgnJtoIpWEgAkkBaM0IZJtECckyytcCXqj3mSlHsDJSIXr4xTu86BBBwl3yPiSrd2pVogtrcHDrQsTr3CS1rZFCGX8rbmE4zQmhTZu8Xs9nZFfvwOUhtJwpo0ysGyTiZ2kTZaUlASCpI6IB2ksdJZc3nMI4IreqXbJol96Rx4ysVYCobNvZhVd14to9aZPSNNsMnfAYpDUsn4eFpX28nW-UV3DKjjzvQyCYdR6JVAJMpznklbyr5Vr8po4YYmo42g6ItD"/>
+<div class="absolute top-2 left-2 px-2 py-1 bg-background/80 backdrop-blur text-primary font-technical-data text-[10px]">SKU: TK3K-01</div>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-start mb-4">
+<span class="font-technical-data text-technical-data text-primary px-3 py-1 border border-primary/20 bg-primary/5">SAGAS</span>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-secondary-fixed status-pulse"></div>
+<span class="font-label-caps text-label-caps text-secondary-fixed">LIVE</span>
+</div>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors">Tokyo 3000</h3>
+<p class="text-on-surface-variant mt-2 mb-6 line-clamp-2">A high-stakes cyberpunk narrative set in the core of the Neo-Kanto mega-complex. Players navigate corporate espionage and bio-digital evolution.</p>
+<div class="flex gap-4">
+<div class="text-center">
+<p class="font-label-tiny text-[10px] text-outline">NODES</p>
+<p class="font-technical-data text-on-surface">24/24</p>
+</div>
+<div class="text-center">
+<p class="font-label-tiny text-[10px] text-outline">SYNC</p>
+<p class="font-technical-data text-on-surface">100%</p>
+</div>
+<div class="text-center">
+<p class="font-label-tiny text-[10px] text-outline">EDITED</p>
+<p class="font-technical-data text-on-surface">2H AGO</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Side Item: MagZine Entry -->
+<div class="md:col-span-4 glass-panel border-l-4 border-l-tertiary p-6 relative group cursor-pointer">
+<div class="flex justify-between mb-4">
+<span class="font-technical-data text-technical-data text-tertiary">MAGZINE</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">SCHEDULED</span>
+</div>
+<h3 class="font-headline-md text-headline-md mb-2">The Neural Bloom</h3>
+<p class="text-on-surface-variant text-sm mb-4">Deep dive into the bio-organic data storage systems of the Eleusis Path.</p>
+<div class="w-full h-24 bg-cover bg-center rounded" data-alt="A macro shot of bioluminescent organic circuits pulsating with soft violet light. The textures are a blend of iridescent plant-like structures and glowing fiber-optic threads. The lighting is soft and mystical, emphasizing the intersection of biology and advanced technology. Deep purples and soft magentas dominate the palette in a sleek, high-tech nature aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA2Avu3MHedBYOf68f_07dXGjb5oxlPqVLJXJ4NdqACvhaccas5hoD6G5XnRn5byp40mm_Nt21d6zlbaXpyk9bW9bUQHaXP4HC9OBDhK6RXBDmhuvRaON9JpCLnzNmu3xJ3PxMnJ_6w-MPUstUOVqowtcpUP5cpPZKR6D4zlLsqdgR_DYIBJijTfDyw7S9uWE46H8NZC2YK-BD8IbWnqd6-8Q4DE1pMSSJRM_tI7pSqSzua1g0t4oO4tylwHQZ6aW_-Y1vzRW1Rc2cG')"></div>
+</div>
+<!-- Eleusis Path Card -->
+<div class="md:col-span-6 glass-panel border-l-4 border-l-outline p-6 group cursor-pointer hover:border-l-primary transition-all">
+<div class="flex justify-between items-start mb-6">
+<div>
+<h3 class="font-headline-md text-headline-md">Eleusis Path</h3>
+<p class="font-technical-data text-technical-data text-on-surface-variant mt-1">META_ID: EP-772</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-outline" data-icon="pending">pending</span>
+<span class="font-label-caps text-label-caps text-outline">DRAFT</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="aspect-video bg-surface-variant overflow-hidden relative">
+<img class="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity duration-500" data-alt="An ancient temple overgrown with crystalline flora under a dual-moon sky. The architecture is sharp and futuristic but weathered by time, featuring glowing runes etched into dark basalt stone. The atmosphere is ethereal and serene, with a color palette of deep navy, emerald green, and shimmering silver. Cinematic wide-angle view of a mythical sci-fi environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFN_DOAAnyAxkdRjQdw3BAnhiHS2mUCRvwrMUrkX0N-kFtw4PZjlQ5R5OVSKEcYEx8qauo_j085HBkKr9ObAvBoh3lXkM1mecefQoQWcgXBXzdeypWiNFHphDg9Oq52H3Z-ZeC11w5cCvTtIJ8KHqpnaBCWYZKMmZ8VTMp9nt2jHig8YmDkDOouFSlhycDcF1UbmQb7v3ajGKCwRgroIvvSCr3pjxb8of_SiAhDjJ57zYTsVn7eZKdkdYU33g-poufLRZCS2g4pqVd"/>
+</div>
+<div class="flex flex-col justify-center">
+<p class="text-sm text-on-surface-variant mb-4 font-body-md">Ancient mysteries meet quantum reality. 8 chapters pending validation.</p>
+<button class="w-full border border-primary/20 py-2 font-label-caps text-label-caps text-primary hover:bg-primary/5 transition-colors">RESUME EDITING</button>
+</div>
+</div>
+</div>
+<!-- Marketplace Item Card -->
+<div class="md:col-span-6 glass-panel border-l-4 border-l-secondary-fixed p-6 group cursor-pointer">
+<div class="flex justify-between items-start mb-6">
+<div>
+<h3 class="font-headline-md text-headline-md">Vanguard Chassis</h3>
+<p class="font-technical-data text-technical-data text-secondary-fixed mt-1">MARKETPLACE ITEM</p>
+</div>
+<div class="px-2 py-1 bg-secondary-fixed/10 border border-secondary-fixed/30 text-secondary-fixed font-label-caps text-[10px]">PREMIUM ASSET</div>
+</div>
+<div class="flex gap-6 items-center">
+<div class="w-24 h-24 border border-secondary-fixed/20 p-2">
+<img class="w-full h-full object-contain" data-alt="A detailed 3D render of a futuristic combat exoskeleton in a white sterile laboratory. The suit features matte black carbon fiber plating, glowing teal energy conduits, and intricate mechanical joints. The lighting is harsh and surgical, casting sharp shadows and highlighting the tactical precision of the hardware. Modern sci-fi industrial aesthetic with extreme detail." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJ-9F8jNrzVi_Cp4n0uYFOQLB9Tzw6ujt11Mh35kfNrSP0IHpQGQx4ajqJQtvHGVueLF_opb5U5QJg_QNvudkDBP0t_Pq8gWwTElg-cl5VLZ2_vSpic82BFmCVFdbI6_TrqBA2x8MSpq4HoQkJGU42SrYJG6a6JQyRMTaEHqflRieqt9pDNmuY_briNEix7oH95wNBv6XypNNgTWlkEwg0Xewms0VAATCbj3AcwRD1xKHyzVe7G1PmWcpSRMUYk4u2r_u4Oynn91rO"/>
+</div>
+<div class="flex-1">
+<div class="flex justify-between mb-2">
+<span class="text-on-surface-variant text-sm">Price Index</span>
+<span class="text-secondary-fixed font-technical-data">4,200 MAG</span>
+</div>
+<div class="w-full bg-surface-variant h-1 rounded-full overflow-hidden">
+<div class="bg-secondary-fixed h-full w-3/4"></div>
+</div>
+<p class="text-[10px] text-outline mt-2 tracking-widest uppercase">Inventory Level: High (842/1000)</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Metadata Editor Panel (Fixed Right) -->
+<aside class="hidden md:flex fixed right-0 top-16 h-[calc(100vh-96px)] w-80 bg-glass-panel backdrop-blur-3xl border-l border-glass-border flex-col p-6 z-40 shadow-[-10px_0_30px_rgba(0,0,0,0.5)]">
+<h2 class="font-headline-md text-headline-md text-primary mb-6 border-b border-primary/20 pb-2 flex items-center gap-2">
+<span class="material-symbols-outlined" data-icon="edit_note">edit_note</span>
+            Inspector
+        </h2>
+<div class="space-y-8 overflow-y-auto pr-2 custom-scrollbar">
+<!-- Selector -->
+<div>
+<label class="font-label-caps text-label-caps text-on-surface-variant block mb-2 uppercase">Target Entity</label>
+<select class="w-full bg-surface-container-high border-none text-on-surface font-technical-data focus:ring-1 focus:ring-primary h-10 px-3">
+<option>Tokyo 3000 (Saga)</option>
+<option>The Neural Bloom (Article)</option>
+<option>Vanguard Chassis (Asset)</option>
+</select>
+</div>
+<!-- Metadata Fields -->
+<div class="space-y-4">
+<div class="relative">
+<label class="font-label-caps text-label-caps text-outline block mb-1">Display Name</label>
+<input class="w-full bg-transparent border-b border-outline-variant focus:border-primary text-on-surface py-2 outline-none transition-colors" type="text" value="Tokyo 3000"/>
+<div class="absolute bottom-0 left-0 w-1 h-1 bg-primary"></div>
+<div class="absolute bottom-0 right-0 w-1 h-1 bg-primary"></div>
+</div>
+<div class="relative">
+<label class="font-label-caps text-label-caps text-outline block mb-1">Status Protocol</label>
+<div class="flex gap-2 mt-2">
+<button class="flex-1 py-1 text-[10px] bg-secondary-fixed text-on-secondary-fixed font-bold">LIVE</button>
+<button class="flex-1 py-1 text-[10px] border border-outline-variant text-outline">DRAFT</button>
+<button class="flex-1 py-1 text-[10px] border border-outline-variant text-outline">ARCHIVE</button>
+</div>
+</div>
+<div>
+<label class="font-label-caps text-label-caps text-outline block mb-1">Narrative Summary</label>
+<textarea class="w-full bg-surface-container-low border border-outline-variant focus:border-primary text-on-surface p-3 text-sm h-32 outline-none resize-none">High-stakes cyberpunk narrative set in the core of the Neo-Kanto mega-complex. Explores the boundary between artificial consciousness and organic memory.</textarea>
+</div>
+</div>
+<!-- Node Control -->
+<div class="bg-primary/5 border border-primary/20 p-4">
+<p class="font-label-caps text-label-caps text-primary mb-3">NODE CONNECTIVITY</p>
+<div class="flex justify-between text-xs mb-2">
+<span class="text-on-surface-variant">Active Instances</span>
+<span class="text-on-surface font-technical-data">412</span>
+</div>
+<div class="flex justify-between text-xs">
+<span class="text-on-surface-variant">Server Load</span>
+<span class="text-on-surface font-technical-data">44%</span>
+</div>
+</div>
+</div>
+<div class="mt-auto pt-6 space-y-3">
+<button class="w-full py-3 bg-primary text-on-primary font-headline-md text-headline-md tracking-tighter hover:brightness-110 active:scale-[0.98] transition-all chamfer-btn">
+                PUSH UPDATE
+            </button>
+<button class="w-full py-2 text-error font-label-caps text-label-caps hover:bg-error/10 transition-colors">
+                PURGE DATA
+            </button>
+</div>
+</aside>
+<!-- Global Footer Bar -->
+<footer class="fixed bottom-0 w-full h-8 bg-surface-container-lowest border-t border-glass-border flex justify-between items-center px-gutter-desktop z-50 overflow-hidden">
+<div class="flex gap-6 items-center">
+<span class="font-label-tiny text-label-tiny text-on-surface">SYSTEM STATUS: NOMINAL</span>
+<div class="h-2 w-24 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-secondary-fixed w-2/3"></div>
+</div>
+<span class="font-label-tiny text-label-tiny text-tertiary">LATENCY: 12ms | NODE: ALPHA-7</span>
+</div>
+<div class="flex gap-4">
+<a class="font-label-tiny text-label-tiny text-outline hover:text-tertiary transition-opacity" href="#">Protocol</a>
+<a class="font-label-tiny text-label-tiny text-outline hover:text-tertiary transition-opacity" href="#">Security</a>
+<a class="font-label-tiny text-label-tiny text-outline hover:text-tertiary transition-opacity" href="#">Contact</a>
+</div>
+</footer>
+<script>
+        // Micro-interactions for the admin dashboard
+        document.querySelectorAll('.glass-panel').forEach(panel => {
+            panel.addEventListener('mousemove', (e) => {
+                const rect = panel.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                panel.style.setProperty('--mouse-x', `${x}px`);
+                panel.style.setProperty('--mouse-y', `${y}px`);
+                
+                // Add a very subtle "tilting" effect if desired
+                const rotateX = ((y / rect.height) - 0.5) * 2; // -1 to 1
+                const rotateY = ((x / rect.width) - 0.5) * -2; // -1 to 1
+                // panel.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+            
+            panel.addEventListener('mouseleave', () => {
+                panel.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg)`;
+            });
+        });
+
+        // Toggle editor focus
+        document.querySelectorAll('.group.cursor-pointer').forEach(item => {
+            item.addEventListener('click', function() {
+                // In a real app, this would populate the inspector
+                const title = this.querySelector('h3').textContent;
+                document.querySelector('select').value = title.includes('Tokyo') ? 'Tokyo 3000 (Saga)' : 
+                                                         title.includes('Neural') ? 'The Neural Bloom (Article)' : 
+                                                         'Vanguard Chassis (Asset)';
+            });
+        });
+    </script>
+</body></html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS Studio - Artwork Synthesis</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary-fixed-dim": "#8bd0ec",
+                        "error-container": "#93000a",
+                        "on-primary-fixed": "#001f29",
+                        "primary-fixed": "#baeaff",
+                        "on-secondary-container": "#c0acff",
+                        "inverse-on-surface": "#2d3133",
+                        "on-tertiary-container": "#006b52",
+                        "surface-tint": "#8bd0ec",
+                        "on-secondary-fixed-variant": "#4f00d0",
+                        "on-surface": "#e0e3e5",
+                        "on-primary-fixed-variant": "#004d62",
+                        "tertiary": "#d2ffeb",
+                        "secondary-container": "#5203d5",
+                        "tertiary-fixed-dim": "#5adcb3",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary": "#003829",
+                        "on-tertiary-fixed-variant": "#00513d",
+                        "error": "#ffb4ab",
+                        "on-background": "#e0e3e5",
+                        "background": "#101416",
+                        "on-error": "#690005",
+                        "on-tertiary-fixed": "#002117",
+                        "surface-variant": "#323537",
+                        "tertiary-container": "#6fefc5",
+                        "surface-container-low": "#191c1e",
+                        "outline-variant": "#3f484c",
+                        "on-surface-variant": "#bfc8cd",
+                        "inverse-surface": "#e0e3e5",
+                        "surface-container-highest": "#323537",
+                        "tertiary-fixed": "#79f9ce",
+                        "secondary-fixed-dim": "#cdbdff",
+                        "primary": "#e8f7ff",
+                        "surface-bright": "#363a3b",
+                        "surface-dim": "#101416",
+                        "on-primary-container": "#12667f",
+                        "on-primary": "#003545",
+                        "primary-container": "#9de2ff",
+                        "surface-container": "#1d2022",
+                        "secondary": "#cdbdff",
+                        "secondary-fixed": "#e8deff",
+                        "surface": "#101416",
+                        "on-secondary-fixed": "#20005f",
+                        "inverse-primary": "#13667f",
+                        "outline": "#899297",
+                        "surface-container-lowest": "#0b0f10",
+                        "on-secondary": "#370096",
+                        "surface-container-high": "#272a2c"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "unit": "4px",
+                        "card-gap": "16px",
+                        "margin-desktop": "64px",
+                        "margin-mobile": "16px",
+                        "gutter": "24px"
+                    },
+                    fontFamily: {
+                        "label-caps": ["Orbitron"],
+                        "body-base": ["Orbitron"],
+                        "data-mono": ["Orbitron"],
+                        "title-md": ["Orbitron"],
+                        "headline-lg-mobile": ["Audiowide"],
+                        "headline-lg": ["Audiowide"],
+                        "display-xl": ["Audiowide"]
+                    },
+                    fontSize: {
+                        "label-caps": ["12px", { lineHeight: "1", letterSpacing: "0.2em", fontWeight: "600" }],
+                        "body-base": ["16px", { lineHeight: "1.6", fontWeight: "400" }],
+                        "data-mono": ["14px", { lineHeight: "1.2", fontWeight: "400" }],
+                        "title-md": ["20px", { lineHeight: "1.4", letterSpacing: "0.1em", fontWeight: "700" }],
+                        "headline-lg-mobile": ["24px", { lineHeight: "1.2", fontWeight: "400" }],
+                        "headline-lg": ["32px", { lineHeight: "1.2", fontWeight: "400" }],
+                        "display-xl": ["48px", { lineHeight: "1.1", letterSpacing: "0.05em", fontWeight: "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #0e0e0e;
+            background-image: linear-gradient(rgba(139, 208, 236, 0.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(139, 208, 236, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .energy-border {
+            border: 1px solid theme('colors.primary-fixed-dim');
+            box-shadow: 0 0 8px rgba(139, 208, 236, 0.2);
+        }
+        .glass-panel {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(139, 208, 236, 0.1);
+        }
+        .glow-hover:hover {
+            box-shadow: 0 0 15px rgba(139, 208, 236, 0.4);
+            border-color: theme('colors.primary-fixed-dim');
+        }
+    </style>
+</head>
+<body class="text-on-surface font-body-base overflow-x-hidden min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<nav class="bg-background/80 backdrop-blur-xl docked full-width top-0 border-b border-primary-fixed-dim/30 shadow-[0_0_15px_rgba(139,208,236,0.1)] flex justify-between items-center px-margin-desktop h-16 w-full z-50 fixed">
+<div class="flex items-center gap-8">
+<span class="font-display-xl text-headline-lg text-primary tracking-tighter">MagnopVS Studio</span>
+<div class="hidden md:flex gap-6 font-title-md text-title-md uppercase tracking-widest">
+<a class="text-on-surface-variant hover:text-primary-fixed transition-colors" href="#">Dashboard</a>
+<a class="text-primary border-b-2 border-primary-fixed-dim pb-1" href="#">Forge</a>
+<a class="text-on-surface-variant hover:text-primary-fixed transition-colors" href="#">Library</a>
+<a class="text-on-surface-variant hover:text-primary-fixed transition-colors" href="#">Market</a>
+</div>
+</div>
+<div class="flex items-center gap-4 text-primary-fixed-dim">
+<button class="hover:bg-primary/10 hover:text-primary-fixed-dim p-2 rounded-full transition-all duration-300 ease-out hover:glow-md">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="hover:bg-primary/10 hover:text-primary-fixed-dim p-2 rounded-full transition-all duration-300 ease-out hover:glow-md">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<img alt="Architect Avatar" class="w-8 h-8 rounded-full border border-primary-fixed-dim" data-alt="A small, stylized avatar image of a futuristic architect in a dark sci-fi setting, neon accents. Minimalist and sleek." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXr0Nlavj9dRWYtC_9mWcussu04gprTw4NPIE93kXqwROKex3R-acUEOiltqFOf1ub2H36cLkNb-ZKhkX7QCmgVwXazP4m71SdtkkDRRPIvDeocGe5PpHv57KRuzEpxFm63YLMCdugwBxmKIo_cI2xzhEK_-Yc6uBvlDgUxrfPUWvY5baYmCkm2gEO6RwiF6n3TFlHU0JV0zqNNKuevU3jYYiqQOg2oaR-yxM7f4yxO5CEG0xmikTNMA"/>
+</div>
+</nav>
+<!-- SideNavBar & Main Content Wrapper -->
+<div class="flex flex-1 pt-16 h-screen">
+<!-- SideNavBar -->
+<aside class="bg-surface-container-lowest/60 backdrop-blur-2xl docked left-0 h-full w-64 border-r border-secondary-container/40 shadow-[5px_0_20px_rgba(82,3,213,0.1)] flex flex-col fixed left-0 top-16 pt-8 pb-4 z-40">
+<div class="px-6 mb-8 flex flex-col items-center">
+<img alt="Quantum Core" class="w-16 h-16 rounded-full border border-secondary mb-4" data-alt="A glowing, abstract quantum core orb in deep purples and blues, sci-fi aesthetic, high tech." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYGUW_DRcxQSa97T90ha10UGmZOHzBeQifoZJ0Bjeh2Z8k7xsbt7EGWtLBWoCUAitV4_JAIDbzlekYMcsSQdXfcJkRQddey5s1_9NW5xLKbfUDrNv8FL2ELmv2t2nINuv7CECUZwbUT39nyyaIU5mdWUj8EzbEt-Di7weUoHvUwyn0uWLiMVwhTG8lHVd0NCszdFYLXHD28sY-aa50fHAmyyC7Kb-gATXrcQEFuYeSHW7y0A60Kwn-5A"/>
+<h2 class="font-headline-lg text-primary-fixed text-center mb-1">CARD ARCHITECT</h2>
+<span class="font-data-mono text-secondary-fixed-dim text-xs">V-0.9.4 Pulse Online</span>
+</div>
+<nav class="flex-1 flex flex-col gap-2 px-4 font-label-caps text-label-caps">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-variant/30 scale-105 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined">layers</span> Layout
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-variant/30 scale-105 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined">tune</span> Attributes
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-secondary-container/20 text-secondary-fixed border-l-4 border-secondary shadow-[0_0_10px_rgba(205,189,255,0.3)] scale-105 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined">auto_awesome</span> Artwork
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:opacity-100 hover:bg-surface-variant/30 scale-105 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined">auto_stories</span> Lore
+                </a>
+</nav>
+<div class="mt-auto px-4 flex flex-col gap-4">
+<button class="w-full py-3 energy-border text-primary-fixed font-title-md uppercase tracking-widest hover:bg-primary/20 transition-all glow-hover">
+                    SYNC TO VOID
+                </button>
+<div class="flex justify-between font-label-caps text-label-caps text-secondary-fixed-dim border-t border-secondary-container/40 pt-4">
+<a class="flex items-center gap-1 hover:text-primary-fixed transition-colors" href="#"><span class="material-symbols-outlined text-sm">help_outline</span> Support</a>
+<a class="flex items-center gap-1 hover:text-primary-fixed transition-colors" href="#"><span class="material-symbols-outlined text-sm">terminal</span> Logs</a>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 ml-64 p-margin-desktop h-[calc(100vh-104px)] overflow-y-auto">
+<header class="mb-8 flex justify-between items-end border-b border-primary-fixed-dim/20 pb-4">
+<div>
+<h1 class="font-display-xl text-primary-fixed mb-2">ARTWORK SYNTHESIS</h1>
+<p class="font-data-mono text-on-surface-variant">Neural Imprint &amp; Manifestation Terminal</p>
+</div>
+</header>
+<div class="grid grid-cols-12 gap-gutter h-full">
+<!-- Left Panel: Prompt -->
+<div class="col-span-3 flex flex-col gap-4">
+<div class="glass-panel p-4 h-full flex flex-col">
+<h3 class="font-title-md text-primary-fixed-dim mb-4 flex items-center gap-2 border-b border-primary-fixed-dim/20 pb-2">
+<span class="material-symbols-outlined">edit_note</span> Lore Synthesis
+                        </h3>
+<textarea class="w-full h-48 bg-background/50 border border-outline-variant rounded p-3 text-on-surface font-body-base focus:border-primary-fixed-dim focus:ring-1 focus:ring-primary-fixed-dim transition-all resize-none mb-4" placeholder="Enter neural prompt sequence..."></textarea>
+<div class="flex-1">
+<h4 class="font-label-caps text-secondary-fixed-dim mb-2">Style Directives</h4>
+<div class="flex flex-wrap gap-2">
+<span class="px-2 py-1 rounded border border-secondary/40 bg-secondary-container/10 text-xs font-data-mono cursor-pointer hover:border-secondary transition-colors">Cyber-Renaissance</span>
+<span class="px-2 py-1 rounded border border-secondary/40 bg-secondary-container/10 text-xs font-data-mono cursor-pointer hover:border-secondary transition-colors">Void Geometry</span>
+<span class="px-2 py-1 rounded border border-primary/40 bg-primary-container/10 text-xs font-data-mono cursor-pointer hover:border-primary transition-colors">Neon Brutalism</span>
+</div>
+</div>
+<button class="w-full mt-4 py-2 border border-secondary text-secondary-fixed font-label-caps hover:bg-secondary/10 transition-all">
+                            GENERATE
+                        </button>
+</div>
+</div>
+<!-- Center Panel: Canvas & Adjustments -->
+<div class="col-span-6 flex flex-col gap-4">
+<div class="glass-panel flex-1 p-2 relative flex items-center justify-center overflow-hidden border border-primary-fixed-dim/30">
+<div class="absolute inset-0 bg-[url('placeholder')] bg-cover bg-center opacity-30 mix-blend-screen" data-alt="A highly detailed, ethereal cosmic landscape with swirling nebulas in purples and blues, intersecting glowing geometric lines. Sci-fi holographic aesthetic."></div>
+<!-- Card Preview -->
+<div class="w-[300px] h-[420px] relative z-10 energy-border bg-background/80 backdrop-blur-md p-4 flex flex-col glow-hover transition-all duration-500">
+<div class="h-3/5 border border-primary-fixed-dim/50 mb-2 relative overflow-hidden group">
+<img alt="Generated Card Art" class="w-full h-full object-cover" data-alt="A generated artwork for a TCG card featuring a solitary, glowing robotic figure standing amidst ancient, crumbling stone ruins under a starry, neon sky." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4YaBx3D5RFPX_6Wsu2pj2WRvEWcQfDLV-FRR5TOLQSDHyy5wzKSMLMTz0_avMb4NQOQBrptv-O_MR8Vl3DS8alTov8l_KsYvXFMjiQJKIgP3A9vY-sVkIj-_D4r9_juk0ssK9tee9ixKx_mETabIka0yJoDg6pV12TxVVGppVdwLiPsdbvlEGkiXnM7-Nx2JyPC801bNlwLeaPurkobKoq8jeBfX7sEZ2QtNFmX8PausflRMJkqSDOw"/>
+<div class="absolute inset-0 bg-primary-fixed-dim/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
+<span class="material-symbols-outlined text-4xl text-primary">aspect_ratio</span>
+</div>
+</div>
+<div class="h-px w-full bg-primary-fixed-dim/50 my-2"></div>
+<div class="flex-1 flex flex-col gap-2">
+<div class="h-2 w-1/2 bg-surface-variant rounded"></div>
+<div class="h-2 w-3/4 bg-surface-variant rounded"></div>
+<div class="h-2 w-full bg-surface-variant rounded"></div>
+</div>
+</div>
+</div>
+<!-- Tools -->
+<div class="glass-panel p-4 h-32 flex gap-6 items-center border-t-0">
+<div class="flex-1">
+<label class="font-data-mono text-xs text-on-surface-variant mb-1 block flex justify-between"><span>Brightness</span> <span>+12</span></label>
+<input class="w-full h-1 bg-surface-variant rounded-lg appearance-none cursor-pointer accent-primary-fixed-dim" type="range"/>
+</div>
+<div class="flex-1">
+<label class="font-data-mono text-xs text-on-surface-variant mb-1 block flex justify-between"><span>Saturation</span> <span>-5</span></label>
+<input class="w-full h-1 bg-surface-variant rounded-lg appearance-none cursor-pointer accent-secondary-fixed-dim" type="range"/>
+</div>
+<div class="flex-1">
+<label class="font-data-mono text-xs text-on-surface-variant mb-1 block flex justify-between"><span>Glitch Intensity</span> <span>0%</span></label>
+<input class="w-full h-1 bg-surface-variant rounded-lg appearance-none cursor-pointer accent-error" type="range"/>
+</div>
+</div>
+</div>
+<!-- Right Panel: Settings -->
+<div class="col-span-3 flex flex-col gap-4">
+<div class="glass-panel p-4 flex-1 flex flex-col">
+<h3 class="font-title-md text-secondary-fixed-dim mb-4 flex items-center gap-2 border-b border-secondary-fixed-dim/20 pb-2">
+<span class="material-symbols-outlined">graphic_eq</span> Visual Resonance
+                        </h3>
+<div class="space-y-4 flex-1">
+<div>
+<h4 class="font-label-caps text-on-surface-variant mb-2">Saga Alignment</h4>
+<select class="w-full bg-background border border-outline-variant text-on-surface font-data-mono p-2 rounded focus:border-secondary-fixed-dim focus:ring-1 focus:ring-secondary-fixed-dim">
+<option>Tokyo 3000</option>
+<option>Eleusis Path</option>
+<option>Solaris Drift</option>
+</select>
+</div>
+<div>
+<h4 class="font-label-caps text-on-surface-variant mb-2">Chromatic Aberration</h4>
+<div class="flex gap-2">
+<button class="flex-1 py-1 border border-primary-fixed-dim/40 text-primary-fixed-dim text-xs font-data-mono hover:bg-primary-fixed-dim/10">Low</button>
+<button class="flex-1 py-1 border border-primary-fixed-dim bg-primary-fixed-dim/20 text-primary-fixed text-xs font-data-mono">Med</button>
+<button class="flex-1 py-1 border border-primary-fixed-dim/40 text-primary-fixed-dim text-xs font-data-mono hover:bg-primary-fixed-dim/10">High</button>
+</div>
+</div>
+</div>
+<button class="w-full py-4 mt-4 energy-border text-primary-fixed font-title-md uppercase tracking-widest hover:bg-primary-fixed-dim/20 transition-all glow-hover flex items-center justify-center gap-2">
+<span class="material-symbols-outlined">save_alt</span> INFUSE SOUL
+                        </button>
+</div>
+</div>
+<!-- Bottom History Row -->
+<div class="col-span-12 h-32 glass-panel p-4 flex gap-4 overflow-x-auto items-center border border-surface-variant">
+<h4 class="font-label-caps text-on-surface-variant whitespace-nowrap mr-4">Iteration History</h4>
+<div class="h-20 w-16 border border-primary-fixed-dim/30 hover:border-primary-fixed-dim cursor-pointer opacity-50 hover:opacity-100 transition-all">
+<img class="w-full h-full object-cover" data-alt="A small thumbnail image of a rejected card art, showing a blurry geometric shape in dark blues." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAx4L2sg5H0tasQliy4raQuh3zMnotc7i6eqCPn1LhGAYw1OTgA_4VIb_9xspxVJN2fCWrztXTOuaCPIHTmWiuI6_nE9dOY6UOfd7Jdl6j8umkRHiBkoHukbz_Iu1wIfeYHwP_Ai2PzrxCvSmxOytprh0dzXHcMpmUol3ait_8cww1vzNV7SvScArnXfoywJdA0xTyKnZxDEH3B_5hZO1UbbQqXodH5sXAX2-WlOnP68fLsMyfdzgC7eQ"/>
+</div>
+<div class="h-20 w-16 border border-primary-fixed-dim/30 hover:border-primary-fixed-dim cursor-pointer opacity-50 hover:opacity-100 transition-all">
+<img class="w-full h-full object-cover" data-alt="A small thumbnail image of an alternate card art, showing a bright neon light burst against a dark background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDtObt71zZZKzhmkr1pg4js2Pb2qw9f3Fpn9HmQ3h36yKMVAQ1uvx3E15U4Sp_t3Gq-mXlIeucvMbqfPBPRFRDkDC6eksDDTyUBmYtUwUU-kw-PuTZhjMCJK1nqkYDxbbqHBtsCz6K8DmvfOFFmW5T6SuaABlCgZ7-BKDwuuA1W4xNDqkY78nOXSl_3RBMYtaPxEsz0ITN8O9Ksc0HqJPSUuZB3ywUKGdMgVjnpROwXWy8IZ76bAMRkTw"/>
+</div>
+<div class="h-20 w-16 border border-secondary-fixed-dim cursor-pointer transition-all shadow-[0_0_10px_rgba(205,189,255,0.4)]">
+<img class="w-full h-full object-cover" data-alt="A small thumbnail image of the currently selected card art, a robotic figure in ruins." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDXz9lEKzeG9VIkqmnPkJukvp5aWCClBAV1PWOs9LzIehbf67Z0B5wbmyLIiKxzWe8THt1nCxlOh9FcB6BKTBQ4I_sOsI6_nAEXFSHz-aO1Na25Kf-8cLkmFbcAU3mJ1ch3gGeUdCgvDnKeEuV30GsqwmByntmuljvuaQP-8PVrSkoT9WyE-9CunT5-BaclnRRZjTeuf8AOu7U80MeBW-e-u589JS-emKJANqvCHh4ncVzY4JbgwXMxCQ"/>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Footer -->
+<footer class="bg-surface-container-low/90 docked full-width bottom-0 border-t border-tertiary-container/30 flat fixed bottom-0 w-full flex justify-between items-center px-margin-desktop h-10 z-40">
+<span class="font-label-caps text-tertiary">© 2344 MAGNOPVS QUANTUM SYSTEMS</span>
+<div class="flex gap-6 font-data-mono text-data-mono uppercase">
+<a class="text-outline-variant hover:text-tertiary-fixed cursor-crosshair transition-opacity duration-500" href="#">Telemetry</a>
+<a class="text-tertiary font-bold cursor-crosshair transition-opacity duration-500" href="#">Node Status</a>
+<a class="text-outline-variant hover:text-tertiary-fixed cursor-crosshair transition-opacity duration-500" href="#">Privacy Protocol</a>
+</div>
+</footer>
+</body></html>

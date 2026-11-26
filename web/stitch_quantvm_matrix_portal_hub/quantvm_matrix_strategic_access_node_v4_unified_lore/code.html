@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPVS - Nodo de Acceso Quantvm Matrix</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "tertiary-fixed-dim": "#ffabf3",
+                "inverse-primary": "#006782",
+                "on-primary-fixed-variant": "#004d63",
+                "on-primary": "#003545",
+                "surface-variant": "#303639",
+                "surface-tint": "#5ed4ff",
+                "primary-fixed-dim": "#5ed4ff",
+                "on-secondary-fixed": "#002117",
+                "outline": "#869399",
+                "inverse-surface": "#dee3e7",
+                "surface-bright": "#343a3d",
+                "on-error": "#690005",
+                "surface-container-high": "#252b2e",
+                "on-tertiary-container": "#890089",
+                "secondary-fixed-dim": "#5adcb3",
+                "tertiary": "#ffc7f4",
+                "on-primary-container": "#005369",
+                "on-surface-variant": "#bbc8d0",
+                "border-primary": "rgba(0, 204, 255, 0.2)",
+                "surface-dim": "#0e1417",
+                "on-tertiary-fixed-variant": "#810081",
+                "secondary-fixed": "#79f9ce",
+                "on-primary-fixed": "#001f29",
+                "background": "#0e1417",
+                "on-tertiary-fixed": "#380038",
+                "primary-container": "#00ccff",
+                "outline-variant": "#3c494e",
+                "surface-container": "#1a2024",
+                "primary": "#9de2ff",
+                "on-tertiary": "#5b005b",
+                "on-error-container": "#ffdad6",
+                "inverse-on-surface": "#2b3135",
+                "secondary": "#5adcb3",
+                "glow-magenta": "rgba(255, 0, 255, 0.6)",
+                "surface": "#0e1417",
+                "surface-container-lowest": "#090f12",
+                "on-secondary": "#003829",
+                "surface-glass": "rgba(26, 34, 38, 0.6)",
+                "on-surface": "#dee3e7",
+                "tertiary-container": "#ff99f4",
+                "on-secondary-container": "#003326",
+                "glow-cyan": "rgba(0, 204, 255, 0.6)",
+                "tertiary-fixed": "#ffd7f5",
+                "surface-container-highest": "#303639",
+                "error-container": "#93000a",
+                "primary-fixed": "#bbe9ff",
+                "surface-container-low": "#161c20",
+                "on-background": "#dee3e7",
+                "error": "#ffb4ab",
+                "on-secondary-fixed-variant": "#00513d",
+                "secondary-container": "#00a782",
+                "failed-node": "#ffb4ab",
+                "celestial-blue": "#00CCFF",
+                "aquamarine": "#7FFFD4",
+                "magenta-portal": "#FF00FF",
+                "black-mate": "#121212",
+                "pearl-white": "rgba(255, 255, 255, 0.8)"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+            },
+            "spacing": {
+                "panel-padding": "20px",
+                "unit": "4px",
+                "margin-desktop": "32px",
+                "gutter": "16px",
+                "margin-mobile": "16px",
+                "container-max": "1280px"
+            },
+            "fontFamily": {
+                "body-lg": ["Orbitron"],
+                "mono-data": ["Orbitron"],
+                "headline-md-mobile": ["Audiowide"],
+                "display-xl": ["Audiowide"],
+                "label-sm": ["Orbitron"],
+                "headline-md": ["Audiowide"],
+                "body-md": ["Orbitron"],
+                "display-lg": ["Audiowide"],
+                "headline": ["Audiowide", "cursive"],
+                "body": ["Orbitron", "sans-serif"]
+            },
+            "fontSize": {
+                "body-lg": ["18px", {"lineHeight": "150%", "fontWeight": "500"}],
+                "mono-data": ["12px", {"lineHeight": "14px", "fontWeight": "400"}],
+                "headline-md-mobile": ["20px", {"lineHeight": "110%", "fontWeight": "400"}],
+                "display-xl": ["48px", {"lineHeight": "120%", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                "label-sm": ["10px", {"lineHeight": "12px", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                "headline-md": ["24px", {"lineHeight": "110%", "fontWeight": "400"}],
+                "body-md": ["14px", {"lineHeight": "150%", "fontWeight": "400"}],
+                "display-lg": ["32px", {"lineHeight": "120%", "letterSpacing": "0.05em", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #0e1417;
+            color: #dee3e7;
+            overflow-x: hidden;
+            font-family: 'Orbitron', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .main-background-container {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            overflow: hidden;
+        }
+
+        .dynamic-bg {
+            position: absolute;
+            inset: -10%;
+            background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDz_1F1jN09PbERl6_0h7SuEUSVfhvKGY-oEqNQhz7PKwuLTdDy4JDLML69kr89SGt7NCa0G-hlHU4_swTbabLFL5K8w1FiP0ossLcNoJOjgp72zbRlgveBjDE5pown2O2akxrRHsTm5aatj87bc7rQNn9tYM4o1xYuEcMheTslfPbDK04rbXWydOGdOjFjCyI4yWCo_EqhBwDjk2RBCGhdL2uekQURXWZ8VE5p4A8UjYAfN1NvaxommeuKlceTN5SU7O7NJlLOzZ_G');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.15;
+            filter: brightness(0.6) contrast(1.2);
+            animation: neural-pulse 15s ease-in-out infinite;
+        }
+
+        @keyframes neural-pulse {
+            0%, 100% { filter: brightness(0.5) contrast(1.1); transform: scale(1.05); }
+            50% { filter: brightness(0.8) contrast(1.3); transform: scale(1); }
+        }
+
+        .cyber-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(0, 204, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 204, 255, 0.05) 1px, transparent 1px);
+            background-size: 80px 80px;
+            z-index: -1;
+            mask-image: radial-gradient(circle at 50% 50%, black, transparent 90%);
+        }
+
+        .portal-glass {
+            background: rgba(26, 32, 36, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 204, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .portal-glass:hover {
+            border-color: #9de2ff;
+            background: rgba(0, 204, 255, 0.1);
+            box-shadow: 0 0 30px rgba(0, 204, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .neon-glow-text {
+            text-shadow: 0 0 15px rgba(0, 204, 255, 0.6);
+        }
+
+        .logo-glow {
+            filter: drop-shadow(0 0 20px rgba(0, 204, 255, 0.5));
+        }
+
+        .scan-line {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(0, 204, 255, 0.2), transparent);
+            position: fixed;
+            top: -100px;
+            animation: scan 10s linear infinite;
+            z-index: 60;
+            pointer-events: none;
+        }
+        @keyframes scan {
+            0% { top: -10%; }
+            100% { top: 110%; }
+        }
+
+        .side-nav-active {
+            border-left: 4px solid #9de2ff;
+            background: rgba(157, 226, 255, 0.1);
+            color: #9de2ff;
+            font-weight: 700;
+        }
+
+        .faction-card {
+            border-left: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .faction-white:hover { border-color: #ffffff; background: rgba(255, 255, 255, 0.05); }
+        .faction-black:hover { border-color: #00CCFF; background: rgba(0, 204, 255, 0.05); }
+    </style>
+<link href="https://lh3.googleusercontent.com/aida-public/AB6AXuAq62JiIC7cuAd2-bd7BPlbrBV1l4jkeS1KIPg71r7g7QgVBXskUJehBdDexjXnYfQV_FEszAEUGtJtw4TD3-5drKGeMYTJd7jiYh9HaFrgRyoypTMMjXEtPBgqzQ2S_mVFpx9wl6mITPcGzLG3L6z0tDQXtgC1m4K6etYpDqE1OiNvf11vvrjYxaYBYrM1s9zRviKF0oKAygONI7CZAyp8ia19aaKGuJIus9E91GxeL4QjPHGmAYTckvytgkmqkTDDPB2fx0ojpixe" rel="icon" type="image/png"/>
+</head>
+<body class="selection:bg-primary/30 selection:text-white">
+<!-- Top Navigation Bar -->
+<nav class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-desktop h-16 bg-surface-glass backdrop-blur-xl border-b border-outline-variant/30">
+<div class="flex items-center gap-4">
+<span class="font-display-lg text-display-lg text-primary tracking-widest uppercase">MAGNOPVS</span>
+<div class="hidden md:flex ml-8 gap-6 font-headline-md text-headline-md text-on-surface-variant">
+<a class="text-primary border-b-2 border-primary transition-all duration-300" href="#">Quantvm</a>
+<a class="hover:text-glow-cyan hover:bg-surface-variant/20 px-2 rounded transition-all duration-300" href="#">Nexus</a>
+<a class="hover:text-glow-cyan hover:bg-surface-variant/20 px-2 rounded transition-all duration-300" href="#">Archive</a>
+</div>
+</div>
+<div class="flex items-center gap-4 text-primary">
+<span class="material-symbols-outlined cursor-pointer hover:text-glow-cyan transition-all">search</span>
+<span class="material-symbols-outlined cursor-pointer hover:text-glow-cyan transition-all">account_circle</span>
+<span class="material-symbols-outlined cursor-pointer hover:text-glow-cyan transition-all">settings</span>
+<span class="material-symbols-outlined cursor-pointer hover:text-glow-cyan transition-all">language</span>
+</div>
+</nav>
+<!-- Side Navigation Bar -->
+<aside class="fixed left-0 top-16 bottom-0 w-64 flex flex-col py-panel-padding bg-surface-dim/80 backdrop-blur-2xl border-r border-outline-variant/20 z-40 hidden lg:flex">
+<div class="px-6 mb-8">
+<div class="flex items-center gap-3 mb-1">
+<img alt="Commander Profile" class="w-8 h-8 rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAq62JiIC7cuAd2-bd7BPlbrBV1l4jkeS1KIPg71r7g7QgVBXskUJehBdDexjXnYfQV_FEszAEUGtJtw4TD3-5drKGeMYTJd7jiYh9HaFrgRyoypTMMjXEtPBgqzQ2S_mVFpx9wl6mITPcGzLG3L6z0tDQXtgC1m4K6etYpDqE1OiNvf11vvrjYxaYBYrM1s9zRviKF0oKAygONI7CZAyp8ia19aaKGuJIus9E91GxeL4QjPHGmAYTckvytgkmqkTDDPB2fx0ojpixe"/>
+<div>
+<p class="font-headline text-[10px] text-primary tracking-widest uppercase">OPERATIONS</p>
+<p class="font-body text-[8px] text-outline uppercase">Sector: Orion Arm</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="side-nav-active flex items-center gap-4 px-6 py-3 font-body-md text-body-md uppercase tracking-wider transition-all" href="#">
+<span class="material-symbols-outlined">hub</span> Nexus
+        </a>
+<a class="flex items-center gap-4 px-6 py-3 text-on-surface-variant font-body-md text-body-md uppercase tracking-wider hover:bg-primary/5 hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">inventory_2</span> Archive
+        </a>
+<a class="flex items-center gap-4 px-6 py-3 text-on-surface-variant font-body-md text-body-md uppercase tracking-wider hover:bg-primary/5 hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">assignment</span> Missions
+        </a>
+<a class="flex items-center gap-4 px-6 py-3 text-on-surface-variant font-body-md text-body-md uppercase tracking-wider hover:bg-primary/5 hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">rebase_edit</span> Creator Hub
+        </a>
+</nav>
+<div class="mt-auto px-6 space-y-4 pt-4 border-t border-outline-variant/10">
+<a class="flex items-center gap-3 text-on-surface-variant hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">monitor_heart</span>
+<span class="font-mono-data text-mono-data uppercase">Diagnostics</span>
+</a>
+<a class="flex items-center gap-3 text-on-surface-variant hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">terminal</span>
+<span class="font-mono-data text-mono-data uppercase">Logs</span>
+</a>
+</div>
+</aside>
+<!-- Backgrounds -->
+<div class="main-background-container">
+<div class="dynamic-bg"></div>
+</div>
+<div class="cyber-grid"></div>
+<div class="scan-line"></div>
+<!-- Main Content -->
+<main class="relative z-10 pt-32 pb-48 px-margin-mobile lg:ml-64 max-w-container-max mx-auto flex flex-col items-center">
+<!-- Hero Header -->
+<header class="text-center mb-16 space-y-6 w-full max-w-4xl">
+<div class="mb-4 inline-block px-6 py-1 border border-primary/30 rounded-full backdrop-blur-md">
+<span class="font-body text-[10px] tracking-[0.4em] text-primary uppercase">Quantvm Matrix Sincronización: 100%</span>
+</div>
+<h1 class="font-headline text-4xl md:text-6xl uppercase tracking-[0.15em] neon-glow-text leading-tight text-primary">
+            MagnopVS // Quantvm Matrix
+        </h1>
+<p class="font-display-lg text-lg md:text-2xl text-secondary tracking-widest">
+            Aprende • Crea • Juega • Comparte
+        </p>
+<div class="flex gap-12 justify-center pt-8 border-t border-outline-variant/20 max-w-md mx-auto">
+<div class="flex flex-col items-center">
+<span class="font-headline text-xl text-primary">2,842</span>
+<span class="font-body text-[9px] text-outline uppercase tracking-widest">Años de Historia</span>
+</div>
+<div class="flex flex-col items-center">
+<span class="font-headline text-xl text-primary">Core</span>
+<span class="font-body text-[9px] text-outline uppercase tracking-widest">Uplink</span>
+</div>
+<div class="flex flex-col items-center">
+<span class="font-headline text-xl text-primary">∞</span>
+<span class="font-body text-[9px] text-outline uppercase tracking-widest">Destinos</span>
+</div>
+</div>
+</header>
+<!-- Life Hero Focus -->
+<section class="w-full max-w-[800px] mb-20">
+<div class="portal-glass p-12 rounded-xl border-secondary/20 relative overflow-hidden group">
+<div class="absolute top-0 left-0 w-1 h-full bg-secondary"></div>
+<div class="relative z-10">
+<h2 class="font-headline text-3xl text-white mb-4 flex items-center gap-4">
+<span class="material-symbols-outlined text-secondary text-4xl">diversity_3</span>
+                    La Senda del Life Hero
+                </h2>
+<p class="font-body-lg text-on-surface-variant mb-8 leading-relaxed">
+                    No eres un simple usuario. Eres un <span class="text-secondary">Life Hero</span>, un arquitecto de la realidad dentro de la Matrix. Tu viaje trasciende el código, conectando misiones tácticas con la creación de nuevos mundos.
+                </p>
+<div class="flex flex-wrap gap-4">
+<button class="px-8 py-3 bg-secondary text-on-secondary font-headline text-sm hover:brightness-110 transition-all flex items-center gap-3">
+<span class="material-symbols-outlined">bolt</span> Iniciar Ascensión
+                    </button>
+<button class="px-8 py-3 border border-outline-variant text-white font-headline text-sm hover:bg-white/5 transition-all">
+                        Explorar Destinos
+                    </button>
+</div>
+</div>
+<!-- Decorative Visual -->
+<div class="absolute -right-20 -bottom-20 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-[300px] text-secondary">architecture</span>
+</div>
+</div>
+</section>
+<!-- Faction Integration -->
+<section class="w-full max-w-[900px] mb-24">
+<h3 class="font-headline text-center text-sm text-outline tracking-[0.5em] uppercase mb-10">Facciones en Conflicto</h3>
+<div class="grid md:grid-cols-2 gap-8">
+<!-- White Brotherhood -->
+<div class="portal-glass p-8 rounded faction-card faction-white">
+<div class="flex items-start justify-between mb-4">
+<span class="material-symbols-outlined text-4xl text-white">brightness_7</span>
+<span class="font-mono-data text-[10px] text-outline">CLASS: PRESERVERS</span>
+</div>
+<h4 class="font-headline text-xl text-white mb-2">Hermandad Blanca</h4>
+<p class="font-body-md text-on-surface-variant/80">Guardianes de la sincronía original. Buscan la expansión del conocimiento y la armonía dentro de los flujos de la Matrix.</p>
+</div>
+<!-- Black Cube -->
+<div class="portal-glass p-8 rounded faction-card faction-black">
+<div class="flex items-start justify-between mb-4">
+<span class="material-symbols-outlined text-4xl text-primary">view_in_ar</span>
+<span class="font-mono-data text-[10px] text-outline">CLASS: ARCHITECTS</span>
+</div>
+<h4 class="font-headline text-xl text-primary mb-2">Black Cube Corp.</h4>
+<p class="font-body-md text-on-surface-variant/80">Ingenieros de la estructura. Priorizan el control, la eficiencia técnica y la seguridad de los nodos cuánticos.</p>
+</div>
+</div>
+</section>
+<!-- Access Nodes -->
+<div class="w-full flex flex-col max-w-[700px] gap-6" id="portal-stack">
+<h3 class="font-headline text-sm text-primary tracking-widest uppercase ml-2">Terminales de Acceso</h3>
+<a class="portal-glass p-8 rounded flex items-center justify-between group cursor-pointer" href="#">
+<div class="flex flex-col gap-1">
+<span class="font-headline text-xl text-white group-hover:text-primary transition-colors uppercase">Nexus Central</span>
+<span class="font-body text-xs text-on-surface-variant group-hover:text-white transition-colors">Interconexión global de universos MagnopVS</span>
+</div>
+<span class="material-symbols-outlined text-4xl text-primary group-hover:scale-110 transition-transform">language</span>
+</a>
+<a class="portal-glass p-8 rounded flex items-center justify-between group cursor-pointer" href="#">
+<div class="flex flex-col gap-1">
+<span class="font-headline text-xl text-white group-hover:text-primary transition-colors uppercase">Laboratorio de Creación</span>
+<span class="font-body text-xs text-on-surface-variant group-hover:text-white transition-colors">Herramientas para arquitectos de historias y juegos</span>
+</div>
+<span class="material-symbols-outlined text-4xl text-primary group-hover:scale-110 transition-transform">rebase_edit</span>
+</a>
+<a class="portal-glass p-8 rounded flex items-center justify-between group cursor-pointer" href="#">
+<div class="flex flex-col gap-1">
+<span class="font-headline text-xl text-white group-hover:text-primary transition-colors uppercase">Mercado Quantvm</span>
+<span class="font-body text-xs text-on-surface-variant group-hover:text-white transition-colors">Adquiere reliquias y activos de la Matrix</span>
+</div>
+<span class="material-symbols-outlined text-4xl text-primary group-hover:scale-110 transition-transform">shopping_cart</span>
+</a>
+</div>
+</main>
+<!-- Footer -->
+<footer class="fixed bottom-0 left-0 w-full z-40 flex justify-between items-center px-margin-desktop py-2 h-10 bg-surface-container-lowest border-t border-outline-variant/30">
+<div class="flex items-center gap-6">
+<span class="font-body-lg text-primary">MAGNOPVS</span>
+<span class="font-mono-data text-mono-data text-secondary uppercase hidden md:inline">"El universo no es algo que observas. Es algo que ayudas a crear."</span>
+</div>
+<div class="flex items-center gap-8">
+<div class="flex gap-4 font-mono-data text-mono-data text-on-surface-variant uppercase">
+<a class="hover:text-glow-magenta transition-colors" href="#">Telemetry</a>
+<a class="hover:text-glow-magenta transition-colors" href="#">Security</a>
+<a class="hover:text-glow-magenta transition-colors" href="#">Terms</a>
+</div>
+<span class="font-mono-data text-mono-data text-secondary hidden lg:inline">© 2842 MAGNOPVS INTERSTELLAR. ALL SYSTEMS NOMINAL.</span>
+</div>
+</footer>
+<script>
+    // Subtle mouse parallax for background
+    document.addEventListener('mousemove', (e) => {
+        const bg = document.querySelector('.dynamic-bg');
+        const moveX = (e.clientX - window.innerWidth / 2) * -0.01;
+        const moveY = (e.clientY - window.innerHeight / 2) * -0.01;
+        bg.style.transform = `translate(${moveX}px, ${moveY}px) scale(1.05)`;
+    });
+
+    // Holographic flicker on portals
+    document.querySelectorAll('.portal-glass').forEach(btn => {
+        btn.addEventListener('mouseenter', () => {
+            btn.style.filter = `brightness(1.1) contrast(1.1)`;
+        });
+        btn.addEventListener('mouseleave', () => {
+            btn.style.filter = 'none';
+        });
+    });
+</script>
+</body></html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>MAGNOPVS | AR SCANNING</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Design System Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "primary": "#9de2ff",
+                "inverse-on-surface": "#2f3131",
+                "tertiary-fixed": "#ffd7f5",
+                "tertiary-fixed-dim": "#ffabf3",
+                "on-secondary-fixed-variant": "#00513d",
+                "on-tertiary": "#5b005b",
+                "surface-container-lowest": "#0d0e0f",
+                "surface-variant": "#333535",
+                "surface-container-highest": "#333535",
+                "surface-container-low": "#1a1c1c",
+                "on-tertiary-fixed-variant": "#810081",
+                "error": "#ffb4ab",
+                "surface-tint": "#5ed4ff",
+                "on-secondary-fixed": "#002117",
+                "on-primary-fixed-variant": "#004d63",
+                "on-error-container": "#ffdad6",
+                "on-primary-container": "#005369",
+                "inverse-primary": "#006782",
+                "on-tertiary-container": "#890089",
+                "secondary-fixed-dim": "#5adcb3",
+                "outline": "#869399",
+                "secondary-fixed": "#79f9ce",
+                "on-error": "#690005",
+                "secondary-container": "#00a782",
+                "secondary": "#5adcb3",
+                "surface-container-high": "#282a2b",
+                "on-background": "#e2e2e2",
+                "on-primary": "#003545",
+                "on-primary-fixed": "#001f29",
+                "surface-dim": "#121414",
+                "primary-fixed": "#bbe9ff",
+                "inverse-surface": "#e2e2e2",
+                "on-secondary": "#003829",
+                "primary-container": "#00ccff",
+                "on-surface": "#e2e2e2",
+                "on-surface-variant": "#bbc8d0",
+                "on-secondary-container": "#003326",
+                "error-container": "#93000a",
+                "background": "#121414",
+                "surface": "#121414",
+                "tertiary-container": "#ff99f4",
+                "on-tertiary-fixed": "#380038",
+                "outline-variant": "#3c494e",
+                "surface-bright": "#38393a",
+                "surface-container": "#1e2020",
+                "tertiary": "#ffc7f4",
+                "primary-fixed-dim": "#5ed4ff"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            "spacing": {
+                "node-gutter": "16px",
+                "reticle-padding": "24px",
+                "safe-area-margin": "32px",
+                "unit": "4px"
+            },
+            "fontFamily": {
+                "monumental-header-mobile": ["Audiowide"],
+                "label-caps": ["Orbitron"],
+                "tactical-display": ["Orbitron"],
+                "monumental-header": ["Audiowide"],
+                "telemetry-data": ["Orbitron"]
+            },
+            "fontSize": {
+                "monumental-header-mobile": ["32px", { "lineHeight": "1.1", "fontWeight": "400" }],
+                "label-caps": ["10px", { "lineHeight": "1", "letterSpacing": "0.3em", "fontWeight": "900" }],
+                "tactical-display": ["24px", { "lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                "monumental-header": ["48px", { "lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "400" }],
+                "telemetry-data": ["14px", { "lineHeight": "1.6", "letterSpacing": "0.2em", "fontWeight": "400" }]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        @keyframes rotate-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes rotate-fast { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+        @keyframes pulse-energy { 0%, 100% { opacity: 0.6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
+        @keyframes glitch { 
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        .animate-rotate-slow { animation: rotate-slow 20s linear infinite; }
+        .animate-rotate-fast { animation: rotate-fast 10s linear infinite; }
+        .animate-pulse-energy { animation: pulse-energy 4s ease-in-out infinite; }
+        .glitch-hover:hover { animation: glitch 0.3s cubic-bezier(.25,.46,.45,.94) both infinite; }
+
+        .scanline-overlay {
+            background: linear-gradient(to bottom, transparent 50%, rgba(157, 226, 255, 0.05) 50.5%, transparent 51%);
+            background-size: 100% 4px;
+        }
+
+        .reticle-ring { border: 1px solid rgba(157, 226, 255, 0.4); border-radius: 50%; position: absolute; }
+        
+        .corner-bracket { width: 20px; height: 20px; position: absolute; border-color: #9de2ff; }
+        .bracket-tl { top: 0; left: 0; border-top: 1px solid; border-left: 1px solid; }
+        .bracket-tr { top: 0; right: 0; border-top: 1px solid; border-right: 1px solid; }
+        .bracket-bl { bottom: 0; left: 0; border-bottom: 1px solid; border-left: 1px solid; }
+        .bracket-br { bottom: 0; right: 0; border-bottom: 1px solid; border-right: 1px solid; }
+
+        .glass-plate {
+            background: rgba(26, 28, 28, 0.2);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(157, 226, 255, 0.2);
+        }
+
+        .shimmer-text {
+            background: linear-gradient(90deg, #9de2ff, #5adcb3, #9de2ff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 3s linear infinite;
+        }
+        @keyframes shine { to { background-position: 200% center; } }
+    </style>
+</head>
+<body class="bg-background text-on-background font-telemetry-data overflow-hidden h-screen w-screen selection:bg-primary selection:text-on-primary">
+<!-- AR VIEWPORT BACKGROUND -->
+<div class="fixed inset-0 z-0 bg-cover bg-center scale-105" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBrsfFcgpZRth6QQIYMgf9G1AzyjC8G8Yp2nLeOU_eGU2ysT3EqacVzZrWpNRo_nmnKT2ALP9A1VF-siqmOjHcICNXA9eLgTfmiKQLdD70ZQrJNSZeISGqZwy7qSJo9_2tuNTdwf0c-UEmCrvCHop3qwr1RJqpLtlzAqFRhxXqgiFmEjCfEhLeEC_DQ_sEKzJ-m8P5tjN50lN0e93zvnQPCk_mvKaPbwgtHVkb9uhsEOmtvkZ-6pg-sCJ2WAsecbQU9KLWBDvp8d-G2');">
+<div class="absolute inset-0 bg-black/30 scanline-overlay"></div>
+</div>
+<!-- UI LAYER: TOP APP BAR (Shared Component Context) -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-reticle-padding py-unit backdrop-blur-sm bg-surface-container-lowest/10">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">explore</span>
+<h1 class="font-monumental-header-mobile text-monumental-header-mobile text-primary tracking-widest">MAGNOPVS</h1>
+</div>
+<div class="flex items-center gap-6">
+<div class="hidden md:flex gap-4">
+<span class="font-label-caps text-label-caps text-on-surface-variant">SECTOR: 7G</span>
+<span class="font-label-caps text-label-caps text-primary">SCANNER: ACTIVE</span>
+</div>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-secondary transition-colors scale-95 active:scale-90">settings</button>
+</div>
+</header>
+<!-- UI LAYER: TELEMETRY SIDEBAR (Shared Component Context) -->
+<aside class="fixed left-0 top-0 h-full z-40 flex flex-col pt-24 pb-32 px-4 pointer-events-none md:pointer-events-auto">
+<div class="glass-plate p-4 rounded-r-xl border-l-0 w-64 space-y-6">
+<div class="border-b border-primary/20 pb-2">
+<p class="font-label-caps text-label-caps text-primary mb-1">TELEMETRY</p>
+</div>
+<div class="space-y-4">
+<div class="flex items-center gap-3 group">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">battery_charging_full</span>
+<div>
+<p class="text-[10px] text-on-surface-variant/60 leading-none">POWER_STABILITY</p>
+<p class="font-telemetry-data text-secondary font-bold">BATTERY: 88%</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary">sensors</span>
+<div>
+<p class="text-[10px] text-on-surface-variant/60 leading-none">SIGNAL_GAIN</p>
+<p class="font-telemetry-data text-secondary">SIGNAL: HIGH</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary">waves</span>
+<div>
+<p class="text-[10px] text-on-surface-variant/60 leading-none">ENVIRONMENT_ORDER</p>
+<p class="font-telemetry-data text-secondary">ENTROPY: 0.04</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">diamond</span>
+<div>
+<p class="text-[10px] text-on-surface-variant/60 leading-none">ETHERIC_ALIGN</p>
+<p class="font-telemetry-data text-secondary">RESONANCE: 12</p>
+</div>
+</div>
+</div>
+<!-- Coordinate Data Lock Cluster -->
+<div class="pt-4 border-t border-secondary/20">
+<div class="glass-plate bg-secondary/5 p-2 rounded border-secondary/30">
+<p class="text-[9px] text-secondary tracking-widest uppercase mb-1">Live Coordinate Lock</p>
+<div class="font-mono text-[11px] text-primary space-y-1">
+<div class="flex justify-between"><span>X-AXIS</span><span id="x-coord">142.09</span></div>
+<div class="flex justify-between"><span>Y-AXIS</span><span id="y-coord">582.31</span></div>
+<div class="flex justify-between"><span>Z-SHIFT</span><span id="z-coord">+0.002</span></div>
+</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- MAIN INTERACTIVE CANVAS: SCANNING RETICLE -->
+<main class="fixed inset-0 z-10 flex items-center justify-center pointer-events-none">
+<!-- Central Reticle Assembly -->
+<div class="relative w-80 h-80 flex items-center justify-center animate-pulse-energy">
+<!-- Rotating Outer Rings -->
+<div class="reticle-ring w-full h-full animate-rotate-slow border-dashed border-primary/40"></div>
+<div class="reticle-ring w-[85%] h-[85%] animate-rotate-fast border-secondary/30 border-2"></div>
+<div class="reticle-ring w-[60%] h-[60%] border-primary/60 border-t-transparent border-b-transparent animate-rotate-slow"></div>
+<!-- Central Targeting Node -->
+<div class="relative z-20 flex items-center justify-center">
+<div class="w-4 h-4 bg-primary rounded-full blur-[2px] shadow-[0_0_15px_#9de2ff]"></div>
+<div class="absolute w-12 h-px bg-primary/80"></div>
+<div class="absolute h-12 w-px bg-primary/80"></div>
+<!-- Floating Runes (Atmospheric) -->
+<div class="absolute -top-32 -left-32 text-[10px] text-primary/40 font-mono tracking-tighter opacity-70">
+                    Δ θ η Σ Ω<br/>0010110
+                </div>
+<div class="absolute -bottom-32 -right-32 text-[10px] text-secondary/40 font-mono tracking-tighter opacity-70">
+                    Ξ Φ Ψ<br/>ALIGN_LOCKED
+                </div>
+</div>
+<!-- Technical Readout Overlay (Left of Reticle) -->
+<div class="absolute left-[-220px] top-1/2 -translate-y-1/2 w-48 pointer-events-auto">
+<div class="glass-plate p-3 rounded-l-lg border-primary/40 border-r-0 relative overflow-hidden">
+<div class="absolute top-0 left-0 w-1 h-full bg-primary/50"></div>
+<p class="font-label-caps text-label-caps text-primary/60 mb-2">TARGET_DATA</p>
+<div class="space-y-3">
+<div>
+<p class="text-[9px] text-on-surface-variant/40">IDENTIFIER</p>
+<p class="font-mono text-xs text-primary font-bold">CHRONOS_SHARD_07</p>
+</div>
+<div>
+<p class="text-[9px] text-on-surface-variant/40">SYNC_STATUS</p>
+<div class="flex items-center gap-2">
+<div class="flex-1 h-1 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[98.4%]"></div>
+</div>
+<span class="text-[10px] text-primary font-bold">98.4%</span>
+</div>
+</div>
+<div class="flex justify-between">
+<div>
+<p class="text-[9px] text-on-surface-variant/40">LATENCY</p>
+<p class="text-[11px] text-on-surface">12ms</p>
+</div>
+<div class="text-right">
+<p class="text-[9px] text-on-surface-variant/40">STABILITY</p>
+<p class="text-[11px] text-secondary">OPTIMAL</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Entropy Metrics (Top Right of Reticle) -->
+<div class="absolute right-[-240px] top-[-80px] w-40">
+<div class="glass-plate p-2 rounded-lg border-secondary/30 relative">
+<div class="flex justify-between items-center mb-1">
+<span class="text-[9px] font-bold text-secondary">ENTROPY_ANALYSIS</span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+</div>
+<div class="h-12 flex items-end gap-0.5">
+<div class="flex-1 bg-secondary/20 h-[40%]"></div>
+<div class="flex-1 bg-secondary/30 h-[60%]"></div>
+<div class="flex-1 bg-secondary/40 h-[90%]"></div>
+<div class="flex-1 bg-secondary/20 h-[30%]"></div>
+<div class="flex-1 bg-secondary/50 h-[75%]"></div>
+<div class="flex-1 bg-secondary/30 h-[45%]"></div>
+</div>
+<p class="text-[8px] text-on-surface-variant/60 mt-1 font-mono">NODE_VARIANCE: ±0.0004</p>
+</div>
+</div>
+</div>
+</main>
+<!-- EXTRACTION UI: BOTTOM PANEL -->
+<div class="fixed bottom-0 left-0 w-full z-50 pointer-events-none p-safe-area-margin flex flex-col items-center gap-4">
+<!-- Peripheral Status Chips -->
+<div class="flex gap-4 w-full justify-between items-end mb-8">
+<div class="space-y-1">
+<div class="flex items-center gap-2 border-l-2 border-primary pl-2 py-1">
+<p class="text-[9px] text-primary/70 uppercase">Local Time</p>
+<p class="font-mono text-sm">22:48:01</p>
+</div>
+<div class="flex items-center gap-2 border-l-2 border-secondary pl-2 py-1">
+<p class="text-[9px] text-secondary/70 uppercase">Zone</p>
+<p class="font-mono text-sm">SHINJUKU_DIST</p>
+</div>
+</div>
+<div class="text-right">
+<div class="flex items-center gap-3 justify-end mb-1">
+<span class="font-label-caps text-label-caps text-on-surface-variant">AMMUNITION_RES</span>
+<span class="material-symbols-outlined text-primary text-xl">stat_3</span>
+</div>
+<p class="font-tactical-display text-tactical-display text-primary">45 / <span class="opacity-50">90</span></p>
+</div>
+</div>
+<!-- Extraction Button Container -->
+<div class="pointer-events-auto flex flex-col items-center">
+<button class="relative group px-12 py-5 transition-all active:scale-95">
+<!-- Button Glow Back -->
+<div class="absolute inset-0 bg-primary/5 blur-xl group-hover:bg-primary/20 transition-all"></div>
+<!-- Diamond Border Geometry -->
+<div class="absolute inset-0 border border-primary/40 group-hover:border-primary transition-colors">
+<div class="bracket-tl -m-1"></div>
+<div class="bracket-tr -m-1"></div>
+<div class="bracket-bl -m-1"></div>
+<div class="bracket-br -m-1"></div>
+</div>
+<!-- Text Content -->
+<div class="relative z-10 flex items-center gap-4">
+<span class="material-symbols-outlined text-primary text-2xl group-hover:rotate-90 transition-transform duration-500">sync_alt</span>
+<span class="font-monumental-header-mobile text-monumental-header-mobile text-primary tracking-[0.2em] shimmer-text">INITIATE EXTRACTION</span>
+</div>
+<!-- Status Bar Below Button -->
+<div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-[80%] h-[1px] bg-gradient-to-r from-transparent via-primary to-transparent opacity-50 group-hover:opacity-100 transition-opacity"></div>
+</button>
+<!-- Micro-hint -->
+<p class="mt-4 font-label-caps text-[8px] text-on-surface-variant tracking-[0.5em] opacity-40">HOLD TO AUTHORIZE ENCRYPTED UPLOAD</p>
+</div>
+</div>
+<!-- BOTTOM NAV BAR (Shared Component Context) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-8 pt-2 backdrop-blur-md bg-surface-container-low/20 border-t border-primary/30 md:hidden">
+<a class="flex flex-col items-center justify-center text-primary bg-primary/10 rounded-xl p-2 border border-primary/50 shadow-[0_0_15px_rgba(157,226,255,0.4)]" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">radar</span>
+<span class="font-label-caps text-label-caps mt-1">SCANNER</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 p-2 hover:bg-primary/5 hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">terminal</span>
+<span class="font-label-caps text-label-caps mt-1">LOG</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 p-2 hover:bg-primary/5 hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">sync_alt</span>
+<span class="font-label-caps text-label-caps mt-1">SYNC</span>
+</a>
+</nav>
+<!-- ATMOSPHERIC VIGNETTE & EDGES -->
+<div class="fixed inset-0 z-[60] pointer-events-none shadow-[inset_0_0_150px_rgba(0,0,0,0.7)]"></div>
+<script>
+        // Micro-interaction: Update coordinates dynamically
+        const xCoord = document.getElementById('x-coord');
+        const yCoord = document.getElementById('y-coord');
+        const zCoord = document.getElementById('z-coord');
+
+        setInterval(() => {
+            let x = 142.09 + (Math.random() * 0.05 - 0.025);
+            let y = 582.31 + (Math.random() * 0.05 - 0.025);
+            let z = (Math.random() * 0.008 - 0.004).toFixed(3);
+            
+            xCoord.innerText = x.toFixed(2);
+            yCoord.innerText = y.toFixed(2);
+            zCoord.innerText = z >= 0 ? '+' + z : z;
+        }, 150);
+
+        // Simulated Glitch Effect on Click
+        document.body.addEventListener('mousedown', () => {
+            document.body.style.filter = 'hue-rotate(20deg) brightness(1.2)';
+            setTimeout(() => {
+                document.body.style.filter = 'none';
+            }, 50);
+        });
+    </script>
+</body></html>

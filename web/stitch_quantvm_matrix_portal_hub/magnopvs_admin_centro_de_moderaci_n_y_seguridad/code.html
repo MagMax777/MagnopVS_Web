@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS // Admin Moderation</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..900&family=Sora:wght@100..900&family=Space+Grotesk:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --glass-bg: rgba(6, 8, 16, 0.7);
+            --energy-stroke: linear-gradient(90deg, transparent, #a2e0ff, transparent);
+        }
+        body {
+            background-color: #11131c;
+            background-image: radial-gradient(circle at 50% 50%, #1a1d29 0%, #11131c 100%);
+            overflow-x: hidden;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .hex-grid {
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0L37.32 10V30L20 40L2.68 30V10L20 0Z' fill='none' stroke='%23a2e0ff' stroke-width='0.5' stroke-opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(162, 224, 255, 0.1);
+        }
+        .energy-border {
+            position: relative;
+        }
+        .energy-border::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: var(--energy-stroke);
+            opacity: 0.5;
+        }
+        .chamfer-btn {
+            clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%);
+        }
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(162, 224, 255, 0.1);
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: scan 4s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+        .glitch-text {
+            text-shadow: 2px 0 #24ffcd, -2px 0 #fec5ff;
+        }
+        .status-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: .5; transform: scale(1.1); }
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-primary": "#003546",
+                        "on-tertiary-fixed": "#35003f",
+                        "on-tertiary-container": "#820097",
+                        "inverse-surface": "#e1e1ee",
+                        "primary-container": "#5bc8f5",
+                        "surface-bright": "#373942",
+                        "surface-tint": "#6bd3ff",
+                        "surface-container-high": "#272a33",
+                        "background": "#11131c",
+                        "inverse-primary": "#006685",
+                        "on-secondary-container": "#00725a",
+                        "secondary-container": "#24ffcd",
+                        "inverse-on-surface": "#2e3039",
+                        "on-tertiary-fixed-variant": "#7b008f",
+                        "on-error": "#690005",
+                        "secondary": "#ffffff",
+                        "tertiary-fixed-dim": "#faabff",
+                        "on-tertiary": "#570066",
+                        "on-primary-fixed-variant": "#004d65",
+                        "on-primary-fixed": "#001f2a",
+                        "secondary-fixed": "#24ffcd",
+                        "surface-container-low": "#191b24",
+                        "on-background": "#e1e1ee",
+                        "on-surface-variant": "#bdc8cf",
+                        "primary": "#a2e0ff",
+                        "on-primary-container": "#00526b",
+                        "surface-container": "#1d1f28",
+                        "on-secondary-fixed": "#002118",
+                        "error": "#ffb4ab",
+                        "primary-fixed-dim": "#6bd3ff",
+                        "on-error-container": "#ffdad6",
+                        "tertiary-container": "#f69aff",
+                        "secondary-fixed-dim": "#00e0b3",
+                        "surface-dim": "#11131c",
+                        "primary-fixed": "#bee9ff",
+                        "on-surface": "#e1e1ee",
+                        "tertiary": "#fec5ff",
+                        "outline-variant": "#3e484e",
+                        "error-container": "#93000a",
+                        "surface-variant": "#32343e",
+                        "on-secondary-fixed-variant": "#00513f",
+                        "tertiary-fixed": "#ffd6fe",
+                        "surface-container-lowest": "#0b0e16",
+                        "surface-container-highest": "#32343e",
+                        "surface": "#11131c",
+                        "outline": "#889299",
+                        "on-secondary": "#00382b",
+                        "glass-panel": "rgba(6, 8, 16, 0.7)",
+                        "glass-border": "rgba(162, 224, 255, 0.15)"
+                    },
+                    spacing: {
+                        "unit": "4px",
+                        "gutter": "24px",
+                        "margin-desktop": "64px"
+                    },
+                    fontFamily: {
+                        "label-nav": ["JetBrains Mono"],
+                        "title-lg": ["Sora"],
+                        "body-md": ["Space Grotesk"],
+                        "technical": ["JetBrains Mono"]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-on-background">
+<div class="hex-grid"></div>
+<!-- TopNavBar (Shared Component) -->
+<header class="fixed top-0 w-full h-16 bg-glass-panel backdrop-blur-xl border-b border-glass-border shadow-[0_0_20px_rgba(152,203,255,0.15)] flex justify-between items-center px-6 z-50">
+<div class="flex items-center gap-8">
+<span class="font-title-lg text-2xl font-bold tracking-tighter text-primary">MagnopVS</span>
+<nav class="hidden md:flex gap-6">
+<a class="font-label-nav text-sm text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Matrix</a>
+<a class="font-label-nav text-sm text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Nexus</a>
+<a class="font-label-nav text-sm text-primary border-b-2 border-primary pb-1" href="#">Archive</a>
+<a class="font-label-nav text-sm text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Marketplace</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="bg-surface-container-high px-4 py-1 rounded-full border border-primary/20 flex items-center gap-2">
+<span class="w-2 h-2 bg-secondary-fixed rounded-full status-pulse"></span>
+<span class="font-technical text-[10px] text-primary tracking-widest uppercase">Admin Verified</span>
+</div>
+<span class="material-symbols-outlined text-primary cursor-pointer active:scale-95 transition-transform" data-icon="account_circle">account_circle</span>
+</div>
+</header>
+<!-- SideNavBar (Shared Component) -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-20 hover:w-64 transition-all duration-300 bg-glass-panel backdrop-blur-xl border-r border-glass-border shadow-[0_0_20px_rgba(152,203,255,0.1)] flex flex-col items-center py-6 z-40 group overflow-hidden">
+<div class="flex flex-col items-center gap-8 w-full">
+<div class="flex flex-col items-center group-hover:items-start group-hover:px-6 w-full transition-all">
+<div class="w-12 h-12 bg-primary/10 border border-primary/30 rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-primary" data-icon="account_box">account_box</span>
+</div>
+<div class="hidden group-hover:block mt-2">
+<p class="font-title-lg text-primary text-sm font-bold">OP-V1</p>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Active Session</p>
+</div>
+</div>
+<nav class="flex flex-col w-full">
+<div class="flex items-center w-full px-6 py-4 text-primary bg-primary-fixed-dim/10 cursor-pointer">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="hidden group-hover:block ml-4 font-label-nav text-xs uppercase tracking-widest">Telemetry</span>
+</div>
+<div class="flex items-center w-full px-6 py-4 text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all cursor-pointer">
+<span class="material-symbols-outlined" data-icon="hub">hub</span>
+<span class="hidden group-hover:block ml-4 font-label-nav text-xs uppercase tracking-widest">Nodes</span>
+</div>
+<div class="flex items-center w-full px-6 py-4 text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all cursor-pointer">
+<span class="material-symbols-outlined" data-icon="explore" style="font-variation-settings: 'FILL' 1;">explore</span>
+<span class="hidden group-hover:block ml-4 font-label-nav text-xs uppercase tracking-widest">Mission</span>
+</div>
+<div class="flex items-center w-full px-6 py-4 text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all cursor-pointer">
+<span class="material-symbols-outlined" data-icon="security">security</span>
+<span class="hidden group-hover:block ml-4 font-label-nav text-xs uppercase tracking-widest">Operator</span>
+</div>
+</nav>
+</div>
+<div class="mt-auto flex flex-col w-full border-t border-glass-border pt-4">
+<button class="mx-4 mb-4 chamfer-btn bg-primary text-on-primary font-bold text-[10px] py-2 hidden group-hover:block tracking-widest">SYNC MATRIX</button>
+<div class="flex items-center px-6 py-3 text-on-surface-variant hover:text-primary cursor-pointer">
+<span class="material-symbols-outlined text-sm" data-icon="settings">settings</span>
+<span class="hidden group-hover:block ml-4 font-label-nav text-[10px] uppercase">Settings</span>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="pl-20 pt-16 pb-8 min-h-screen">
+<div class="max-w-[1440px] mx-auto px-10 py-8">
+<!-- Header Section -->
+<div class="flex justify-between items-end mb-10">
+<div>
+<h1 class="font-headline-lg text-4xl text-primary flex items-center gap-3">
+<span class="material-symbols-outlined text-4xl" data-icon="admin_panel_settings">admin_panel_settings</span>
+                        TACTICAL OVERSIGHT
+                    </h1>
+<p class="font-technical text-sm text-on-surface-variant mt-2">REAL-TIME COMMUNICATION AUDIT & ENTITY MODERATION</p>
+</div>
+<div class="flex gap-4">
+<div class="glass-panel px-6 py-3 text-right">
+<p class="font-technical text-[10px] text-tertiary-fixed-dim uppercase">Active Flags</p>
+<p class="font-title-lg text-2xl text-tertiary">1,242</p>
+</div>
+<div class="glass-panel px-6 py-3 text-right">
+<p class="font-technical text-[10px] text-secondary-fixed-dim uppercase">Banishments/hr</p>
+<p class="font-title-lg text-2xl text-secondary-fixed-dim">12</p>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-12 gap-6">
+<!-- Live Stream Monitor -->
+<div class="col-span-12 lg:col-span-8 space-y-6">
+<div class="glass-panel relative overflow-hidden group">
+<div class="scanline"></div>
+<div class="absolute top-4 left-4 z-10 flex items-center gap-3 bg-black/60 backdrop-blur-md px-3 py-1 border border-primary/30">
+<span class="w-2 h-2 bg-error rounded-full status-pulse"></span>
+<span class="font-technical text-xs text-secondary tracking-widest">LIVE: MAGNOBALL FINALS // STADIUM-09</span>
+</div>
+<div class="absolute top-4 right-4 z-10 flex items-center gap-2">
+<span class="bg-black/60 backdrop-blur-md p-2 border border-white/10 hover:border-primary cursor-pointer"><span class="material-symbols-outlined text-sm" data-icon="videocam">videocam</span></span>
+<span class="bg-black/60 backdrop-blur-md p-2 border border-white/10 hover:border-primary cursor-pointer"><span class="material-symbols-outlined text-sm" data-icon="settings_input_component">settings_input_component</span></span>
+</div>
+<!-- Video Mockup Area -->
+<div class="aspect-video w-full relative">
+<img class="w-full h-full object-cover grayscale-[0.2] contrast-125" data-alt="A high-octane cinematic 3D render of a futuristic sports arena called MagnoBall. Huge magnetic spheres collide in mid-air above a metallic hexagonal field. Neon blue and magenta light trails follow the players, who are pilot-drones with glowing chassis. The crowd is a mass of digital holographic silhouettes under a dark, stormy techno-sky. High-tech HUD overlays display tactical data across the screen." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLUdhNyqnOlfuXWFZa_5W5x5chunsQRRnWGiZaekI6sI_vN_NIHe_Va0uaSHCh43ZS5JewVaT2AN93gkRMoebY19OOHdi6KBQ8znqX-Wk-wpy6_4Npq9lRfS7HaZ_wdTlLg68S9Mtx5VTuiK8kymKMWDYrO48yOG1DtrGoo-94Y-J2V8m1Yyn1zCS72iRs_8OH7rqD_QCj2e14-FbZvFjw4qyhdXu85k2ypEyw_VdfFBcNXlc8_tyy7dYLsIsWZA-qdNCdLuTSQIjT"/>
+<!-- Moderation Overlay -->
+<div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex flex-col justify-end p-6 pointer-events-none">
+<div class="w-full h-24 flex items-end gap-2 pointer-events-auto">
+<div class="flex-1 bg-black/40 backdrop-blur-md border-l-2 border-primary p-3">
+<p class="text-[10px] font-technical text-primary">AUDIENCE SENTIMENT</p>
+<div class="w-full bg-white/10 h-1 mt-1">
+<div class="bg-primary h-full" style="width: 78%"></div>
+</div>
+<p class="text-[10px] font-technical text-on-surface-variant mt-1">78% SYNCED // NO VIOLATIONS DETECTED</p>
+</div>
+<div class="flex-1 bg-black/40 backdrop-blur-md border-l-2 border-tertiary p-3">
+<p class="text-[10px] font-technical text-tertiary">HYPE LEVEL</p>
+<div class="w-full bg-white/10 h-1 mt-1 flex">
+<div class="bg-tertiary h-full" style="width: 92%"></div>
+</div>
+<p class="text-[10px] font-technical text-on-surface-variant mt-1">OVERLOAD RISK: LOW</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Flagged Feed -->
+<div class="glass-panel p-6">
+<div class="flex justify-between items-center mb-6">
+<h3 class="font-headline-md text-primary flex items-center gap-2 uppercase tracking-tighter">
+<span class="material-symbols-outlined" data-icon="forum">forum</span>
+                                Communications Feed
+                            </h3>
+<div class="flex gap-2">
+<button class="px-3 py-1 bg-surface-container-highest border border-white/10 text-[10px] font-technical text-on-surface hover:border-primary">ALL</button>
+<button class="px-3 py-1 bg-error/10 border border-error/50 text-[10px] font-technical text-error">CRITICAL</button>
+<button class="px-3 py-1 bg-surface-container-highest border border-white/10 text-[10px] font-technical text-on-surface">LORE</button>
+</div>
+</div>
+<div class="space-y-4">
+<!-- Flagged Message 1 -->
+<div class="border-l-2 border-error bg-surface-container-low p-4 flex gap-4 transition-all hover:bg-surface-container">
+<div class="flex-shrink-0">
+<div class="w-10 h-10 bg-error/20 border border-error/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-error" data-icon="warning">warning</span>
+</div>
+</div>
+<div class="flex-grow">
+<div class="flex justify-between">
+<span class="font-technical text-xs text-error">X-OPERATOR_492</span>
+<span class="text-[10px] text-on-surface-variant">14:02:44</span>
+</div>
+<p class="text-sm font-body-md mt-1 italic text-on-surface">"The MagnoBall Council is a lie. Real MagnopVS power lies in the shadow matrix. Down with the OP-V1!"</p>
+<div class="mt-2 flex gap-4">
+<span class="text-[10px] font-technical text-error uppercase">TOXICITY: 88%</span>
+<span class="text-[10px] font-technical text-tertiary uppercase">LORE VIOLATION: SEVERE</span>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<button class="bg-surface-container-highest px-3 py-1 text-[10px] font-technical text-on-surface border border-white/5 hover:border-primary transition-all">WARN</button>
+<button class="bg-error text-on-error px-3 py-1 text-[10px] font-technical font-bold chamfer-btn">BANISH</button>
+</div>
+</div>
+<!-- Flagged Message 2 -->
+<div class="border-l-2 border-tertiary bg-surface-container-low p-4 flex gap-4 transition-all hover:bg-surface-container">
+<div class="flex-shrink-0">
+<div class="w-10 h-10 bg-tertiary/20 border border-tertiary/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-tertiary" data-icon="history_edu">history_edu</span>
+</div>
+</div>
+<div class="flex-grow">
+<div class="flex justify-between">
+<span class="font-technical text-xs text-tertiary">ARCHIVIST_NOVA</span>
+<span class="text-[10px] text-on-surface-variant">14:01:12</span>
+</div>
+<p class="text-sm font-body-md mt-1 italic text-on-surface">"I found a bug in the marketplace where you can duplicate Flux-Cores if you lag the nexus..."</p>
+<div class="mt-2 flex gap-4">
+<span class="text-[10px] font-technical text-on-surface-variant uppercase">TOXICITY: 12%</span>
+<span class="text-[10px] font-technical text-primary uppercase">EXPLOIT REPORT: HIGH</span>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<button class="bg-surface-container-highest px-3 py-1 text-[10px] font-technical text-on-surface border border-white/5 hover:border-primary transition-all">INVESTIGATE</button>
+<button class="bg-primary text-on-primary px-3 py-1 text-[10px] font-technical font-bold chamfer-btn">SILENCE</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Sidebar Tactical Tools -->
+<div class="col-span-12 lg:col-span-4 space-y-6">
+<!-- Quick Action Panel -->
+<div class="glass-panel p-6 border-t-2 border-primary">
+<h3 class="font-headline-md text-primary mb-4 text-lg uppercase tracking-widest">Operator Control</h3>
+<div class="space-y-4">
+<div class="flex flex-col gap-2">
+<label class="text-[10px] font-technical text-on-surface-variant uppercase">Search Operator ID</label>
+<div class="flex bg-surface-container-high border-b border-primary/50 px-3 py-2">
+<input class="bg-transparent border-none focus:ring-0 text-primary font-technical flex-grow placeholder:text-outline/50 uppercase" placeholder="UID-000-000" type="text"/>
+<span class="material-symbols-outlined text-primary" data-icon="search">search</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<button class="chamfer-btn bg-surface-container-highest text-on-surface border border-white/10 p-3 text-[10px] font-technical font-bold hover:border-primary transition-all flex flex-col items-center gap-1">
+<span class="material-symbols-outlined" data-icon="notification_important">notification_important</span>
+                                    WARN
+                                </button>
+<button class="chamfer-btn bg-surface-container-highest text-on-surface border border-white/10 p-3 text-[10px] font-technical font-bold hover:border-tertiary transition-all flex flex-col items-center gap-1">
+<span class="material-symbols-outlined" data-icon="volume_off">volume_off</span>
+                                    SILENCE
+                                </button>
+<button class="chamfer-btn bg-error text-on-error p-3 text-[10px] font-technical font-bold hover:brightness-110 transition-all flex flex-col items-center gap-1 col-span-2">
+<span class="material-symbols-outlined" data-icon="gavel" style="font-variation-settings: 'FILL' 1;">gavel</span>
+                                    BANISH FROM MATRIX
+                                </button>
+</div>
+</div>
+</div>
+<!-- AI Analysis Card -->
+<div class="glass-panel p-6 relative">
+<div class="absolute -top-1 -right-1 w-8 h-8 flex items-center justify-center">
+<div class="w-full h-full bg-primary/20 absolute animate-ping rounded-full"></div>
+<span class="material-symbols-outlined text-primary text-sm" data-icon="psychology">psychology</span>
+</div>
+<h3 class="font-headline-md text-secondary-fixed-dim text-lg mb-4">MAGNO-AI ANALYSIS</h3>
+<div class="space-y-6">
+<div class="bg-surface-container p-4 border-l-4 border-secondary-fixed">
+<div class="flex justify-between items-center mb-2">
+<span class="text-[10px] font-technical text-on-surface-variant uppercase">Global Toxicity</span>
+<span class="text-[10px] font-technical text-secondary-fixed">MINIMAL</span>
+</div>
+<div class="w-full h-4 bg-black/40 relative overflow-hidden flex">
+<div class="h-full bg-secondary-fixed w-[12%] shadow-[0_0_10px_#24ffcd]"></div>
+<div class="h-full bg-surface-variant flex-grow"></div>
+</div>
+</div>
+<div class="bg-surface-container p-4 border-l-4 border-tertiary">
+<div class="flex justify-between items-center mb-2">
+<span class="text-[10px] font-technical text-on-surface-variant uppercase">Lore Integrity</span>
+<span class="text-[10px] font-technical text-tertiary">DIVERGENT</span>
+</div>
+<div class="w-full h-4 bg-black/40 relative overflow-hidden flex">
+<div class="h-full bg-tertiary w-[45%] shadow-[0_0_10px_#fec5ff]"></div>
+<div class="h-full bg-surface-variant flex-grow"></div>
+</div>
+<p class="text-[9px] font-technical text-tertiary mt-2 uppercase tracking-tighter italic">Anomaly: "Shadow Matrix" mentions increasing.</p>
+</div>
+</div>
+</div>
+<!-- System Diagnostics -->
+<div class="bg-black/40 p-4 border border-glass-border">
+<h4 class="font-technical text-[10px] text-on-surface-variant mb-2 uppercase">Core Diagnostics</h4>
+<div class="space-y-1">
+<div class="flex justify-between font-technical text-[9px]">
+<span class="text-outline">SCANNING LATENCY:</span>
+<span class="text-secondary-fixed">0.04ms</span>
+</div>
+<div class="flex justify-between font-technical text-[9px]">
+<span class="text-outline">MOD-LEVEL ACCESS:</span>
+<span class="text-primary">OVERRIDE ENABLED</span>
+</div>
+<div class="flex justify-between font-technical text-[9px]">
+<span class="text-outline">DATABASE SYNC:</span>
+<span class="text-secondary-fixed">SYNCHRONIZED</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer (Shared Component) -->
+<footer class="fixed bottom-0 w-full h-8 bg-surface-container-lowest border-t border-glass-border flex justify-between items-center px-6 z-50 overflow-hidden">
+<div class="flex items-center gap-4">
+<span class="font-label-tiny text-[9px] text-on-surface tracking-widest uppercase">SYSTEM STATUS: NOMINAL</span>
+<div class="h-4 w-px bg-white/10"></div>
+<span class="font-label-tiny text-[9px] text-on-surface tracking-widest uppercase">LATENCY: 12ms</span>
+<div class="h-4 w-px bg-white/10"></div>
+<span class="font-label-tiny text-[9px] text-on-surface tracking-widest uppercase">NODE: ALPHA-7</span>
+</div>
+<div class="flex gap-6">
+<a class="font-label-tiny text-[9px] text-outline hover:text-tertiary transition-opacity uppercase tracking-widest" href="#">Protocol</a>
+<a class="font-label-tiny text-[9px] text-outline hover:text-tertiary transition-opacity uppercase tracking-widest" href="#">Security</a>
+<a class="font-label-tiny text-[9px] text-outline hover:text-tertiary transition-opacity uppercase tracking-widest" href="#">Contact</a>
+</div>
+</footer>
+<script>
+        // Micro-interactions and dynamic values
+        document.addEventListener('DOMContentLoaded', () => {
+            // Update timestamps and random diagnostic blips
+            setInterval(() => {
+                const latency = document.querySelector('.latency-val');
+                if (latency) {
+                    latency.innerText = (10 + Math.random() * 5).toFixed(0) + 'ms';
+                }
+            }, 3000);
+
+            // Button hover effect
+            const buttons = document.querySelectorAll('.chamfer-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('mouseover', () => {
+                    btn.classList.add('scale-[1.02]');
+                });
+                btn.addEventListener('mouseout', () => {
+                    btn.classList.remove('scale-[1.02]');
+                });
+            });
+        });
+    </script>
+</body></html>

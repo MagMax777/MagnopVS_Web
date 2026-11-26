@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>MAGNOPVS FIELD OPS - Tactical Map</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#313030",
+                        "secondary-fixed": "#ffd7f5",
+                        "surface-container-high": "#2a2a2a",
+                        "surface-dim": "#131313",
+                        "primary-fixed-dim": "#00daf3",
+                        "secondary-container": "#fe00fe",
+                        "on-primary-fixed-variant": "#004f58",
+                        "inverse-primary": "#006875",
+                        "surface-tint": "#00daf3",
+                        "inverse-surface": "#e5e2e1",
+                        "surface-variant": "#353534",
+                        "on-tertiary": "#003829",
+                        "on-secondary-fixed": "#380038",
+                        "background": "#131313",
+                        "primary-fixed": "#9cf0ff",
+                        "surface-container-highest": "#353534",
+                        "secondary": "#ffabf3",
+                        "outline-variant": "#3b494c",
+                        "on-secondary-container": "#500050",
+                        "on-secondary": "#5b005b",
+                        "tertiary-fixed-dim": "#5adcb3",
+                        "on-tertiary-container": "#00654d",
+                        "on-error": "#690005",
+                        "outline": "#849396",
+                        "surface-container-lowest": "#0e0e0e",
+                        "on-background": "#e5e2e1",
+                        "surface-container-low": "#1c1b1b",
+                        "on-tertiary-fixed-variant": "#00513d",
+                        "on-surface-variant": "#bac9cc",
+                        "tertiary-fixed": "#79f9ce",
+                        "on-primary-fixed": "#001f24",
+                        "primary": "#c3f5ff",
+                        "surface": "#131313",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "on-primary-container": "#00626e",
+                        "on-primary": "#00363d",
+                        "tertiary": "#9fffdc",
+                        "on-secondary-fixed-variant": "#810081",
+                        "on-surface": "#e5e2e1",
+                        "surface-container": "#201f1f",
+                        "tertiary-container": "#65e6bc",
+                        "surface-bright": "#3a3939",
+                        "on-error-container": "#ffdad6",
+                        "error-container": "#93000a",
+                        "primary-container": "#00e5ff",
+                        "error": "#ffb4ab",
+                        "on-tertiary-fixed": "#002117"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-desktop": "64px",
+                        "hex-size": "120px",
+                        "gutter": "16px",
+                        "grid-unit": "8px",
+                        "margin-mobile": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Audiowide"],
+                        "display-lg-mobile": ["Audiowide"],
+                        "display-lg": ["Audiowide"],
+                        "data-sm": ["Orbitron"],
+                        "telemetry-bold": ["Orbitron"],
+                        "label-xs": ["Orbitron"],
+                        "telemetry-md": ["Orbitron"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["24px", {"lineHeight": "1.3", "letterSpacing": "0.02em", "fontWeight": "400"}],
+                        "display-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "400"}],
+                        "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                        "data-sm": ["12px", {"lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                        "telemetry-bold": ["16px", {"lineHeight": "1.5", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                        "label-xs": ["10px", {"lineHeight": "1", "letterSpacing": "0.2em", "fontWeight": "900"}],
+                        "telemetry-md": ["14px", {"lineHeight": "1.5", "letterSpacing": "0.05em", "fontWeight": "500"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>.material-symbols-outlined {
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+    display: inline-block;
+    vertical-align: middle
+    }
+.hex-bg {
+    background-size: 80px 140px
+    }
+.pillar-blue {
+    animation: pulse-pillar 1.5s infinite alternate ease-in-out
+    }
+.pillar-magenta {
+    animation: pulse-pillar 1.5s infinite alternate ease-in-out 0.5s
+    }
+@keyframes pulse-pillar {
+    from {
+        opacity: 0.6;
+        filter: blur(2px);
+        } to {
+        opacity: 1;
+        filter: blur(4px);
+        }
+    }
+.quantum-static {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 15;
+    background-image: repeating-linear-gradient(0deg, transparent 0, rgba(0, 218, 243, 0.03) 1px, transparent 2px), url(https://lh3.googleusercontent.com/aida-public/AB6AXuBlT6aSNsnE_hTt32GU6KjRC7-6cVq0Ako8b3nEWCeyKfGdacehEiM0bTRZ0AnNQZPZFr4wKxi7Y5CMf4yd2dKmPB5xlBXKyyuCtWTumLeV_W3zL1twvCImHcPhJzmdFww6vUXMIzYKakLgckPcba0uKyKEj6qaxZI0E4xk-UwF7QcD9piCs7f3PMFNU_2tAkzsOHZWf0tna0xl-xjQ3hyMz1mFpQXPle4d6PSs5Hjye-T9Y1uQVXqhkh2r-r59dK5a3QJBc6bALX17);
+    opacity: 0.2;
+    mix-blend-mode: overlay
+    }
+.flowing-link {
+    stroke-dasharray: 20, 40;
+    animation: flow 3s linear infinite
+    }
+.contested-link {
+    animation: flow 0.5s linear infinite, flicker-link 0.2s infinite alternate
+    }
+@keyframes flow {
+    from {
+        stroke-dashoffset: 60;
+        } to {
+        stroke-dashoffset: 0;
+        }
+    }
+@keyframes flicker-link {
+    0% {
+        opacity: 0.3;
+        stroke-width: 1;
+        } 100% {
+        opacity: 1;
+        stroke-width: 3;
+        }
+    }
+.red-neon-flicker {
+    border: 1px solid #ff4d4d;
+    animation: neon-flicker 4s infinite
+    }
+@keyframes neon-flicker {
+    0%, 18%, 22%, 25%, 53%, 57%, 100% {
+        opacity: 1;
+        } 20%, 24%, 55% {
+        opacity: 0.6;
+        box-shadow: 0 0 2px #ff4d4d44;
+        }
+    }
+.chamfer {
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)
+    }
+.floating {
+    animation: floating-anim 4s ease-in-out infinite
+    }
+@keyframes floating-anim {
+    0%, 100% {
+        transform: translateY(0);
+        } 50% {
+        transform: translateY(-10px);
+        }
+    }
+canvas#energyParticles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 5
+    }</style>
+</head>
+<body class="bg-background text-on-background font-telemetry-md overflow-hidden h-screen select-none">
+<!-- Atmospheric Overlays -->
+<div class="fixed inset-0 hex-bg opacity-30 z-0"></div>
+<div class="quantum-static"></div>
+<canvas id="energyParticles"></canvas>
+<!-- Top App Bar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile h-16 bg-background/80 backdrop-blur-xl border-b border-primary/20 shadow-[0_0_15px_rgba(0,218,243,0.1)]">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-2xl">account_tree</span>
+<h1 class="font-headline-md text-headline-md-mobile text-primary-fixed tracking-widest uppercase">MAGNOPVS FIELD OPS</h1>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden md:flex items-center gap-6 mr-8">
+<span class="text-primary font-label-xs tracking-widest">LOC: 40.7128° N, 74.0060° W</span>
+<span class="text-primary font-label-xs tracking-widest">RES: 1.42 THz</span>
+</div>
+<button class="material-symbols-outlined text-primary text-2xl transition-all active:scale-95 hover:text-primary-fixed duration-300">bolt</button>
+</div>
+</header>
+<!-- Main Interface -->
+<main class="relative w-full h-full pt-16 pb-20 overflow-hidden">
+<!-- Conflict Status Widget -->
+<div class="absolute top-20 left-1/2 -translate-x-1/2 z-40 w-full px-4 max-w-xs">
+<div class="red-neon-flicker bg-black/60 backdrop-blur-md px-4 py-2 chamfer text-center">
+<span class="font-data-sm text-[10px] text-red-500 tracking-[0.2em] animate-pulse">[!] SECTOR_CONTESTED // INTENSITY: 84%</span>
+</div>
+</div>
+<!-- Map Canvas Area -->
+<div class="relative w-full h-full p-4 overflow-hidden">
+<svg class="absolute inset-0 w-full h-full pointer-events-none opacity-60">
+<!-- Animated Links -->
+<line class="flowing-link text-primary-fixed-dim" stroke="currentColor" stroke-width="2" x1="20%" x2="45%" y1="30%" y2="25%"></line>
+<line class="contested-link text-secondary-container" stroke="currentColor" stroke-width="1.5" x1="45%" x2="35%" y1="25%" y2="55%"></line>
+<line class="flowing-link text-primary-fixed-dim" stroke="currentColor" stroke-width="2" x1="20%" x2="35%" y1="30%" y2="55%"></line>
+<line class="flowing-link text-secondary-container" stroke="currentColor" stroke-width="2" x1="70%" x2="85%" y1="40%" y2="60%"></line>
+<line class="flowing-link text-secondary-container" stroke="currentColor" stroke-width="2" x1="85%" x2="65%" y1="60%" y2="75%"></line>
+</svg>
+<!-- Node: Brotherhood (Blue) -->
+<div class="absolute top-[30%] left-[20%] -translate-x-1/2 -translate-y-1/2 group">
+<div class="pillar-blue w-1 h-32 absolute bottom-0 left-1/2 -translate-x-1/2 rounded-full"></div>
+<div class="w-12 h-12 flex items-center justify-center bg-primary/20 border border-primary-fixed-dim rounded-full shadow-[0_0_25px_#00daf3] transition-all group-hover:scale-110">
+<span class="material-symbols-outlined text-primary-fixed-dim scale-110" style="font-variation-settings: 'FILL' 1;">star_border</span>
+</div>
+<div class="absolute top-14 left-1/2 -translate-x-1/2 whitespace-nowrap">
+<span class="font-label-xs text-primary-fixed-dim">NODE_WB_04</span>
+</div>
+</div>
+<!-- Node: Black Cube (Magenta) -->
+<div class="absolute top-[40%] right-[30%] translate-x-1/2 -translate-y-1/2 group">
+<div class="pillar-magenta w-1 h-40 absolute bottom-0 left-1/2 -translate-x-1/2 rounded-full"></div>
+<div class="w-12 h-12 flex items-center justify-center bg-secondary/20 border border-secondary-container rounded-full shadow-[0_0_25px_#fe00fe] transition-all group-hover:scale-110">
+<span class="material-symbols-outlined text-secondary-container scale-110" style="font-variation-settings: 'FILL' 1;">category</span>
+</div>
+<div class="absolute top-14 left-1/2 -translate-x-1/2 whitespace-nowrap">
+<span class="font-label-xs text-secondary-container">NODE_BC_91</span>
+</div>
+</div>
+<!-- Jellyfish Companion -->
+<div class="absolute top-[50%] left-[60%] -translate-x-1/2 -translate-y-1/2 floating cursor-pointer">
+<div class="relative w-24 h-24 p-1 bg-surface-container-low/60 backdrop-blur-md rounded-xl border border-primary/30 shadow-[0_0_20px_rgba(0,218,243,0.2)]">
+<img alt="Aetheric Jellyfish" class="w-full h-full object-cover rounded-lg" src="https://lh3.googleusercontent.com/aida/AP1WRLsLv5QtXo3_Ju3pQtU8Y0GA2GoMzBS72zSaeEHLyO8cNbixy4nAICnyR9hyb6Kd6yQrS7Fjp9QS23hIOhk8_8EyE88yN15rsfqX0pZ_J9o8oDONhe2lrKrN9tq7FXLWN6P8juNOmm95USZK37e90Eh8nvyRXOhRoA6pinJURPiLbFPjRQfvyH-4-QAHtjezHgkqjuUQ-hl2zyIIlLhUSbumweV_H6Mr9N8FZeTmBnukdcBHQIr-sKiCGHLq"/>
+<div class="absolute -top-2 -right-2 bg-primary-container text-on-primary-container px-2 py-0.5 text-[8px] font-bold rounded font-data-sm">MAGFAM LVL 12</div>
+</div>
+<div class="mt-2 text-center">
+<p class="font-data-sm text-primary-fixed text-[10px] uppercase tracking-tighter">Aetheric Jellyfish</p>
+<p class="font-label-xs text-primary/60 text-[8px]">RESONATING...</p>
+</div>
+</div>
+<!-- Distance Markers -->
+<div class="absolute top-12 left-8 flex flex-col gap-2 z-20">
+<div class="bg-surface-container-high/40 backdrop-blur-md p-3 border-l-2 border-primary-fixed-dim rounded-r-lg">
+<p class="font-label-xs text-on-surface-variant/60">NEAREST ANOMALY</p>
+<p class="font-telemetry-bold text-primary-fixed-dim text-lg">0.42 KM</p>
+<div class="w-full bg-surface-variant h-1 mt-2 rounded-full overflow-hidden">
+<div class="h-full bg-primary-fixed-dim w-[65%]"></div>
+</div>
+</div>
+</div>
+<!-- Conflict Feed Log (HUD) -->
+<div class="absolute bottom-12 right-6 text-right w-48 pointer-events-none">
+<div class="bg-black/40 backdrop-blur-sm p-3 border-r-2 border-secondary-container rounded-l-lg mb-2">
+<p class="font-label-xs text-secondary-container/80 mb-1">CONFLICT_FEED</p>
+<div class="space-y-1" id="conflictLog">
+<p class="font-data-sm text-[9px] text-primary/60">NODE WB_04 UNDER ATTACK</p>
+<p class="font-data-sm text-[9px] text-on-background/40">SHIELD DECAY: 0.12%/S</p>
+</div>
+</div>
+<div class="hidden md:block">
+<p class="font-data-sm text-primary/40 text-[10px] mb-1">FIELD UNIT ID: XJ-0492-B</p>
+<p class="font-data-sm text-primary/40 text-[10px]">STABILITY: 98.4% [OPTIMAL]</p>
+</div>
+</div>
+<!-- Quick Scan Button -->
+<div class="absolute bottom-12 left-1/2 -translate-x-1/2 z-20">
+<button class="chamfer bg-surface-container-lowest/80 backdrop-blur-xl border border-primary/50 text-primary-fixed-dim flex items-center gap-3 px-8 py-3 shadow-[0_0_20px_rgba(0,218,243,0.3)] hover:bg-primary/10 transition-all active:scale-90 group">
+<span class="material-symbols-outlined group-hover:rotate-180 transition-transform duration-700">radar</span>
+<span class="font-headline-md text-sm tracking-widest">QUICK SCAN</span>
+</button>
+</div>
+</div>
+</main>
+<!-- Bottom Nav -->
+<nav class="fixed bottom-0 left-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-2xl border-t border-primary/30 h-20 rounded-t-xl flex justify-around items-center px-4 pb-safe shadow-[0_-4px_20px_rgba(0,218,243,0.15)]">
+<a class="flex flex-col items-center justify-center text-primary-container bg-primary/10 rounded-xl p-2 border border-primary/50 shadow-[0_0_10px_#00daf3]" href="#">
+<span class="material-symbols-outlined">radar</span>
+<span class="font-label-xs mt-1">Scanner</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 p-2" href="#">
+<span class="material-symbols-outlined">terminal</span>
+<span class="font-label-xs mt-1">Log</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 p-2" href="#">
+<span class="material-symbols-outlined">sync_alt</span>
+<span class="font-label-xs mt-1">Sync</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 p-2" href="#">
+<span class="material-symbols-outlined">pentagon</span>
+<span class="font-label-xs mt-1">Faction</span>
+</a>
+</nav>
+<script>
+    // Particle System: Digital Embers
+    const canvas = document.getElementById('energyParticles');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Particle {
+        constructor() {
+            this.init();
+        }
+        init() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 2 + 1;
+            this.speedX = (Math.random() - 0.5) * 0.5;
+            this.speedY = (Math.random() - 0.5) * 0.5;
+            this.color = Math.random() > 0.5 ? '#00daf3' : '#fe00fe';
+            this.opacity = Math.random() * 0.5;
+        }
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+                this.init();
+            }
+        }
+        draw() {
+            ctx.fillStyle = this.color;
+            ctx.globalAlpha = this.opacity;
+            ctx.fillRect(this.x, this.y, this.size, this.size);
+        }
+    }
+
+    for (let i = 0; i < 50; i++) {
+        particles.push(new Particle());
+    }
+
+    function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+            p.update();
+            p.draw();
+        });
+        requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // Conflict Feed Simulator
+    const feed = document.getElementById('conflictLog');
+    const events = [
+        'NODE WB_04 UNDER ATTACK',
+        'SHIELD DECAY: 0.12%/S',
+        'MAGENTA PULSE DETECTED',
+        'QUANTUM DRIFT STABILIZING',
+        'FACTION OVERRIDE INITIATED',
+        'SECTOR 4 BRAVO CONTESTED'
+    ];
+
+    setInterval(() => {
+        const p = document.createElement('p');
+        p.className = 'font-data-sm text-[9px] text-on-background/40 animate-pulse';
+        p.innerText = events[Math.floor(Math.random() * events.length)];
+        feed.prepend(p);
+        if (feed.children.length > 4) feed.removeChild(feed.lastChild);
+    }, 4000);
+
+    // Micro-interaction for map nodes
+    document.querySelectorAll('.group').forEach(node => {
+        node.addEventListener('click', () => {
+            const pulse = document.createElement('div');
+            pulse.className = 'absolute inset-0 rounded-full bg-white/20 animate-ping';
+            node.appendChild(pulse);
+            setTimeout(() => pulse.remove(), 1000);
+        });
+    });
+</script>
+</body></html>

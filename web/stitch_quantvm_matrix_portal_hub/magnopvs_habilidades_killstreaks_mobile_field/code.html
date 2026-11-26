@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPVS: TOKYO 3000 - Loadout Mobile</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-container": "#00a782",
+                        "tertiary-fixed": "#ffd7f5",
+                        "tertiary": "#ffc7f4",
+                        "primary-container": "#00ccff",
+                        "on-tertiary-fixed": "#380038",
+                        "secondary": "#5adcb3",
+                        "secondary-fixed": "#79f9ce",
+                        "on-surface-variant": "#bbc8d0",
+                        "glow-cyan": "rgba(0, 204, 255, 0.6)",
+                        "border-primary": "rgba(0, 204, 255, 0.2)",
+                        "surface-container": "#1a2024",
+                        "outline-variant": "#3c494e",
+                        "on-error-container": "#ffdad6",
+                        "inverse-primary": "#006782",
+                        "surface-dim": "#0e1417",
+                        "on-error": "#690005",
+                        "surface-container-lowest": "#090f12",
+                        "surface-container-highest": "#303639",
+                        "primary-fixed": "#bbe9ff",
+                        "primary-fixed-dim": "#5ed4ff",
+                        "surface": "#0e1417",
+                        "on-secondary-container": "#003326",
+                        "on-surface": "#dee3e7",
+                        "surface-bright": "#343a3d",
+                        "on-tertiary-container": "#890089",
+                        "surface-container-high": "#252b2e",
+                        "on-primary-fixed-variant": "#004d63",
+                        "outline": "#869399",
+                        "tertiary-container": "#ff99f4",
+                        "primary": "#9de2ff",
+                        "on-primary-fixed": "#001f29",
+                        "on-primary-container": "#005369",
+                        "secondary-fixed-dim": "#5adcb3",
+                        "on-tertiary": "#5b005b",
+                        "surface-glass": "rgba(26, 34, 38, 0.6)",
+                        "inverse-on-surface": "#2b3135",
+                        "surface-variant": "#303639",
+                        "on-secondary-fixed": "#002117",
+                        "on-secondary": "#003829",
+                        "background": "#0e1417",
+                        "tertiary-fixed-dim": "#ffabf3",
+                        "surface-tint": "#5ed4ff",
+                        "on-primary": "#003545",
+                        "surface-container-low": "#161c20",
+                        "glow-magenta": "rgba(255, 0, 255, 0.6)",
+                        "on-tertiary-fixed-variant": "#810081",
+                        "on-background": "#dee3e7",
+                        "inverse-surface": "#dee3e7",
+                        "error-container": "#93000a",
+                        "error": "#ffb4ab",
+                        "on-secondary-fixed-variant": "#00513d",
+                        "failed-node": "#ffb4ab"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "panel-padding": "20px",
+                        "margin-mobile": "16px",
+                        "margin-desktop": "32px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Audiowide"],
+                        "headline-lg-mobile": ["Audiowide"],
+                        "label-caps": ["Orbitron"],
+                        "mono-data": ["Orbitron"],
+                        "body-md": ["Orbitron"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 5px rgba(0, 204, 255, 0.2); border-color: rgba(0, 204, 255, 0.2); }
+            50% { box-shadow: 0 0 15px rgba(0, 204, 255, 0.5); border-color: rgba(0, 204, 255, 0.6); }
+            100% { box-shadow: 0 0 5px rgba(0, 204, 255, 0.2); border-color: rgba(0, 204, 255, 0.2); }
+        }
+        .pulse-active { animation: pulse-glow 2s infinite ease-in-out; }
+        .glass-panel { backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+        .glow-text-cyan { text-shadow: 0 0 10px rgba(0, 204, 255, 0.8); }
+        .glow-text-magenta { text-shadow: 0 0 10px rgba(255, 10, 255, 0.8); }
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to bottom, transparent, rgba(0, 204, 255, 0.2), transparent);
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: scan 4s linear infinite;
+            pointer-events: none;
+            z-index: 60;
+        }
+        @keyframes scan {
+            from { transform: translateY(0); }
+            to { transform: translateY(100vh); }
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-surface-dim text-on-surface font-body-md overflow-x-hidden select-none">
+<div class="scanline"></div>
+<!-- Top AppBar (Mobile Implementation) -->
+<header class="fixed top-0 left-0 w-full z-50 glass-panel bg-surface-container-lowest/80 border-b border-primary/20 flex justify-between items-center px-4 h-16">
+<div class="flex flex-col">
+<h1 class="font-headline-lg-mobile text-[16px] text-primary tracking-widest uppercase">MAGNOPVS: TOKYO 3000</h1>
+<span class="font-mono-data text-[10px] text-secondary opacity-80">NET-LINK: SECURE</span>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex flex-col items-end">
+<span class="font-label-caps text-[10px] text-primary">SYNC STATUS</span>
+<span class="font-mono-data text-[8px] text-secondary">STABLE</span>
+</div>
+<button class="text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-20 pb-24 px-4 min-h-screen flex flex-col gap-6 relative">
+<!-- HUD-style Header for Screen Context -->
+<section class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<div class="w-1 h-4 bg-primary glow-cyan"></div>
+<h2 class="font-label-caps text-headline-md-mobile text-primary uppercase tracking-wider">LOADOUT SELECTION</h2>
+</div>
+<p class="text-on-surface-variant text-[11px] opacity-70 ml-3">OPERATOR: KAEL-UMBRA // SECTOR 7G</p>
+</section>
+<!-- Killstreak (Rachas) Grid -->
+<section class="flex flex-col gap-4">
+<div class="flex justify-between items-center">
+<h3 class="font-label-caps text-sm text-secondary tracking-widest uppercase">KILLSTREAKS</h3>
+<span class="font-mono-data text-[10px] text-on-surface-variant opacity-60">SELECT 3</span>
+</div>
+<div class="grid grid-cols-1 gap-3">
+<!-- Aura de Invisibilidad Card -->
+<button class="group relative overflow-hidden glass-panel bg-surface-container-low border border-outline-variant/30 p-4 flex items-center gap-4 transition-all duration-300 active:scale-95 border-l-4 border-l-secondary" onclick="toggleSelect(this)">
+<div class="w-12 h-12 flex-shrink-0 bg-secondary/10 border border-secondary/30 flex items-center justify-center rounded-sm group-hover:bg-secondary/20">
+<span class="material-symbols-outlined text-secondary text-3xl" data-icon="visibility_off">visibility_off</span>
+</div>
+<div class="flex flex-col text-left">
+<span class="font-label-caps text-sm text-on-surface">AURA DE INVISIBILIDAD</span>
+<span class="text-[10px] text-on-surface-variant opacity-70">5 Kills: Phantom mode for 15s</span>
+</div>
+<div class="ml-auto selection-indicator opacity-0 transition-opacity">
+<span class="material-symbols-outlined text-secondary" data-icon="check_circle">check_circle</span>
+</div>
+</button>
+<!-- Pulso de Resonancia Card -->
+<button class="group relative overflow-hidden glass-panel bg-surface-container-low border border-outline-variant/30 p-4 flex items-center gap-4 transition-all duration-300 active:scale-95 border-l-4 border-l-primary pulse-active" onclick="toggleSelect(this)">
+<div class="w-12 h-12 flex-shrink-0 bg-primary/10 border border-primary/30 flex items-center justify-center rounded-sm group-hover:bg-primary/20">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="Graphic_Eq">graphic_eq</span>
+</div>
+<div class="flex flex-col text-left">
+<span class="font-label-caps text-sm text-on-surface">PULSO DE RESONANCIA</span>
+<span class="text-[10px] text-on-surface-variant opacity-70">8 Kills: Deploy EMP blast to all proximity</span>
+</div>
+<div class="ml-auto selection-indicator opacity-100">
+<span class="material-symbols-outlined text-primary" data-icon="check_circle">check_circle</span>
+</div>
+</button>
+<!-- Llamado del CBC Card -->
+<button class="group relative overflow-hidden glass-panel bg-surface-container-low border border-outline-variant/30 p-4 flex items-center gap-4 transition-all duration-300 active:scale-95 border-l-4 border-l-failed-node" onclick="toggleSelect(this)">
+<div class="w-12 h-12 flex-shrink-0 bg-error/10 border border-error/30 flex items-center justify-center rounded-sm group-hover:bg-error/20">
+<span class="material-symbols-outlined text-error text-3xl" data-icon="airborne_extra_filled">insert_chart_filled</span>
+</div>
+<div class="flex flex-col text-left">
+<span class="font-label-caps text-sm text-on-surface">LLAMADO DEL CBC</span>
+<span class="text-[10px] text-on-surface-variant opacity-70">12 Kills: Orbital strike protocol</span>
+</div>
+<div class="ml-auto selection-indicator opacity-0 transition-opacity">
+<span class="material-symbols-outlined text-error" data-icon="check_circle">check_circle</span>
+</div>
+</button>
+</div>
+</section>
+<!-- Special Abilities (Shiddis) Section -->
+<section class="flex flex-col gap-4">
+<h3 class="font-label-caps text-sm text-tertiary tracking-widest uppercase">SHIDDI ABILITIES</h3>
+<div class="grid grid-cols-2 gap-3">
+<div class="relative group p-px rounded-sm bg-gradient-to-tr from-tertiary/20 to-transparent">
+<div class="glass-panel bg-surface-container/60 h-32 flex flex-col items-center justify-center gap-2 p-3 border border-outline-variant/20 hover:border-tertiary/50 transition-colors">
+<span class="material-symbols-outlined text-tertiary text-2xl" data-icon="bolt">bolt</span>
+<span class="font-label-caps text-[10px] text-center">OVERCLOCK</span>
+<div class="w-full bg-surface-container-highest h-1 mt-auto">
+<div class="bg-tertiary h-full w-[75%] shadow-[0_0_5px_rgba(255,199,244,0.6)]"></div>
+</div>
+</div>
+</div>
+<div class="relative group p-px rounded-sm bg-gradient-to-tr from-secondary/20 to-transparent">
+<div class="glass-panel bg-surface-container/60 h-32 flex flex-col items-center justify-center gap-2 p-3 border border-outline-variant/20 hover:border-secondary/50 transition-colors">
+<span class="material-symbols-outlined text-secondary text-2xl" data-icon="shield">shield</span>
+<span class="font-label-caps text-[10px] text-center">KINETIC SHIELD</span>
+<div class="w-full bg-surface-container-highest h-1 mt-auto">
+<div class="bg-secondary h-full w-[40%] shadow-[0_0_5px_rgba(90,220,179,0.6)]"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Dynamic Visual Asset -->
+<div class="relative h-48 w-full mt-2 rounded overflow-hidden border border-primary/10">
+
+<div class="absolute inset-0 bg-gradient-to-t from-surface-dim via-transparent to-transparent"></div>
+<div class="absolute bottom-4 left-4 right-4 flex justify-between items-end">
+<div class="flex flex-col">
+<span class="font-label-caps text-[10px] text-primary opacity-60">TARGET ANALYSIS</span>
+<span class="font-mono-data text-xs text-on-surface">SHINJUKU_NIGHTS.NET</span>
+</div>
+<div class="flex gap-1">
+<div class="w-1 h-6 bg-primary/20"></div>
+<div class="w-1 h-6 bg-primary/40"></div>
+<div class="w-1 h-6 bg-primary glow-cyan"></div>
+</div>
+</div>
+</div>
+<!-- Deploy Button -->
+<button class="mt-4 w-full h-16 bg-primary/10 border border-primary text-primary font-headline-lg-mobile tracking-[0.2em] hover:bg-primary hover:text-on-primary transition-all duration-300 shadow-[0_0_20px_rgba(0,204,255,0.1)] active:scale-95">
+            INITIATE MISSION
+        </button>
+</main>
+<!-- Bottom NavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 glass-panel bg-surface-container-lowest/90 border-t border-tertiary/20 flex justify-around items-center h-20 px-4">
+<button class="flex flex-col items-center justify-center text-on-surface-variant opacity-40 hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined" data-icon="Graphic_Eq">graphic_eq</span>
+<span class="font-label-caps text-[10px] mt-1">RESONANCE</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant opacity-40 hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined" data-icon="shield">shield</span>
+<span class="font-label-caps text-[10px] mt-1">SHIELD</span>
+</button>
+<!-- Active Tab: CORE (Mapping to Loadout/Config) -->
+<button class="flex flex-col items-center justify-center text-tertiary glow-magenta relative">
+<div class="absolute -top-2 w-1 h-1 bg-tertiary glow-magenta rounded-full"></div>
+<span class="material-symbols-outlined" data-icon="settings_input_component">settings_input_component</span>
+<span class="font-label-caps text-[10px] mt-1">CORE</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant opacity-40 hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined" data-icon="bolt">bolt</span>
+<span class="font-label-caps text-[10px] mt-1">STAMINA</span>
+</button>
+</nav>
+<script>
+        function toggleSelect(el) {
+            const indicator = el.querySelector('.selection-indicator');
+            const isActive = indicator.classList.contains('opacity-100');
+            
+            // Toggle visibility of checkmark
+            if (isActive) {
+                indicator.classList.remove('opacity-100');
+                indicator.classList.add('opacity-0');
+                el.classList.remove('pulse-active');
+                el.style.backgroundColor = '';
+            } else {
+                indicator.classList.remove('opacity-0');
+                indicator.classList.add('opacity-100');
+                el.classList.add('pulse-active');
+                // Tactical vibration simulation
+                if (window.navigator.vibrate) {
+                    window.navigator.vibrate(20);
+                }
+            }
+        }
+
+        // Add a subtle drift animation to glass panels on tilt (simulated via mouse move)
+        document.addEventListener('mousemove', (e) => {
+            const amount = 5;
+            const x = (e.clientX / window.innerWidth - 0.5) * amount;
+            const y = (e.clientY / window.innerHeight - 0.5) * amount;
+            
+            document.querySelectorAll('.glass-panel').forEach(panel => {
+                panel.style.transform = `translate(${x}px, ${y}px)`;
+            });
+        });
+    </script>
+</body></html>

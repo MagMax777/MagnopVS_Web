@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPVS - Portals Nexus</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..300,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.8; filter: drop-shadow(0 0 5px rgba(0, 204, 255, 0.4)); }
+            50% { opacity: 1; filter: drop-shadow(0 0 15px rgba(0, 204, 255, 0.8)); }
+        }
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(1000%); }
+        }
+        @keyframes flicker {
+            0% { opacity: 0.9; }
+            5% { opacity: 0.7; }
+            10% { opacity: 0.9; }
+            15% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { opacity: 0.9; }
+        }
+        .hud-scanline {
+            background: linear-gradient(to bottom, transparent 0%, rgba(0, 204, 255, 0.05) 50%, transparent 100%);
+            animation: scanline 8s linear infinite;
+        }
+        .portal-pulse {
+            animation: pulse-glow 3s ease-in-out infinite;
+        }
+        .tactical-flicker {
+            animation: flicker 4s infinite;
+        }
+        .glass-panel {
+            background: rgba(26, 34, 38, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 204, 255, 0.2);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 200, 'GRAD' 0, 'opsz' 24;
+        }
+        ::-webkit-scrollbar { display: none; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed-dim": "#5adcb3",
+                        "surface-glass": "rgba(26, 34, 38, 0.6)",
+                        "glow-magenta": "rgba(255, 0, 255, 0.6)",
+                        "failed-node": "#ffb4ab",
+                        "primary-fixed-dim": "#5ed4ff",
+                        "secondary": "#5adcb3",
+                        "surface-container-high": "#252b2e",
+                        "outline": "#869399",
+                        "surface-container-low": "#161c20",
+                        "on-surface": "#dee3e7",
+                        "border-primary": "rgba(0, 204, 255, 0.2)",
+                        "background": "#0e1417",
+                        "on-surface-variant": "#bbc8d0",
+                        "quantum-blue": "#00ccff",
+                        "portal-magenta": "#ff00ff",
+                        "void-black": "#0e1417"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Audiowide"],
+                        "mono-data": ["Orbitron"],
+                        "label-caps": ["Orbitron"],
+                        "headline-sm": ["Audiowide"],
+                        "code-sm": ["Orbitron"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["32px", { "lineHeight": "120%", "letterSpacing": "0.05em" }],
+                        "display-lg-mobile": ["24px", { "lineHeight": "120%", "letterSpacing": "0.05em" }],
+                        "headline-sm": ["18px", { "lineHeight": "110%" }],
+                        "label-caps": ["10px", { "lineHeight": "12px", "letterSpacing": "0.15em", "fontWeight": "700" }],
+                        "code-sm": ["11px", { "lineHeight": "14px" }]
+                    },
+                    "spacing": {
+                        "panel-padding": "20px",
+                        "margin-desktop": "32px",
+                        "margin-mobile": "16px",
+                        "gutter": "16px"
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-mono-data overflow-hidden h-screen w-screen">
+<!-- AR BACKGROUND LAYER -->
+<div class="fixed inset-0 z-0">
+<img alt="AR View" class="w-full h-full object-cover brightness-50" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDY64YjfmTXstT5uGL_WWdX2FDUlYznKT9Sm-2aeuBCBHR_mYD00kvXgtUTQE0u79C9JXFJiZG6xB9wlYe0azd3URqh71OY-O9Z_fiZPLGv8FngvHPKGgVeZJUxKs5z1kf3Norm1SX2cy3IyGKydJy5WYX6JJYyg0C7vbKbtwYm7FKgyxIzBe4TvNyRJlDkKtAtZHPigOxdM76seXWU1LkoxGwm52a-aheKyxfZDuCFj3iTZtffJI4eR-uod7Z7pDaJmQpWgik6VpiK"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-background/40"></div>
+<div class="absolute inset-0 hud-scanline pointer-events-none"></div>
+</div>
+<!-- TOP NAVIGATION SHELL -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-20 bg-surface-glass backdrop-blur-2xl border-b border-quantum-blue/30 shadow-[0_0_30px_rgba(0,245,255,0.1)]">
+<div class="flex items-center gap-6">
+<h1 class="font-display-lg text-display-lg-mobile md:text-display-lg text-quantum-blue tracking-tighter uppercase">MAGNOPVS Quantvm</h1>
+<nav class="hidden md:flex gap-6 items-center font-headline-sm text-headline-sm">
+<a class="text-quantum-blue border-b-2 border-quantum-blue pb-1 cursor-pointer" href="#">Portals</a>
+<a class="text-on-surface-variant hover:text-quantum-blue transition-colors cursor-pointer" href="#">Nexus</a>
+<a class="text-on-surface-variant hover:text-quantum-blue transition-colors cursor-pointer" href="#">Data-Streams</a>
+<a class="text-on-surface-variant hover:text-quantum-blue transition-colors cursor-pointer" href="#">Archive</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden lg:flex flex-col items-end mr-4">
+<span class="text-label-caps font-label-caps text-quantum-blue opacity-70">LATENCY: 0.04ms</span>
+<span class="text-label-caps font-label-caps text-secondary">SIGNAL: STRONG</span>
+</div>
+<button class="material-symbols-outlined text-on-surface-variant hover:bg-quantum-blue/10 p-2 transition-all duration-300 cursor-pointer active:scale-95" data-icon="account_tree">account_tree</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:bg-quantum-blue/10 p-2 transition-all duration-300 cursor-pointer active:scale-95" data-icon="notifications_active">notifications_active</button>
+<button class="bg-quantum-blue/10 border border-quantum-blue text-quantum-blue px-6 py-1 font-label-caps text-label-caps tracking-widest hover:bg-quantum-blue hover:text-on-primary transition-all duration-300 active:scale-95">EXECUTE</button>
+</div>
+</header>
+<!-- SIDE COMMAND SHELL -->
+<aside class="fixed left-0 top-20 bottom-10 flex flex-col py-gutter bg-surface-container-low/80 backdrop-blur-xl border-r border-quantum-blue/15 w-64 z-40 hidden md:flex">
+<div class="px-6 mb-8 flex items-center gap-3">
+<div class="w-10 h-10 border border-quantum-blue/50 flex items-center justify-center bg-quantum-blue/5">
+<span class="material-symbols-outlined text-quantum-blue" style="font-variation-settings: 'FILL' 1;">person</span>
+</div>
+<div>
+<p class="font-code-sm text-code-sm text-quantum-blue leading-none">OPERATOR_01</p>
+<p class="text-[10px] text-on-surface-variant opacity-60">Terminal: Alpha-9</p>
+</div>
+</div>
+<nav class="flex-1 space-y-2">
+<div class="px-6 py-3 text-quantum-blue font-bold bg-quantum-blue/5 border-l-4 border-quantum-blue flex items-center gap-3 cursor-pointer">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-label-caps text-label-caps">LOADOUT</span>
+</div>
+<div class="px-6 py-3 text-on-surface-variant opacity-70 hover:opacity-100 hover:translate-x-1 transition-all duration-200 flex items-center gap-3 cursor-pointer">
+<span class="material-symbols-outlined">vital_signs</span>
+<span class="font-label-caps text-label-caps">BIO-METRICS</span>
+</div>
+<div class="px-6 py-3 text-on-surface-variant opacity-70 hover:opacity-100 hover:translate-x-1 transition-all duration-200 flex items-center gap-3 cursor-pointer">
+<span class="material-symbols-outlined">extension</span>
+<span class="font-label-caps text-label-caps">AUGMENTS</span>
+</div>
+<div class="px-6 py-3 text-on-surface-variant opacity-70 hover:opacity-100 hover:translate-x-1 transition-all duration-200 flex items-center gap-3 cursor-pointer">
+<span class="material-symbols-outlined">terminal</span>
+<span class="font-label-caps text-label-caps">COMMS</span>
+</div>
+<div class="px-6 py-3 text-on-surface-variant opacity-70 hover:opacity-100 hover:translate-x-1 transition-all duration-200 flex items-center gap-3 cursor-pointer">
+<span class="material-symbols-outlined">enhanced_encryption</span>
+<span class="font-label-caps text-label-caps">ENCRYPTION</span>
+</div>
+</nav>
+<div class="mt-auto px-6">
+<button class="w-full border border-portal-magenta/50 text-portal-magenta py-3 font-label-caps text-label-caps tracking-widest hover:bg-portal-magenta/10 transition-all active:scale-95">INITIALIZE SCAN</button>
+</div>
+</aside>
+<!-- MAIN AR CANVAS -->
+<main class="relative h-screen ml-0 md:ml-64 pt-20 pb-10 px-margin-mobile md:px-margin-desktop overflow-hidden">
+<!-- TOP GAUGES -->
+<div class="flex justify-between items-start mt-6 pointer-events-none">
+<div class="flex items-center gap-4 tactical-flicker">
+<div class="relative w-20 h-20">
+<svg class="w-full h-full transform -rotate-90">
+<circle class="text-quantum-blue/10" cx="40" cy="40" fill="transparent" r="34" stroke="currentColor" stroke-width="2"></circle>
+<circle class="text-secondary" cx="40" cy="40" fill="transparent" r="34" stroke="currentColor" stroke-dasharray="213" stroke-dashoffset="23.4" stroke-width="4"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-mono-data text-xl text-secondary">89%</span>
+</div>
+</div>
+<div class="text-left border-l-2 border-secondary/50 pl-3">
+<p class="font-label-caps text-label-caps text-on-surface-variant">DIMENSIONAL</p>
+<p class="font-label-caps text-label-caps text-on-surface-variant">STABILITY</p>
+</div>
+</div>
+<div class="flex items-center gap-4 flex-row-reverse tactical-flicker">
+<div class="relative w-20 h-20">
+<svg class="w-full h-full transform -rotate-90">
+<circle class="text-quantum-blue/10" cx="40" cy="40" fill="transparent" r="34" stroke="currentColor" stroke-width="2"></circle>
+<circle class="text-quantum-blue" cx="40" cy="40" fill="transparent" r="34" stroke="currentColor" stroke-dasharray="213" stroke-dashoffset="10.6" stroke-width="4"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-mono-data text-xl text-quantum-blue">95%</span>
+</div>
+</div>
+<div class="text-right border-r-2 border-quantum-blue/50 pr-3">
+<p class="font-label-caps text-label-caps text-on-surface-variant">FIELD</p>
+<p class="font-label-caps text-label-caps text-on-surface-variant">INTEGRITY</p>
+</div>
+</div>
+</div>
+<!-- PORTAL OVERLAYS (Floating Elements) -->
+<div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group">
+<div class="w-48 h-48 rounded-full border-4 border-quantum-blue/30 portal-pulse flex items-center justify-center relative">
+<div class="absolute inset-0 border border-quantum-blue/60 animate-ping rounded-full opacity-20"></div>
+<div class="w-32 h-32 rounded-full bg-quantum-blue/10 blur-xl"></div>
+</div>
+<!-- Floating Data Tag -->
+<div class="mt-8 glass-panel p-4 w-72 border-l-4 border-quantum-blue transform group-hover:scale-105 transition-transform">
+<div class="flex justify-between items-center mb-2">
+<span class="font-label-caps text-label-caps text-quantum-blue">ACTIVE PORTAL ID</span>
+<span class="font-mono-data text-xs text-on-surface">GOL-B9a</span>
+</div>
+<div class="flex justify-between items-center mb-1">
+<span class="text-[10px] text-on-surface-variant uppercase">STABILITY</span>
+<span class="text-[10px] text-secondary">98.2% - STABLE</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-[10px] text-on-surface-variant uppercase">DESTINATION</span>
+<span class="text-[10px] text-quantum-blue">GOLOKA PRIME</span>
+</div>
+<div class="mt-3 pt-2 border-t border-quantum-blue/20 flex justify-between items-center">
+<span class="text-[9px] text-on-surface-variant">ENERGY SIGNATURE</span>
+<span class="text-[9px] text-quantum-blue font-bold">CLASS 4 ETHEREAL</span>
+</div>
+</div>
+</div>
+<!-- Secondary Portals -->
+<div class="absolute top-1/2 left-1/4 -translate-x-1/2 flex flex-col items-center opacity-70">
+<div class="w-24 h-24 rounded-full border-2 border-portal-magenta/40 portal-pulse flex items-center justify-center">
+<div class="w-12 h-12 rounded-full bg-portal-magenta/20 blur-md"></div>
+</div>
+<div class="mt-4 glass-panel p-2 w-48 border-r-4 border-portal-magenta">
+<p class="text-[9px] text-portal-magenta">PORTAL: TOK-50</p>
+<p class="text-[9px] text-on-surface-variant">DEST: NEB-TOKYO</p>
+</div>
+</div>
+<div class="absolute bottom-1/3 right-1/4 translate-x-1/2 flex flex-col items-center opacity-60">
+<div class="w-20 h-20 rounded-full border-2 border-failed-node/40 flex items-center justify-center">
+<span class="material-symbols-outlined text-failed-node animate-pulse">warning</span>
+</div>
+<div class="mt-4 glass-panel p-2 w-48 border-l-4 border-failed-node">
+<p class="text-[9px] text-failed-node">PORTAL: UNK-X7</p>
+<p class="text-[9px] text-on-surface-variant">CRITICAL FLUCTUATION</p>
+</div>
+</div>
+<!-- SIDE CONTROLS -->
+<div class="absolute left-6 top-1/2 -translate-y-1/2 flex flex-col items-center gap-4">
+<span class="vertical-text font-label-caps text-[10px] text-on-surface-variant rotate-180 uppercase [writing-mode:vertical-lr]">Resonance Frequency</span>
+<div class="w-1 h-48 bg-surface-container-high relative overflow-hidden">
+<div class="absolute bottom-0 w-full bg-quantum-blue shadow-[0_0_10px_#00ccff]" style="height: 65%"></div>
+<div class="absolute top-0 w-full h-full flex flex-col justify-between py-2">
+<div class="w-full h-[1px] bg-white/20"></div>
+<div class="w-full h-[1px] bg-white/20"></div>
+<div class="w-full h-[1px] bg-white/20"></div>
+<div class="w-full h-[1px] bg-white/20"></div>
+</div>
+</div>
+<span class="font-code-sm text-code-sm text-quantum-blue">12.45 THz</span>
+</div>
+<div class="absolute right-6 top-1/2 -translate-y-1/2 flex flex-col items-center gap-4">
+<span class="vertical-text font-label-caps text-[10px] text-on-surface-variant rotate-180 uppercase [writing-mode:vertical-lr]">Energy Output</span>
+<div class="w-1 h-48 bg-surface-container-high relative overflow-hidden">
+<div class="absolute bottom-0 w-full bg-portal-magenta shadow-[0_0_10px_#ff00ff]" style="height: 82%"></div>
+<div class="absolute top-0 w-full h-full flex flex-col justify-between py-2">
+<div class="w-full h-[1px] bg-white/20"></div>
+<div class="w-full h-[1px] bg-white/20"></div>
+<div class="w-full h-[1px] bg-white/20"></div>
+<div class="w-full h-[1px] bg-white/20"></div>
+</div>
+</div>
+<span class="font-code-sm text-code-sm text-portal-magenta">450 MW</span>
+</div>
+</main>
+<!-- FOOTER STATUS BAR -->
+<footer class="fixed bottom-0 w-full z-40 flex justify-between items-center px-margin-mobile h-10 bg-void-black/90 backdrop-blur-md border-t border-outline-variant/30">
+<div class="flex gap-6 items-center">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-secondary animate-pulse"></div>
+<span class="font-code-sm text-code-sm text-secondary uppercase">System Status: ONLINE</span>
+</div>
+<div class="hidden sm:flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">battery_charging_80</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant uppercase">Battery: 87%</span>
+</div>
+</div>
+<div class="flex gap-6 items-center">
+<div class="flex items-center gap-2">
+<span class="font-code-sm text-code-sm text-failed-node uppercase">Threat Level: MODERATE</span>
+</div>
+<div class="hidden md:block">
+<span class="font-label-caps text-label-caps text-portal-magenta tracking-widest">© 2142 MAGNOPVS_NET</span>
+</div>
+</div>
+</footer>
+<!-- INTERACTION SCRIPTS -->
+<script>
+        // Subtle tilt effect for the main container
+        document.addEventListener('mousemove', (e) => {
+            const canvas = document.querySelector('main');
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 100;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 100;
+            canvas.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+
+        // Toggle mobile nav (if needed) or handle interactions
+        const buttons = document.querySelectorAll('.active\\:scale-95');
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                btn.style.borderColor = 'white';
+                setTimeout(() => { btn.style.borderColor = ''; }, 200);
+            });
+        });
+    </script>
+</body></html>

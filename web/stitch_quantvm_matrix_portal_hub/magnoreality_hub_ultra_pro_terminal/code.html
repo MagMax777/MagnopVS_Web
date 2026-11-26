@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOREALITY HUB</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        @import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Sora:wght@600;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
+
+        /* Custom Styles for Cyber-Mystic Aesthetic */
+        body {
+            background-color: #050505; /* Level 1 Void */
+            color: #e4e2e2;
+            overflow-x: hidden;
+            font-family: 'Hanken Grotesk', sans-serif;
+        }
+
+        /* Scanline Overlay */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            opacity: 0.15;
+        }
+
+        /* Luminous Layering - Level 2 (Plasmids) */
+        .glass-panel {
+            background-color: rgba(27, 28, 28, 0.6); /* surface-container-low with opacity */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(140, 144, 161, 0.2); /* outline-variant */
+        }
+
+        /* Luminous Layering - Level 3 (Nodes) */
+        .energy-node {
+            background-color: rgba(255, 255, 255, 0.02);
+            border: 1px solid #b3c5ff; /* Primary */
+            box-shadow: 0 0 15px rgba(179, 197, 255, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .energy-node::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, rgba(179, 197, 255, 0) 0%, rgba(202, 0, 202, 0.05) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+
+        .energy-node:hover {
+            box-shadow: 0 0 25px rgba(202, 0, 202, 0.3); /* Magenta glow */
+            border-color: #ca00ca; /* Tertiary container */
+            transform: translateY(-2px);
+        }
+        
+        .energy-node:hover::before {
+            opacity: 1;
+        }
+
+        /* Interaction Glitch Effect */
+        .glitch-hover:hover {
+            animation: glitch-anim 0.2s cubic-bezier(.25, .46, .45, .94) both infinite;
+            color: #ffabf3; /* Tertiary */
+        }
+
+        @keyframes glitch-anim {
+            0% { transform: translate(0) }
+            20% { transform: translate(-2px, 1px) }
+            40% { transform: translate(-1px, -1px) }
+            60% { transform: translate(2px, 1px) }
+            80% { transform: translate(1px, -1px) }
+            100% { transform: translate(0) }
+        }
+
+        /* Glitch Border (Corners) */
+        .glitch-border {
+            position: relative;
+        }
+        .glitch-border::before, .glitch-border::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border: 1px solid #0066ff;
+            transition: all 0.3s ease;
+        }
+        .glitch-border::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+        .glitch-border::after { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+        .energy-node:hover .glitch-border::before { top: -3px; left: -3px; border-color: #ca00ca; }
+        .energy-node:hover .glitch-border::after { bottom: -3px; right: -3px; border-color: #ca00ca; }
+
+        /* Terminal Flicker */
+        .flicker {
+            animation: flicker-anim 4s linear infinite;
+        }
+        @keyframes flicker-anim {
+            0%, 19.999%, 22%, 62.999%, 64%, 64.999%, 70%, 100% { opacity: 1; }
+            20%, 21.999%, 63%, 63.999%, 65%, 69.999% { opacity: 0.4; }
+        }
+
+        /* Glowing Text */
+        .text-glow-primary { text-shadow: 0 0 10px rgba(179, 197, 255, 0.5); }
+        .text-glow-magenta { text-shadow: 0 0 10px rgba(202, 0, 202, 0.6); }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0e0e0e; }
+        ::-webkit-scrollbar-thumb { background: #424656; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #b3c5ff; }
+
+        /* Main Canvas Layout */
+        .app-container {
+            display: grid;
+            grid-template-columns: 256px 1fr;
+            grid-template-rows: auto 1fr auto;
+            min-height: 100vh;
+            position: relative;
+            z-index: 10; /* Above background and scanlines */
+        }
+        
+        @media (max-width: 1024px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .main-canvas {
+            max-width: 1440px;
+            margin: 0 auto;
+            width: 100%;
+        }
+    </style>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-primary-container": "#f8f7ff",
+                    "surface-container-lowest": "#0e0e0e",
+                    "surface-container-high": "#2a2a2a",
+                    "background": "#131314",
+                    "primary-container": "#0066ff",
+                    "secondary-fixed-dim": "#dcb8ff",
+                    "on-tertiary-fixed-variant": "#810081",
+                    "error-container": "#93000a",
+                    "on-primary": "#002b75",
+                    "inverse-on-surface": "#303030",
+                    "surface-tint": "#b3c5ff",
+                    "surface": "#131314",
+                    "surface-variant": "#343535",
+                    "surface-container": "#1f2020",
+                    "inverse-primary": "#0054d6",
+                    "outline": "#8c90a1",
+                    "secondary": "#dcb8ff",
+                    "on-primary-fixed-variant": "#003fa4",
+                    "inverse-surface": "#e4e2e2",
+                    "on-secondary-container": "#dcb7ff",
+                    "on-secondary-fixed-variant": "#6700b5",
+                    "surface-container-highest": "#343535",
+                    "surface-dim": "#131314",
+                    "on-surface": "#e4e2e2",
+                    "on-tertiary": "#5b005b",
+                    "primary-fixed-dim": "#b3c5ff",
+                    "primary-fixed": "#dae1ff",
+                    "outline-variant": "#424656",
+                    "secondary-fixed": "#efdbff",
+                    "on-tertiary-fixed": "#380038",
+                    "tertiary-fixed": "#ffd7f5",
+                    "tertiary-container": "#ca00ca",
+                    "on-surface-variant": "#c2c6d8",
+                    "on-background": "#e4e2e2",
+                    "on-primary-fixed": "#001849",
+                    "tertiary": "#ffabf3",
+                    "on-tertiary-container": "#fff6f9",
+                    "on-secondary": "#480081",
+                    "secondary-container": "#7701d0",
+                    "primary": "#b3c5ff",
+                    "on-secondary-fixed": "#2c0051",
+                    "surface-bright": "#393939",
+                    "surface-container-low": "#1b1c1c",
+                    "on-error-container": "#ffdad6",
+                    "on-error": "#690005",
+                    "tertiary-fixed-dim": "#ffabf3",
+                    "error": "#ffb4ab"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "node-gap": "24px",
+                    "gutter": "16px",
+                    "container-max": "640px",
+                    "unit": "4px"
+            },
+            "fontFamily": {
+                    "display-xl": ["Sora", "sans-serif"],
+                    "display-xl-mobile": ["Sora", "sans-serif"],
+                    "headline-lg": ["Sora", "sans-serif"],
+                    "body-md": ["Hanken Grotesk", "sans-serif"],
+                    "code-sm": ["Space Mono", "monospace"]
+            },
+            "fontSize": {
+                    "display-xl": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                    "display-xl-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                    "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                    "body-md": ["16px", { "lineHeight": "24px", "letterSpacing": "0.01em", "fontWeight": "400" }],
+                    "code-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "400" }]
+            }
+          }
+        }
+      }
+    </script>
+</head>
+<body class="bg-background text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- Global Background Visualization -->
+<div class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+<div class="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-40 mix-blend-screen" data-alt="A mesmerizing, vast cosmic matrix visualization. Deep, abyssal space blacks merge with nebular clouds of glowing cyan and intense magenta plasma. Intricate, glowing geometric grid lines and fractal patterns overlay the stellar backdrop, suggesting a hyper-advanced quantum computer interface merged with the fabric of the universe itself. The mood is awe-inspiring, high-tech, and esoteric." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBGkHpObO6Mcd_oc6_6NUqgP1vUfgpcgQnGcUMIiDOAf2jLwMvyzdJfvi_0zwL88PSgi_2giyUQFhNfJE8vpiD6NmNO1_0ukHz-b07o3LVz03hbMjXFs0qQqdErQ70mMbaGDydXZFPBavQny_AK-DuLjYXyLLVRKkUxyO96zUKGqdSDGQA9Uc7-4QyUwqu2dvq8KGuDZbsYPLGOPRZ0xADfis9f-_kR8skywZw_cWMoUWJQz2qiAYim9g')"></div>
+<div class="absolute inset-0 bg-gradient-to-b from-background/80 via-transparent to-background/90"></div>
+</div>
+<div class="app-container">
+<!-- TopNavBar (Shared Component) -->
+<header class="col-span-full z-50 fixed top-0 w-full bg-background/80 backdrop-blur-xl border-b border-outline-variant/30 shadow-[0_0_20px_rgba(0,102,255,0.15)]">
+<div class="flex justify-between items-center px-gutter py-4 max-w-[1440px] mx-auto">
+<div class="flex items-center gap-8">
+<div class="font-display-xl text-display-xl-mobile md:text-display-xl text-primary tracking-tighter uppercase text-glow-primary glitch-hover">MAGNOREALITY</div>
+<nav class="hidden md:flex items-center gap-6 font-code-sm text-code-sm">
+<a class="text-on-surface-variant hover:text-primary transition-colors py-2 uppercase" href="#">Live Signals</a>
+<a class="text-primary-container border-b-2 border-primary-container pb-1 uppercase glitch-hover" href="#">Saga Originals</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors py-2 uppercase" href="#">Independent Vault</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-primary hover:bg-surface-variant/20 hover:scale-105 transition-transform duration-300 p-2 rounded-full border border-transparent hover:border-primary/30">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">settings</span>
+</button>
+<button class="text-primary hover:bg-surface-variant/20 hover:scale-105 transition-transform duration-300 p-2 rounded-full border border-transparent hover:border-primary/30">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">account_circle</span>
+</button>
+</div>
+</div>
+</header>
+<!-- SideNavBar (Shared Component) -->
+<aside class="fixed left-0 top-0 h-full w-64 hidden lg:flex flex-col pt-24 pb-8 z-40 bg-surface-container-low/60 backdrop-blur-md border-r border-outline-variant/20">
+<div class="flex flex-col gap-node-gap p-gutter h-full">
+<div class="mb-4">
+<h2 class="font-display-xl text-headline-lg text-tertiary text-glow-magenta uppercase tracking-widest mb-1">DENSITY MATRIX</h2>
+<div class="font-code-sm text-code-sm text-tertiary-fixed-dim flicker">[ SYSTEM_ONLINE ]</div>
+</div>
+<nav class="flex-1 flex flex-col gap-2 font-code-sm text-code-sm uppercase tracking-widest">
+<a class="flex items-center gap-3 p-3 rounded-lg text-outline hover:text-on-surface hover:bg-white/5 hover:translate-x-2 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[18px]">security</span> Survival
+                    </a>
+<a class="flex items-center gap-3 p-3 rounded-lg text-outline hover:text-on-surface hover:bg-white/5 hover:translate-x-2 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[18px]">swords</span> Battle
+                    </a>
+<a class="flex items-center gap-3 p-3 rounded-lg text-outline hover:text-on-surface hover:bg-white/5 hover:translate-x-2 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[18px]">groups</span> Social
+                    </a>
+<a class="flex items-center gap-3 p-3 rounded-lg text-outline hover:text-on-surface hover:bg-white/5 hover:translate-x-2 transition-all duration-200 mb-4" href="#">
+<span class="material-symbols-outlined text-[18px]">auto_awesome</span> Ritual
+                    </a>
+<div class="h-px w-full bg-outline-variant/30 mb-4"></div>
+<a class="flex items-center gap-3 p-3 rounded-lg text-outline hover:text-on-surface hover:bg-white/5 hover:translate-x-2 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[18px] text-green-400">check_circle</span> Stable
+                    </a>
+<a class="flex items-center gap-3 p-3 rounded-lg bg-secondary-container/30 text-secondary-fixed border-l-4 border-secondary hover:translate-x-2 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[18px] text-secondary">waves</span> Fluctuating
+                    </a>
+<a class="flex items-center gap-3 p-3 rounded-lg text-outline hover:text-on-surface hover:bg-white/5 hover:translate-x-2 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[18px] text-error">error</span> Critical
+                    </a>
+</nav>
+<div class="mt-auto">
+<button class="w-full py-3 mb-6 font-code-sm text-code-sm uppercase tracking-widest text-background bg-primary hover:bg-primary-fixed transition-colors rounded shadow-[0_0_15px_rgba(179,197,255,0.4)] glitch-hover">
+                        BOOST SIGNAL
+                    </button>
+<div class="flex flex-col gap-2 font-code-sm text-code-sm uppercase tracking-widest">
+<a class="flex items-center gap-3 p-2 text-outline-variant hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px]">sync</span> Sync
+                        </a>
+<a class="flex items-center gap-3 p-2 text-outline-variant hover:text-error transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px]">logout</span> Logout
+                        </a>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="col-start-1 lg:col-start-2 pt-28 pb-24 px-4 lg:px-8 main-canvas">
+<div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-outline-variant/30 pb-4">
+<div>
+<h1 class="font-display-xl text-display-xl-mobile md:text-display-xl text-on-surface mb-2 text-glow-primary">Featured Signals</h1>
+<p class="font-code-sm text-code-sm text-primary-fixed-dim uppercase tracking-widest">&gt;&gt; Monitoring active matrix nodes</p>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-code-sm text-code-sm text-tertiary flicker">[ 3 ACTIVE UPLINKS DETECTED ]</span>
+</div>
+</div>
+<!-- Grid Layout -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+<!-- Card 1: Eleusis -->
+<article class="energy-node rounded-xl p-1 glitch-border flex flex-col h-full">
+<div class="relative w-full aspect-video rounded-t-lg overflow-hidden border-b border-primary/20 bg-surface-container-lowest">
+<img class="w-full h-full object-cover opacity-80 mix-blend-lighten transition-transform duration-700 hover:scale-105" data-alt="A hyper-realistic, dark and moody scene of a glowing, ancient esoteric ritual taking place inside a futuristic, monolithic data center. Monks in cybernetic robes channel brilliant magenta and cyan energy streams. The lighting is cinematic, casting long shadows against sleek, black servers. Luminous UI elements float in the mid-air. High-tech, occult science fiction aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDVcz8KNB3CTcrZfbuv5GWAfNm5kFNlPD71_fUUnGIFFl6Ue1M85lEkCqlYT438p7rveVj5_nJ2lVVk2C3XUJvhtLPuXWRoylXEFAwpmTA1qqR_b-NJCgWq0LVf3VHII9gU0LBRAwjsupvBmFUOgEMVBdfAxkfvjuLCZMsCkrtusjPTGps0QZAQoqRmSpyY91pKMZVGh2VR4ffi_hzDBEEj9lJ0bgKq5_xAnw7Ki9PZEsPz2SO5HBuxbQ"/>
+<div class="absolute top-3 left-3 bg-error-container/80 backdrop-blur-sm px-2 py-1 rounded border border-error/50 flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-error animate-pulse"></div>
+<span class="font-code-sm text-code-sm text-on-error-container font-bold uppercase tracking-wider">LIVE</span>
+</div>
+<div class="absolute top-3 right-3 bg-surface-container-highest/80 backdrop-blur-sm px-2 py-1 rounded border border-outline-variant/50">
+<span class="font-code-sm text-code-sm text-tertiary">Saga Original</span>
+</div>
+</div>
+<div class="p-5 bg-gradient-to-b from-surface-container-high/80 to-surface-container-low/90 flex-1 flex flex-col justify-between backdrop-blur-md rounded-b-lg">
+<div>
+<h3 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-1">Eleusis: El Rito de Integración</h3>
+<p class="font-code-sm text-code-sm text-outline-variant uppercase mb-4">&gt; Sector: Ritual / Consciousness</p>
+<div class="mb-4">
+<div class="flex justify-between font-code-sm text-code-sm mb-1">
+<span class="text-primary-fixed-dim">Resonance</span>
+<span class="text-primary text-glow-primary">98%</span>
+</div>
+<div class="h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-primary to-tertiary w-[98%] shadow-[0_0_10px_rgba(202,0,202,0.5)]"></div>
+</div>
+</div>
+</div>
+<button class="w-full py-3 mt-4 border border-primary/50 text-primary hover:bg-primary hover:text-background hover:shadow-[0_0_15px_rgba(179,197,255,0.4)] transition-all font-code-sm text-code-sm uppercase tracking-widest rounded flex justify-center items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">satellite_alt</span> Establish Uplink
+                        </button>
+</div>
+</article>
+<!-- Card 2: Void Survivors -->
+<article class="energy-node rounded-xl p-1 glitch-border flex flex-col h-full border-outline-variant/50 hover:border-secondary">
+<div class="relative w-full aspect-video rounded-t-lg overflow-hidden border-b border-outline-variant/20 bg-surface-container-lowest">
+<img class="w-full h-full object-cover opacity-70 mix-blend-lighten grayscale-[30%] transition-transform duration-700 hover:scale-105 hover:grayscale-0" data-alt="A gritty, intense first-person view of a heavily armored space marine surviving in a derelict, biologically infested space station. Neon green slime and pulsating violet organic matter cover metallic bulkheads. Emergency red lighting flashes in the background. Holographic ammo counters and health bars overlay the visor view. Dark, tense, industrial science fiction vibe." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDN3CMFolOjpiZpMptwXTqjLDJntZ3AxUR14tpC2ZznT08Qhj0umDiaW-C8b48xR5XkEn9oCXcfUHLeRJBggxwzRbdtIvtRO3l4vQCT1wNLAVWZkrlwNLpNkd3OhfuEliq_sal9W3hEz3atGX1B89d9nJ9LKYhwe80SeYi_MO5y2o6n7b1x7S3clhnqfSksUsB-kq3yYKzwLo3zJU5oYKU6-nBVv6prTOoOhvC1tyul0CoMSmriYGbvPQ"/>
+<div class="absolute top-3 left-3 bg-surface-container-highest/80 backdrop-blur-sm px-2 py-1 rounded border border-outline-variant/50 flex items-center gap-2">
+<span class="material-symbols-outlined text-[14px] text-outline">visibility</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant uppercase tracking-wider">1.2M Viewers</span>
+</div>
+<div class="absolute top-3 right-3 bg-surface-container-highest/80 backdrop-blur-sm px-2 py-1 rounded border border-outline-variant/50">
+<span class="font-code-sm text-code-sm text-outline">Independent</span>
+</div>
+</div>
+<div class="p-5 bg-gradient-to-b from-surface-container-high/60 to-surface-container-low/80 flex-1 flex flex-col justify-between backdrop-blur-md rounded-b-lg">
+<div>
+<h3 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-1">Void Survivors</h3>
+<p class="font-code-sm text-code-sm text-outline-variant uppercase mb-4">&gt; Sector: Survival / Deep Space</p>
+<div class="mb-4">
+<div class="flex justify-between font-code-sm text-code-sm mb-1">
+<span class="text-outline">Resonance</span>
+<span class="text-secondary">64%</span>
+</div>
+<div class="h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-secondary w-[64%] opacity-60"></div>
+</div>
+</div>
+</div>
+<button class="w-full py-3 mt-4 border border-outline-variant hover:border-secondary text-on-surface-variant hover:text-secondary hover:bg-secondary/10 transition-all font-code-sm text-code-sm uppercase tracking-widest rounded flex justify-center items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">play_arrow</span> Access Stream
+                        </button>
+</div>
+</article>
+<!-- Card 3: Tokyo 3000 -->
+<article class="energy-node rounded-xl p-1 glitch-border flex flex-col h-full border-tertiary/40">
+<div class="relative w-full aspect-video rounded-t-lg overflow-hidden border-b border-tertiary/20 bg-surface-container-lowest">
+<img class="w-full h-full object-cover opacity-80 mix-blend-lighten transition-transform duration-700 hover:scale-105" data-alt="A sprawling, hyper-dense cyberpunk metropolis viewed from a high balcony at night. Rain slicks the neon-drenched streets below. Gigantic holographic advertisements project vibrant pinks, cyan, and gold into the smoggy sky. Cyber-augmented enforcers stand guard in the foreground, clad in sleek, angular synth-leather armor. Rainy, atmospheric, neon-noir science fiction aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDqDkHHe76agJ6eecTJG4foGa7VjJ9Gss7JHTI_zBDoMZ5j0-yYkJhb7fMzvrSLtoFnoCSnIgE6Kcf5xbec8zlBgyut5asO7QugnmwOxVXLI8d-XQC2pECoEQSICT7frFFvnDprWxz13evc4DnHTR863ca3uithl-UZ5g6Vf2HcTphpOkn5dYo9zVYPUTZbKCu34Vq36cKF1misxafgzyYgrK7oy423COFvwIpGG3HuIUpA-nyKLYykpw"/>
+<div class="absolute top-3 left-3 bg-tertiary-container/80 backdrop-blur-sm px-2 py-1 rounded border border-tertiary/50">
+<span class="font-code-sm text-code-sm text-on-tertiary-container font-bold uppercase tracking-wider glow">NEW EPISODE</span>
+</div>
+<div class="absolute top-3 right-3 bg-surface-container-highest/80 backdrop-blur-sm px-2 py-1 rounded border border-outline-variant/50">
+<span class="font-code-sm text-code-sm text-tertiary">Saga Original</span>
+</div>
+</div>
+<div class="p-5 bg-gradient-to-b from-surface-container-high/80 to-surface-container-low/90 flex-1 flex flex-col justify-between backdrop-blur-md rounded-b-lg">
+<div>
+<h3 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-1">Tokyo 3000: Yakuza Net</h3>
+<p class="font-code-sm text-code-sm text-outline-variant uppercase mb-4">&gt; Sector: Battle / Urban Sprawl</p>
+<div class="mb-4">
+<div class="flex justify-between font-code-sm text-code-sm mb-1">
+<span class="text-tertiary-fixed-dim">Resonance</span>
+<span class="text-tertiary text-glow-magenta">82%</span>
+</div>
+<div class="h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-tertiary w-[82%] shadow-[0_0_10px_rgba(255,171,243,0.5)]"></div>
+</div>
+</div>
+</div>
+<button class="w-full py-3 mt-4 border border-tertiary/50 text-tertiary hover:bg-tertiary hover:text-on-tertiary hover:shadow-[0_0_15px_rgba(255,171,243,0.4)] transition-all font-code-sm text-code-sm uppercase tracking-widest rounded flex justify-center items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">download</span> Init Download
+                        </button>
+</div>
+</article>
+</div>
+<!-- Technical Readout Overlay (Decorative) -->
+<div class="mt-16 p-4 border border-outline-variant/20 rounded glass-panel">
+<div class="font-code-sm text-code-sm text-outline-variant flex flex-col gap-1 opacity-60 pointer-events-none">
+<span>&gt; INITIATING SUB-ROUTINE SCAN...</span>
+<span>&gt; MATRIX INTEGRITY VERIFIED AT 99.8%</span>
+<span class="text-primary">&gt; AWAITING USER COMMAND INPUT _</span>
+</div>
+</div>
+</main>
+<!-- Footer (Shared Component) -->
+<footer class="col-span-full z-50 fixed bottom-0 w-full bg-surface-container-lowest/90 border-t border-tertiary-container/40 shadow-[0_-10px_30px_rgba(202,0,202,0.1)] backdrop-blur-sm">
+<div class="flex flex-col sm:flex-row justify-between items-center px-gutter py-2 text-[10px] italic font-code-sm text-code-sm text-tertiary">
+<div class="mb-2 sm:mb-0 flicker">MAGNORE_HUB // LATENCY: 4ms // [ ENC_ACTIVE ]</div>
+<div class="flex gap-4">
+<a class="text-tertiary underline hover:text-primary transition-colors" href="#">Telemetry</a>
+<a class="text-outline-variant hover:text-tertiary transition-colors" href="#">Stability Protocols</a>
+<a class="text-outline-variant hover:text-tertiary transition-colors" href="#">Encryption Nodes</a>
+</div>
+</div>
+</footer>
+</div>
+</body></html>

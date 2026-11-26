@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WORLD SMITHING SUITE - Voxel</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Space+Grotesk:wght@400;500;700&amp;family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-error": "#690005",
+                      "secondary-container": "#24ffcd",
+                      "tertiary": "#fec5ff",
+                      "outline": "#889299",
+                      "tertiary-fixed-dim": "#faabff",
+                      "on-secondary-fixed-variant": "#00513f",
+                      "secondary-fixed": "#24ffcd",
+                      "error-container": "#93000a",
+                      "background": "#11131c",
+                      "surface-container-high": "#272a33",
+                      "primary": "#a2e0ff",
+                      "on-surface": "#e1e1ee",
+                      "surface-tint": "#6bd3ff",
+                      "outline-variant": "#3e484e",
+                      "on-primary-fixed-variant": "#004d65",
+                      "inverse-on-surface": "#2e3039",
+                      "on-tertiary": "#570066",
+                      "on-tertiary-fixed-variant": "#7b008f",
+                      "inverse-surface": "#e1e1ee",
+                      "inverse-primary": "#006685",
+                      "surface-dim": "#11131c",
+                      "surface-bright": "#373942",
+                      "on-background": "#e1e1ee",
+                      "secondary-fixed-dim": "#00e0b3",
+                      "surface-container-lowest": "#0b0e16",
+                      "on-secondary-container": "#00725a",
+                      "error": "#ffb4ab",
+                      "tertiary-container": "#f69aff",
+                      "surface-container-highest": "#32343e",
+                      "surface-variant": "#32343e",
+                      "on-primary-fixed": "#001f2a",
+                      "on-secondary": "#00382b",
+                      "primary-container": "#5bc8f5",
+                      "surface": "#11131c",
+                      "tertiary-fixed": "#ffd6fe",
+                      "secondary": "#ffffff",
+                      "on-error-container": "#ffdad6",
+                      "on-surface-variant": "#bdc8cf",
+                      "on-tertiary-container": "#820097",
+                      "surface-container-low": "#191b24",
+                      "on-tertiary-fixed": "#35003f",
+                      "on-primary": "#003546",
+                      "on-primary-container": "#00526b",
+                      "primary-fixed": "#bee9ff",
+                      "primary-fixed-dim": "#6bd3ff",
+                      "surface-container": "#1d1f28",
+                      "on-secondary-fixed": "#002118"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "gutter": "24px",
+                      "margin-safe": "32px",
+                      "node-gap": "16px",
+                      "grid-unit": "8px"
+              },
+              "fontFamily": {
+                      "display-xl": [
+                              "Audiowide"
+                      ],
+                      "headline-lg": [
+                              "Audiowide"
+                      ],
+                      "technical-md": [
+                              "Space Grotesk"
+                      ],
+                      "body-sm": [
+                              "Space Grotesk"
+                      ],
+                      "headline-lg-mobile": [
+                              "Audiowide"
+                      ],
+                      "data-label": [
+                              "Space Mono"
+                      ]
+              },
+              "fontSize": {
+                      "display-xl": [
+                              "48px",
+                              {
+                                      "lineHeight": "1.1",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "technical-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "1.5",
+                                      "letterSpacing": "0.02em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-sm": [
+                              "14px",
+                              {
+                                      "lineHeight": "1.6",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "24px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "data-label": [
+                              "12px",
+                              {
+                                      "lineHeight": "1.4",
+                                      "letterSpacing": "0.1em",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+<style>
+        body {
+            background-color: #060810;
+            color: #e1e1ee;
+            overflow: hidden; /* Prevent scrolling for the full-screen app feel */
+        }
+
+        /* Ambient Grid Overlay */
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        }
+
+        /* Glass Panel Styles */
+        .glass-panel {
+            background-color: rgba(6, 8, 16, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(91, 200, 245, 0.15); /* Energy stroke */
+        }
+        
+        .glass-panel-active {
+            background-color: rgba(6, 8, 16, 0.6);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1px solid #5bc8f5; /* Vibrant energy stroke */
+        }
+
+        /* Button Animations */
+        .btn-primary {
+            border: 1px solid #5bc8f5;
+            background: transparent;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            background: rgba(91, 200, 245, 0.1);
+            box-shadow: inset 0 0 10px rgba(91, 200, 245, 0.3);
+        }
+
+        /* Data Bits */
+        .data-bit {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background-color: #5bc8f5;
+        }
+        .data-bit-tl { top: 2px; left: 2px; }
+        .data-bit-tr { top: 2px; right: 2px; }
+        .data-bit-bl { bottom: 2px; left: 2px; }
+        .data-bit-br { bottom: 2px; right: 2px; }
+        
+        /* Gizmo Hover Effect */
+        .gizmo-axis:hover {
+            filter: brightness(1.5);
+            cursor: pointer;
+        }
+
+        /* Scrollbar styling for inspector */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(6, 8, 16, 0.2); 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(91, 200, 245, 0.3); 
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(91, 200, 245, 0.6); 
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col font-body-sm relative">
+<!-- Ambient Grid Background -->
+<div class="absolute inset-0 bg-grid pointer-events-none z-0"></div>
+<!-- 3D Viewport Simulation (Background Image) -->
+<div class="absolute inset-0 z-0 bg-cover bg-center" data-alt="A highly detailed, ultra-realistic first-person view of a futuristic voxel landscape being constructed in a AAA game engine. Floating geometric structures in bright Pearl White and Celestial Blue. Atmospheric lighting with soft god rays filtering through volumetric fog. High-tech, pristine, and mystical environment. Dark matte foundations contrasted with vibrant holographic energy lines." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD8flPrewdHJTWZSbIsA8ZJKiCTyc8ZZPHF4zSZaVmPPUHPntM6L09ipiMnnVAKy6V9KXyarMdFBs4V13hoNZK9zmNBXkotiR3Gbv15VElBlcGLTfVRf8kuG8V1U_2d4VJJGD0uLAC3hhWXre0i_F4fCfeEs4ASIhuOKB9-4bFwH6C3vj2_1BxambHNlSb58l_tptTNWuQ0VhOf7ZbFfr9xXCBouhAcGCuJ_lB1rKI5g6IWUGXXHPdQ5A')">
+<!-- Center Crosshair/Gizmo Area -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<!-- Simulated 3D Transform Gizmo -->
+<div class="relative w-32 h-32 pointer-events-auto group">
+<!-- Center point -->
+<div class="absolute top-1/2 left-1/2 w-4 h-4 bg-primary -translate-x-1/2 -translate-y-1/2 rounded-full shadow-[0_0_15px_rgba(91,200,245,0.8)]"></div>
+<!-- Y Axis (Green) -->
+<div class="gizmo-axis absolute bottom-1/2 left-1/2 w-1 h-16 bg-[#24ffcd] -translate-x-1/2 origin-bottom hover:bg-white transition-colors group-hover:scale-110">
+<div class="absolute -top-3 -left-1.5 w-0 h-0 border-l-4 border-r-4 border-b-6 border-l-transparent border-r-transparent border-b-[#24ffcd]"></div>
+</div>
+<!-- X Axis (Red/Pink for this theme) -->
+<div class="gizmo-axis absolute top-1/2 left-1/2 w-16 h-1 bg-tertiary -translate-y-1/2 origin-left hover:bg-white transition-colors group-hover:scale-110">
+<div class="absolute -right-3 -top-1.5 w-0 h-0 border-t-4 border-b-4 border-l-6 border-t-transparent border-b-transparent border-l-tertiary"></div>
+</div>
+<!-- Z Axis (Blue) -->
+<div class="gizmo-axis absolute top-1/2 right-1/2 w-12 h-1 bg-primary -translate-y-1/2 origin-right rotate-[30deg] hover:bg-white transition-colors group-hover:scale-110">
+<div class="absolute -left-3 -top-1.5 w-0 h-0 border-t-4 border-b-4 border-r-6 border-t-transparent border-b-transparent border-r-primary"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- TopAppBar Component -->
+<header class="bg-black/40 backdrop-blur-xl border-b border-primary/15 shadow-[0_0_20px_rgba(91,200,245,0.1)] flex justify-between items-center w-full px-gutter h-16 z-50 docked full-width top-0">
+<!-- Brand -->
+<div class="font-display-xl text-display-xl text-primary tracking-widest text-2xl truncate mr-8">
+            WORLD SMITHING SUITE
+        </div>
+<!-- Navigation Links (Web Only) -->
+<nav class="hidden md:flex flex-1 justify-center space-x-8">
+<a class="text-outline hover:text-primary transition-colors hover:bg-primary/10 transition-all cursor-pointer active:scale-95 px-4 py-2 font-technical-md text-technical-md" href="#">
+                    Cartographer
+                </a>
+<a class="text-outline hover:text-primary transition-colors hover:bg-primary/10 transition-all cursor-pointer active:scale-95 px-4 py-2 font-technical-md text-technical-md" href="#">
+                    Scrawler
+                </a>
+<a class="text-outline hover:text-primary transition-colors hover:bg-primary/10 transition-all cursor-pointer active:scale-95 px-4 py-2 font-technical-md text-technical-md" href="#">
+                    Manifestor
+                </a>
+<a class="text-secondary-container border-b-2 border-secondary-container pb-1 hover:bg-primary/10 transition-all cursor-pointer active:scale-95 px-4 py-2 font-technical-md text-technical-md" href="#">
+                    Voxel
+                </a>
+</nav>
+<!-- Trailing Actions -->
+<div class="flex items-center space-x-4">
+<button class="text-primary hover:bg-primary/10 transition-all p-2 rounded cursor-pointer active:scale-95">
+<span class="material-symbols-outlined">sync</span>
+</button>
+<button class="text-primary hover:bg-primary/10 transition-all p-2 rounded cursor-pointer active:scale-95">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace Layout -->
+<div class="flex flex-1 overflow-hidden z-10 relative">
+<!-- SideNavBar Component (Codex) -->
+<aside class="hidden md:flex bg-black/40 backdrop-blur-xl border-r border-primary/15 shadow-[5px_0_15px_rgba(91,200,245,0.05)] flex-col h-full py-grid-unit docked left-0 h-full w-64 z-40 transition-all duration-300 ease-in-out shrink-0">
+<!-- Header -->
+<div class="px-6 py-4 border-b border-primary/15 mb-4">
+<div class="flex items-center space-x-3 mb-2">
+<div class="w-10 h-10 rounded-full border border-primary/30 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A futuristic avatar of a digital architect in a dark sci-fi setting, glowing blue eyes, metallic implants, high contrast lighting, matte dark background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPqnK-9xVuQcN6n2QVbxA_0shUn00ag8M_skZOwAplC_1j-PWapQjplD0qF5stJ3PaXgTG0mZ5q62pqufWrN1sAUtRwX-gQJusi6MFKKl7RRWnp8udTuMS2B21KDzVbzPwLs_JAkdOM5IWMZQVbqcOgn_tabPC9rDDySMStdQoGCLSZeGgqm0ijsiARUL7mvqMFIK3j3v65oqorm7LKawYSLmqmK0Z5BZ1DAlfSd778rsEz3N4HTgpeg"/>
+</div>
+<div>
+<h2 class="font-display-xl text-display-xl text-primary text-lg">CODEX</h2>
+</div>
+</div>
+<p class="font-data-label text-data-label text-outline text-xs">Active Module: Voxel</p>
+</div>
+<!-- Tabs -->
+<nav class="flex-1 space-y-2 px-2">
+<a class="flex items-center space-x-3 px-4 py-3 rounded-sm text-outline hover:text-on-surface-variant hover:bg-primary/5 transition-all duration-300 ease-in-out font-technical-md text-technical-md" href="#">
+<span class="material-symbols-outlined">landscape</span>
+<span>Terrain</span>
+</a>
+<a class="flex items-center space-x-3 px-4 py-3 rounded-sm text-outline hover:text-on-surface-variant hover:bg-primary/5 transition-all duration-300 ease-in-out font-technical-md text-technical-md" href="#">
+<span class="material-symbols-outlined">category</span>
+<span>Assets</span>
+</a>
+<a class="flex items-center space-x-3 px-4 py-3 rounded-sm text-outline hover:text-on-surface-variant hover:bg-primary/5 transition-all duration-300 ease-in-out font-technical-md text-technical-md" href="#">
+<span class="material-symbols-outlined">auto_fix_high</span>
+<span>Effects</span>
+</a>
+<a class="flex items-center space-x-3 px-4 py-3 rounded-sm text-secondary-container bg-secondary-container/10 border-l-2 border-secondary-container hover:bg-primary/5 transition-all duration-300 ease-in-out font-technical-md text-technical-md" href="#">
+<span class="material-symbols-outlined">terminal</span>
+<span>Logic</span>
+</a>
+</nav>
+<!-- CTA -->
+<div class="px-4 py-4 mt-auto">
+<button class="w-full py-3 btn-primary font-display-xl text-primary text-sm uppercase tracking-wider relative overflow-hidden group">
+<span class="relative z-10">GENERATE</span>
+<div class="absolute inset-0 bg-primary/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+</button>
+</div>
+<!-- Footer Tabs -->
+<div class="border-t border-primary/15 pt-4 px-2 space-y-1">
+<a class="flex items-center space-x-3 px-4 py-2 rounded-sm text-outline hover:text-on-surface-variant hover:bg-primary/5 transition-all duration-300 ease-in-out font-technical-md text-technical-md text-sm" href="#">
+<span class="material-symbols-outlined text-sm">settings</span>
+<span>Settings</span>
+</a>
+<a class="flex items-center space-x-3 px-4 py-2 rounded-sm text-outline hover:text-on-surface-variant hover:bg-primary/5 transition-all duration-300 ease-in-out font-technical-md text-technical-md text-sm" href="#">
+<span class="material-symbols-outlined text-sm">menu_book</span>
+<span>Docs</span>
+</a>
+</div>
+</aside>
+<!-- Canvas Area (Center) -->
+<main class="flex-1 relative flex flex-col justify-end p-gutter">
+<!-- Bottom Hotbar (Glyph Tray) -->
+<div class="w-full max-w-2xl mx-auto mb-16 glass-panel rounded-lg p-2 flex justify-between items-center relative">
+<div class="data-bit data-bit-tl"></div>
+<div class="data-bit data-bit-tr"></div>
+<div class="data-bit data-bit-bl"></div>
+<div class="data-bit data-bit-br"></div>
+<!-- Slots -->
+<div class="flex space-x-2">
+<!-- Slot 1: Active -->
+<div class="w-12 h-12 glass-panel-active flex items-center justify-center relative group cursor-pointer">
+<div class="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity font-data-label text-[10px] text-secondary-container whitespace-nowrap bg-black/80 px-2 py-1 rounded">Dirt Block</div>
+<img class="w-8 h-8 object-contain" data-alt="A 3D isometric view of a high-tech voxel dirt block, glowing with blue energy veins, dark sci-fi aesthetic, detailed textures." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCD1sfdT69hAAVlZAXkEBe3Cd6lGCGf8jhMkFEol4cqb5qJjwtnFIP2RM7tuTDcra44FT2fWEn1GJJBqZNikUGf7ebuDfwXdt5f5vKrVTvKN4SXWAYE2lJZD5bCUHSrBeCOjMcCo-uXfMUzr8F7Nzyn3xqUrv8wHNJ-ZZl95GXH-X4cvPPzVxpv5sg_TTIW082s3l7vQxGy0W_HKGcRn0GuF55fW9kqy9bWQy2kbdSKriLd_EHGSdqLBQ"/>
+<div class="absolute bottom-1 right-1 font-data-label text-[8px] text-primary">1</div>
+</div>
+<!-- Slot 2 -->
+<div class="w-12 h-12 glass-panel hover:bg-primary/10 transition-colors flex items-center justify-center relative group cursor-pointer">
+<div class="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity font-data-label text-[10px] text-primary whitespace-nowrap bg-black/80 px-2 py-1 rounded">Crystalline</div>
+<img class="w-8 h-8 object-contain" data-alt="A 3D isometric view of a glowing pink crystalline voxel block, sharp edges, radiant light, dark sci-fi background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmcTvL1cLv2lUgN9ZdRvPmH8jfYntZ5SF5GWZXbZ7Rh5jo7aeaMbolTtdENXelBLpk9j7b9qy3cvnQinD3f2WEjeP6ZCxwaokISChUbGpvM4Ruh-SdRBAMlan-Vl-IGyK67Uv7qpyzFTGi5PjeTroee9REbiOeiKfjVO9xbmA53S3T8IO1abYEWGl5HCP39Mqgv53R-34ZZvIoDGKKYDGUjCOA2FjiVpYTecE_MuZhv9QFHhMv6TWIfA"/>
+<div class="absolute bottom-1 right-1 font-data-label text-[8px] text-outline">2</div>
+</div>
+<!-- Slot 3 -->
+<div class="w-12 h-12 glass-panel hover:bg-primary/10 transition-colors flex items-center justify-center relative group cursor-pointer">
+<div class="absolute -top-6 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity font-data-label text-[10px] text-primary whitespace-nowrap bg-black/80 px-2 py-1 rounded">Tech-Metal</div>
+<img class="w-8 h-8 object-contain" data-alt="A 3D isometric view of a metallic sci-fi voxel block with glowing cyan circuitry, heavily armored, futuristic aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFkdcRzjii4uxfC9jGD1fLut7rmUezpfb1Vhpiz1G70RpFoBbmpKjPFEIk71cewTcBSD9gsQv-_30pOSavAh8pr7HpgOPNcKKwAirTPnDOu5qmlK4xX0YJvTrbxyT-36F3h9I-Cc4VI7OMF_Uk6oO7oQz7dK365As9HEZ5QYx0QPktyRFmlUXdGUbjGy_SGMqkZpNpd4Bp7mMNsJ8JhOxc1VtOjdxyYIQyvJPbCRJjhOHBx3T_Nj_GIA"/>
+<div class="absolute bottom-1 right-1 font-data-label text-[8px] text-outline">3</div>
+</div>
+</div>
+<!-- Divider -->
+<div class="w-px h-8 bg-primary/20 mx-4"></div>
+<!-- Tool Slots -->
+<div class="flex space-x-2">
+<div class="w-12 h-12 glass-panel hover:bg-primary/10 transition-colors flex items-center justify-center text-primary cursor-pointer">
+<span class="material-symbols-outlined">near_me</span>
+</div>
+<div class="w-12 h-12 glass-panel hover:bg-primary/10 transition-colors flex items-center justify-center text-primary cursor-pointer">
+<span class="material-symbols-outlined">360</span>
+</div>
+<div class="w-12 h-12 glass-panel hover:bg-primary/10 transition-colors flex items-center justify-center text-primary cursor-pointer">
+<span class="material-symbols-outlined">zoom_out_map</span>
+</div>
+</div>
+</div>
+</main>
+<!-- Right Panel (Inspector) -->
+<aside class="w-80 glass-panel h-full border-l border-primary/15 z-40 flex flex-col shrink-0 overflow-hidden relative">
+<div class="data-bit data-bit-tl"></div>
+<div class="data-bit data-bit-bl"></div>
+<!-- Inspector Header -->
+<div class="p-4 border-b border-primary/15 flex justify-between items-center bg-black/20">
+<h3 class="font-display-xl text-primary text-sm tracking-wider">INSPECTOR</h3>
+<span class="font-data-label text-xs text-outline bg-primary/10 px-2 py-1">ID: V-0942</span>
+</div>
+<!-- Inspector Content (Scrollable) -->
+<div class="p-4 flex-1 overflow-y-auto space-y-6">
+<!-- Selected Object Preview -->
+<div class="flex items-center space-x-4">
+<div class="w-16 h-16 bg-black/50 border border-primary/30 flex items-center justify-center relative p-2">
+<img class="w-full h-full object-contain" data-alt="A 3D isometric view of a high-tech voxel dirt block, glowing with blue energy veins, dark sci-fi aesthetic, detailed textures." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxKMosAXXbARW1RWArrIYqr5zrnXuJBsKrtHGf3EbwFrr0ZpwQ9UoKETeuDaCrqzpTp8vw7UoGr3z60FDHeGNTR3wwf4s2yGbXuwoFo1TB94U23bt_HSznP1XNust6bnoQO9bGamHLv7o7uf_bAjvMJ1OJ4Mg191NbFpH4Y-eDtTHlofbM44dHK3WZ4GzMpDnrV33u2CRkLzb5cAuesn1kSRpLaA04bTSPv5rttlzFcqOri6kbxvm2Pw"/>
+</div>
+<div>
+<div class="font-technical-md text-on-surface">Dirt Node_Alpha</div>
+<div class="font-data-label text-outline text-[10px]">Type: Terrain_Basic</div>
+</div>
+</div>
+<!-- Transform Group -->
+<div>
+<div class="flex items-center space-x-2 mb-3 border-b border-primary/10 pb-1">
+<span class="material-symbols-outlined text-primary text-sm">open_with</span>
+<h4 class="font-technical-md text-xs text-primary uppercase tracking-widest">Transform</h4>
+</div>
+<div class="space-y-3">
+<!-- Input Field Component (Position) -->
+<div class="flex space-x-2">
+<div class="flex-1 relative">
+<label class="absolute -top-3 left-0 font-data-label text-[10px] text-outline">Pos X</label>
+<input class="w-full bg-transparent border-0 border-b border-primary/30 text-on-surface font-data-label text-sm px-1 py-1 focus:ring-0 focus:border-[#00FFCC] transition-colors" type="text" value="102.5"/>
+</div>
+<div class="flex-1 relative">
+<label class="absolute -top-3 left-0 font-data-label text-[10px] text-outline">Pos Y</label>
+<input class="w-full bg-transparent border-0 border-b border-primary/30 text-on-surface font-data-label text-sm px-1 py-1 focus:ring-0 focus:border-[#00FFCC] transition-colors" type="text" value="14.0"/>
+</div>
+<div class="flex-1 relative">
+<label class="absolute -top-3 left-0 font-data-label text-[10px] text-outline">Pos Z</label>
+<input class="w-full bg-transparent border-0 border-b border-primary/30 text-on-surface font-data-label text-sm px-1 py-1 focus:ring-0 focus:border-[#00FFCC] transition-colors" type="text" value="-45.2"/>
+</div>
+</div>
+</div>
+</div>
+<!-- Physics Group -->
+<div>
+<div class="flex items-center space-x-2 mb-3 border-b border-primary/10 pb-1">
+<span class="material-symbols-outlined text-primary text-sm">science</span>
+<h4 class="font-technical-md text-xs text-primary uppercase tracking-widest">Physics</h4>
+</div>
+<div class="space-y-4">
+<!-- Gravity Slider (Custom styling) -->
+<div>
+<div class="flex justify-between items-end mb-1">
+<label class="font-data-label text-[10px] text-outline">Gravity Multiplier</label>
+<span class="font-data-label text-[10px] text-secondary-container">1.0x</span>
+</div>
+<div class="h-1 w-full bg-surface-container-high relative rounded-full">
+<div class="absolute top-0 left-0 h-full w-1/2 bg-primary rounded-full shadow-[0_0_8px_rgba(91,200,245,0.5)]"></div>
+<div class="absolute top-1/2 left-1/2 w-3 h-3 bg-secondary-container -translate-x-1/2 -translate-y-1/2 rounded-full cursor-pointer"></div>
+</div>
+</div>
+<!-- Friction Slider -->
+<div>
+<div class="flex justify-between items-end mb-1">
+<label class="font-data-label text-[10px] text-outline">Surface Friction</label>
+<span class="font-data-label text-[10px] text-primary">0.8</span>
+</div>
+<div class="h-1 w-full bg-surface-container-high relative rounded-full">
+<div class="absolute top-0 left-0 h-full w-4/5 bg-primary/50 rounded-full"></div>
+<div class="absolute top-1/2 left-[80%] w-3 h-3 bg-primary/80 -translate-x-1/2 -translate-y-1/2 rounded-full cursor-pointer"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Logic Group (Tags/Chips) -->
+<div>
+<div class="flex items-center space-x-2 mb-3 border-b border-primary/10 pb-1">
+<span class="material-symbols-outlined text-primary text-sm">memory</span>
+<h4 class="font-technical-md text-xs text-primary uppercase tracking-widest">Behaviors</h4>
+</div>
+<div class="flex flex-wrap gap-2">
+<!-- Chip -->
+<div class="px-2 py-1 bg-primary/10 border border-primary/30 font-data-label text-[10px] text-primary flex items-center space-x-1 cursor-pointer hover:bg-primary/20 transition-colors">
+<span>Destructible</span>
+<span class="material-symbols-outlined text-[12px]">close</span>
+</div>
+<div class="px-2 py-1 bg-tertiary/10 border border-tertiary/30 font-data-label text-[10px] text-tertiary flex items-center space-x-1 cursor-pointer hover:bg-tertiary/20 transition-colors">
+<span>Emissive</span>
+<span class="material-symbols-outlined text-[12px]">close</span>
+</div>
+<!-- Add Chip Button -->
+<button class="px-2 py-1 border border-dashed border-outline font-data-label text-[10px] text-outline hover:text-primary hover:border-primary transition-colors flex items-center">
+<span class="material-symbols-outlined text-[12px] mr-1">add</span> Add Logic
+                        </button>
+</div>
+</div>
+</div>
+</aside>
+</div>
+<!-- Footer Component -->
+<footer class="bg-surface-container-lowest border-t border-primary/15 flex justify-between items-center w-full px-gutter py-2 fixed bottom-0 z-50 docked full-width bottom-0 uppercase tracking-widest text-secondary-fixed">
+<div class="font-data-label text-data-label">
+            Sector 7G-Alpha | Stability: 98.4% | Objects: 12,402
+        </div>
+<div class="flex space-x-6 font-data-label text-data-label text-outline">
+<a class="hover:text-primary transition-colors" href="#">Cloud Sync Active</a>
+<a class="hover:text-primary transition-colors" href="#">Telemetry Details</a>
+</div>
+</footer>
+</body></html>

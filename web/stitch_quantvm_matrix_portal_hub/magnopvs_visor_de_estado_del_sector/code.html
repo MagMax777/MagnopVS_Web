@@ -1,0 +1,447 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>MAGNOP-VS // SECTOR STATUS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#2b3135",
+                        "error-container": "#93000a",
+                        "primary-fixed": "#bbe9ff",
+                        "on-primary-fixed-variant": "#004d63",
+                        "secondary": "#ffffff",
+                        "on-background": "#dde3e7",
+                        "tertiary-container": "#f69bff",
+                        "surface-dim": "#0e1417",
+                        "primary-fixed-dim": "#5ed4ff",
+                        "on-secondary-fixed-variant": "#00513f",
+                        "on-error-container": "#ffdad6",
+                        "tertiary-fixed": "#ffd6fe",
+                        "on-surface-variant": "#bbc8d0",
+                        "surface-container-highest": "#2f3639",
+                        "surface-tint": "#5ed4ff",
+                        "on-tertiary-fixed": "#35003f",
+                        "on-primary-fixed": "#001f29",
+                        "surface": "#0e1417",
+                        "on-surface": "#dde3e7",
+                        "error": "#ffb4ab",
+                        "surface-bright": "#343a3d",
+                        "on-secondary": "#00382b",
+                        "secondary-fixed": "#24ffcd",
+                        "on-tertiary": "#570066",
+                        "secondary-container": "#24ffcd",
+                        "on-primary": "#003545",
+                        "surface-container-high": "#242b2e",
+                        "inverse-surface": "#dde3e7",
+                        "primary-container": "#00ccff",
+                        "tertiary-fixed-dim": "#faabff",
+                        "secondary-fixed-dim": "#00e0b3",
+                        "surface-container-lowest": "#090f12",
+                        "primary": "#9de2ff",
+                        "on-tertiary-fixed-variant": "#7b008f",
+                        "on-tertiary-container": "#830098",
+                        "on-primary-container": "#005369",
+                        "on-error": "#690005",
+                        "background": "#0e1417",
+                        "on-secondary-fixed": "#002118",
+                        "inverse-primary": "#006782",
+                        "surface-variant": "#2f3639",
+                        "surface-container": "#1a2124",
+                        "on-secondary-container": "#00725a",
+                        "outline": "#869399",
+                        "surface-container-low": "#161d20",
+                        "tertiary": "#fec5ff",
+                        "outline-variant": "#3c494e"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "gutter": "24px",
+                        "margin-edge": "32px",
+                        "grid-hex-size": "48px",
+                        "panel-padding": "16px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Audiowide"],
+                        "label-caps": ["Orbitron"],
+                        "display-lg-mobile": ["Audiowide"],
+                        "headline-md": ["Audiowide"],
+                        "data-lg": ["Orbitron"],
+                        "body-main": ["Orbitron"],
+                        "mono-technical": ["Orbitron"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "400" }],
+                        "label-caps": ["11px", { "lineHeight": "1.2", "letterSpacing": "0.15em", "fontWeight": "500" }],
+                        "display-lg-mobile": ["32px", { "lineHeight": "1.2", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "1.4", "fontWeight": "400" }],
+                        "data-lg": ["20px", { "lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "body-main": ["14px", { "lineHeight": "1.6", "letterSpacing": "0.02em", "fontWeight": "400" }],
+                        "mono-technical": ["12px", { "lineHeight": "1.5", "fontWeight": "400" }]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #0e1417;
+            background-image: radial-gradient(circle at 2px 2px, rgba(136, 146, 176, 0.05) 1px, transparent 0);
+            background-size: 32px 32px;
+            color: #dde3e7;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(22, 29, 32, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(157, 226, 255, 0.1);
+            position: relative;
+        }
+
+        .glass-panel::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(157, 226, 255, 0.4), transparent);
+        }
+
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(157, 226, 255, 0.1);
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 10;
+            animation: scan 6s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100vh); }
+        }
+
+        .hologram-glow-blue {
+            filter: drop-shadow(0 0 8px rgba(94, 212, 255, 0.5));
+        }
+
+        .hologram-glow-magenta {
+            filter: drop-shadow(0 0 8px rgba(254, 197, 255, 0.5));
+        }
+
+        .node-pulse {
+            animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        .sector-id {
+            clip-path: polygon(0 0, 100% 0, 85% 100%, 0 100%);
+        }
+    </style>
+</head>
+<body class="font-body-main selection:bg-primary/30">
+<div class="scanline"></div>
+<!-- TopNavBar -->
+<header class="fixed top-0 left-0 w-full z-50 bg-surface/80 backdrop-blur-xl border-b border-primary/20 flex justify-between items-center px-margin-edge h-16 shadow-[0_0_20px_rgba(0,204,255,0.15)]">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary text-headline-md" style="font-variation-settings: 'FILL' 1;">sensors</span>
+<h1 class="font-display-lg text-headline-md text-primary drop-shadow-[0_0_8px_rgba(94,212,255,0.5)]">MAGNOP-VS // SECTOR STATUS</h1>
+</div>
+<nav class="hidden md:flex gap-8">
+<a class="text-secondary border-b-2 border-secondary-fixed pb-1 font-label-caps text-label-caps hover:text-primary transition-colors duration-300" href="#">MATRIX</a>
+<a class="text-on-surface-variant font-label-caps text-label-caps hover:text-primary transition-colors duration-300" href="#">NETWORK</a>
+<a class="text-on-surface-variant font-label-caps text-label-caps hover:text-primary transition-colors duration-300" href="#">SECURITY</a>
+</nav>
+<div class="flex items-center gap-6">
+<div class="hidden lg:block relative">
+<input class="bg-transparent border-b border-outline-variant focus:border-primary transition-all duration-300 text-label-caps outline-none px-2 py-1 w-48 font-mono-technical" placeholder="QUERY INTERFACE..." type="text">
+<span class="material-symbols-outlined absolute right-2 top-1 text-outline-variant text-sm">search</span>
+</div>
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-primary cursor-pointer hover:opacity-80 active:scale-95 transition-all">terminal</span>
+<span class="material-symbols-outlined text-primary cursor-pointer hover:opacity-80 active:scale-95 transition-all">notifications</span>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 bottom-0 w-64 bg-surface-container-low/60 backdrop-blur-lg border-r border-primary/10 flex flex-col z-40 shadow-2xl transition-all duration-300">
+<div class="p-panel-padding mt-4">
+<div class="flex items-center gap-3 mb-8">
+<div class="w-10 h-10 rounded-full border border-secondary-fixed flex items-center justify-center overflow-hidden">
+<img alt="System Administrator" class="w-full h-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBCQ67Hi71t7Wgb-0zekvoLAzcigucscR6otyFb1wDkl93-0oVLLIVwz426FIJAOat0yR6XqdTtoQsyE0aVmrcyHPERN3wvWBoFKN9B05xeLiZz4DiOvKxU2cg149bh1OyM1W21bTjvRjskiceXQoUtiZw8llVgoEcMudIccRGk0Qg9TTDpPm5xUfOsj80sm-qSnABl4fUCAV9CFFpCfEZ0D6Aly9Iw-VD-Tw6CcrcDq1jv4clvMHsNDhMW8sVbazkFDOMh6uErxa3M">
+</div>
+<div>
+<div class="font-label-caps text-label-caps text-secondary-fixed">SECTOR NODES</div>
+<div class="text-[9px] font-mono-technical text-on-surface-variant uppercase">Active Protocols</div>
+</div>
+</div>
+<nav class="space-y-2">
+<div class="flex items-center gap-3 p-3 bg-secondary-container/10 border-l-4 border-secondary-fixed text-secondary-fixed shadow-[inset_10px_0_15px_-10px_rgba(36,255,205,0.3)] cursor-pointer hover:translate-x-1 transition-all duration-200">
+<span class="material-symbols-outlined">radar</span>
+<span class="font-label-caps text-label-caps">OMEGA-4</span>
+</div>
+<div class="flex items-center gap-3 p-3 text-on-surface-variant hover:text-secondary hover:bg-white/5 cursor-pointer hover:translate-x-1 transition-all duration-200">
+<span class="material-symbols-outlined">hub</span>
+<span class="font-label-caps text-label-caps">SIGMA-1</span>
+</div>
+<div class="flex items-center gap-3 p-3 text-on-surface-variant hover:text-secondary hover:bg-white/5 cursor-pointer hover:translate-x-1 transition-all duration-200">
+<span class="material-symbols-outlined">query_stats</span>
+<span class="font-label-caps text-label-caps">DELTA-9</span>
+</div>
+<div class="flex items-center gap-3 p-3 text-on-surface-variant hover:text-secondary hover:bg-white/5 cursor-pointer hover:translate-x-1 transition-all duration-200">
+<span class="material-symbols-outlined">dynamic_form</span>
+<span class="font-label-caps text-label-caps">KAPPA-3</span>
+</div>
+<div class="flex items-center gap-3 p-3 text-on-surface-variant hover:text-secondary hover:bg-white/5 cursor-pointer hover:translate-x-1 transition-all duration-200">
+<span class="material-symbols-outlined">lan</span>
+<span class="font-label-caps text-label-caps">EPSILON-7</span>
+</div>
+</nav>
+<button class="mt-8 w-full border border-secondary-fixed text-secondary-fixed font-label-caps py-3 text-label-caps hover:bg-secondary-fixed/10 transition-all duration-300 flex items-center justify-center gap-2 group">
+<span class="material-symbols-outlined text-sm group-hover:rotate-180 transition-transform">refresh</span>
+                INITIALIZE SCAN
+            </button>
+</div>
+<div class="mt-auto p-panel-padding border-t border-primary/10">
+<div class="flex items-center gap-3 p-2 text-on-surface-variant hover:text-secondary transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-sm">settings</span>
+<span class="font-label-caps text-[10px]">SETTINGS</span>
+</div>
+<div class="flex items-center gap-3 p-2 text-on-surface-variant hover:text-error transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-sm">power_settings_new</span>
+<span class="font-label-caps text-[10px]">LOGOUT</span>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="ml-64 pt-16 pb-12 min-h-screen relative px-8">
+<!-- Holographic Background Elements -->
+<div class="absolute inset-0 pointer-events-none opacity-20">
+<div class="absolute top-1/4 left-1/4 w-96 h-96 bg-primary blur-[120px] rounded-full"></div>
+<div class="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-tertiary blur-[150px] rounded-full"></div>
+</div>
+<!-- Dashboard Grid -->
+<div class="grid grid-cols-12 gap-gutter relative z-10 pt-8">
+<!-- Left Panel: Telemetry & Health -->
+<div class="col-span-12 lg:col-span-3 space-y-gutter">
+<div class="glass-panel p-panel-padding">
+<div class="sector-id bg-primary-fixed-dim/20 text-primary-fixed-dim px-4 py-1 inline-block font-label-caps text-[9px] mb-4">NODE HEALTH // REAL-TIME</div>
+<h2 class="font-headline-md text-headline-md text-secondary-fixed mb-6">TELEMETRÍA</h2>
+<div class="space-y-6">
+<div class="space-y-2">
+<div class="flex justify-between font-label-caps text-[10px]">
+<span>OMEGA-4</span>
+<span class="text-secondary-fixed">94%</span>
+</div>
+<div class="w-full h-1 bg-surface-container-highest">
+<div class="h-full bg-secondary-fixed shadow-[0_0_10px_#24ffcd]" style="width: 94%"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between font-label-caps text-[10px]">
+<span>SIGMA-1</span>
+<span class="text-secondary-fixed">88%</span>
+</div>
+<div class="w-full h-1 bg-surface-container-highest">
+<div class="h-full bg-secondary-fixed shadow-[0_0_10px_#24ffcd]" style="width: 88%"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between font-label-caps text-[10px]">
+<span>DELTA-9</span>
+<span class="text-error">32%</span>
+</div>
+<div class="w-full h-1 bg-surface-container-highest">
+<div class="h-full bg-error shadow-[0_0_10px_#ffb4ab]" style="width: 32%"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="glass-panel p-panel-padding">
+<div class="sector-id bg-tertiary-fixed-dim/20 text-tertiary-fixed-dim px-4 py-1 inline-block font-label-caps text-[9px] mb-4">ENERGY RESONANCE</div>
+<div class="h-32 flex items-end gap-1">
+<!-- Simulated Waveform -->
+<div class="flex-1 bg-tertiary/40 h-[60%] animate-pulse"></div>
+<div class="flex-1 bg-tertiary/60 h-[80%]"></div>
+<div class="flex-1 bg-tertiary/20 h-[40%]"></div>
+<div class="flex-1 bg-tertiary/80 h-[90%] animate-pulse"></div>
+<div class="flex-1 bg-tertiary/50 h-[70%]"></div>
+<div class="flex-1 bg-tertiary/30 h-[55%]"></div>
+<div class="flex-1 bg-tertiary/70 h-[85%]"></div>
+</div>
+<div class="mt-4 flex justify-between font-mono-technical text-[10px] text-on-surface-variant">
+<span>FREQ: 432.8 Hz</span>
+<span class="text-tertiary">STABLE</span>
+</div>
+</div>
+</div>
+<!-- Central Visualization -->
+<div class="col-span-12 lg:col-span-6 relative flex flex-center">
+<div class="w-full aspect-video glass-panel overflow-hidden relative group">
+<div class="absolute inset-0 flex items-center justify-center">
+<img alt="Tactical Holographic Map" class="w-full h-full object-cover scale-110 group-hover:scale-105 transition-transform duration-1000 opacity-90" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCh8cDbaxsXCh1aPdnXmzA4DIdQTB84FUGNmaz2KO6R_Klre6Om_59uM_WIIGw4wXOH81Ju7d1g7UkbAfbU4xEL0dDZezCWlCael5KaIYzqoP4OgV9nPCew8huuPnm4JZ7v1o9J4UUVqBwpapasbqrRwSFsvHpb7X0uOnD9V6YXAqBudIVz6oVxZNnI5KRwaW4GcOPpnRUDJhtocTjWLvvLEB-Ey7uME187CsiPNuzS9qaBSk5Wm7w9b4ll0cF5CNmHAoYJnQzyN2M8">
+</div>
+<!-- Floating Overlay Data -->
+<div class="absolute top-4 right-4 text-right">
+<div class="text-[10px] font-mono-technical text-primary-fixed opacity-70">COORD: 45°N 122°W</div>
+<div class="text-[12px] font-label-caps text-secondary-fixed">REGION: SECTOR-01</div>
+</div>
+<div class="absolute bottom-4 left-4 flex gap-4">
+<div class="glass-panel px-3 py-2 border-primary/30">
+<div class="text-[8px] font-label-caps text-on-surface-variant">MAP MODE</div>
+<div class="text-[10px] font-label-caps text-primary">HOLOGRAPHIC</div>
+</div>
+<div class="glass-panel px-3 py-2 border-primary/30">
+<div class="text-[8px] font-label-caps text-on-surface-variant">ZOOM</div>
+<div class="text-[10px] font-label-caps text-primary">1.4x</div>
+</div>
+</div>
+<!-- HUD Crosshairs -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-30">
+<div class="w-1/2 h-px bg-primary/40"></div>
+<div class="h-1/2 w-px bg-primary/40 absolute"></div>
+</div>
+</div>
+</div>
+<!-- Right Panel: Alerts & Logs -->
+<div class="col-span-12 lg:col-span-3 space-y-gutter">
+<div class="glass-panel p-panel-padding h-full min-h-[400px]">
+<div class="sector-id bg-error/20 text-error px-4 py-1 inline-block font-label-caps text-[9px] mb-4">ANOMALY DETECTION</div>
+<h2 class="font-headline-md text-headline-md text-error mb-6">DETECCIÓN</h2>
+<div class="space-y-4">
+<div class="border-l-2 border-error-container p-3 bg-error-container/10 flex flex-col gap-1">
+<div class="flex justify-between items-center">
+<span class="font-label-caps text-[10px] text-error">CRITICAL ALERT</span>
+<span class="text-[9px] font-mono-technical text-error">14:02:44</span>
+</div>
+<div class="text-xs text-on-error-container font-body-main">MULTIVERSAL FLOW SPIKE IN DELTA-9</div>
+</div>
+<div class="border-l-2 border-tertiary p-3 bg-tertiary/5 flex flex-col gap-1">
+<div class="flex justify-between items-center">
+<span class="font-label-caps text-[10px] text-tertiary">MODERATE ANOMALY</span>
+<span class="text-[9px] font-mono-technical text-tertiary">13:58:12</span>
+</div>
+<div class="text-xs text-on-tertiary-container font-body-main">LATENCY DRIFT DETECTED SIGMA-1</div>
+</div>
+<div class="border-l-2 border-primary-container p-3 bg-primary-container/5 flex flex-col gap-1">
+<div class="flex justify-between items-center">
+<span class="font-label-caps text-[10px] text-primary-container">MINIMAL SYSTEM</span>
+<span class="text-[9px] font-mono-technical text-primary-container">13:45:00</span>
+</div>
+<div class="text-xs text-on-primary-container font-body-main">ROUTINE SCAN COMPLETED: OMEGA-4</div>
+</div>
+</div>
+<div class="mt-8 pt-4 border-t border-outline-variant/30">
+<div class="text-[10px] font-label-caps text-on-surface-variant mb-4">SYSTEM LOG STREAM</div>
+<div class="font-mono-technical text-[9px] text-primary/60 space-y-1">
+<div>&gt; INIT_PROTOCOL_X8... SUCCESS</div>
+<div>&gt; HANDSHAKE_ESTABLISHED [REGION_01]</div>
+<div>&gt; ENCRYPT_LAYER_7_ACTIVE</div>
+<div>&gt; BEAM_STABILIZATION_LOCK: 99.8%</div>
+<div class="animate-pulse">&gt; LISTENING_FOR_PACKETS_</div>
+<div class="opacity-0 transition-opacity duration-500">&gt; BYPASSING_PROXY_7...</div></div>
+</div>
+</div>
+</div>
+<!-- Bottom Data Strip -->
+<div class="col-span-12 glass-panel p-4 flex flex-wrap justify-between items-center">
+<div class="flex gap-12">
+<div>
+<div class="text-[8px] font-label-caps text-on-surface-variant">TOTAL NODES</div>
+<div class="text-data-lg font-data-lg text-primary">128 // 128</div>
+</div>
+<div>
+<div class="text-[8px] font-label-caps text-on-surface-variant">UPLINK STABILITY</div>
+<div class="text-data-lg font-data-lg text-secondary-fixed">99.98%</div>
+</div>
+<div class="hidden sm:block">
+<div class="text-[8px] font-label-caps text-on-surface-variant">THREAT INDEX</div>
+<div class="text-data-lg font-data-lg text-error">0.04 <span class="text-xs opacity-50">LOW</span></div>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex -space-x-2">
+<div class="w-8 h-8 rounded-full border border-primary/30 bg-surface flex items-center justify-center text-[10px] font-mono-technical">A1</div>
+<div class="w-8 h-8 rounded-full border border-primary/30 bg-surface flex items-center justify-center text-[10px] font-mono-technical">B2</div>
+<div class="w-8 h-8 rounded-full border border-primary/30 bg-surface flex items-center justify-center text-[10px] font-mono-technical">C3</div>
+</div>
+<span class="text-[10px] font-label-caps text-on-surface-variant">ACTIVE OPERATORS</span>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="fixed bottom-0 w-full px-8 py-2 bg-surface-container-lowest/90 backdrop-blur-md border-t border-tertiary/20 flex justify-between items-center z-50 shadow-[0_-5px_15px_rgba(254,197,255,0.1)]">
+<div class="flex gap-6 font-mono-technical text-mono-technical text-outline">
+<span class="hover:text-tertiary-fixed-dim transition-opacity cursor-default">STABILITY: 99.98%</span>
+<span class="hover:text-tertiary-fixed-dim transition-opacity cursor-default">LATENCY: 4.2ms</span>
+<span class="hover:text-tertiary-fixed-dim transition-opacity cursor-default">ENCRYPTION: AES-X8</span>
+<span class="hover:text-tertiary-fixed-dim transition-opacity cursor-default">REGION: SECTOR-01</span>
+</div>
+<div class="font-label-caps text-label-caps text-tertiary flex items-center gap-4">
+<span class="animate-pulse w-2 h-2 rounded-full bg-tertiary"></span>
+            © 2124 MAGNOP-VS INTERSTELLAR INFRASTRUCTURE
+        </div>
+</footer>
+<script>
+        // Micro-interaction for HUD tracking
+        document.addEventListener('mousemove', (e) => {
+            const panels = document.querySelectorAll('.glass-panel');
+            const mouseX = e.clientX;
+            const mouseY = e.clientY;
+
+            panels.forEach(panel => {
+                const rect = panel.getBoundingClientRect();
+                const x = mouseX - rect.left;
+                const y = mouseY - rect.top;
+
+                // Only apply if mouse is within a reasonable distance
+                if (x > -100 && x < rect.width + 100 && y > -100 && y < rect.height + 100) {
+                    panel.style.boxShadow = `inset ${x / 40}px ${y / 40}px 25px -10px rgba(157, 226, 255, 0.05)`;
+                }
+            });
+        });
+        
+        // Dynamic Terminal Text
+        const logEntries = [
+            "> SYNCING_TEMPORAL_WAVE...",
+            "> COMPILING_SECTOR_DATA...",
+            "> BYPASSING_PROXY_7...",
+            "> PACKET_LOSS_0.001%",
+            "> ENCRYPTION_ROTATED"
+        ];
+        
+        setInterval(() => {
+            const stream = document.querySelector('.space-y-1');
+            if(stream) {
+                const newLog = document.createElement('div');
+                newLog.className = 'opacity-0 transition-opacity duration-500';
+                newLog.innerText = logEntries[Math.floor(Math.random() * logEntries.length)];
+                stream.appendChild(newLog);
+                setTimeout(() => newLog.classList.remove('opacity-0'), 10);
+                if(stream.children.length > 8) stream.removeChild(stream.children[0]);
+            }
+        }, 3000);
+    </script>
+</body></html>

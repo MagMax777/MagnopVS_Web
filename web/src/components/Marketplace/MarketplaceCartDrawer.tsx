@@ -19,7 +19,6 @@ export const MarketplaceCartDrawer: React.FC = () => {
     cartCount,
     cartTotalMp,
     cartTotalMicroCoins,
-    cartTotalFiatUsd,
     appliedCoupon,
     updateCartQuantity,
     removeFromCart,
@@ -221,15 +220,15 @@ export const MarketplaceCartDrawer: React.FC = () => {
                 </div>
 
                 <div className="flex justify-between text-[#a0a5b5] text-[11px]">
-                  <span>Equivalente en MicroCoins:</span>
+                  <span>Total en µC:</span>
                   <strong className="text-[#ff007f] font-bold">
-                    {cartTotalMicroCoins} µC
+                    {cartTotalMicroCoins > 0 ? `${cartTotalMicroCoins} µC` : 'No configurado'}
                   </strong>
                 </div>
 
                 <div className="flex justify-between text-[#a0a5b5] text-[11px]">
-                  <span>Equivalente en Moneda Fiduciaria:</span>
-                  <strong className="text-white">${cartTotalFiatUsd.toFixed(2)} USD</strong>
+                  <span>Pago fiat:</span>
+                  <strong className="text-white">No disponible</strong>
                 </div>
               </div>
 

@@ -705,8 +705,9 @@ export const SagaMagzineCompilerPanel: React.FC<SagaMagzineCompilerPanelProps> =
               </div>
               <div className="space-y-1.5">
                 <label className="block text-[11px] font-mono text-[#a0a5b5] uppercase">
-                  Precio (USD)
+                  USD histórico (no operativo)
                 </label>
+                <p className="text-[10px] font-mono text-[#808a9d]">Metadato heredado; no es cotización vigente ni habilita checkout fiat.</p>
                 <input
                   type="number"
                   min={1}
@@ -1168,7 +1169,7 @@ export const SagaMagzineCompilerPanel: React.FC<SagaMagzineCompilerPanelProps> =
                     ISBN: {item.publication.isbnCode} · {item.includedChapterIds.length} capítulos
                   </p>
                   <p className="text-[11px] font-mono text-[#ffd700]">
-                    {item.publication.priceMp} MP / ${item.publication.priceUsd} USD
+                    {item.publication.priceMp} MP · Precio fiat no disponible
                     {item.printSpecs ? ` · ${item.printSpecs.bindingType.split('(')[0].trim()}` : ''}
                   </p>
                 </div>

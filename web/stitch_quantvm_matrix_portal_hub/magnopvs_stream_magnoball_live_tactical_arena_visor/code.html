@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnoBall Live // Tactical Visor</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&amp;family=Space+Grotesk:wght@300;400;500;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Orbitron:wght@400;700;900&amp;family=Audiowide&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "inverse-on-surface": "#313030",
+              "secondary": "#ffabf3",
+              "on-tertiary": "#480081",
+              "on-secondary-fixed-variant": "#810081",
+              "on-secondary-fixed": "#380038",
+              "inverse-surface": "#e5e2e1",
+              "outline-variant": "#3b494b",
+              "on-error-container": "#ffdad6",
+              "surface-bright": "#3a3939",
+              "surface": "#131313",
+              "error": "#ffb4ab",
+              "surface-container-lowest": "#0e0e0e",
+              "inverse-primary": "#006970",
+              "secondary-container": "#fe00fe",
+              "on-tertiary-fixed": "#2c0051",
+              "on-primary-container": "#006970",
+              "surface-dim": "#131313",
+              "on-surface": "#e5e2e1",
+              "tertiary-fixed": "#efdbff",
+              "secondary-fixed-dim": "#ffabf3",
+              "surface-container-highest": "#353534",
+              "primary": "#dbfcff",
+              "outline": "#849495",
+              "on-tertiary-fixed-variant": "#6700b5",
+              "on-secondary-container": "#500050",
+              "on-primary-fixed-variant": "#004f54",
+              "error-container": "#93000a",
+              "tertiary-container": "#e9d0ff",
+              "surface-container": "#201f1f",
+              "on-surface-variant": "#b9cacb",
+              "background": "#131313",
+              "surface-tint": "#00dbe9",
+              "surface-container-high": "#2a2a2a",
+              "on-secondary": "#5b005b",
+              "tertiary-fixed-dim": "#dcb8ff",
+              "primary-fixed": "#7df4ff",
+              "on-background": "#e5e2e1",
+              "on-primary-fixed": "#002022",
+              "on-primary": "#00363a",
+              "tertiary": "#fdf3ff",
+              "surface-variant": "#353534",
+              "primary-container": "#00f0ff",
+              "secondary-fixed": "#ffd7f5",
+              "primary-fixed-dim": "#00dbe9",
+              "on-error": "#690005",
+              "on-tertiary-container": "#8523dd",
+              "surface-container-low": "#1c1b1b",
+              "glass-panel": "rgba(19, 19, 19, 0.6)",
+              "glass-border": "rgba(219, 252, 255, 0.1)"
+            },
+            fontFamily: {
+              "monumental-display": ["Syne"],
+              "body-md": ["Space Grotesk"],
+              "tactical-lg": ["Space Grotesk"],
+              "label-mono": ["JetBrains Mono"],
+              "headline-xl": ["Syne"],
+              "technical": ["Orbitron"],
+              "brand": ["Audiowide"]
+            },
+            spacing: {
+              "internal-padding": "1.5rem",
+              "gutter": "2rem",
+              "node-gap": "4rem",
+              "safe-margin": "5vw"
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.6; filter: blur(2px); }
+            50% { opacity: 1; filter: blur(4px); }
+        }
+        .animate-pulse-glow { animation: pulse-glow 4s ease-in-out infinite; }
+        
+        .glass-morphism {
+            background: rgba(19, 19, 19, 0.45);
+            backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid rgba(219, 252, 255, 0.08);
+            box-shadow: inset 0 0 20px rgba(0, 219, 233, 0.05);
+        }
+
+        .scanline {
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 219, 233, 0.02) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+
+        .diegetic-edge {
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 95% 100%, 0 100%);
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+
+        .node-active {
+            box-shadow: 0 0 15px rgba(0, 219, 233, 0.3);
+            border-color: rgba(0, 219, 233, 0.5);
+        }
+
+        body {
+            cursor: crosshair;
+            overflow: hidden;
+            background-color: #0e0e0e;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md overflow-hidden h-screen w-screen selection:bg-primary-fixed-dim/30 selection:text-primary">
+<!-- ATMOSPHERIC BACKGROUND -->
+<div class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+
+<div class="absolute inset-0 bg-gradient-to-tr from-surface-container-lowest via-transparent to-on-tertiary/10 opacity-60"></div>
+<div class="absolute inset-0 scanline opacity-30"></div>
+</div>
+<!-- SHARED COMPONENT: TopNavBar -->
+<header class="fixed top-0 w-full h-16 bg-glass-panel backdrop-blur-xl border-b border-glass-border shadow-[0_0_20px_rgba(152,203,255,0.15)] flex justify-between items-center px-gutter w-full z-50">
+<div class="flex items-center gap-6">
+<span class="font-brand text-2xl font-bold tracking-tighter text-primary">MagnopVS</span>
+<nav class="hidden md:flex items-center gap-8 text-label-nav">
+<a class="text-primary border-b-2 border-primary pb-1 font-label-mono text-xs tracking-widest uppercase" href="#">Nexus</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-300 font-label-mono text-xs tracking-widest uppercase" href="#">Matrix</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-300 font-label-mono text-xs tracking-widest uppercase" href="#">Archive</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors duration-300 font-label-mono text-xs tracking-widest uppercase" href="#">Marketplace</a>
+</nav>
+</div>
+<div class="flex items-center gap-6">
+<div class="hidden lg:flex items-center bg-surface-container-high/40 border border-glass-border px-4 py-1 rounded-full text-xs font-label-mono text-primary/70">
+<span class="w-2 h-2 rounded-full bg-primary-fixed-dim animate-pulse mr-2"></span>
+                LATENCY: 12MS | OPERATOR: ALPHA-7
+            </div>
+<span class="material-symbols-outlined text-primary active:scale-95 transition-transform cursor-pointer">account_circle</span>
+</div>
+</header>
+<!-- SHARED COMPONENT: SideNavBar -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-20 hover:w-64 transition-all duration-300 bg-glass-panel backdrop-blur-xl border-r border-glass-border shadow-[0_0_20px_rgba(152,203,255,0.1)] flex flex-col items-center py-6 z-40 group">
+<div class="flex flex-col items-center gap-1 mb-8 opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap overflow-hidden">
+<span class="font-technical text-primary text-lg">OP-V1</span>
+<span class="font-label-mono text-[10px] text-on-surface-variant uppercase">Active Session</span>
+</div>
+<nav class="flex-1 flex flex-col gap-6 w-full px-4">
+<div class="flex items-center gap-4 text-primary bg-primary-fixed-dim/10 p-3 rounded-lg cursor-pointer">
+<span class="material-symbols-outlined">explore</span>
+<span class="font-label-mono text-xs tracking-widest opacity-0 group-hover:opacity-100 transition-all uppercase">Mission</span>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant hover:bg-surface-container-high hover:text-primary p-3 rounded-lg cursor-pointer transition-all">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-label-mono text-xs tracking-widest opacity-0 group-hover:opacity-100 transition-all uppercase">Telemetry</span>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant hover:bg-surface-container-high hover:text-primary p-3 rounded-lg cursor-pointer transition-all">
+<span class="material-symbols-outlined">hub</span>
+<span class="font-label-mono text-xs tracking-widest opacity-0 group-hover:opacity-100 transition-all uppercase">Nodes</span>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant hover:bg-surface-container-high hover:text-primary p-3 rounded-lg cursor-pointer transition-all">
+<span class="material-symbols-outlined">account_box</span>
+<span class="font-label-mono text-xs tracking-widest opacity-0 group-hover:opacity-100 transition-all uppercase">Operator</span>
+</div>
+</nav>
+<div class="w-full px-4 mt-auto space-y-4">
+<button class="w-full h-10 border border-primary/40 text-primary font-technical text-[10px] tracking-widest hover:bg-primary/10 transition-all opacity-0 group-hover:opacity-100 overflow-hidden whitespace-nowrap">SYNC MATRIX</button>
+<div class="pt-4 border-t border-glass-border space-y-4">
+<div class="flex items-center gap-4 text-on-surface-variant hover:text-primary p-3 cursor-pointer">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-mono text-xs opacity-0 group-hover:opacity-100 uppercase">Settings</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- MAIN INTERFACE CANVAS -->
+<main class="fixed inset-0 pt-16 pl-20 flex flex-col z-10 p-6 overflow-hidden">
+<!-- SCOREBOARD OVERLAY -->
+<div class="absolute top-20 left-1/2 -translate-x-1/2 z-30 w-full max-w-4xl px-4">
+<div class="glass-morphism diegetic-edge p-1 flex items-center justify-between overflow-hidden relative">
+<!-- Glowing Accents -->
+<div class="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-secondary/5"></div>
+<div class="flex items-center gap-6 px-6 py-2">
+<div class="text-right">
+<div class="font-technical text-xl text-primary drop-shadow-[0_0_8px_rgba(0,219,233,0.5)]">TITANS</div>
+<div class="font-label-mono text-[10px] text-primary/60">CELESTIAL CLAN</div>
+</div>
+<div class="font-technical text-4xl text-primary bg-primary/10 px-4 py-1 rounded">24</div>
+</div>
+<div class="flex flex-col items-center gap-1 border-x border-glass-border px-8">
+<div class="font-technical text-2xl text-secondary animate-pulse-glow">04:32</div>
+<div class="font-label-mono text-[10px] tracking-widest text-on-surface-variant uppercase">Temporal Uptime</div>
+</div>
+<div class="flex items-center gap-6 px-6 py-2">
+<div class="font-technical text-4xl text-secondary bg-secondary/10 px-4 py-1 rounded">19</div>
+<div class="text-left">
+<div class="font-technical text-xl text-secondary drop-shadow-[0_0_8px_rgba(255,171,243,0.5)]">NEBULAS</div>
+<div class="font-label-mono text-[10px] text-secondary/60">STAREATER COLLECTIVE</div>
+</div>
+</div>
+</div>
+</div>
+<!-- CINEMATIC PLAYER -->
+<div class="relative flex-1 rounded-2xl overflow-hidden border border-glass-border shadow-2xl bg-black">
+<!-- Simulated Live Stream -->
+<div class="absolute inset-0 w-full h-full">
+<img class="w-full h-full object-cover opacity-80 mix-blend-screen" data-alt="A cinematic cinematic wide angle low-angle shot of a zero-gravity MagnoBall arena inside a giant orbital megastructure. High-speed futuristic athletes in glowing bio-suits are flying through the air, colliding in a vibrant burst of blue and pink energy. The background is filled with a swirling nebula of celestial gas and distant stars. Volumetric lighting and lens flares add a dramatic, AAA video game aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDLdQhnF_bevC20XjUG_yEu5j5-EuzdODviqOoATxdKc6JNhaOzshEjJOODcb6AH9LdLjniIjwxw0KNLfA5g0gzM0YpGV8CC2TAXR0ULJscGQzja0b9KOATOdncu3XGv35z2Uwtx-K8jBDqCSNbJ2FjE8dYn4G3axwA6msfmu-GvzD6goq6thTnBuMtTLGFi84denXnbm-jOsMNQVFfa_BdaDowJOmpMcYvBIEqraMRr-pu3CWDR1-bWCvPhL84FcCI8T_hlBS3KLlm"/>
+
+</div>
+<!-- LIVE MANIFESTATION DATA -->
+<div class="absolute bottom-6 left-6 z-20 flex gap-4">
+<div class="glass-morphism p-3 rounded-xl border-l-2 border-primary">
+<div class="font-label-mono text-[10px] text-on-surface-variant uppercase">Synchronized Souls</div>
+<div class="font-technical text-lg text-primary">1,402,884</div>
+</div>
+<div class="glass-morphism p-3 rounded-xl border-l-2 border-secondary">
+<div class="font-label-mono text-[10px] text-on-surface-variant uppercase">Signal Stability</div>
+<div class="font-technical text-lg text-secondary">99.8%</div>
+</div>
+</div>
+<!-- INTERACTIVE HOTSPOTS (DIEGETIC RUNES) -->
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="relative group cursor-pointer active:scale-90 transition-transform">
+<div class="absolute -inset-10 border border-primary/20 rounded-full animate-[spin_10s_linear_infinite]"></div>
+<div class="absolute -inset-6 border-2 border-dashed border-primary/40 rounded-full animate-[spin_15s_linear_infinite_reverse]"></div>
+<div class="w-16 h-16 glass-morphism rounded-full flex items-center justify-center text-primary hover:text-white transition-colors group-hover:scale-110">
+<span class="material-symbols-outlined text-4xl" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT TACTICAL PANEL & BANK -->
+<div class="absolute right-10 top-24 bottom-10 w-80 flex flex-col gap-6 z-30 pointer-events-none">
+<!-- ARENA TELEMETRY -->
+<section class="glass-morphism rounded-2xl p-5 border-r-2 border-primary pointer-events-auto">
+<header class="flex justify-between items-center mb-4 border-b border-glass-border pb-2">
+<span class="font-technical text-xs tracking-tighter text-primary">PLAYER TELEMETRY</span>
+<span class="material-symbols-outlined text-primary text-sm">settings_input_antenna</span>
+</header>
+<div class="space-y-6">
+<!-- Player Node -->
+<div class="space-y-2">
+<div class="flex justify-between font-label-mono text-[10px] uppercase">
+<span class="text-on-surface">V. Kaelen [Titans]</span>
+<span class="text-primary">Stamina: 82%</span>
+</div>
+<div class="h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[82%] shadow-[0_0_8px_#dbfcff]"></div>
+</div>
+<div class="flex gap-4 font-label-mono text-[9px] text-on-surface-variant">
+<span>VEL: 142m/s</span>
+<span>SHLD: FULL</span>
+</div>
+</div>
+<div class="space-y-2 opacity-60">
+<div class="flex justify-between font-label-mono text-[10px] uppercase">
+<span class="text-on-surface">M. Nova [Nebulas]</span>
+<span class="text-secondary">Stamina: 41%</span>
+</div>
+<div class="h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-secondary w-[41%] shadow-[0_0_8px_#ffabf3]"></div>
+</div>
+<div class="flex gap-4 font-label-mono text-[9px] text-on-surface-variant">
+<span>VEL: 98m/s</span>
+<span>SHLD: DMG_LOW</span>
+</div>
+</div>
+</div>
+</section>
+<!-- QUANTUM BANK / BETTING -->
+<section class="glass-morphism rounded-2xl p-5 border-r-2 border-secondary pointer-events-auto flex-1 flex flex-col">
+<header class="flex justify-between items-center mb-4 border-b border-glass-border pb-2">
+<span class="font-technical text-xs tracking-tighter text-secondary">QUANTUM STAKES</span>
+<span class="font-label-mono text-[10px] text-secondary">MAGNOBANK V.4</span>
+</header>
+<div class="flex-1 space-y-4">
+<div class="bg-surface-container-lowest/50 p-3 rounded-xl border border-glass-border">
+<div class="font-label-mono text-[9px] uppercase text-on-surface-variant">Available MVS Balance</div>
+<div class="font-technical text-2xl text-on-surface">84,200.00</div>
+</div>
+<div class="space-y-2">
+<div class="font-label-mono text-[10px] uppercase text-secondary/70">Current Odds</div>
+<div class="grid grid-cols-2 gap-2">
+<button class="diegetic-edge bg-primary/10 border border-primary/20 p-2 text-center hover:bg-primary/20 transition-all group">
+<div class="font-technical text-xs text-primary">TITANS</div>
+<div class="font-label-mono text-[10px] text-primary/60">1.82x</div>
+</button>
+<button class="diegetic-edge bg-secondary/10 border border-secondary/20 p-2 text-center hover:bg-secondary/20 transition-all">
+<div class="font-technical text-xs text-secondary">NEBULAS</div>
+<div class="font-label-mono text-[10px] text-secondary/60">2.45x</div>
+</button>
+</div>
+</div>
+</div>
+<div class="mt-auto space-y-2 pt-4">
+<div class="font-label-mono text-[9px] text-center uppercase text-on-surface-variant">Active Operators Manifesting</div>
+<div class="flex -space-x-2 justify-center">
+<div class="w-8 h-8 rounded-full border-2 border-background bg-primary-fixed-dim/20 flex items-center justify-center text-[8px] font-label-mono">X1</div>
+<div class="w-8 h-8 rounded-full border-2 border-background bg-secondary-fixed-dim/20 flex items-center justify-center text-[8px] font-label-mono">A7</div>
+<div class="w-8 h-8 rounded-full border-2 border-background bg-tertiary-fixed-dim/20 flex items-center justify-center text-[8px] font-label-mono">K9</div>
+<div class="w-8 h-8 rounded-full border-2 border-background bg-surface-container-high flex items-center justify-center text-[8px] font-label-mono">+4k</div>
+</div>
+</div>
+</section>
+</div>
+<!-- LEFT ACTIVE SIGNALS FEED -->
+<div class="absolute left-28 bottom-10 w-48 z-30 pointer-events-none hidden lg:block">
+<div class="font-label-mono text-[9px] uppercase text-primary/50 mb-2 px-2">Operator Feed</div>
+<div class="space-y-2 overflow-hidden h-48 mask-gradient-b">
+<div class="flex items-center gap-2 p-1 bg-primary/5 rounded border border-primary/10 animate-pulse">
+<span class="w-1 h-1 bg-primary rounded-full"></span>
+<span class="font-label-mono text-[8px] text-primary truncate">SYNC_REQ: User_Zion</span>
+</div>
+<div class="flex items-center gap-2 p-1 bg-surface-container-high/40 rounded border border-glass-border">
+<span class="w-1 h-1 bg-on-surface-variant rounded-full"></span>
+<span class="font-label-mono text-[8px] text-on-surface-variant truncate">MSG: Glitch in sector 4</span>
+</div>
+<div class="flex items-center gap-2 p-1 bg-surface-container-high/40 rounded border border-glass-border">
+<span class="w-1 h-1 bg-on-surface-variant rounded-full"></span>
+<span class="font-label-mono text-[8px] text-on-surface-variant truncate">VOTE: Titans +10</span>
+</div>
+<div class="flex items-center gap-2 p-1 bg-secondary/5 rounded border border-secondary/10">
+<span class="w-1 h-1 bg-secondary rounded-full"></span>
+<span class="font-label-mono text-[8px] text-secondary truncate">STAKE: 500 MVS / NEB</span>
+</div>
+</div>
+</div>
+</main>
+<!-- SHARED COMPONENT: Footer -->
+<footer class="fixed bottom-0 w-full h-8 bg-surface-container-lowest border-t border-glass-border flex justify-between items-center px-gutter z-50 overflow-hidden">
+<div class="font-label-tiny text-[8px] tracking-widest uppercase text-tertiary flex items-center gap-4">
+<span>SYSTEM STATUS: NOMINAL</span>
+<span class="h-1 w-1 rounded-full bg-primary-fixed-dim"></span>
+<span>LATENCY: 12ms</span>
+<span class="h-1 w-1 rounded-full bg-primary-fixed-dim"></span>
+<span>NODE: ALPHA-7</span>
+</div>
+<div class="flex gap-6">
+<a class="font-label-tiny text-[8px] tracking-widest uppercase text-outline hover:text-tertiary transition-opacity" href="#">Protocol</a>
+<a class="font-label-tiny text-[8px] tracking-widest uppercase text-outline hover:text-tertiary transition-opacity" href="#">Security</a>
+<a class="font-label-tiny text-[8px] tracking-widest uppercase text-outline hover:text-tertiary transition-opacity" href="#">Contact</a>
+</div>
+<div class="font-label-tiny text-[8px] text-on-surface uppercase opacity-50">© 2024 MAGNOPVS CORP</div>
+</footer>
+<script>
+        // Micro-interactions for the visor
+        document.addEventListener('mousemove', (e) => {
+            const mouseX = e.clientX / window.innerWidth - 0.5;
+            const mouseY = e.clientY / window.innerHeight - 0.5;
+            
+            // Subtle parallax for main panels
+            const panels = document.querySelectorAll('.glass-morphism');
+            panels.forEach((panel, i) => {
+                const depth = (i + 1) * 5;
+                panel.style.transform = `translate(${mouseX * depth}px, ${mouseY * depth}px)`;
+            });
+        });
+
+        // Diegetic "Scanning" Effect
+        setInterval(() => {
+            const glow = document.querySelector('.animate-pulse-glow');
+            if(glow) glow.style.textShadow = `0 0 ${Math.random() * 20}px rgba(255,171,243,0.8)`;
+        }, 2000);
+    </script>
+</body></html>

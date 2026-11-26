@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPVS Quantvm - Authentication Terminal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&amp;family=Hanken+Grotesk:wght@400;500&amp;family=Space+Mono&amp;family=Orbitron:wght@400;700&amp;family=Audiowide&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-tertiary": "#5b005b",
+                        "error": "#ffb4ab",
+                        "on-error-container": "#ffdad6",
+                        "on-secondary-fixed": "#2c0051",
+                        "surface-variant": "#343535",
+                        "secondary-container": "#7701d0",
+                        "surface-tint": "#b3c5ff",
+                        "outline": "#8c90a1",
+                        "inverse-surface": "#e4e2e2",
+                        "on-surface-variant": "#c2c6d8",
+                        "on-secondary": "#480081",
+                        "tertiary": "#ffabf3",
+                        "on-tertiary-fixed": "#380038",
+                        "primary-container": "#0066ff",
+                        "on-primary-fixed": "#001849",
+                        "surface-container-lowest": "#0e0e0e",
+                        "error-container": "#93000a",
+                        "surface-dim": "#131314",
+                        "on-surface": "#e4e2e2",
+                        "on-secondary-fixed-variant": "#6700b5",
+                        "inverse-primary": "#0054d6",
+                        "secondary": "#dcb8ff",
+                        "secondary-fixed-dim": "#dcb8ff",
+                        "secondary-fixed": "#efdbff",
+                        "background": "#050505",
+                        "on-secondary-container": "#dcb7ff",
+                        "surface": "#131314",
+                        "tertiary-fixed": "#ffd7f5",
+                        "primary-fixed": "#dae1ff",
+                        "on-background": "#e4e2e2",
+                        "tertiary-fixed-dim": "#ffabf3",
+                        "on-primary": "#002b75",
+                        "outline-variant": "#424656",
+                        "on-error": "#690005",
+                        "primary-fixed-dim": "#b3c5ff",
+                        "on-primary-fixed-variant": "#003fa4",
+                        "on-tertiary-container": "#fff6f9",
+                        "tertiary-container": "#ca00ca",
+                        "primary": "#b3c5ff",
+                        "surface-container-highest": "#343535",
+                        "surface-container-low": "#1b1c1c",
+                        "surface-bright": "#393939",
+                        "surface-container-high": "#2a2a2a",
+                        "surface-container": "#1f2020",
+                        "on-tertiary-fixed-variant": "#810081",
+                        "on-primary-container": "#f8f7ff",
+                        "inverse-on-surface": "#303030",
+                        "quantum-blue": "#00f5ff",
+                        "portal-magenta": "#ff00ff",
+                        "void-black": "#050505"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    spacing: {
+                        "unit": "4px",
+                        "node-gap": "24px",
+                        "gutter": "16px",
+                        "container-max": "640px",
+                        "margin-desktop": "48px",
+                        "margin-mobile": "24px"
+                    },
+                    fontFamily: {
+                        "display-xl": ["Audiowide"],
+                        "headline-lg": ["Orbitron"],
+                        "display-xl-mobile": ["Audiowide"],
+                        "code-sm": ["Space Mono"],
+                        "body-md": ["Hanken Grotesk"]
+                    },
+                    animation: {
+                        "pulse-slow": "pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+                        "glitch": "glitch 0.2s ease-in-out infinite alternate-reverse",
+                        "scanline": "scanline 8s linear infinite"
+                    },
+                    keyframes: {
+                        glitch: {
+                            '0%': { transform: 'translate(0)' },
+                            '20%': { transform: 'translate(-2px, 2px)' },
+                            '40%': { transform: 'translate(-2px, -2px)' },
+                            '60%': { transform: 'translate(2px, 2px)' },
+                            '80%': { transform: 'translate(2px, -2px)' },
+                            '100%': { transform: 'translate(0)' },
+                        },
+                        scanline: {
+                            '0%': { top: '-100%' },
+                            '100%': { top: '200%' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        .bg-surface-glass {
+            background: rgba(19, 19, 20, 0.7);
+            backdrop-filter: blur(20px);
+        }
+
+        .node-glow {
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.2);
+            border: 1px solid rgba(0, 245, 255, 0.3);
+        }
+
+        .glitch-hover:hover {
+            animation: glitch 0.1s linear infinite;
+            border-color: #ff00ff;
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.5);
+        }
+
+        .hex-grid {
+            background-image: 
+                linear-gradient(rgba(0, 245, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 245, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .scanline-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                transparent 50%,
+                rgba(0, 0, 0, 0.1) 51%,
+                transparent 100%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.2;
+        }
+
+        .energy-ring {
+            border: 2px dashed #00f5ff;
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .bracket-label::before { content: "[ "; color: #ff00ff; }
+        .bracket-label::after { content: " ]"; color: #ff00ff; }
+    </style>
+</head>
+<body class="bg-void-black text-on-surface font-body-md selection:bg-primary-container selection:text-on-primary overflow-x-hidden">
+<!-- Ambient Background Effects -->
+<div class="fixed inset-0 z-0 pointer-events-none">
+<div class="absolute inset-0 hex-grid opacity-20"></div>
+<div class="absolute inset-0 bg-gradient-to-tr from-void-black via-transparent to-primary-container/5"></div>
+<div class="scanline-overlay"></div>
+<!-- Moving Scanline -->
+<div class="absolute w-full h-1 bg-quantum-blue/10 blur-sm animate-scanline"></div>
+</div>
+<!-- Navigation Shell (Suppressed for focused login) -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-desktop h-20 bg-surface-glass border-b border-quantum-blue/30 backdrop-blur-2xl">
+<div class="flex items-center gap-4">
+<span class="font-display-xl text-primary-container drop-shadow-[0_0_10px_rgba(0,245,255,0.5)] tracking-tighter">MAGNOPVS</span>
+<span class="font-code-sm text-quantum-blue bracket-label uppercase">terminal_v.4.0.2</span>
+</div>
+<div class="hidden md:flex gap-8">
+<a class="text-on-surface-variant font-medium hover:text-primary-fixed hover:drop-shadow-[0_0_8px_rgba(0,245,255,0.4)] transition-all" href="#">Support</a>
+<a class="text-on-surface-variant font-medium hover:text-primary-fixed hover:drop-shadow-[0_0_8px_rgba(0,245,255,0.4)] transition-all" href="#">Network Status</a>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-quantum-blue">monitor_heart</span>
+<div class="h-8 w-8 rounded-full bg-surface-container-highest border border-quantum-blue/50 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A futuristic circular avatar of a digital operator with glowing circuit patterns on their face, high-contrast cyan and black color scheme, cybernetic aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCE-M5q6R3odO9Xf5gPBGmNWdyVg3H-DFdGSTO3aDIlIFHBzL1mAn9qz3Wxwk14ewlehUwWa5I2mzHEDH9YNXqvRM5qj7X9njY4NlJClV8vUd3utk6OB7di0gUKcd_HBjcPvJhkZ89xvTgWEH8MHBv4o1knUYoGsqr_NSDuTGSXdHlphwtXdV9iZFJvn-VLahI01ZSIncBO9Uds8nhOMynMBcaez5u9utUeY8IasJRzbWAootQ34m8TsPqi9vuXEImXJ4OfDjKrmQiE"/>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="relative z-10 min-h-screen flex flex-col items-center justify-center pt-24 pb-12 px-margin-mobile">
+<div class="w-full max-w-container-max flex flex-col gap-node-gap">
+<!-- Central Holographic Login Module -->
+<section class="relative bg-surface-glass rounded-xl p-8 border border-quantum-blue/20 node-glow overflow-hidden">
+<!-- Corner Accents (Glitch Border fragments) -->
+<div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-quantum-blue"></div>
+<div class="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-quantum-blue"></div>
+<!-- System Status Header -->
+<div class="flex justify-between items-start mb-8">
+<div>
+<h1 class="font-display-xl text-display-xl text-primary-container leading-none mb-2">INICIAR SESIÓN</h1>
+<p class="font-headline-lg text-headline-lg text-on-surface-variant tracking-widest uppercase">System Auth Protocol</p>
+</div>
+<div class="text-right">
+<div class="font-code-sm text-portal-magenta animate-pulse">● [ LIVE_FEED ]</div>
+<div class="font-code-sm text-on-surface-variant">NODE: Q-OS_7</div>
+</div>
+</div>
+<!-- Biometric UI Placeholder -->
+<div class="flex justify-center mb-10 relative">
+<div class="relative w-48 h-48 flex items-center justify-center">
+<div class="absolute inset-0 energy-ring rounded-full opacity-30"></div>
+<div class="absolute inset-4 border border-portal-magenta/20 rounded-full animate-pulse"></div>
+<div class="z-10 flex flex-col items-center text-center">
+<span class="material-symbols-outlined text-5xl text-quantum-blue mb-2" style="font-variation-settings: 'FILL' 1;">fingerprint</span>
+<span class="font-code-sm text-on-surface-variant uppercase tracking-tighter">Soul Signature</span>
+</div>
+</div>
+</div>
+<!-- Auth Buttons Node -->
+<div class="space-y-4">
+<button class="w-full h-16 group relative flex items-center justify-center gap-4 bg-white/5 border border-quantum-blue/40 rounded-lg overflow-hidden transition-all hover:bg-gradient-to-r hover:from-primary-container hover:to-secondary-container glitch-hover">
+<span class="material-symbols-outlined text-quantum-blue group-hover:text-white">hub</span>
+<span class="font-headline-lg text-lg group-hover:text-white uppercase tracking-widest">SINCRONIZAR IDENTIDAD</span>
+</button>
+<div class="grid grid-cols-2 gap-4">
+<button class="h-12 bg-surface-container-high border border-outline-variant rounded hover:border-quantum-blue transition-colors flex items-center justify-center gap-2 group">
+<span class="material-symbols-outlined text-sm text-on-surface-variant group-hover:text-quantum-blue">cloud_sync</span>
+<span class="font-code-sm uppercase">Google Sync</span>
+</button>
+<button class="h-12 bg-surface-container-high border border-outline-variant rounded hover:border-portal-magenta transition-colors flex items-center justify-center gap-2 group">
+<span class="material-symbols-outlined text-sm text-on-surface-variant group-hover:text-portal-magenta">bolt</span>
+<span class="font-code-sm uppercase">Firebase Uplink</span>
+</button>
+</div>
+</div>
+<!-- Technical Footer -->
+<div class="mt-8 pt-6 border-t border-white/5 flex justify-between items-center">
+<span class="font-code-sm text-on-surface-variant/50">ENCRYPTION: AES-256-QUANTUM</span>
+<div class="flex gap-2">
+<div class="w-1.5 h-1.5 bg-quantum-blue rounded-full animate-pulse"></div>
+<div class="w-1.5 h-1.5 bg-quantum-blue rounded-full animate-pulse delay-75"></div>
+<div class="w-1.5 h-1.5 bg-quantum-blue rounded-full animate-pulse delay-150"></div>
+</div>
+</div>
+</section>
+<!-- Supplementary Info Bento Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- Status Badge Card -->
+<div class="bg-surface-glass border border-white/5 p-6 rounded-xl flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<span class="font-code-sm text-on-surface-variant uppercase">Quantum Stability</span>
+<span class="font-code-sm text-quantum-blue">[ 99.9% ]</span>
+</div>
+<div class="h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-quantum-blue w-[99.9%] shadow-[0_0_10px_#00f5ff]"></div>
+</div>
+<p class="font-code-sm text-on-surface-variant leading-relaxed">
+                        Multiversal core resonance detected. Synchronizing soul frequency with main grid...
+                    </p>
+</div>
+<!-- Secondary Action Card -->
+<div class="bg-surface-glass border border-white/5 p-6 rounded-xl flex flex-col justify-center items-center gap-3">
+<span class="font-code-sm text-on-surface-variant uppercase">Need Assistance?</span>
+<button class="px-6 py-2 border border-portal-magenta/50 text-portal-magenta font-code-sm uppercase hover:bg-portal-magenta hover:text-white transition-all rounded">
+                        Contact Core Support
+                    </button>
+</div>
+</div>
+<!-- Footer Compliance -->
+<footer class="text-center py-8">
+<p class="font-code-sm text-on-surface-variant/30 uppercase tracking-[0.2em]">
+                    © 2024 MAGNOPVS KVANTVM • ESTABLISHED AT THE EDGE OF THE VOID
+                </p>
+</footer>
+</div>
+</main>
+<!-- Atmospheric Energy Nodes (Social / Links Decoration) -->
+<div class="fixed bottom-margin-desktop left-margin-desktop z-20 flex flex-col gap-4 hidden lg:flex">
+<a class="w-10 h-10 flex items-center justify-center rounded-full border border-quantum-blue/20 hover:border-quantum-blue transition-all group" href="#">
+<span class="material-symbols-outlined text-quantum-blue/50 group-hover:text-quantum-blue">terminal</span>
+</a>
+<a class="w-10 h-10 flex items-center justify-center rounded-full border border-quantum-blue/20 hover:border-quantum-blue transition-all group" href="#">
+<span class="material-symbols-outlined text-quantum-blue/50 group-hover:text-quantum-blue">hub</span>
+</a>
+</div>
+<!-- Script for interaction effects -->
+<script>
+        // Interactive "Glitch" on specific keys or rapid clicks
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('button')) {
+                const ripple = document.createElement('div');
+                ripple.className = 'fixed pointer-events-none w-1 h-1 bg-portal-magenta rounded-full z-50';
+                ripple.style.left = e.clientX + 'px';
+                ripple.style.top = e.clientY + 'px';
+                document.body.appendChild(ripple);
+                
+                ripple.animate([
+                    { transform: 'scale(0)', opacity: 1 },
+                    { transform: 'scale(100)', opacity: 0 }
+                ], { duration: 500, easing: 'ease-out' });
+                
+                setTimeout(() => ripple.remove(), 500);
+            }
+        });
+
+        // Typing effect for system labels if needed
+        const labels = document.querySelectorAll('.font-code-sm');
+        labels.forEach(label => {
+            if (label.dataset.typing) {
+                const text = label.innerText;
+                label.innerText = '';
+                let i = 0;
+                const type = () => {
+                    if (i < text.length) {
+                        label.innerText += text[i];
+                        i++;
+                        setTimeout(type, 50);
+                    }
+                }
+                type();
+            }
+        });
+    </script>
+</body></html>

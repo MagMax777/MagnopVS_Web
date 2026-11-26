@@ -1,0 +1,350 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>MagnopVS Studio - World Builder</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        .scanline-effect::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            background: linear-gradient(to bottom, transparent, rgba(162, 224, 255, 0.1), transparent);
+            animation: scanline 4s linear infinite;
+            pointer-events: none;
+        }
+        .clipped-corner {
+            clip-path: polygon(0 0, 90% 0, 100% 10%, 100% 100%, 10% 100%, 0 90%);
+        }
+        .glow-border {
+            box-shadow: 0 0 10px rgba(162, 224, 255, 0.2);
+        }
+        .energy-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+    </style>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "on-primary-fixed": "#001f2a",
+                "primary-container": "#5bc8f5",
+                "inverse-surface": "#dfe3e7",
+                "on-secondary-container": "#00725a",
+                "on-primary-fixed-variant": "#004d65",
+                "error-container": "#93000a",
+                "outline-variant": "#3e484e",
+                "outline": "#889299",
+                "on-surface-variant": "#bdc8cf",
+                "on-tertiary-fixed": "#35003f",
+                "inverse-primary": "#006685",
+                "on-tertiary-fixed-variant": "#7b008f",
+                "surface-bright": "#353a3d",
+                "on-primary-container": "#00526b",
+                "secondary-fixed-dim": "#00e0b3",
+                "tertiary": "#fec5ff",
+                "surface-tint": "#6bd3ff",
+                "primary-fixed-dim": "#6bd3ff",
+                "on-tertiary": "#570066",
+                "tertiary-container": "#f69aff",
+                "surface-container-low": "#171c1f",
+                "secondary-fixed": "#24ffcd",
+                "secondary-container": "#24ffcd",
+                "surface-container": "#1b2023",
+                "surface-container-high": "#262b2e",
+                "tertiary-fixed": "#ffd6fe",
+                "primary-fixed": "#bee9ff",
+                "inverse-on-surface": "#2c3134",
+                "on-background": "#dfe3e7",
+                "background": "#0f1417",
+                "surface-dim": "#0f1417",
+                "secondary": "#ffffff",
+                "on-error-container": "#ffdad6",
+                "on-secondary": "#00382b",
+                "on-tertiary-container": "#820097",
+                "on-secondary-fixed": "#002118",
+                "surface-container-highest": "#303538",
+                "on-surface": "#dfe3e7",
+                "surface-variant": "#303538",
+                "surface-container-lowest": "#0a0f11",
+                "on-primary": "#003546",
+                "tertiary-fixed-dim": "#faabff",
+                "on-error": "#690005",
+                "surface": "#0f1417",
+                "primary": "#a2e0ff",
+                "on-secondary-fixed-variant": "#00513f",
+                "error": "#ffb4ab"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            "spacing": {
+                "gutter": "24px",
+                "unit": "4px",
+                "panel-padding": "20px",
+                "margin-mobile": "16px",
+                "margin-desktop": "48px"
+            },
+            "fontFamily": {
+                "technical-sm": ["Orbitron"],
+                "display-lg": ["Audiowide"],
+                "label-md": ["Orbitron"],
+                "display-lg-mobile": ["Audiowide"],
+                "body-lg": ["Orbitron"],
+                "headline-md": ["Audiowide"]
+            },
+            "fontSize": {
+                "technical-sm": ["10px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                "display-lg": ["48px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                "label-md": ["12px", {"lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                "display-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "400"}],
+                "body-lg": ["16px", {"lineHeight": "1.6", "letterSpacing": "0.02em", "fontWeight": "400"}],
+                "headline-md": ["24px", {"lineHeight": "1.4", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body-lg overflow-x-hidden">
+<!-- Top Navigation Anchor (As per JSON) -->
+<header class="fixed top-0 left-0 right-0 z-50 bg-surface/80 backdrop-blur-xl border-b border-outline-variant/30 px-margin-mobile py-sm flex justify-between items-center shadow-[0_0_15px_rgba(201,190,255,0.15)]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="public">public</span>
+<h1 class="text-headline-lg-mobile font-headline-lg-mobile text-primary tracking-tight">MagnopVS Studio</h1>
+</div>
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-all" data-icon="notifications">notifications</span>
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-all" data-icon="settings_suggest">settings_suggest</span>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="pt-20 pb-24 px-margin-mobile min-h-screen relative flex flex-col gap-6">
+<!-- Section: Reality Construction Header -->
+<section class="flex flex-col gap-1">
+<div class="flex items-center gap-2 text-primary font-technical-sm text-technical-sm uppercase tracking-widest">
+<span class="w-2 h-2 bg-primary animate-pulse rounded-full"></span>
+                ACTIVE PROTOCOL: SECTOR_7G_INIT
+            </div>
+<h2 class="font-display-lg-mobile text-display-lg-mobile text-on-surface uppercase">World Builder</h2>
+</section>
+<!-- Section: 3D World Map Editor (Interactive Viewport) -->
+<section class="relative w-full aspect-square bg-surface-container-lowest border border-primary/20 rounded-xl overflow-hidden scanline-effect glow-border">
+<!-- Animated Shader Background for Planet -->
+
+<!-- Planet Overlay UI -->
+<div class="absolute inset-0 p-4 flex flex-col justify-between pointer-events-none">
+<div class="flex justify-between items-start">
+<div class="bg-background/80 backdrop-blur-md border-l-2 border-primary p-2">
+<p class="font-technical-sm text-technical-sm text-primary uppercase">Current Target</p>
+<p class="font-label-md text-label-md text-on-surface">ANOMALY SECTOR 7G</p>
+</div>
+<div class="flex flex-col gap-1">
+<button class="pointer-events-auto bg-primary/10 hover:bg-primary/20 border border-primary/40 w-10 h-10 flex items-center justify-center rounded-sm">
+<span class="material-symbols-outlined text-primary" data-icon="zoom_in">zoom_in</span>
+</button>
+<button class="pointer-events-auto bg-primary/10 hover:bg-primary/20 border border-primary/40 w-10 h-10 flex items-center justify-center rounded-sm">
+<span class="material-symbols-outlined text-primary" data-icon="zoom_out">zoom_out</span>
+</button>
+</div>
+</div>
+<div class="flex justify-between items-end">
+<div class="bg-background/80 backdrop-blur-md p-2 rounded-tr-xl border-t border-r border-primary/30">
+<p class="font-technical-sm text-technical-sm text-secondary-fixed-dim uppercase">Rotation Speed</p>
+<p class="font-label-md text-label-md">0.0042 RAD/S</p>
+</div>
+<div class="bg-primary text-background px-4 py-2 font-label-md text-label-md uppercase font-bold clipped-corner pointer-events-auto">
+                        Sync Map
+                    </div>
+</div>
+</div>
+<!-- Coordinate Grid Overlay -->
+<div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#a2e0ff 1px, transparent 1px); background-size: 20px 20px;"></div>
+</section>
+<!-- Section: Faction Manager (Horizontal Scroll) -->
+<section class="flex flex-col gap-3">
+<div class="flex justify-between items-center px-1">
+<h3 class="font-label-md text-label-md text-primary uppercase tracking-widest">Faction Manager</h3>
+<span class="font-technical-sm text-technical-sm text-on-surface-variant">4 ACTIVE GROUPS</span>
+</div>
+<div class="flex overflow-x-auto gap-4 pb-2 no-scrollbar">
+<!-- Faction Card 1 -->
+<div class="flex-shrink-0 w-64 bg-surface-container-low border border-outline-variant/30 rounded-lg p-panel-padding relative overflow-hidden group hover:border-primary/50 transition-colors">
+<div class="absolute top-0 right-0 p-2 font-technical-sm text-[8px] text-primary/30">ID: FAC-001</div>
+<div class="flex items-center gap-3 mb-3">
+<div class="w-12 h-12 bg-primary/20 rounded-full flex items-center justify-center border border-primary/40">
+<span class="material-symbols-outlined text-primary" data-icon="security" style="font-variation-settings: 'FILL' 1;">security</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface">CORE DEFENDERS</p>
+<p class="font-technical-sm text-[10px] text-secondary-fixed-dim">LOYALTY: 98%</p>
+</div>
+</div>
+<div class="w-full h-1 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[98%] energy-pulse"></div>
+</div>
+<p class="mt-3 font-technical-sm text-[10px] text-on-surface-variant line-clamp-2">Protecting the planetary core from external void anomalies.</p>
+</div>
+<!-- Faction Card 2 -->
+<div class="flex-shrink-0 w-64 bg-surface-container-low border border-outline-variant/30 rounded-lg p-panel-padding relative overflow-hidden group hover:border-primary/50 transition-colors">
+<div class="absolute top-0 right-0 p-2 font-technical-sm text-[8px] text-primary/30">ID: FAC-002</div>
+<div class="flex items-center gap-3 mb-3">
+<div class="w-12 h-12 bg-tertiary/20 rounded-full flex items-center justify-center border border-tertiary/40">
+<span class="material-symbols-outlined text-tertiary" data-icon="science" style="font-variation-settings: 'FILL' 1;">science</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface">VOID SCHOLARS</p>
+<p class="font-technical-sm text-[10px] text-tertiary">RESEARCH: 45%</p>
+</div>
+</div>
+<div class="w-full h-1 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-tertiary w-[45%]"></div>
+</div>
+<p class="mt-3 font-technical-sm text-[10px] text-on-surface-variant line-clamp-2">Studying the quantum fractures within the sector's atmosphere.</p>
+</div>
+<!-- Faction Card 3 -->
+<div class="flex-shrink-0 w-64 bg-surface-container-low border border-outline-variant/30 rounded-lg p-panel-padding relative overflow-hidden group hover:border-primary/50 transition-colors">
+<div class="absolute top-0 right-0 p-2 font-technical-sm text-[8px] text-primary/30">ID: FAC-003</div>
+<div class="flex items-center gap-3 mb-3">
+<div class="w-12 h-12 bg-error/20 rounded-full flex items-center justify-center border border-error/40">
+<span class="material-symbols-outlined text-error" data-icon="bolt" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface">REBEL FRONTIER</p>
+<p class="font-technical-sm text-[10px] text-error">THREAT: HIGH</p>
+</div>
+</div>
+<div class="w-full h-1 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-error w-[82%]"></div>
+</div>
+<p class="mt-3 font-technical-sm text-[10px] text-on-surface-variant line-clamp-2">Radical faction seeking to destabilize the core energy matrix.</p>
+</div>
+</div>
+</section>
+<!-- Section: Event Simulator -->
+<section class="bg-surface-container-high/40 backdrop-blur-md rounded-xl p-panel-padding border border-primary/10 mb-8">
+<div class="flex justify-between items-center mb-4">
+<h3 class="font-label-md text-label-md text-on-surface uppercase tracking-widest">Event Simulator</h3>
+<span class="bg-secondary-fixed-dim/20 text-secondary-fixed-dim px-2 py-0.5 rounded text-[9px] font-technical-sm">REAL-TIME FEED</span>
+</div>
+<div class="space-y-4">
+<!-- Event Item 1 -->
+<div class="flex gap-4 items-start border-l-2 border-primary pl-4 py-1">
+<div class="flex-shrink-0 text-primary pt-1">
+<span class="material-symbols-outlined" data-icon="radar">radar</span>
+</div>
+<div class="flex-grow">
+<div class="flex justify-between">
+<p class="font-label-md text-label-md text-on-surface">Orbital Fracture Detected</p>
+<span class="font-technical-sm text-[10px] text-on-surface-variant">02:14:55</span>
+</div>
+<p class="text-[11px] font-technical-sm text-on-surface-variant mt-1">Structural integrity decreasing in Sector A-9. Immediate stabilization recommended.</p>
+</div>
+</div>
+<!-- Event Item 2 -->
+<div class="flex gap-4 items-start border-l-2 border-secondary-fixed-dim pl-4 py-1">
+<div class="flex-shrink-0 text-secondary-fixed-dim pt-1">
+<span class="material-symbols-outlined" data-icon="check_circle">check_circle</span>
+</div>
+<div class="flex-grow">
+<div class="flex justify-between">
+<p class="font-label-md text-label-md text-on-surface">Resource Harvest Complete</p>
+<span class="font-technical-sm text-[10px] text-on-surface-variant">01:45:10</span>
+</div>
+<p class="text-[11px] font-technical-sm text-on-surface-variant mt-1">Core Defenders successfully extracted 500 units of Etherium Crystals.</p>
+</div>
+</div>
+<!-- Event Item 3 (Warning) -->
+<div class="flex gap-4 items-start border-l-2 border-error pl-4 py-1">
+<div class="flex-shrink-0 text-error pt-1">
+<span class="material-symbols-outlined" data-icon="warning">warning</span>
+</div>
+<div class="flex-grow">
+<div class="flex justify-between">
+<p class="font-label-md text-label-md text-error">Diplomatic Failure</p>
+<span class="font-technical-sm text-[10px] text-error/60">01:12:00</span>
+</div>
+<p class="text-[11px] font-technical-sm text-on-surface-variant mt-1">Negotiations between Void Scholars and Rebel Frontier have collapsed.</p>
+</div>
+</div>
+</div>
+<button class="w-full mt-6 py-4 border border-primary/40 bg-primary/5 hover:bg-primary/20 text-primary font-label-md text-label-md uppercase tracking-widest transition-all rounded-sm flex items-center justify-center gap-2">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+                Inject New Variable
+            </button>
+</section>
+</main>
+<!-- Bottom Navigation Shell (As per JSON) -->
+<nav class="fixed bottom-0 left-0 right-0 z-50 bg-surface-container-low/60 backdrop-blur-2xl px-2 flex justify-around items-center h-16 md:hidden">
+<!-- Dashboard Item -->
+<a class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined text-[24px]" data-icon="dashboard">dashboard</span>
+<span class="text-[8px] font-label-md uppercase">Home</span>
+</a>
+<!-- Projects Item -->
+<a class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined text-[24px]" data-icon="folder_open">folder_open</span>
+<span class="text-[8px] font-label-md uppercase">Files</span>
+</a>
+<!-- World Builder (Active) -->
+<a class="flex flex-col items-center gap-1 bg-primary-container text-on-primary-container rounded-full px-4 py-1 border-r-2 border-secondary scale-105" href="#">
+<span class="material-symbols-outlined text-[24px]" data-icon="public" style="font-variation-settings: 'FILL' 1;">public</span>
+<span class="text-[8px] font-label-md uppercase">World</span>
+</a>
+<!-- Character Lab Item -->
+<a class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined text-[24px]" data-icon="psychology">psychology</span>
+<span class="text-[8px] font-label-md uppercase">Labs</span>
+</a>
+<!-- Settings Item -->
+<a class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined text-[24px]" data-icon="settings">settings</span>
+<span class="text-[8px] font-label-md uppercase">Config</span>
+</a>
+</nav>
+<!-- Floating Action Button (FAB) Contextual -->
+<button class="fixed bottom-20 right-6 z-40 bg-primary text-background w-14 h-14 rounded-sm flex items-center justify-center shadow-[0_0_20px_rgba(162,224,255,0.4)] transition-all hover:scale-105 active:scale-95 clipped-corner">
+<span class="material-symbols-outlined font-bold" data-icon="rocket_launch">rocket_launch</span>
+</button>
+<script>
+        // Simple micro-interaction for tactical display
+        document.querySelectorAll('.faction-card').forEach(card => {
+            card.addEventListener('touchstart', () => {
+                card.style.transform = 'scale(0.98)';
+            });
+            card.addEventListener('touchend', () => {
+                card.style.transform = 'scale(1)';
+            });
+        });
+
+        // Telemetry Update Simulation
+        setInterval(() => {
+            const radValue = (Math.random() * 0.001 + 0.004).toFixed(4);
+            const telemetryElement = document.querySelector('.rotation-telemetry');
+            if(telemetryElement) telemetryElement.textContent = `${radValue} RAD/S`;
+        }, 3000);
+    </script>
+</body></html>

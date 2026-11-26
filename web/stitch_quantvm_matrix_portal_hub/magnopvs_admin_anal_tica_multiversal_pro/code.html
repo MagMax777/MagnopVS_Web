@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS | Admin Analytics Engine</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Space+Grotesk:wght@300;400;500&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-primary": "#003546",
+                    "on-tertiary-fixed": "#35003f",
+                    "on-tertiary-container": "#820097",
+                    "inverse-surface": "#e1e1ee",
+                    "primary-container": "#5bc8f5",
+                    "surface-bright": "#373942",
+                    "surface-tint": "#6bd3ff",
+                    "surface-container-high": "#272a33",
+                    "background": "#11131c",
+                    "inverse-primary": "#006685",
+                    "on-secondary-container": "#00725a",
+                    "secondary-container": "#24ffcd",
+                    "inverse-on-surface": "#2e3039",
+                    "on-tertiary-fixed-variant": "#7b008f",
+                    "on-error": "#690005",
+                    "secondary": "#ffffff",
+                    "tertiary-fixed-dim": "#faabff",
+                    "on-tertiary": "#570066",
+                    "on-primary-fixed-variant": "#004d65",
+                    "on-primary-fixed": "#001f2a",
+                    "secondary-fixed": "#24ffcd",
+                    "surface-container-low": "#191b24",
+                    "on-background": "#e1e1ee",
+                    "on-surface-variant": "#bdc8cf",
+                    "primary": "#a2e0ff",
+                    "on-primary-container": "#00526b",
+                    "surface-container": "#1d1f28",
+                    "on-secondary-fixed": "#002118",
+                    "error": "#ffb4ab",
+                    "primary-fixed-dim": "#6bd3ff",
+                    "on-error-container": "#ffdad6",
+                    "tertiary-container": "#f69aff",
+                    "secondary-fixed-dim": "#00e0b3",
+                    "surface-dim": "#11131c",
+                    "primary-fixed": "#bee9ff",
+                    "on-surface": "#e1e1ee",
+                    "tertiary": "#fec5ff",
+                    "outline-variant": "#3e484e",
+                    "error-container": "#93000a",
+                    "surface-variant": "#32343e",
+                    "on-secondary-fixed-variant": "#00513f",
+                    "tertiary-fixed": "#ffd6fe",
+                    "surface-container-lowest": "#0b0e16",
+                    "surface-container-highest": "#32343e",
+                    "surface": "#11131c",
+                    "outline": "#889299",
+                    "on-secondary": "#00382b",
+                    "glass-panel": "rgba(6, 8, 16, 0.7)",
+                    "glass-border": "rgba(162, 224, 255, 0.2)"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "unit": "4px",
+                    "gutter": "24px",
+                    "margin-desktop": "64px",
+                    "container-max": "1440px",
+                    "margin-mobile": "16px",
+                    "component-gap": "24px"
+            },
+            "fontFamily": {
+                    "label-nav": ["JetBrains Mono"],
+                    "label-caps": ["JetBrains Mono"],
+                    "body-md": ["Space Grotesk"],
+                    "display-lg": ["Sora"],
+                    "body-lg": ["Space Grotesk"],
+                    "technical-data": ["JetBrains Mono"],
+                    "headline-md": ["Sora"],
+                    "headline-lg": ["Sora"],
+                    "title-lg": ["Sora"]
+            },
+            "fontSize": {
+                    "label-nav": ["13px", {"fontWeight": "700"}],
+                    "label-caps": ["12px", {"lineHeight": "1", "fontWeight": "700"}],
+                    "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "technical-data": ["14px", {"lineHeight": "1.5", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                    "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "title-lg": ["20px", {"fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #11131c;
+            color: #e1e1ee;
+            overflow-x: hidden;
+        }
+
+        .hex-grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l25.98 15v30L30 60 4.02 45V15z' fill-opacity='0.03' fill='%23a2e0ff' fill-rule='evenodd' stroke='%23a2e0ff' stroke-opacity='0.05' stroke-width='1'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .energy-border {
+            position: relative;
+        }
+        .energy-border::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 1px solid transparent;
+            background: linear-gradient(90deg, transparent, rgba(162, 224, 255, 0.4), transparent) border-box;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .scanline {
+            background: linear-gradient(to bottom, transparent 50%, rgba(162, 224, 255, 0.05) 51%);
+            background-size: 100% 4px;
+        }
+
+        .chamfer-btn {
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .glow-active {
+            animation: pulse-glow 2s infinite ease-in-out;
+            box-shadow: 0 0 15px rgba(162, 224, 255, 0.3);
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md selection:bg-primary-container selection:text-on-primary">
+<div class="hex-grid-overlay"></div>
+<!-- TopNavBar -->
+<nav class="bg-glass-panel backdrop-blur-xl border-b border-glass-border shadow-[0_0_20px_rgba(152,203,255,0.15)] fixed top-0 w-full h-16 flex justify-between items-center px-gutter-desktop z-50">
+<div class="flex items-center gap-8">
+<div class="font-title-lg text-title-lg font-bold tracking-tighter text-primary">MagnopVS</div>
+<div class="hidden md:flex gap-6">
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors duration-300 active:scale-95 transition-transform" href="#">Matrix</a>
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors duration-300 active:scale-95 transition-transform" href="#">Nexus</a>
+<a class="font-label-nav text-label-nav text-primary border-b-2 border-primary pb-1 active:scale-95 transition-transform" href="#">Archive</a>
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors duration-300 active:scale-95 transition-transform" href="#">Marketplace</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
+<input class="bg-surface-container border-none text-technical-data font-technical-data pl-10 pr-4 py-1 rounded-sm focus:ring-1 focus:ring-primary w-48 transition-all" placeholder="QUERY DATABASE..." type="text"/>
+</div>
+<span class="material-symbols-outlined text-primary cursor-pointer active:scale-90 transition-transform">account_circle</span>
+</div>
+</nav>
+<!-- SideNavBar -->
+<aside class="bg-glass-panel backdrop-blur-xl border-r border-glass-border shadow-[0_0_20px_rgba(152,203,255,0.1)] fixed left-0 top-16 h-[calc(100vh-64px)] w-20 hover:w-64 transition-all duration-300 group flex flex-col items-center py-component-gap z-40 overflow-hidden">
+<div class="flex flex-col items-center w-full gap-8 mb-8 px-4">
+<div class="flex items-center w-full gap-4">
+<div class="w-12 h-12 rounded-lg bg-primary-container/20 flex items-center justify-center border border-primary/30 flex-shrink-0">
+<span class="material-symbols-outlined text-primary">terminal</span>
+</div>
+<div class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">
+<p class="font-title-lg text-title-lg text-primary leading-tight">OP-V1</p>
+<p class="font-technical-data text-[10px] text-outline uppercase tracking-widest">Active Session</p>
+</div>
+</div>
+</div>
+<nav class="flex flex-col w-full gap-2 px-2">
+<a class="flex items-center h-12 px-4 gap-4 text-primary bg-primary-fixed-dim/10 rounded hover:bg-surface-container-high transition-all group-hover:translate-x-2" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-label-nav text-label-nav opacity-0 group-hover:opacity-100 transition-opacity">Telemetry</span>
+</a>
+<a class="flex items-center h-12 px-4 gap-4 text-on-surface-variant hover:bg-surface-container-high hover:text-primary rounded transition-all group-hover:translate-x-2" href="#">
+<span class="material-symbols-outlined">hub</span>
+<span class="font-label-nav text-label-nav opacity-0 group-hover:opacity-100 transition-opacity">Nodes</span>
+</a>
+<a class="flex items-center h-12 px-4 gap-4 text-on-surface-variant hover:bg-surface-container-high hover:text-primary rounded transition-all group-hover:translate-x-2" href="#">
+<span class="material-symbols-outlined">explore</span>
+<span class="font-label-nav text-label-nav opacity-0 group-hover:opacity-100 transition-opacity">Mission</span>
+</a>
+<a class="flex items-center h-12 px-4 gap-4 text-on-surface-variant hover:bg-surface-container-high hover:text-primary rounded transition-all group-hover:translate-x-2" href="#">
+<span class="material-symbols-outlined">account_box</span>
+<span class="font-label-nav text-label-nav opacity-0 group-hover:opacity-100 transition-opacity">Operator</span>
+</a>
+</nav>
+<div class="mt-auto w-full px-4 mb-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+<button class="w-full py-3 bg-primary text-on-primary font-technical-data text-xs chamfer-btn glow-active active:scale-95 transition-all">
+                SYNC MATRIX
+            </button>
+</div>
+<div class="flex flex-col w-full gap-2 px-2 mb-4">
+<a class="flex items-center h-12 px-4 gap-4 text-on-surface-variant hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-nav text-label-nav opacity-0 group-hover:opacity-100">Settings</span>
+</a>
+<a class="flex items-center h-12 px-4 gap-4 text-on-surface-variant hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="font-label-nav text-label-nav opacity-0 group-hover:opacity-100">Support</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-20 mt-16 p-gutter-desktop min-h-screen relative z-10">
+<!-- Header Section -->
+<header class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div>
+<h1 class="font-display-lg text-display-lg text-primary uppercase">Analytics Engine</h1>
+<p class="text-on-surface-variant font-body-lg flex items-center gap-2">
+<span class="w-2 h-2 bg-secondary-fixed rounded-full animate-pulse"></span>
+                    Deep-Dive Performance &amp; Multiversal Trajectory
+                </p>
+</div>
+<div class="flex gap-4">
+<div class="flex flex-col items-end border-r border-outline/30 pr-4">
+<span class="font-technical-data text-[10px] text-outline uppercase tracking-tighter">Current Era</span>
+<span class="font-headline-md text-headline-md text-secondary">NEO-KYOTO 2099</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-technical-data text-[10px] text-outline uppercase tracking-tighter">System Load</span>
+<span class="font-headline-md text-headline-md text-secondary-container">0.042%</span>
+</div>
+</div>
+</header>
+<!-- Top Metrics Bento -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-component-gap mb-8">
+<!-- Metric 1: Retention -->
+<div class="bg-surface-container-low p-6 border border-glass-border energy-border relative group overflow-hidden">
+<div class="scanline absolute inset-0 opacity-50"></div>
+<div class="relative z-10">
+<div class="flex justify-between items-start mb-4">
+<span class="font-technical-data text-xs text-primary uppercase">Operator Retention</span>
+<span class="material-symbols-outlined text-secondary-fixed text-sm">trending_up</span>
+</div>
+<div class="font-headline-lg text-headline-lg mb-1">94.2<span class="text-primary text-xl">%</span></div>
+<div class="w-full h-1 bg-surface-variant rounded-full mt-4 overflow-hidden">
+<div class="h-full bg-secondary-fixed w-[94.2%] shadow-[0_0_10px_#24ffcd]"></div>
+</div>
+<p class="text-[10px] font-technical-data text-outline mt-2 uppercase">+1.4% FROM PREVIOUS CYCLE</p>
+</div>
+</div>
+<!-- Metric 2: Completion -->
+<div class="bg-surface-container-low p-6 border border-glass-border energy-border relative group overflow-hidden">
+<div class="scanline absolute inset-0 opacity-50"></div>
+<div class="relative z-10">
+<div class="flex justify-between items-start mb-4">
+<span class="font-technical-data text-xs text-primary uppercase">Saga Completion</span>
+<span class="material-symbols-outlined text-tertiary text-sm">auto_graph</span>
+</div>
+<div class="font-headline-lg text-headline-lg mb-1">68.7<span class="text-tertiary text-xl">%</span></div>
+<div class="w-full h-1 bg-surface-variant rounded-full mt-4 overflow-hidden">
+<div class="h-full bg-tertiary-container w-[68.7%] shadow-[0_0_10px_#f69aff]"></div>
+</div>
+<p class="text-[10px] font-technical-data text-outline mt-2 uppercase">STABLE TRAJECTORY</p>
+</div>
+</div>
+<!-- Metric 3: Volume -->
+<div class="bg-surface-container-low p-6 border border-glass-border energy-border relative group overflow-hidden">
+<div class="scanline absolute inset-0 opacity-50"></div>
+<div class="relative z-10">
+<div class="flex justify-between items-start mb-4">
+<span class="font-technical-data text-xs text-primary uppercase">Marketplace Vol</span>
+<span class="material-symbols-outlined text-primary text-sm">currency_exchange</span>
+</div>
+<div class="font-headline-lg text-headline-lg mb-1">1.2<span class="text-primary text-xl">M</span></div>
+<div class="flex items-end gap-1 h-8 mt-2">
+<div class="w-full bg-primary/20 h-[30%]"></div>
+<div class="w-full bg-primary/30 h-[50%]"></div>
+<div class="w-full bg-primary/40 h-[40%]"></div>
+<div class="w-full bg-primary/60 h-[80%]"></div>
+<div class="w-full bg-primary h-[100%] shadow-[0_0_10px_rgba(162,224,255,0.5)]"></div>
+</div>
+<p class="text-[10px] font-technical-data text-outline mt-2 uppercase">CRYPTO-CREDITS FLOWING</p>
+</div>
+</div>
+<!-- Comparison Tool Prompt -->
+<div class="bg-primary/5 p-6 border border-primary/30 relative overflow-hidden flex flex-col justify-between hover:bg-primary/10 transition-colors cursor-pointer group">
+<div class="scanline absolute inset-0 opacity-20"></div>
+<span class="material-symbols-outlined text-primary text-3xl group-hover:rotate-180 transition-transform duration-700">compare_arrows</span>
+<div>
+<h4 class="font-headline-md text-headline-md text-primary leading-tight">ERA COMPARISON</h4>
+<p class="text-xs text-on-surface-variant uppercase font-technical-data">Analyze Multiversal Drift</p>
+</div>
+</div>
+</div>
+<!-- Main Chart Area -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-component-gap mb-8">
+<!-- Deep Dive Line Chart -->
+<div class="lg:col-span-2 bg-glass-panel backdrop-blur-md border border-glass-border p-8 relative">
+<div class="flex items-center justify-between mb-8">
+<h3 class="font-headline-md text-headline-md flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">monitoring</span>
+                        Performance Trajectory
+                    </h3>
+<div class="flex gap-2">
+<button class="px-3 py-1 bg-surface-container-highest text-technical-data text-[10px] border border-outline/30 rounded uppercase hover:bg-primary/20 transition-colors">1H</button>
+<button class="px-3 py-1 bg-primary text-on-primary text-technical-data text-[10px] rounded uppercase">24H</button>
+<button class="px-3 py-1 bg-surface-container-highest text-technical-data text-[10px] border border-outline/30 rounded uppercase hover:bg-primary/20 transition-colors">7D</button>
+</div>
+</div>
+<div class="h-[400px] w-full relative flex items-end justify-between border-l border-b border-outline/20 pl-4 pb-4">
+<!-- SVG Chart Background Grid -->
+<svg class="absolute inset-0 w-full h-full opacity-10" preserveaspectratio="none" viewbox="0 0 100 100">
+<line stroke="white" stroke-width="0.1" x1="0" x2="100" y1="20" y2="20"></line>
+<line stroke="white" stroke-width="0.1" x1="0" x2="100" y1="40" y2="40"></line>
+<line stroke="white" stroke-width="0.1" x1="0" x2="100" y1="60" y2="60"></line>
+<line stroke="white" stroke-width="0.1" x1="0" x2="100" y1="80" y2="80"></line>
+</svg>
+<!-- Mock Neon Line Graph -->
+<svg class="absolute inset-0 w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 100 100">
+<defs>
+<lineargradient id="lineGrad" x1="0" x2="1" y1="0" y2="0">
+<stop offset="0%" stop-color="#a2e0ff"></stop>
+<stop offset="50%" stop-color="#24ffcd"></stop>
+<stop offset="100%" stop-color="#fec5ff"></stop>
+</lineargradient>
+<filter id="glow">
+<fegaussianblur result="coloredBlur" stddeviation="1.5"></fegaussianblur>
+<femerge>
+<femergenode in="coloredBlur"></femergenode>
+<femergenode in="SourceGraphic"></femergenode>
+</femerge>
+</filter>
+</defs>
+<path class="animate-draw" d="M0,80 L10,75 L20,85 L30,60 L40,65 L50,40 L60,45 L70,20 L80,35 L90,15 L100,25" fill="none" filter="url(#glow)" stroke="url(#lineGrad)" stroke-linecap="round" stroke-width="2"></path>
+</svg>
+<!-- Interactive Data Tooltip (Mock) -->
+<div class="absolute left-[70%] top-[20%] -translate-x-1/2 -translate-y-full bg-primary-container p-3 rounded-sm shadow-xl z-20 pointer-events-none">
+<p class="font-technical-data text-[10px] text-on-primary-container uppercase font-bold">Node Alpha-7 Peaks</p>
+<p class="font-headline-md text-headline-md text-on-primary-container">8,241 ops/sec</p>
+<div class="absolute w-2 h-2 bg-primary-container rotate-45 -bottom-1 left-1/2 -translate-x-1/2"></div>
+</div>
+</div>
+<div class="flex justify-between mt-4 text-outline font-technical-data text-[10px]">
+<span>00:00:00</span>
+<span>06:00:00</span>
+<span>12:00:00</span>
+<span>18:00:00</span>
+<span>23:59:59</span>
+</div>
+</div>
+<!-- Sector Heatmap -->
+<div class="bg-surface-container-high border border-glass-border p-6 flex flex-col">
+<h3 class="font-headline-md text-headline-md mb-6 uppercase flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary-fixed">map</span>
+                    Atlas Cósmico
+                </h3>
+<div class="flex-grow bg-[#060810] rounded border border-primary/20 relative overflow-hidden">
+<div class="w-full h-full opacity-60 bg-cover bg-center" data-alt="A top-down stylized tactical map of a futuristic galaxy cluster. High-tech hex grid overlay, pulsing blue and magenta heat zones indicating density, glowing star systems, and tactical UI data overlays in the corners. Sci-fi gaming HUD aesthetic with cinematic dark atmosphere." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAprT-kcN3-i-luU3Azcd1jNePCgvFlaxQNpWVhPFqEuYKX7KwU9YZ-lf7MRAUxoXCYylYeQZT-VTpTqG1AwvdcnF813_a_vXiAzdRdWRZzYPRi0aKLGF9Z7VU8R2-mJzVv6F814TpiHjEn-ebe-3Ly0INXiDFOdVJVKoGJfGje1EkrpxCSFvbKjnf93mIB-Xi1DZNBslvqA0t-Fus5xdAMLfqtvqqhESDSykeTBbHrPydBjqgFBpSV0N2ecb-sAYEe5yDPDj1RvUeB')"></div>
+<!-- Heat Points -->
+<div class="absolute top-1/4 left-1/3 w-16 h-16 bg-primary/20 rounded-full blur-2xl animate-pulse"></div>
+<div class="absolute bottom-1/3 right-1/4 w-24 h-24 bg-tertiary/20 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s"></div>
+<!-- Tactical Markers -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+<div class="w-4 h-4 border-2 border-primary rotate-45 flex items-center justify-center animate-spin" style="animation-duration: 4s">
+<div class="w-1 h-1 bg-primary rounded-full"></div>
+</div>
+</div>
+</div>
+<div class="mt-6 space-y-3">
+<div class="flex justify-between items-center bg-surface-container p-2 rounded">
+<span class="text-technical-data text-xs uppercase">Sector 7G (Prime)</span>
+<span class="text-secondary-fixed font-bold text-xs uppercase">High Density</span>
+</div>
+<div class="flex justify-between items-center bg-surface-container p-2 rounded">
+<span class="text-technical-data text-xs uppercase">Void Nexus</span>
+<span class="text-outline font-bold text-xs uppercase">Dormant</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Comparative Era Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-component-gap mb-12">
+<div class="bg-surface-container-low border border-glass-border p-8">
+<div class="flex items-center gap-4 mb-6">
+<span class="material-symbols-outlined text-primary text-4xl">history_toggle_off</span>
+<div>
+<h4 class="font-headline-md text-headline-md leading-none">Multiversal Eras</h4>
+<p class="text-xs text-outline uppercase font-technical-data">Historical Performance Data</p>
+</div>
+</div>
+<table class="w-full text-left font-technical-data text-xs border-separate border-spacing-y-2">
+<thead>
+<tr class="text-outline uppercase border-b border-outline/20">
+<th class="pb-2 font-normal">Temporal Phase</th>
+<th class="pb-2 font-normal">Active Operators</th>
+<th class="pb-2 font-normal">Revenue Yield</th>
+<th class="pb-2 font-normal">Stability</th>
+</tr>
+</thead>
+<tbody>
+<tr class="bg-surface-container-high/40 hover:bg-primary/5 transition-colors group cursor-default">
+<td class="p-3 text-primary">Cyber-Feudal Era</td>
+<td class="p-3">2.4M</td>
+<td class="p-3">780k CC</td>
+<td class="p-3 text-secondary-fixed">EXCELLENT</td>
+</tr>
+<tr class="bg-surface-container-high/40 hover:bg-primary/5 transition-colors group cursor-default">
+<td class="p-3 text-primary">Neon-Collapse</td>
+<td class="p-3">1.1M</td>
+<td class="p-3">420k CC</td>
+<td class="p-3 text-error">CRITICAL</td>
+</tr>
+<tr class="bg-surface-container-high/40 hover:bg-primary/5 transition-colors group cursor-default">
+<td class="p-3 text-primary">The Great Uplift</td>
+<td class="p-3">8.9M</td>
+<td class="p-3">4.2M CC</td>
+<td class="p-3 text-secondary-fixed">NOMINAL</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="bg-surface-container-low border border-glass-border p-8 relative overflow-hidden">
+<div class="scanline absolute inset-0 opacity-30 pointer-events-none"></div>
+<h4 class="font-headline-md text-headline-md mb-4">Operator Acquisition Efficiency</h4>
+<div class="flex items-center gap-8 h-48">
+<div class="flex-grow flex items-end gap-2 h-full">
+<div class="w-full bg-primary/40 h-[40%] chamfer-btn"></div>
+<div class="w-full bg-primary/60 h-[75%] chamfer-btn"></div>
+<div class="w-full bg-primary h-[90%] chamfer-btn shadow-[0_0_15px_rgba(162,224,255,0.4)]"></div>
+<div class="w-full bg-primary/30 h-[20%] chamfer-btn"></div>
+<div class="w-full bg-primary/80 h-[100%] chamfer-btn shadow-[0_0_15px_rgba(162,224,255,0.4)]"></div>
+</div>
+<div class="w-32 flex flex-col gap-2">
+<div class="flex items-center gap-2 text-[10px] font-technical-data text-outline">
+<div class="w-2 h-2 bg-primary"></div> Organic
+                        </div>
+<div class="flex items-center gap-2 text-[10px] font-technical-data text-outline">
+<div class="w-2 h-2 bg-primary/40"></div> Neural-Ad
+                        </div>
+<div class="flex items-center gap-2 text-[10px] font-technical-data text-outline">
+<div class="w-2 h-2 bg-primary/10 border border-primary"></div> Referral
+                        </div>
+</div>
+</div>
+<div class="mt-4 flex justify-between items-center">
+<p class="text-xs text-on-surface-variant font-body-md">Conversion Rate Improved by <span class="text-secondary-fixed font-bold">12.4%</span></p>
+<button class="text-primary font-technical-data text-[10px] uppercase border-b border-primary hover:text-white hover:border-white transition-all">Export JSON</button>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="fixed bottom-0 w-full h-8 bg-scanline-blue border-t border-glass-border bg-surface-container-lowest flex justify-between items-center px-gutter-desktop z-50 overflow-hidden cursor-default">
+<div class="font-label-tiny text-label-tiny tracking-widest uppercase text-tertiary flex items-center gap-4">
+<span class="flex items-center gap-1"><span class="w-1.5 h-1.5 bg-secondary-fixed rounded-full animate-pulse"></span> SYSTEM STATUS: NOMINAL</span>
+<span>LATENCY: 12ms</span>
+<span>NODE: ALPHA-7</span>
+</div>
+<div class="flex gap-6 font-label-tiny text-label-tiny tracking-widest uppercase text-outline">
+<a class="hover:text-tertiary transition-opacity" href="#">Protocol</a>
+<a class="hover:text-tertiary transition-opacity" href="#">Security</a>
+<a class="hover:text-tertiary transition-opacity" href="#">Contact</a>
+</div>
+<div class="font-label-tiny text-label-tiny text-on-surface tracking-widest uppercase">
+            © 2099 MAGNOPVS_CORP
+        </div>
+</footer>
+<script>
+        // Micro-interaction for the side nav expansion and chart effects
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("MagnopVS Analytics Core Initialized");
+            
+            // Random glitch effect on metric numbers
+            const metrics = document.querySelectorAll('.font-headline-lg');
+            setInterval(() => {
+                const randomMetric = metrics[Math.floor(Math.random() * metrics.length)];
+                const originalValue = randomMetric.innerHTML;
+                if (Math.random() > 0.9) {
+                    randomMetric.style.textShadow = '2px 0 #ff00ff, -2px 0 #00ffff';
+                    setTimeout(() => {
+                        randomMetric.style.textShadow = 'none';
+                    }, 100);
+                }
+            }, 3000);
+        });
+    </script>
+</body></html>

@@ -253,7 +253,7 @@ export const MarketplaceEtsyCrafts: React.FC = () => {
                       {prod.priceMp.toLocaleString()} MP
                     </span>
                     <span className="text-slate-400 text-[10px] font-mono">
-                      ~{prod.priceMicroCoins.toLocaleString()} µC • ${prod.priceFiatUsd} USD
+                      {prod.priceMicroCoins > 0 ? `${prod.priceMicroCoins.toLocaleString()} µC` : 'Precio µC no disponible'} · Fiat no disponible
                     </span>
                   </div>
                 </div>

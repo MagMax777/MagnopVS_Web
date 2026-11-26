@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS // Communication Terminal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Space+Grotesk:wght@300;400;500;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Audiowide&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --glass-bg: rgba(6, 8, 16, 0.7);
+            --energy-blue: #a2e0ff;
+            --energy-cyan: #24ffcd;
+            --energy-purple: #fec5ff;
+        }
+
+        body {
+            background-color: #11131c;
+            color: #e1e1ee;
+            font-family: 'Space Grotesk', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .hex-grid-overlay {
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l25.98 15v30L30 60L4.02 45V15z' fill-opacity='0.03' fill='%23a2e0ff' fill-rule='evenodd'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(162, 224, 255, 0.1);
+        }
+
+        .energy-border {
+            position: relative;
+            border: 1px solid transparent;
+            background-image: linear-gradient(var(--glass-bg), var(--glass-bg)), linear-gradient(90deg, transparent, var(--energy-blue), transparent);
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+        }
+
+        .chamfer-btn {
+            clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%);
+            transition: all 0.3s ease;
+        }
+
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(162, 224, 255, 0.1);
+            position: absolute;
+            animation: scan 4s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        .hologram-glow {
+            filter: drop-shadow(0 0 10px rgba(162, 224, 255, 0.4));
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .audiowide { font-family: 'Audiowide', cursive; }
+    </style>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "surface-bright": "#373942",
+                "error": "#ffb4ab",
+                "surface-tint": "#6bd3ff",
+                "primary-fixed": "#bee9ff",
+                "outline-variant": "#3e484e",
+                "on-tertiary-container": "#820097",
+                "tertiary-fixed": "#ffd6fe",
+                "on-secondary-fixed-variant": "#00513f",
+                "surface-container-low": "#191b24",
+                "on-surface": "#e1e1ee",
+                "on-surface-variant": "#bdc8cf",
+                "on-primary-container": "#00526b",
+                "surface-variant": "#32343e",
+                "on-secondary-container": "#00725a",
+                "on-tertiary-fixed-variant": "#7b008f",
+                "secondary-fixed": "#24ffcd",
+                "on-primary-fixed-variant": "#004d65",
+                "tertiary-container": "#f69aff",
+                "secondary-container": "#24ffcd",
+                "primary-container": "#5bc8f5",
+                "outline": "#889299",
+                "on-error-container": "#ffdad6",
+                "on-error": "#690005",
+                "tertiary": "#fec5ff",
+                "on-secondary-fixed": "#002118",
+                "surface-dim": "#11131c",
+                "surface": "#11131c",
+                "inverse-primary": "#006685",
+                "surface-container-high": "#272a33",
+                "surface-container": "#1d1f28",
+                "surface-container-highest": "#32343e",
+                "on-background": "#e1e1ee",
+                "surface-container-lowest": "#0b0e16",
+                "inverse-surface": "#e1e1ee",
+                "inverse-on-surface": "#2e3039",
+                "primary-fixed-dim": "#6bd3ff",
+                "primary": "#a2e0ff",
+                "on-tertiary-fixed": "#35003f",
+                "on-primary": "#003546",
+                "secondary-fixed-dim": "#00e0b3",
+                "error-container": "#93000a",
+                "on-tertiary": "#570066",
+                "tertiary-fixed-dim": "#faabff",
+                "secondary": "#ffffff",
+                "on-primary-fixed": "#001f2a",
+                "on-secondary": "#00382b",
+                "background": "#11131c"
+            },
+            "fontFamily": {
+                "body-md": ["Space Grotesk"],
+                "label-caps": ["JetBrains Mono"],
+                "headline-md": ["Sora"],
+                "display-lg": ["Sora"],
+                "body-lg": ["Space Grotesk"],
+                "technical-data": ["JetBrains Mono"],
+                "headline-lg": ["Sora"]
+            }
+          }
+        }
+      }
+    </script>
+</head>
+<body class="bg-background text-on-background overflow-hidden">
+<div class="hex-grid-overlay"></div>
+<!-- TopNavBar Implementation -->
+<nav class="fixed top-0 w-full h-16 bg-glass-panel backdrop-blur-xl border-b border-glass-border shadow-[0_0_20px_rgba(152,203,255,0.15)] flex justify-between items-center px-margin-desktop z-50">
+<div class="font-title-lg text-title-lg font-bold tracking-tighter text-primary flex items-center gap-3">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">terminal</span>
+            MagnopVS
+        </div>
+<div class="hidden md:flex items-center gap-8">
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Matrix</a>
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Nexus</a>
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Archive</a>
+<a class="font-label-nav text-label-nav text-primary border-b-2 border-primary pb-1" href="#">Marketplace</a>
+</div>
+<div class="flex items-center gap-4">
+<div class="bg-surface-container rounded px-3 py-1 border border-outline-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-sm">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-technical-data font-technical-data w-32 placeholder:text-outline" placeholder="QUERY DATABASE..." type="text"/>
+</div>
+<span class="material-symbols-outlined text-primary cursor-pointer active:scale-95 transition-transform">account_circle</span>
+</div>
+</nav>
+<!-- SideNavBar Implementation -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-20 hover:w-64 transition-all duration-300 group bg-glass-panel backdrop-blur-xl border-r border-glass-border shadow-[0_0_20px_rgba(152,203,255,0.1)] flex flex-col items-center py-6 z-40 overflow-hidden">
+<div class="flex flex-col gap-8 w-full px-4">
+<div class="flex items-center gap-4 group-hover:px-2">
+<div class="w-10 h-10 rounded-full border-2 border-primary overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="A futuristic digital avatar of a high-tech operator with glowing cybernetic implants on their face and eyes illuminated by a blue holographic interface in a dark, neon-lit sci-fi setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDm5HZQycYu0beD7WeBEu1yqSzzCMIjLszXop1eUOVdSyVre7DISiyQ6E70FXUGPpr5ZOlb9NIRUkZFkzFJY9IdwBJJQVKYDxRAa2Hl9yuKnM-ynHnbxM0CKfoKhenEacgI6e05BZyObP9Ta-O4cCrjCQI4wl0l2QobWgPQ5nTQWzCQxri5kvzjMzA2zRY9x6B7VMEg1PMokyuT_95klNut78AwAW4krzqGXYoaezUBvgg3kHRZ51XuM7Ij2tPCEBgsjobWwFdipUCP"/>
+</div>
+<div class="opacity-0 group-hover:opacity-100 transition-opacity">
+<p class="font-title-lg text-title-lg text-primary audiowide">OP-V1</p>
+<p class="text-[10px] text-secondary-fixed-dim uppercase tracking-widest">Active Session</p>
+</div>
+</div>
+<nav class="flex flex-col gap-2 w-full">
+<div class="flex items-center gap-4 p-3 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all cursor-pointer">
+<span class="material-symbols-outlined shrink-0">analytics</span>
+<span class="opacity-0 group-hover:opacity-100 font-label-nav text-label-nav transition-opacity">Telemetry</span>
+</div>
+<div class="flex items-center gap-4 p-3 rounded text-primary bg-primary-fixed-dim/10 transition-all cursor-pointer border-l-2 border-primary">
+<span class="material-symbols-outlined shrink-0">hub</span>
+<span class="opacity-0 group-hover:opacity-100 font-label-nav text-label-nav transition-opacity">Nodes</span>
+</div>
+<div class="flex items-center gap-4 p-3 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all cursor-pointer">
+<span class="material-symbols-outlined shrink-0">explore</span>
+<span class="opacity-0 group-hover:opacity-100 font-label-nav text-label-nav transition-opacity">Mission</span>
+</div>
+<div class="flex items-center gap-4 p-3 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all cursor-pointer">
+<span class="material-symbols-outlined shrink-0">account_box</span>
+<span class="opacity-0 group-hover:opacity-100 font-label-nav text-label-nav transition-opacity">Operator</span>
+</div>
+</nav>
+</div>
+<div class="mt-auto w-full px-4 flex flex-col gap-4">
+<button class="w-full bg-primary-fixed-dim/20 border border-primary/40 p-2 rounded hidden group-hover:block font-technical-data text-primary text-xs hover:bg-primary-fixed-dim/40 transition-colors">
+                SYNC MATRIX
+            </button>
+<div class="flex flex-col gap-2">
+<div class="flex items-center gap-4 p-3 text-outline hover:text-tertiary transition-colors cursor-pointer">
+<span class="material-symbols-outlined shrink-0">settings</span>
+<span class="opacity-0 group-hover:opacity-100 font-label-nav text-label-nav">Settings</span>
+</div>
+<div class="flex items-center gap-4 p-3 text-outline hover:text-tertiary transition-colors cursor-pointer">
+<span class="material-symbols-outlined shrink-0">help</span>
+<span class="opacity-0 group-hover:opacity-100 font-label-nav text-label-nav">Support</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-20 mt-16 p-6 h-[calc(100vh-96px)] grid grid-cols-12 gap-6 relative">
+<!-- Communication Sidebar (Channels) -->
+<div class="col-span-3 glass-panel rounded-lg flex flex-col p-4 border-l-4 border-l-primary relative overflow-hidden">
+<div class="scanline"></div>
+<div class="flex items-center justify-between mb-6">
+<h2 class="font-headline-md text-headline-md audiowide text-primary tracking-tight">CHANNELS</h2>
+<span class="material-symbols-outlined text-secondary-fixed-dim animate-pulse">sensors</span>
+</div>
+<div class="space-y-4">
+<div class="p-3 bg-primary/10 border-l-2 border-primary flex items-center gap-3 cursor-pointer">
+<span class="material-symbols-outlined text-primary">public</span>
+<div>
+<p class="font-bold text-sm tracking-wide">GLOBAL</p>
+<p class="text-[10px] text-outline">2.4k ACTIVE NODES</p>
+</div>
+</div>
+<div class="p-3 hover:bg-white/5 border-l-2 border-transparent flex items-center gap-3 cursor-pointer transition-colors group">
+<span class="material-symbols-outlined text-outline group-hover:text-tertiary">shield</span>
+<div>
+<p class="font-bold text-sm tracking-wide text-on-surface-variant">FACTION</p>
+<p class="text-[10px] text-outline">ALPHA SECTOR ONLY</p>
+</div>
+</div>
+<div class="p-3 hover:bg-white/5 border-l-2 border-transparent flex items-center gap-3 cursor-pointer transition-colors group">
+<span class="material-symbols-outlined text-outline group-hover:text-secondary-fixed-dim">groups</span>
+<div>
+<p class="font-bold text-sm tracking-wide text-on-surface-variant">SQUAD</p>
+<p class="text-[10px] text-outline">RAID: NULL-VOID</p>
+</div>
+</div>
+<div class="p-3 hover:bg-white/5 border-l-2 border-transparent flex items-center gap-3 cursor-pointer transition-colors group">
+<span class="material-symbols-outlined text-outline group-hover:text-error">chat_bubble</span>
+<div>
+<p class="font-bold text-sm tracking-wide text-on-surface-variant">WHISPER</p>
+<p class="text-[10px] text-outline">ENCRYPTED STREAM</p>
+</div>
+</div>
+</div>
+<div class="mt-auto pt-6 border-t border-glass-border">
+<h3 class="text-xs font-technical-data text-outline mb-4 uppercase tracking-[0.2em]">Live Operators</h3>
+<div class="space-y-3">
+<div class="flex items-center gap-3">
+<div class="relative">
+<div class="w-8 h-8 rounded bg-surface-container-high border border-outline-variant"></div>
+<div class="absolute -bottom-1 -right-1 w-3 h-3 bg-secondary-fixed-dim rounded-full border-2 border-background"></div>
+</div>
+<span class="text-sm font-technical-data">Xenon_77</span>
+</div>
+<div class="flex items-center gap-3">
+<div class="relative">
+<div class="w-8 h-8 rounded bg-surface-container-high border border-outline-variant"></div>
+<div class="absolute -bottom-1 -right-1 w-3 h-3 bg-secondary-fixed-dim rounded-full border-2 border-background"></div>
+</div>
+<span class="text-sm font-technical-data">VoidWalker</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Chat Main Area -->
+<div class="col-span-9 flex flex-col gap-4 relative h-full">
+<div class="flex-1 glass-panel rounded-lg p-6 overflow-y-auto scrollbar-hide flex flex-col gap-6">
+<!-- System Message -->
+<div class="flex justify-center">
+<div class="bg-surface-container px-4 py-1 rounded-full border border-primary/20">
+<p class="text-[10px] font-technical-data text-primary tracking-widest uppercase">Encryption Established // Multiversal Translation Active</p>
+</div>
+</div>
+<!-- Chat Bubble (Them) -->
+<div class="flex gap-4 max-w-[80%]">
+<div class="shrink-0">
+<div class="w-10 h-10 bg-surface-container-highest border border-primary rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">android</span>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="text-xs font-bold text-primary">SYSTEM_NULL</span>
+<span class="text-[10px] text-outline font-technical-data">14:02:44</span>
+</div>
+<div class="p-4 glass-panel rounded-br-2xl rounded-tr-2xl rounded-bl-sm border-l-2 border-primary relative">
+<p class="text-body-md text-on-surface">Has anyone secured the <span class="text-secondary-fixed-dim">Vortex Core</span> from the Sector 9 drop yet?</p>
+<div class="absolute -left-2 top-4 w-4 h-4 bg-primary/20 blur-md"></div>
+</div>
+</div>
+</div>
+<!-- Shared Asset (3D Relic) -->
+<div class="flex gap-4 max-w-[80%] self-end flex-row-reverse">
+<div class="shrink-0">
+<div class="w-10 h-10 bg-surface-container-highest border border-tertiary rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-tertiary">person</span>
+</div>
+</div>
+<div class="space-y-1 text-right">
+<div class="flex items-center gap-2 justify-end">
+<span class="text-[10px] text-outline font-technical-data">14:03:12</span>
+<span class="text-xs font-bold text-tertiary">YOU</span>
+</div>
+<div class="p-4 glass-panel rounded-bl-2xl rounded-tl-2xl rounded-br-sm border-r-2 border-tertiary">
+<p class="text-body-md text-on-surface mb-3">Just recovered this relic. Thoughts on the market value?</p>
+<!-- 3D Relic Card -->
+<div class="w-64 h-48 rounded bg-surface-container-lowest border border-outline-variant p-2 relative overflow-hidden group cursor-pointer">
+
+<div class="relative z-10 h-full flex flex-col justify-end">
+<div class="bg-black/80 backdrop-blur-sm p-2 border-t border-primary/30">
+<div class="flex justify-between items-center">
+<span class="text-[10px] font-technical-data text-primary">RELIC // 0x4F92</span>
+<span class="text-[10px] font-technical-data text-tertiary">LVL 99</span>
+</div>
+<p class="text-xs font-bold text-white uppercase tracking-tighter">Obsidian Star Engine</p>
+</div>
+</div>
+<div class="absolute top-2 right-2 flex gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed-dim shadow-[0_0_5px_#24ffcd]"></span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Chat Bubble (Them - Translation Example) -->
+<div class="flex gap-4 max-w-[80%]">
+<div class="shrink-0">
+<div class="w-10 h-10 bg-surface-container-highest border border-secondary-fixed-dim rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary-fixed-dim">token</span>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="text-xs font-bold text-secondary-fixed-dim">Kalyx_Zero</span>
+<span class="text-[10px] text-outline font-technical-data">14:05:59</span>
+</div>
+<div class="p-4 glass-panel rounded-br-2xl rounded-tr-2xl rounded-bl-sm border-l-2 border-secondary-fixed-dim">
+<p class="text-xs text-outline font-technical-data italic mb-1">Original: [ℵ-9812-Σ]</p>
+<p class="text-body-md text-on-surface">That is worth at least 500 Crypton. The pulse rate is exceptional. <span class="text-2xl ml-2">✧</span></p>
+</div>
+</div>
+</div>
+</div>
+<!-- Input Bar -->
+<div class="glass-panel p-4 rounded-lg flex items-center gap-4 relative overflow-hidden">
+<button class="text-primary hover:text-white transition-colors">
+<span class="material-symbols-outlined">add_circle</span>
+</button>
+<div class="flex-1 flex flex-col">
+<input class="bg-transparent border-none focus:ring-0 text-body-md placeholder:text-outline w-full p-0" placeholder="ENTER COMMAND OR TRANSMISSION..." type="text"/>
+<div class="h-[1px] w-full bg-gradient-to-r from-primary/50 via-primary/10 to-transparent mt-1"></div>
+</div>
+<div class="flex items-center gap-3">
+<button class="text-outline hover:text-secondary-fixed-dim transition-colors">
+<span class="material-symbols-outlined">mood</span>
+</button>
+<button class="bg-primary px-6 py-2 chamfer-btn text-background font-bold text-sm tracking-widest hover:brightness-110 active:scale-95 transition-all">
+                        SEND
+                    </button>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer Implementation -->
+<footer class="fixed bottom-0 w-full h-8 bg-surface-container-lowest border-t border-glass-border flex justify-between items-center px-margin-desktop z-50">
+<div class="font-label-tiny text-[10px] text-tertiary flex items-center gap-4 tracking-widest uppercase">
+<span>SYSTEM STATUS: <span class="text-secondary-fixed-dim">NOMINAL</span></span>
+<span class="opacity-30">|</span>
+<span>LATENCY: 12ms</span>
+<span class="opacity-30">|</span>
+<span>NODE: ALPHA-7</span>
+</div>
+<div class="flex gap-6">
+<a class="font-label-tiny text-[10px] text-outline hover:text-tertiary transition-opacity tracking-widest uppercase" href="#">Protocol</a>
+<a class="font-label-tiny text-[10px] text-outline hover:text-tertiary transition-opacity tracking-widest uppercase" href="#">Security</a>
+<a class="font-label-tiny text-[10px] text-outline hover:text-tertiary transition-opacity tracking-widest uppercase" href="#">Contact</a>
+</div>
+</footer>
+<!-- Interactive Elements (Floating HUD decorations) -->
+<div class="fixed top-24 right-8 w-48 pointer-events-none opacity-40">
+<div class="text-[8px] font-technical-data text-primary mb-1">CORE TEMPERATURE</div>
+<div class="h-1 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary w-2/3 animate-pulse"></div>
+</div>
+<div class="flex justify-between mt-1">
+<span class="text-[8px] font-technical-data">32°C</span>
+<span class="text-[8px] font-technical-data">OPTIMAL</span>
+</div>
+</div>
+<script>
+        // Micro-interaction: Energy pulse on send button
+        const sendBtn = document.querySelector('.chamfer-btn');
+        sendBtn.addEventListener('mouseenter', () => {
+            sendBtn.style.boxShadow = '0 0 15px rgba(36, 255, 205, 0.5)';
+        });
+        sendBtn.addEventListener('mouseleave', () => {
+            sendBtn.style.boxShadow = 'none';
+        });
+
+        // Auto-scroll chat to bottom
+        const chatWindow = document.querySelector('.overflow-y-auto');
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+
+        // Simulate real-time data ticks
+        setInterval(() => {
+            const latency = document.querySelector('footer span:nth-child(3)');
+            const newLat = Math.floor(Math.random() * (18 - 8) + 8);
+            latency.textContent = `LATENCY: ${newLat}ms`;
+        }, 3000);
+    </script>
+</body></html>

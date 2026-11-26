@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPVS | Dialog &amp; SFX Architect</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&amp;family=Hanken+Grotesk:wght@400;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --scan-line-color: rgba(179, 197, 255, 0.02);
+        }
+        body {
+            background-color: #050505;
+            background-image: linear-gradient(var(--scan-line-color) 1px, transparent 1px);
+            background-size: 100% 4px;
+            overflow: hidden;
+        }
+        .glass-panel {
+            background: rgba(31, 32, 32, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(140, 144, 161, 0.1);
+        }
+        .glitch-border {
+            position: relative;
+        }
+        .glitch-border::before, .glitch-border::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-color: #b3c5ff;
+            border-style: solid;
+        }
+        .glitch-border::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+        .glitch-border::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+
+        .energy-node:hover {
+            box-shadow: 0 0 20px rgba(0, 102, 255, 0.3);
+            transform: scale(0.98);
+            transition: all 0.2s ease;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+        .status-flicker {
+            animation: pulse-glow 2s infinite ease-in-out;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        .portal-link:hover {
+            background: linear-gradient(to bottom, #0066ff, #7701d0);
+            box-shadow: 0 0 15px rgba(0, 102, 255, 0.4);
+        }
+
+        /* Custom scrollbar for tactical panels */
+        .tactical-scroll::-webkit-scrollbar { width: 4px; }
+        .tactical-scroll::-webkit-scrollbar-track { background: transparent; }
+        .tactical-scroll::-webkit-scrollbar-thumb { background: #424656; border-radius: 2px; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-dim": "#131314",
+                      "secondary": "#dcb8ff",
+                      "surface-container-high": "#2a2a2a",
+                      "surface-container": "#1f2020",
+                      "secondary-container": "#7701d0",
+                      "surface": "#131314",
+                      "error": "#ffb4ab",
+                      "on-primary-fixed": "#001849",
+                      "secondary-fixed": "#efdbff",
+                      "on-secondary-fixed-variant": "#6700b5",
+                      "surface-tint": "#b3c5ff",
+                      "on-tertiary": "#5b005b",
+                      "on-surface": "#e4e2e2",
+                      "on-secondary": "#480081",
+                      "inverse-primary": "#0054d6",
+                      "tertiary-container": "#ca00ca",
+                      "on-primary": "#002b75",
+                      "inverse-surface": "#e4e2e2",
+                      "error-container": "#93000a",
+                      "secondary-fixed-dim": "#dcb8ff",
+                      "inverse-on-surface": "#303030",
+                      "tertiary": "#ffabf3",
+                      "on-surface-variant": "#c2c6d8",
+                      "on-error": "#690005",
+                      "surface-container-highest": "#343535",
+                      "tertiary-fixed": "#ffd7f5",
+                      "outline-variant": "#424656",
+                      "primary-fixed": "#dae1ff",
+                      "on-primary-container": "#f8f7ff",
+                      "background": "#131314",
+                      "on-secondary-fixed": "#2c0051",
+                      "surface-variant": "#343535",
+                      "surface-container-lowest": "#0e0e0e",
+                      "outline": "#8c90a1",
+                      "primary-container": "#0066ff",
+                      "on-error-container": "#ffdad6",
+                      "tertiary-fixed-dim": "#ffabf3",
+                      "primary-fixed-dim": "#b3c5ff",
+                      "on-tertiary-fixed-variant": "#810081",
+                      "on-secondary-container": "#dcb7ff",
+                      "on-background": "#e4e2e2",
+                      "on-tertiary-container": "#fff6f9",
+                      "on-tertiary-fixed": "#380038",
+                      "surface-container-low": "#1b1c1c",
+                      "surface-bright": "#393939",
+                      "primary": "#b3c5ff",
+                      "on-primary-fixed-variant": "#003fa4"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "node-gap": "24px",
+                      "unit": "4px",
+                      "gutter": "16px",
+                      "container-max": "640px"
+              },
+              "fontFamily": {
+                      "code-sm": ["Space Mono"],
+                      "display-xl-mobile": ["Sora"],
+                      "display-xl": ["Sora"],
+                      "body-md": ["Hanken Grotesk"],
+                      "headline-lg": ["Sora"]
+              },
+              "fontSize": {
+                      "code-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "400"}],
+                      "display-xl-mobile": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                      "display-xl": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "letterSpacing": "0.01em", "fontWeight": "400"}],
+                      "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "0.05em", "fontWeight": "600"}]
+              }
+            },
+          },
+        }
+    </script>
+</head>
+<body class="text-on-surface">
+<!-- Sidebar Navigation Shell -->
+<aside class="fixed left-0 top-0 h-full w-20 md:w-64 z-50 bg-surface border-r border-outline-variant/20 flex flex-col py-8">
+<div class="px-6 mb-12">
+<h1 class="font-bold text-headline-xl-mobile text-primary-fixed-dim tracking-tighter mb-1">MAGNOPVS</h1>
+<p class="font-code-sm text-[10px] text-outline tracking-widest uppercase">Sacred Suite v1.0</p>
+</div>
+<nav class="flex-1 space-y-2">
+<a class="flex items-center gap-4 text-on-surface-variant/60 hover:text-primary-fixed-dim px-6 py-4 hover:bg-primary-container/5 transition-all duration-500" href="#">
+<span class="material-symbols-outlined">timeline</span>
+<span class="hidden md:block font-body-md">Chronos Editor</span>
+</a>
+<a class="flex items-center gap-4 bg-primary-container/10 text-primary-fixed-dim border-r-2 border-primary-fixed-dim px-6 py-4 transition-all duration-500" href="#">
+<span class="material-symbols-outlined">auto_awesome</span>
+<span class="hidden md:block font-body-md">VFX Oracle</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant/60 hover:text-primary-fixed-dim px-6 py-4 hover:bg-primary-container/5 transition-all duration-500" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="hidden md:block font-body-md">Nodal Assets</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant/60 hover:text-primary-fixed-dim px-6 py-4 hover:bg-primary-container/5 transition-all duration-500" href="#">
+<span class="material-symbols-outlined">insights</span>
+<span class="hidden md:block font-body-md">Aura Analytics</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant/60 hover:text-primary-fixed-dim px-6 py-4 hover:bg-primary-container/5 transition-all duration-500" href="#">
+<span class="material-symbols-outlined">account_tree</span>
+<span class="hidden md:block font-body-md">Studio Codex</span>
+</a>
+</nav>
+<div class="mt-auto px-6 pt-8">
+<button class="w-full bg-primary-container text-on-primary-container py-3 rounded-lg font-body-md flex items-center justify-center gap-2 hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined">add</span>
+<span class="hidden md:block">New Node</span>
+</button>
+<div class="mt-8 border-t border-outline-variant/20 pt-8">
+<a class="flex items-center gap-4 text-on-surface-variant/60 hover:text-primary-fixed-dim py-2 transition-all duration-500" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="hidden md:block font-body-md">Transcendence Settings</span>
+</a>
+</div>
+</div>
+</aside>
+<!-- Top App Bar -->
+<header class="fixed top-0 right-0 w-[calc(100%-16rem)] h-16 z-40 backdrop-blur-xl bg-surface/10 border-b border-outline-variant/10 flex justify-between items-center px-gutter">
+<div class="flex items-center gap-8">
+<span class="font-display-xl-mobile text-primary-fixed-dim text-lg tracking-tight">MAGNOPVS STUDIO</span>
+<nav class="hidden md:flex gap-6">
+<a class="font-code-sm text-on-surface-variant/70 hover:text-primary-fixed-dim transition-colors duration-300" href="#">Project</a>
+<a class="font-code-sm text-primary-fixed-dim border-b border-primary-fixed-dim pb-1" href="#">Composition</a>
+<a class="font-code-sm text-on-surface-variant/70 hover:text-primary-fixed-dim transition-colors duration-300" href="#">Sequence</a>
+<a class="font-code-sm text-on-surface-variant/70 hover:text-primary-fixed-dim transition-colors duration-300" href="#">Render</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative group">
+<input class="bg-transparent border-b border-outline-variant/30 text-code-sm px-4 py-1 focus:outline-none focus:border-tertiary transition-all w-48 focus:w-64" placeholder="QUERY_SYSTEM" type="text"/>
+<span class="absolute right-0 top-1.5 font-code-sm text-[8px] text-tertiary opacity-0 group-focus-within:opacity-100 transition-opacity">SCANN_ING...</span>
+</div>
+<button class="bg-primary/10 border border-primary/20 text-primary px-4 py-1.5 rounded text-code-sm hover:bg-primary/20 transition-all">Transmit</button>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary">notifications</span>
+<div class="w-8 h-8 rounded-full border border-outline/30 overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A futuristic, high-contrast avatar of a digital initiate wearing chrome tactical visor and a dark obsidian cloak. The lighting is dominated by sharp magenta and cyan rim lights reflecting off the visor's surface. Set against a background of dark, flowing energy matrices." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDqy2yUjEufCeFnfjXqMYTrUDFCrWrwvgoag5e06RoK5b_jJ-fR3GfI_rZ-BYalcPbqnIxxPsWwDC6H-gnRrwl9HAdPwdkV9VyBjY9SecdgWJr9i-v3tQiMyT8nGtUhwHM3WsBtXeARixGlgwqaNLQ3atzmVWLu6CyRSxPA3o-1fcI1EgwRqY9-EFeJ4ynEldtR2XMxcA99op-SZw8GUK9lVXHjWNuetMGQkEoEDeTAFLZ0bFT0ZXC1Iw"/>
+</div>
+</div>
+</header>
+<!-- Main Content Grid -->
+<main class="ml-20 md:ml-64 pt-20 h-screen grid grid-cols-12 gap-1 px-1 bg-surface-container-lowest">
+<!-- Left Panel: Bubble Matrix -->
+<section class="col-span-2 glass-panel p-4 flex flex-col gap-6 border-r border-outline-variant/10 tactical-scroll overflow-y-auto">
+<div class="flex items-center justify-between">
+<h3 class="font-code-sm text-primary uppercase text-[10px] tracking-widest">[ BUBBLE_MATRIX ]</h3>
+<span class="status-flicker text-tertiary font-code-sm text-[8px]">ONLINE</span>
+</div>
+<div class="space-y-4">
+<p class="font-code-sm text-xs text-on-surface-variant/50">GEOMETRY_TYPE</p>
+<div class="grid grid-cols-2 gap-2">
+<button class="h-16 flex flex-col items-center justify-center gap-2 border border-outline-variant/20 bg-surface/40 hover:border-primary/50 transition-all rounded">
+<span class="material-symbols-outlined">circle</span>
+<span class="text-[9px] font-code-sm uppercase">Normative</span>
+</button>
+<button class="h-16 flex flex-col items-center justify-center gap-2 border border-primary text-primary bg-primary/5 transition-all rounded">
+<span class="material-symbols-outlined">cloud</span>
+<span class="text-[9px] font-code-sm uppercase">Thought</span>
+</button>
+<button class="h-16 flex flex-col items-center justify-center gap-2 border border-outline-variant/20 bg-surface/40 hover:border-primary/50 transition-all rounded">
+<span class="material-symbols-outlined">flare</span>
+<span class="text-[9px] font-code-sm uppercase">Shout</span>
+</button>
+<button class="h-16 flex flex-col items-center justify-center gap-2 border border-outline-variant/20 bg-surface/40 hover:border-primary/50 transition-all rounded">
+<span class="material-symbols-outlined">waves</span>
+<span class="text-[9px] font-code-sm uppercase">Whisper</span>
+</button>
+</div>
+</div>
+<div class="space-y-4">
+<p class="font-code-sm text-xs text-on-surface-variant/50">ENERGY_STROKE</p>
+<div class="space-y-3">
+<div class="space-y-1">
+<div class="flex justify-between text-[10px] font-code-sm uppercase">
+<span>Amplitude</span>
+<span class="text-primary">64%</span>
+</div>
+<div class="h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[64%] shadow-[0_0_8px_#0066ff]"></div>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between text-[10px] font-code-sm uppercase">
+<span>Plasma Density</span>
+<span class="text-tertiary">22%</span>
+</div>
+<div class="h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-tertiary w-[22%] shadow-[0_0_8px_#ca00ca]"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-auto space-y-3">
+<div class="p-3 border border-outline-variant/10 rounded bg-surface-container-high/50">
+<p class="text-[9px] font-code-sm leading-relaxed text-on-surface-variant">Active Node: <br/><span class="text-primary">ELEM_BUBBLE_092</span></p>
+</div>
+<button class="w-full py-2 bg-transparent border border-secondary/40 text-secondary text-[10px] font-code-sm uppercase tracking-tighter hover:bg-secondary/10 transition-all">Export Matrix</button>
+</div>
+</section>
+<!-- Center Viewport: The Architect Canvas -->
+<section class="col-span-8 relative bg-[#0a0a0a] overflow-hidden flex items-center justify-center">
+<!-- Background WebGL/Shader Placeholder -->
+
+<div class="w-[500px] h-[700px] bg-white relative shadow-2xl overflow-hidden glitch-border">
+<!-- Page Background Rendering -->
+<div class="absolute inset-0 grayscale contrast-125 opacity-40">
+<img class="w-full h-full object-cover" data-alt="A dynamic manga panel showing a cybernetic samurai lunging forward in a rain-slicked futuristic city. High contrast black and white line art with heavy screen-tone textures. Extreme perspective from a low angle. Electric arcs dance around the blade." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAyTpwMbFKJTF_Co4mZ81MZLjUMF-lDsDBFcwzeVKDXV64v9n73djDYac5KD6qMSLXN6QAiBRx1TnsnaE8Xur6qdBhw7OHZ6wYUhrnXAZwKxhOL0veq2aZfl8zJ-DYBfYY9z0GIX7ScZhy5UELa8FxelkRqmfzEz59iDagGM0gYCqLUTgS5BlTrrlU58ZeaXtXjjWkb1dII3DHMtfLWotoFPWZcBHVghvDt7hcdHLVZ3jYc3hPkpOZcmg"/>
+</div>
+<!-- SFX Overlay Layer -->
+<div class="absolute inset-0 pointer-events-none p-12">
+<!-- SHOUT SFX -->
+<div class="absolute top-20 right-10 rotate-[-15deg] transform">
+<span class="text-6xl font-black italic text-black font-display-xl" style="text-shadow: 4px 4px #0066ff, -2px -2px #ca00ca; -webkit-text-stroke: 2px white;">VROOOM!</span>
+</div>
+<!-- IMPACT SFX -->
+<div class="absolute bottom-40 left-10 rotate-[5deg] scale-125">
+<span class="text-8xl font-black text-black font-display-xl" style="text-shadow: 6px 6px #ffabf3; -webkit-text-stroke: 3px white;">KRASH</span>
+</div>
+<!-- BUBBLES -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+<div class="relative">
+<svg class="w-64 drop-shadow-xl" viewbox="0 0 200 120">
+<path d="M10,60 Q10,10 100,10 Q190,10 190,60 Q190,110 100,110 Q80,110 60,130 L60,110 Q10,110 10,60" fill="white" stroke="black" stroke-width="4"></path>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center p-8">
+<p class="text-black font-bold font-body-md text-center leading-tight">THE CHRONOS NODE IS UNSTABLE!</p>
+</div>
+</div>
+</div>
+<!-- THOUGHT BUBBLE -->
+<div class="absolute bottom-10 right-12 scale-75">
+<div class="relative">
+<svg class="w-48 opacity-90" viewbox="0 0 200 120">
+<circle cx="100" cy="50" fill="white" r="45" stroke="black" stroke-dasharray="8,4" stroke-width="2"></circle>
+<circle cx="60" cy="100" fill="white" r="10" stroke="black" stroke-width="2"></circle>
+<circle cx="45" cy="115" fill="white" r="5" stroke="black" stroke-width="2"></circle>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center pt-2">
+<p class="text-black font-code-sm italic text-xs">Too much static...</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Cursor/Reticle -->
+<div class="absolute top-1/3 left-1/4 w-12 h-12 border-2 border-primary/50 pointer-events-none flex items-center justify-center">
+<div class="w-1 h-1 bg-primary"></div>
+<div class="absolute -top-4 -left-4 text-[8px] font-code-sm text-primary">POS_X: 12.04</div>
+</div>
+</div>
+<!-- Canvas Controls Overlay -->
+<div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-4 px-6 py-3 glass-panel rounded-full border border-outline-variant/30">
+<button class="material-symbols-outlined text-primary hover:text-white transition-colors">zoom_in</button>
+<div class="w-px h-6 bg-outline-variant/30"></div>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-white transition-colors">pan_tool</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-white transition-colors">edit</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-white transition-colors">layers</button>
+<div class="w-px h-6 bg-outline-variant/30"></div>
+<span class="font-code-sm text-xs pt-1 text-on-surface-variant">ZOOM: 100%</span>
+</div>
+</section>
+<!-- Right Panel: SFX Frequency -->
+<section class="col-span-2 glass-panel p-4 flex flex-col gap-6 border-l border-outline-variant/10 tactical-scroll overflow-y-auto">
+<div class="flex items-center justify-between">
+<h3 class="font-code-sm text-tertiary uppercase text-[10px] tracking-widest">[ SFX_FREQUENCY ]</h3>
+<button class="material-symbols-outlined text-on-surface-variant text-sm">settings_input_component</button>
+</div>
+<div class="space-y-6">
+<!-- Font Distort -->
+<div class="space-y-3">
+<p class="font-code-sm text-xs text-on-surface-variant/50">FONT_DISTORTION</p>
+<div class="grid grid-cols-3 gap-2">
+<button class="py-2 border border-outline-variant/30 font-code-sm text-[9px] hover:bg-tertiary/10">SHEAR</button>
+<button class="py-2 border border-tertiary text-tertiary font-code-sm text-[9px] bg-tertiary/5">WAVE</button>
+<button class="py-2 border border-outline-variant/30 font-code-sm text-[9px] hover:bg-tertiary/10">JAG</button>
+</div>
+</div>
+<!-- Glow Intensity -->
+<div class="space-y-4">
+<p class="font-code-sm text-xs text-on-surface-variant/50">CHROMA_LEAK</p>
+<div class="p-4 bg-surface-container-low border border-outline-variant/20 rounded relative">
+<div class="flex justify-between mb-4">
+<span class="text-[9px] font-code-sm">LEVEL</span>
+<span class="text-[9px] font-code-sm text-primary">PHASE_A</span>
+</div>
+<div class="flex items-end gap-1 h-12">
+<div class="w-full bg-primary h-[30%] opacity-40"></div>
+<div class="w-full bg-primary h-[50%] opacity-60"></div>
+<div class="w-full bg-primary h-[80%] opacity-80"></div>
+<div class="w-full bg-tertiary h-[100%] shadow-[0_-5px_10px_rgba(202,0,202,0.4)]"></div>
+<div class="w-full bg-primary h-[60%] opacity-70"></div>
+<div class="w-full bg-primary h-[40%] opacity-50"></div>
+</div>
+</div>
+</div>
+<!-- Typography Presets -->
+<div class="space-y-3">
+<p class="font-code-sm text-xs text-on-surface-variant/50">COSMIC_FONTS</p>
+<div class="space-y-2">
+<div class="flex items-center gap-3 p-2 hover:bg-surface-container transition-colors cursor-pointer group">
+<div class="w-8 h-8 flex items-center justify-center bg-surface-variant text-tertiary font-black">A</div>
+<div class="flex-1">
+<p class="text-[10px] font-bold">SINGULARITY_BOLD</p>
+<p class="text-[8px] font-code-sm text-on-surface-variant">Quantum Sans Serif</p>
+</div>
+<span class="material-symbols-outlined opacity-0 group-hover:opacity-100 text-xs transition-opacity">add_circle</span>
+</div>
+<div class="flex items-center gap-3 p-2 bg-surface-container border-l-2 border-primary cursor-pointer group">
+<div class="w-8 h-8 flex items-center justify-center bg-primary text-on-primary font-black">B</div>
+<div class="flex-1">
+<p class="text-[10px] font-bold">NEO_MANGA_Z</p>
+<p class="text-[8px] font-code-sm text-on-surface-variant">Variable Weight</p>
+</div>
+<span class="material-symbols-outlined opacity-100 text-xs">check_circle</span>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-auto space-y-4">
+<div class="flex justify-between items-center text-[10px] font-code-sm">
+<span class="text-on-surface-variant">MEM_ALLOC</span>
+<span class="text-tertiary">14.2 GB</span>
+</div>
+<div class="h-1 bg-surface-container-highest w-full rounded-full">
+<div class="h-full bg-tertiary w-3/4"></div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer Stats Overlay -->
+<footer class="fixed bottom-0 right-0 left-20 md:left-64 h-8 bg-surface-dim/80 backdrop-blur-md border-t border-outline-variant/10 px-6 flex items-center justify-between z-40">
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+<span class="text-[9px] font-code-sm text-on-surface-variant uppercase">Engine Stability: 99.8%</span>
+</div>
+<div class="h-4 w-px bg-outline-variant/20"></div>
+<span class="text-[9px] font-code-sm text-on-surface-variant uppercase">Coordinate: X420 Y881</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="text-[9px] font-code-sm text-primary uppercase">v1.0.4-sacred-build</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">history</span>
+</div>
+</footer>
+<script>
+        // Simple micro-interaction for the canvas
+        document.querySelector('.ArchitectCanvas')?.addEventListener('mousemove', (e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            // This would normally update the reticle but we keep it static for the mockup
+        });
+
+        // Toggle Active States
+        const buttons = document.querySelectorAll('button');
+        buttons.forEach(btn => {
+            btn.addEventListener('mousedown', () => {
+                btn.style.transform = 'scale(0.95)';
+                btn.style.filter = 'blur(1px)';
+                btn.style.opacity = '0.8';
+            });
+            btn.addEventListener('mouseup', () => {
+                btn.style.transform = 'scale(1)';
+                btn.style.filter = 'none';
+                btn.style.opacity = '1';
+            });
+        });
+    </script>
+</body></html>

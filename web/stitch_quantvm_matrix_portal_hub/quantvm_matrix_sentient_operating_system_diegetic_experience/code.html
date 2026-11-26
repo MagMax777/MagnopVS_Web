@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPVS QUANTVM // ULTRA PRO TERMINAL</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed-dim": "#ffabf3",
+                        "error": "#ffb4ab",
+                        "celestial-blue": "#00CCFF",
+                        "quantum-blue": "#00CCFF",
+                        "portal-magenta": "#FF00FF",
+                        "surface-container-high": "#2a2a2b",
+                        "surface-dim": "#131314",
+                        "inverse-on-surface": "#313031",
+                        "outline": "#869399",
+                        "secondary-container": "#fe00fe",
+                        "on-secondary-container": "#500050",
+                        "tertiary-fixed": "#79f9ce",
+                        "surface-tint": "#5ed4ff",
+                        "on-tertiary-fixed": "#002117",
+                        "primary": "#9de2ff",
+                        "on-error": "#690005",
+                        "on-surface-variant": "#bbc8d0",
+                        "magenta-portal": "#FF00FF",
+                        "surface-variant": "#353436",
+                        "tertiary-container": "#4ed2aa",
+                        "on-tertiary-fixed-variant": "#00513d",
+                        "on-primary-fixed": "#001f29",
+                        "error-container": "#93000a",
+                        "on-surface": "#E5E2E1",
+                        "on-primary-container": "#005369",
+                        "inverse-surface": "#e5e2e3",
+                        "primary-container": "#00ccff",
+                        "primary-fixed-dim": "#5ed4ff",
+                        "outline-variant": "#3c494e",
+                        "surface-container-lowest": "#0e0e0f",
+                        "on-primary-fixed-variant": "#004d63",
+                        "surface-container-low": "#1c1b1c",
+                        "surface-container-highest": "#353436",
+                        "on-background": "#e5e2e3",
+                        "tertiary-fixed-dim": "#5adcb3",
+                        "on-primary": "#003545",
+                        "on-secondary": "#5b005b",
+                        "on-error-container": "#ffdad6",
+                        "surface": "#131314",
+                        "on-secondary-fixed-variant": "#810081",
+                        "on-secondary-fixed": "#380038",
+                        "glass-border": "rgba(0, 204, 255, 0.2)",
+                        "surface-container": "#201f20",
+                        "inverse-primary": "#006782",
+                        "surface-bright": "#3a393a",
+                        "tertiary": "#6eefc5",
+                        "primary-fixed": "#bbe9ff",
+                        "on-tertiary-container": "#005742",
+                        "on-tertiary": "#003829",
+                        "secondary": "#ffabf3",
+                        "secondary-fixed": "#ffd7f5",
+                        "void-black": "#0A0A0B",
+                        "background": "#131314",
+                        "surface-glass": "rgba(10, 10, 11, 0.7)"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "grid-gap": "1.5rem",
+                        "section-padding": "8rem",
+                        "hud-sidebar-width": "4rem",
+                        "hud-header-height": "4rem",
+                        "container-max": "80rem",
+                        "margin-desktop": "2rem"
+                    },
+                    "fontFamily": {
+                        "title-ui": ["Orbitron"],
+                        "body-standard": ["Orbitron"],
+                        "headline-lg": ["Audiowide"],
+                        "label-tech": ["Space Mono"],
+                        "display-hero": ["Audiowide"],
+                        "telemetry": ["Space Mono"],
+                        "headline-md": ["Audiowide"],
+                        "code-sm": ["Space Mono"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        @keyframes scanline { 0% { transform: translateY(-100%); } 100% { transform: translateY(100vh); } }
+        @keyframes pulse-glow { 0%, 100% { opacity: 0.5; box-shadow: 0 0 10px rgba(0, 204, 255, 0.3); } 50% { opacity: 1; box-shadow: 0 0 30px rgba(0, 204, 255, 0.6); } }
+        @keyframes subtle-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes holographic-breathe { 0%, 100% { opacity: 0.6; filter: brightness(1) drop-shadow(0 0 10px #00ccff); } 50% { opacity: 0.9; filter: brightness(1.2) drop-shadow(0 0 25px #00ccff); } }
+        @keyframes glitch-text { 0% { transform: translate(0); } 20% { transform: translate(-2px, 2px); } 40% { transform: translate(-2px, -2px); } 60% { transform: translate(2px, 2px); } 80% { transform: translate(2px, -2px); } 100% { transform: translate(0); } }
+        @keyframes energy-burst { 0% { r: 2; opacity: 1; } 100% { r: 15; opacity: 0; } }
+        @keyframes white-wash { 0%, 100% { background: #fff; opacity: 0.05; } 50% { background: #fff; opacity: 0.2; } }
+        @keyframes chaotic-fall { 0% { transform: translateY(-100%); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateY(100vh); opacity: 0; } }
+
+        .scanline { position: fixed; top: 0; left: 0; width: 100%; height: 2px; background: rgba(0, 204, 255, 0.1); animation: scanline 8s linear infinite; z-index: 100; pointer-events: none; }
+        .glass-panel { background: rgba(10, 10, 11, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(0, 204, 255, 0.2); position: relative; }
+        .hud-border::before, .hud-border::after { content: ''; position: absolute; width: 10px; height: 10px; border-color: #00CCFF; }
+        .hud-border::before { top: -2px; left: -2px; border-top: 2px solid; border-left: 2px solid; }
+        .hud-border::after { bottom: -2px; right: -2px; border-bottom: 2px solid; border-right: 2px solid; }
+        
+        .hologram-avatar { animation: holographic-breathe 4s infinite ease-in-out; }
+        .boot-screen { transition: opacity 1.5s ease-out, visibility 1.5s; }
+        .energy-node:hover .burst-circle { animation: energy-burst 0.5s ease-out forwards; }
+        
+        body { background-color: #0A0A0B; color: #E5E2E1; overflow-x: hidden; cursor: crosshair; }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #0A0A0B; }
+        ::-webkit-scrollbar-thumb { background: #00CCFF; }
+
+        .faction-white { animation: white-wash 5s infinite; }
+        .faction-black { filter: grayscale(1) contrast(1.5); }
+        .faction-black:hover { filter: none; }
+        .faction-chaos { overflow: hidden; position: relative; }
+        .glitch-fragment { position: absolute; background: #ffff00; width: 100px; height: 1px; animation: chaotic-fall 2s infinite; pointer-events: none; }
+        
+        .scanner-visor { position: relative; overflow: hidden; }
+        .scanner-visor::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 40%, rgba(0, 255, 0, 0.1) 50%, transparent 60%); height: 200%; top: -100%; animation: scanline 4s linear infinite; pointer-events: none; }
+    </style>
+</head>
+<body class="font-body-standard text-body-standard dark">
+<!-- Boot Sequence Overlay -->
+<div class="fixed inset-0 z-[1000] bg-void-black flex flex-col items-center justify-center boot-screen" id="boot-overlay">
+<div class="max-w-md w-full px-10">
+<div class="mb-8 flex justify-between items-end">
+<span class="font-label-tech text-quantum-blue" id="boot-status">INITIALIZING...</span>
+<span class="font-telemetry text-quantum-blue" id="boot-percent">0%</span>
+</div>
+<div class="h-1 bg-white/5 w-full relative overflow-hidden mb-12">
+<div class="absolute top-0 left-0 h-full bg-quantum-blue w-0 transition-all duration-300" id="boot-progress"></div>
+</div>
+<div class="space-y-2 font-code-sm text-on-surface-variant/50 h-24 overflow-hidden" id="boot-logs">
+<!-- Logs injected via JS -->
+</div>
+</div>
+</div>
+<div class="scanline"></div>
+<!-- Observation Protocol Prompts -->
+<div class="fixed inset-0 pointer-events-none z-[60]" id="observer-layer">
+<div class="absolute font-telemetry text-portal-magenta opacity-0 transition-all duration-1000 text-[10px] uppercase tracking-widest p-4" id="eye-tracking">
+            [MOVEMENT_DETECTED] // TRACKING_USER_EYES
+        </div>
+</div>
+<!-- Header -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-desktop h-16 bg-surface-glass backdrop-blur-2xl border-b border-quantum-blue/30 shadow-[0_0_20px_rgba(0,245,255,0.1)]">
+<div class="font-headline-sm text-headline-sm font-bold tracking-tighter text-quantum-blue drop-shadow-[0_0_10px_rgba(0,245,255,0.5)]">MAGNOPVS QUANTVM</div>
+<nav class="hidden md:flex items-center space-x-8">
+<a class="font-code-sm text-quantum-blue border-b-2 border-quantum-blue pb-1 cursor-pointer" href="#">Portals</a>
+<a class="font-code-sm text-on-surface-variant hover:text-quantum-blue transition-colors cursor-pointer" href="#">Nexus</a>
+<a class="font-code-sm text-on-surface-variant hover:text-quantum-blue transition-colors cursor-pointer" href="#">Data-Streams</a>
+<a class="font-code-sm text-on-surface-variant hover:text-quantum-blue transition-colors cursor-pointer" href="#">Archive</a>
+</nav>
+<div class="flex items-center space-x-6">
+<span class="material-symbols-outlined text-quantum-blue cursor-pointer hover:bg-quantum-blue/10 p-2 rounded-full">account_tree</span>
+<span class="material-symbols-outlined text-quantum-blue cursor-pointer hover:bg-quantum-blue/10 p-2 rounded-full">sensors</span>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] z-40 flex flex-col bg-void-black/80 backdrop-blur-xl border-r border-quantum-blue/15 w-64">
+<div class="p-6 border-b border-quantum-blue/10">
+<div class="flex items-center space-x-3 mb-4">
+<div class="w-10 h-10 rounded-full border border-quantum-blue/50 flex items-center justify-center bg-quantum-blue/10">
+<span class="material-symbols-outlined text-quantum-blue text-sm">person</span>
+</div>
+<div>
+<p class="font-label-caps text-portal-magenta">OP-SYS-01</p>
+<p class="font-code-sm text-quantum-blue/70">STATUS: SYNCED</p>
+</div>
+</div>
+<button class="w-full py-2 bg-quantum-blue/10 border border-quantum-blue/30 text-quantum-blue font-label-caps hover:bg-quantum-blue/20 transition-all">INITIATE OVERRIDE</button>
+</div>
+<nav class="flex-1 py-4 overflow-y-auto">
+<div class="flex items-center bg-quantum-blue/20 text-quantum-blue border-l-4 border-quantum-blue px-4 py-3 cursor-pointer">
+<span class="material-symbols-outlined mr-3">analytics</span>
+<span class="font-label-caps">System Status</span>
+</div>
+<div class="flex items-center text-on-surface-variant px-4 py-3 hover:bg-white/5 transition-all cursor-pointer">
+<span class="material-symbols-outlined mr-3">settings_input_component</span>
+<span class="font-label-caps">Operator Config</span>
+</div>
+<div class="flex items-center text-on-surface-variant px-4 py-3 hover:bg-white/5 transition-all cursor-pointer">
+<span class="material-symbols-outlined mr-3">verified_user</span>
+<span class="font-label-caps">Node Security</span>
+</div>
+</nav>
+<div class="p-4 border-t border-quantum-blue/10">
+<div class="flex items-center text-on-surface-variant px-4 py-3 hover:bg-white/5 transition-all cursor-pointer">
+<span class="material-symbols-outlined mr-3">power_settings_new</span>
+<span class="font-label-caps">Sign Out</span>
+</div>
+</div>
+</aside>
+<main class="pl-64 pt-16 pb-20">
+<!-- Section 1: Hero -->
+<section class="min-h-screen relative flex items-center justify-center overflow-hidden px-10">
+<div class="relative z-10 text-center max-w-4xl">
+<p class="font-label-tech text-quantum-blue mb-4 tracking-[0.5em] animate-pulse">INIT_TERMINAL_SEQUENCE: 0X42</p>
+<h1 class="font-display-hero text-display-hero text-white mb-8 drop-shadow-[0_0_30px_rgba(0,204,255,0.4)]">
+                    NO HAS ENTRADO EN UN SITIO WEB.<br/>
+<span class="text-quantum-blue" id="main-hero-text">HAS DESPERTADO.</span>
+</h1>
+<button class="px-12 py-5 border-2 border-quantum-blue text-quantum-blue font-title-ui hover:bg-quantum-blue hover:text-void-black transition-all duration-500 group relative">
+<span class="relative z-10">ENTRAR AL MATRIX</span>
+<div class="absolute inset-0 bg-quantum-blue/20 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500"></div>
+</button>
+</div>
+</section>
+<!-- Section 2: Sentient Oracle -->
+<section class="py-section-padding px-10">
+<div class="glass-panel hud-border p-10 max-w-2xl mx-auto border-portal-magenta/30 bg-black/40">
+<p class="font-label-tech text-portal-magenta mb-4">SYSTEM_CONSCIOUSNESS // ORACLE_FEED</p>
+<div class="font-code-sm text-on-surface-variant leading-relaxed min-h-[140px]" id="oracle-text">
+<!-- Dynamic personal text injected here -->
+                    [ORACLE] Bienvenido, Jean. Han pasado <span class="text-quantum-blue">927 días</span> desde tu última calibración.
+                    Veo que has procesado <span class="text-portal-magenta">184 conceptos</span> nuevos en este ciclo. 
+                    El sistema te está observando... y me gusta lo que veo.
+                </div>
+<div class="mt-4 h-1 bg-portal-magenta/20 overflow-hidden relative">
+<div class="h-full bg-portal-magenta w-1/3 animate-[progress_3s_infinite_linear]"></div>
+</div>
+</div>
+</section>
+<!-- Section 3: Live Avatar Identity -->
+<section class="py-section-padding px-10 grid grid-cols-12 gap-grid-gap max-w-container-max mx-auto">
+<div class="col-span-12 mb-12">
+<h2 class="font-headline-lg text-white border-l-8 border-quantum-blue pl-6">HERO_IDENTITY</h2>
+</div>
+<div class="col-span-12 lg:col-span-5 relative">
+<div class="glass-panel hud-border h-full min-h-[550px] flex flex-col items-center justify-center p-8 bg-gradient-to-t from-quantum-blue/10 to-transparent">
+<!-- Holographic Silhouette SVG -->
+<div class="w-full max-w-[300px] aspect-[1/2] relative mb-12">
+<svg class="w-full h-full fill-none stroke-quantum-blue/60 stroke-2 hologram-avatar" viewbox="0 0 200 400">
+<path d="M100,50 Q130,50 130,90 Q130,130 100,140 Q70,130 70,90 Q70,50 100,50 Z"></path> <!-- Head/Hood -->
+<path d="M70,140 Q30,160 20,220 L25,380 L175,380 L180,220 Q170,160 130,140 Z"></path> <!-- Body -->
+<circle class="fill-quantum-blue/40 animate-pulse" cx="100" cy="180" r="10"></circle> <!-- Heart Node -->
+<path class="opacity-30" d="M100,140 L100,380 M70,200 L130,200 M50,280 L150,280" stroke-dasharray="4 4"></path>
+</svg>
+<!-- Status Bars Surround -->
+<div class="absolute -left-12 top-0 h-full flex flex-col justify-around py-10 w-8">
+<div class="h-24 w-1 bg-white/10 relative"><div class="absolute bottom-0 w-full bg-quantum-blue animate-pulse" style="height: 80%"></div><span class="absolute -left-8 top-0 text-[8px] rotate-[-90deg] origin-right whitespace-nowrap text-quantum-blue">BODY</span></div>
+<div class="h-24 w-1 bg-white/10 relative"><div class="absolute bottom-0 w-full bg-portal-magenta animate-pulse" style="height: 65%"></div><span class="absolute -left-8 top-0 text-[8px] rotate-[-90deg] origin-right whitespace-nowrap text-portal-magenta">MIND</span></div>
+</div>
+<div class="absolute -right-12 top-0 h-full flex flex-col justify-around py-10 w-8 text-right">
+<div class="h-24 w-1 bg-white/10 relative ml-auto"><div class="absolute bottom-0 w-full bg-yellow-400 animate-pulse" style="height: 95%"></div><span class="absolute -right-8 top-0 text-[8px] rotate-[90deg] origin-left whitespace-nowrap text-yellow-400">SOUL</span></div>
+<div class="h-24 w-1 bg-white/10 relative ml-auto"><div class="absolute bottom-0 w-full bg-white animate-pulse" style="height: 40%"></div><span class="absolute -right-8 top-0 text-[8px] rotate-[90deg] origin-left whitespace-nowrap text-white">SPIRIT</span></div>
+</div>
+</div>
+<div class="w-full">
+<div class="flex justify-between items-end mb-2">
+<span class="font-label-tech text-quantum-blue">XP_CAPACITY: 88%</span>
+<span class="font-label-tech text-portal-magenta">SHIDDIS: 999</span>
+</div>
+<div class="h-1 bg-white/10 rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-quantum-blue to-portal-magenta w-[88%]"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Stats & Neural Skill Tree -->
+<div class="col-span-12 lg:col-span-7 space-y-grid-gap">
+<div class="glass-panel hud-border p-8 grid grid-cols-3 gap-4">
+<div class="text-center p-4 border border-white/5">
+<p class="font-label-tech text-on-surface-variant">CLASS</p>
+<p class="font-headline-sm text-quantum-blue">ARCHIVIST</p>
+</div>
+<div class="text-center p-4 border border-white/5">
+<p class="font-label-tech text-on-surface-variant">LEVEL</p>
+<p class="font-headline-sm text-portal-magenta">42</p>
+</div>
+<div class="text-center p-4 border border-white/5">
+<p class="font-label-tech text-on-surface-variant">STATUS</p>
+<p class="font-headline-sm text-green-400">AWAKENED</p>
+</div>
+</div>
+<div class="glass-panel hud-border p-8 h-[400px] relative overflow-hidden flex flex-col">
+<p class="font-label-tech text-quantum-blue mb-4">NEURAL_SKILL_TREE // 3D_PROJECTION</p>
+<div class="flex-1 relative flex items-center justify-center">
+<!-- Redesigned Neural Skill Tree (SVG based for interactive nodes) -->
+<svg class="w-full h-full max-w-[500px]" viewbox="0 0 400 300">
+<!-- Connection Lines -->
+<g stroke="rgba(0, 204, 255, 0.2)" stroke-width="1.5">
+<line x1="200" x2="100" y1="250" y2="150"></line>
+<line x1="200" x2="300" y1="250" y2="150"></line>
+<line x1="100" x2="50" y1="150" y2="50"></line>
+<line x1="100" x2="150" y1="150" y2="50"></line>
+<line x1="300" x2="250" y1="150" y2="50"></line>
+<line x1="300" x2="350" y1="150" y2="50"></line>
+</g>
+<!-- Nodes -->
+<g class="energy-node cursor-pointer group">
+<circle class="shadow-[0_0_15px_#00ccff]" cx="200" cy="250" fill="#00ccff" r="6"></circle>
+<circle class="burst-circle" cx="200" cy="250" fill="#00ccff" r="0"></circle>
+</g>
+<g class="energy-node cursor-pointer group">
+<circle cx="100" cy="150" fill="#ff00ff" r="5"></circle>
+<circle class="burst-circle" cx="100" cy="150" fill="#ff00ff" r="0"></circle>
+</g>
+<g class="energy-node cursor-pointer group">
+<circle cx="300" cy="150" fill="#ff00ff" r="5"></circle>
+<circle class="burst-circle" cx="300" cy="150" fill="#ff00ff" r="0"></circle>
+</g>
+<g class="energy-node cursor-pointer group">
+<circle cx="50" cy="50" fill="#00ccff" r="4"></circle>
+<circle class="burst-circle" cx="50" cy="50" fill="#00ccff" r="0"></circle>
+</g>
+<g class="energy-node cursor-pointer group">
+<circle cx="150" cy="50" fill="#ffffff" r="4"></circle>
+<circle class="burst-circle" cx="150" cy="50" fill="#ffffff" r="0"></circle>
+</g>
+<g class="energy-node cursor-pointer group">
+<circle cx="250" cy="50" fill="#ffffff" r="4"></circle>
+<circle class="burst-circle" cx="250" cy="50" fill="#ffffff" r="0"></circle>
+</g>
+<g class="energy-node cursor-pointer group">
+<circle cx="350" cy="50" fill="#00ccff" r="4"></circle>
+<circle class="burst-circle" cx="350" cy="50" fill="#00ccff" r="0"></circle>
+</g>
+</svg>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 4: Galactic Atlas (Interactive Map) -->
+<section class="py-section-padding bg-black/40">
+<div class="max-w-container-max mx-auto px-10">
+<div class="flex justify-between items-end mb-12">
+<div>
+<p class="font-label-tech text-quantum-blue">INTERACTIVE_TACTICAL_MAP</p>
+<h2 class="font-headline-lg text-white">THE_ATLAS_COSMICO</h2>
+</div>
+<div class="text-right font-code-sm text-on-surface-variant">
+                        SECTOR: 0X-ALPHA-7 <br/>
+                        ACTIVE_FRACTURES: 128
+                    </div>
+</div>
+<div class="glass-panel hud-border w-full aspect-[21/9] overflow-hidden group cursor-move bg-void-black relative">
+<!-- High-Fidelity Galaxy Map Effect -->
+<div class="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_center,_#003344_0%,_transparent_70%)] animate-pulse"></div>
+<div class="absolute inset-0" id="galaxy-nodes">
+<!-- Floating Nodes & Connections injected via CSS/JS -->
+<div class="node absolute top-[30%] left-[20%] w-4 h-4 bg-quantum-blue rounded-full shadow-[0_0_20px_#00ccff] hover:scale-150 transition-transform cursor-pointer">
+<span class="absolute top-6 left-0 font-telemetry whitespace-nowrap">SECTOR_ORION_01</span>
+</div>
+<div class="node absolute top-[60%] left-[50%] w-3 h-3 bg-portal-magenta rounded-full shadow-[0_0_15px_#ff00ff] hover:scale-150 transition-transform cursor-pointer">
+<span class="absolute top-6 left-0 font-telemetry whitespace-nowrap text-portal-magenta">DIMENSIONAL_RIFT</span>
+</div>
+<div class="node absolute top-[20%] left-[80%] w-4 h-4 bg-yellow-400 rounded-full shadow-[0_0_20px_#facc15] hover:scale-150 transition-transform cursor-pointer">
+<span class="absolute top-6 left-0 font-telemetry whitespace-nowrap text-yellow-400">PORTAL_ALPHA_42</span>
+</div>
+<svg class="absolute inset-0 w-full h-full pointer-events-none opacity-20">
+<path class="animate-[dash_20s_linear_infinite]" d="M 20% 30% Q 35% 45% 50% 60% T 80% 20%" fill="none" stroke="#00ccff" stroke-dasharray="5 5" stroke-width="1"></path>
+</svg>
+</div>
+<!-- HUD Overlays on Map -->
+<div class="absolute top-10 left-10 p-4 border border-quantum-blue/30 bg-black/80 backdrop-blur-md">
+<p class="font-label-tech text-quantum-blue mb-2">LIVE_SCAN_FEED</p>
+<div class="space-y-1">
+<div class="flex items-center space-x-2">
+<div class="w-1 h-1 bg-quantum-blue animate-ping"></div>
+<span class="font-code-sm">OMEGA-PTL: STABLE</span>
+</div>
+<div class="flex items-center space-x-2">
+<div class="w-1 h-1 bg-portal-magenta"></div>
+<span class="font-code-sm text-error">VOID-FRAC: CRITICAL</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 5: Faction Religious Propaganda -->
+<section class="py-section-padding px-10 max-w-container-max mx-auto">
+<h2 class="font-headline-lg text-white mb-12 text-center">FACTION_DOGMA</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-grid-gap">
+<!-- White Brotherhood -->
+<div class="glass-panel hud-border p-8 faction-white transition-all duration-500 overflow-hidden border-white/20 group">
+<p class="font-label-tech text-white/60 mb-2">ETHEREAL_LIGHT</p>
+<h3 class="font-headline-sm text-white mb-6">WHITE BROTHERHOOD</h3>
+<p class="font-body-standard text-on-surface-variant mb-8 italic">"El silencio es la única verdad. Fundete con la luz original."</p>
+<button class="w-full py-3 border border-white/20 hover:bg-white hover:text-black font-label-caps transition-all">ASCENDER</button>
+<div class="mt-4 opacity-0 group-hover:opacity-100 transition-opacity text-center text-[10px] tracking-widest text-white/50">CHORAL_SYNC_ACTIVE</div>
+</div>
+<!-- Black Cube Corp -->
+<div class="glass-panel hud-border p-8 faction-black border-portal-magenta/40 bg-portal-magenta/5 transition-all duration-500 overflow-hidden group">
+<p class="font-label-tech text-portal-magenta/60 mb-2">GLITCH_CAPITALISM</p>
+<h3 class="font-headline-sm text-portal-magenta mb-6">BLACK CUBE CORP</h3>
+<p class="font-body-standard text-on-surface-variant mb-8">"Tu alma es un activo. Optimiza tu existencia para la eternidad del código."</p>
+<button class="w-full py-3 border border-portal-magenta/30 hover:bg-portal-magenta hover:text-white font-label-caps transition-all">COMPRAR ALMA</button>
+<div class="absolute inset-0 bg-black/40 mix-blend-multiply opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+<span class="font-headline-md text-portal-magenta rotate-[-10deg] animate-pulse">SOLDOUT_</span>
+</div>
+</div>
+<!-- Butsu no Baka -->
+<div class="glass-panel hud-border p-8 faction-chaos border-yellow-500/40 group hover:border-yellow-400 transition-all duration-500 overflow-hidden">
+<div class="glitch-fragment" style="top: 10%; left: 0;"></div>
+<div class="glitch-fragment" style="top: 50%; left: 20%; animation-delay: 0.5s;"></div>
+<div class="glitch-fragment" style="top: 80%; left: -10%; animation-delay: 1s;"></div>
+<p class="font-label-tech text-yellow-500/60 mb-2">CHAOS_GRAFFITI</p>
+<h3 class="font-headline-sm text-yellow-500 mb-6">BUTSU NO BAKA</h3>
+<p class="font-body-standard text-on-surface-variant mb-8 uppercase font-bold tracking-widest animate-[glitch-text_0.5s_infinite]">ERROR: DOGMA NOT FOUND. BREAK EVERYTHING.</p>
+<button class="w-full py-3 border border-yellow-500/30 hover:bg-yellow-500 hover:text-black font-label-caps transition-all">QUEMAR TODO</button>
+</div>
+</div>
+</section>
+<!-- Section 6: Relic Museum (Scanner Effect) -->
+<section class="py-section-padding bg-surface-container-low px-10">
+<div class="max-w-container-max mx-auto">
+<div class="flex items-center space-x-4 mb-12">
+<span class="material-symbols-outlined text-quantum-blue text-4xl">museum</span>
+<h2 class="font-headline-lg text-white">ARCHAEOLOGICAL_VAULT</h2>
+</div>
+<div class="grid grid-cols-12 gap-grid-gap">
+<div class="col-span-12 md:col-span-8 glass-panel hud-border p-0 overflow-hidden relative min-h-[450px] scanner-visor">
+<img class="w-full h-full object-cover mix-blend-luminosity brightness-50" data-alt="Chronos Shard artifact" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDab5bgPDBSHZKnPqaUuiijOkImilk-6By0iKJqebXnH2mwIoFcvOakbVaTO_H4y5x3_6DdJIP02dUqrXZKZ6wypHY9nobbtIPvy0P6zTG6ub9KEB1U7WEcCu15LXu3pJpKHnUEMd8pL7UtDaxUtcpLD4kf2O6R4RbyAooYLT-ePNVXzt_Zx2ltnJz8fMmSV8LNvdhVAMivHrt9nt_CBa2T-P20MSsqfgzwV86_NSVKdEadC4HCAviyw2UXTJXgJAu6x05QydzXz0Cq"/>
+<!-- Scanner Overlay Data -->
+<div class="absolute top-8 left-8 space-y-4">
+<div class="bg-black/60 backdrop-blur p-4 border-l-2 border-quantum-blue">
+<p class="font-label-tech text-quantum-blue text-[8px]">PROBABILITY_SYNC: 99.4%</p>
+<p class="font-label-tech text-quantum-blue text-[8px]">QUANTUM_SIGNATURE: 0X-FF-CHRONOS</p>
+<p class="font-label-tech text-error text-[8px] animate-pulse">DANGER_LEVEL: SUBSTANTIAL</p>
+</div>
+</div>
+<div class="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-black to-transparent">
+<span class="px-3 py-1 bg-quantum-blue text-black font-label-tech">RARITY: LEGENDARY</span>
+<h3 class="font-headline-md text-white mt-4">CHRONOS SHARD</h3>
+<p class="font-body-standard text-on-surface-variant max-w-xl">Un fragmento recuperado de la colisión temporal de 2104. Capaz de ralentizar la percepción del usuario en un 400%.</p>
+</div>
+</div>
+<div class="col-span-12 md:col-span-4 flex flex-col gap-grid-gap">
+<div class="glass-panel hud-border p-6 flex-1 hover:bg-white/5 transition-all cursor-pointer scanner-visor">
+<p class="font-label-tech text-quantum-blue">RELIC_02</p>
+<h4 class="font-title-ui mt-2">NEURAL_LINKER</h4>
+</div>
+<div class="glass-panel hud-border p-6 flex-1 hover:bg-white/5 transition-all cursor-pointer scanner-visor">
+<p class="font-label-tech text-quantum-blue">RELIC_03</p>
+<h4 class="font-title-ui mt-2">VOID_EYE</h4>
+</div>
+<div class="glass-panel hud-border p-6 flex-1 hover:bg-white/5 transition-all cursor-pointer scanner-visor">
+<p class="font-label-tech text-quantum-blue">RELIC_04</p>
+<h4 class="font-title-ui mt-2">GHOST_KEY</h4>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 7: Final Ritual -->
+<section class="min-h-screen flex items-center justify-center bg-black px-10 relative overflow-hidden">
+<div class="relative z-10 text-center max-w-2xl">
+<h2 class="font-display-hero text-[64px] leading-tight text-white mb-12 drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]">¿ACEPTAS RECORDAR QUIÉN ERES?</h2>
+<div class="flex flex-col md:flex-row items-center justify-center gap-8">
+<button class="px-16 py-6 bg-quantum-blue text-void-black font-title-ui hover:scale-110 hover:shadow-[0_0_40px_rgba(0,204,255,0.6)] transition-all duration-300">DESPERTAR</button>
+<button class="px-16 py-6 border border-white/30 text-on-surface-variant font-title-ui hover:border-white hover:text-white transition-all duration-300">SEGUIR DURMIENDO</button>
+</div>
+<div class="mt-20 opacity-30">
+<p class="font-telemetry tracking-[1em]">SYSTEM_SHUTDOWN_IN: 00:00:59</p>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="fixed bottom-0 w-full z-50 flex justify-between items-center px-margin-desktop py-2 border-t border-quantum-blue/30 backdrop-blur-md bg-void-black/90">
+<div class="font-code-sm tracking-widest text-on-surface-variant">
+            © 2024 <span class="text-xs font-bold text-quantum-blue">MAGNOPVS QUANTVM</span> // LATENCY: 14MS // NODE: 0X-FF4
+        </div>
+<div class="flex items-center space-x-6">
+<a class="font-code-sm text-outline-variant hover:text-on-surface transition-colors" href="#">Security Protocols</a>
+<a class="font-code-sm text-outline-variant hover:text-on-surface transition-colors" href="#">Kernel Logs</a>
+</div>
+</footer>
+<script>
+        // 1. BOOT SEQUENCE
+        const bootOverlay = document.getElementById('boot-overlay');
+        const bootProgress = document.getElementById('boot-progress');
+        const bootPercent = document.getElementById('boot-percent');
+        const bootStatus = document.getElementById('boot-status');
+        const bootLogs = document.getElementById('boot-logs');
+        
+        const logLines = [
+            "> Initializing core modules...",
+            "> Scanning neural pathways...",
+            "> Syncing consciousness 0x7F2A...",
+            "> Calibrating biometric sensors...",
+            "> Loading Magnopvs Terminal v4.0...",
+            "> WELCOME_USER_JEAN",
+            "> TERMINAL_ONLINE"
+        ];
+
+        let currentProgress = 0;
+        let logIndex = 0;
+
+        const bootInterval = setInterval(() => {
+            currentProgress += Math.floor(Math.random() * 5) + 2;
+            if (currentProgress > 100) currentProgress = 100;
+            
+            bootProgress.style.width = `${currentProgress}%`;
+            bootPercent.innerText = `${currentProgress}%`;
+
+            if (currentProgress % 15 === 0 && logIndex < logLines.length) {
+                const log = document.createElement('p');
+                log.innerText = logLines[logIndex];
+                bootLogs.prepend(log);
+                logIndex++;
+            }
+
+            if (currentProgress === 100) {
+                clearInterval(bootInterval);
+                bootStatus.innerText = "READY";
+                setTimeout(() => {
+                    bootOverlay.classList.add('opacity-0', 'pointer-events-none');
+                }, 800);
+            }
+        }, 100);
+
+        // 2. ORACLE OBSERVER PROTOCOL (Mouse Tracking)
+        const eyePrompt = document.getElementById('eye-tracking');
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX;
+            const y = e.clientY;
+            
+            // Randomly show the tracking prompt near the cursor
+            if (Math.random() > 0.99) {
+                eyePrompt.style.left = `${x + 20}px`;
+                eyePrompt.style.top = `${y + 20}px`;
+                eyePrompt.style.opacity = '1';
+                setTimeout(() => eyePrompt.style.opacity = '0', 2000);
+            }
+        });
+
+        // 3. FACTION CHAOS EFFECT (Spawn random windows)
+        const chaosFaction = document.querySelector('.faction-chaos');
+        chaosFaction.addEventListener('mouseenter', () => {
+            for(let i=0; i<5; i++) {
+                const fragment = document.createElement('div');
+                fragment.className = "glitch-fragment";
+                fragment.style.left = `${Math.random() * 100}%`;
+                fragment.style.top = `${Math.random() * 100}%`;
+                fragment.style.width = `${Math.random() * 50 + 20}px`;
+                chaosFaction.appendChild(fragment);
+                setTimeout(() => fragment.remove(), 2000);
+            }
+        });
+
+        // Simple typing effect for Oracle
+        const oracleText = document.getElementById('oracle-text');
+        const originalOracleContent = oracleText.innerHTML;
+        oracleText.innerHTML = "";
+        let charIndex = 0;
+        
+        function typeOracle() {
+            // Simplified for brevity, usually you'd handle HTML tags better
+            oracleText.innerHTML = originalOracleContent; 
+        }
+        
+        // Trigger oracle after boot
+        setTimeout(typeOracle, 3000);
+    </script>
+</body></html>

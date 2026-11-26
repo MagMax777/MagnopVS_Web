@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPVS Quantvm - Multiverse Portal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;700&amp;family=Sora:wght@400;800&amp;family=Space+Grotesk:wght@400;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 48; }
+        
+        @keyframes neon-border-flow {
+            0% { border-image-source: conic-gradient(from 0deg, transparent, #00F5FF, transparent); }
+            100% { border-image-source: conic-gradient(from 360deg, transparent, #00F5FF, transparent); }
+        }
+
+        .neon-border-flow {
+            border: 2px solid;
+            border-image-slice: 1;
+            animation: neon-border-flow 4s linear infinite;
+        }
+
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 245, 255, 0.1);
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: scanline 8s linear infinite;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100vh); }
+        }
+
+        .cyber-grid {
+            background-image: linear-gradient(rgba(0, 245, 255, 0.05) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 245, 255, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .portal-glass {
+            background: rgba(14, 10, 31, 0.6);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 245, 255, 0.15);
+        }
+
+        .camera-dive {
+            transition: transform 1.5s cubic-bezier(0.65, 0, 0.35, 1), opacity 1s ease;
+        }
+
+        .camera-dive.active {
+            transform: scale(3) translateZ(100px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .floating-energy {
+            animation: floating 6s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-15px) scale(1.05); }
+        }
+
+        .typewriter-cursor::after {
+            content: '_';
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "tertiary-fixed-dim": "#ffabf3",
+                        "error-container": "#93000a",
+                        "on-primary-fixed-variant": "#004f53",
+                        "surface-container-lowest": "#0f0b20",
+                        "secondary-fixed": "#efdbff",
+                        "on-primary-fixed": "#002021",
+                        "on-tertiary-fixed-variant": "#810081",
+                        "primary-fixed": "#63f7ff",
+                        "on-primary": "#003739",
+                        "error": "#ffb4ab",
+                        "primary": "#e9feff",
+                        "surface-container-high": "#2b273d",
+                        "on-secondary-fixed": "#2c0051",
+                        "on-tertiary": "#5b005b",
+                        "surface-glass": "rgba(14, 10, 31, 0.6)",
+                        "surface-dim": "#141025",
+                        "secondary-container": "#7701d0",
+                        "primary-fixed-dim": "#00dce5",
+                        "inverse-surface": "#e6defc",
+                        "background": "#141025",
+                        "surface-container-low": "#1d192e",
+                        "outline-variant": "#3a494a",
+                        "tertiary": "#fff8f9",
+                        "portal-magenta": "#FF00FF",
+                        "outline": "#849495",
+                        "on-tertiary-container": "#ad00ad",
+                        "on-secondary": "#480081",
+                        "primary-container": "#00f5ff",
+                        "glow-primary": "rgba(0, 245, 255, 0.3)",
+                        "tertiary-container": "#ffcff5",
+                        "surface-container-highest": "#363249",
+                        "on-error": "#690005",
+                        "on-secondary-container": "#dcb7ff",
+                        "surface-tint": "#00dce5",
+                        "surface-variant": "#363249",
+                        "secondary-fixed-dim": "#dcb8ff",
+                        "on-background": "#e6defc",
+                        "secondary": "#dcb8ff",
+                        "surface-bright": "#3b364d",
+                        "glitch-white": "#F9F9F9",
+                        "on-error-container": "#ffdad6",
+                        "surface": "#141025",
+                        "void-black": "#0E0A1F",
+                        "violet-plasma": "#8A2BE2",
+                        "on-tertiary-fixed": "#380038",
+                        "tertiary-fixed": "#ffd7f5",
+                        "inverse-primary": "#00696e",
+                        "on-surface-variant": "#b9caca",
+                        "on-surface": "#e6defc",
+                        "surface-container": "#211d32",
+                        "on-primary-container": "#006c71",
+                        "on-secondary-fixed-variant": "#6700b5",
+                        "quantum-blue": "#00F5FF",
+                        "inverse-on-surface": "#322d44"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    spacing: {
+                        "container-max": "1280px",
+                        "margin-mobile": "16px",
+                        "unit": "8px",
+                        "margin-desktop": "64px",
+                        "gutter": "24px"
+                    },
+                    fontFamily: {
+                        "body-md": ["Space Grotesk"],
+                        "label-caps": ["Space Mono"],
+                        "display-lg-mobile": ["Sora"],
+                        "body-lg": ["Space Grotesk"],
+                        "headline-sm": ["Sora"],
+                        "headline-md": ["Sora"],
+                        "code-sm": ["Space Mono"],
+                        "display-lg": ["Sora"],
+                        "audiowide": ["Audiowide"],
+                        "orbitron": ["Orbitron"]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-void-black text-on-surface font-body-md overflow-hidden selection:bg-quantum-blue/30">
+<!-- Ambient Overlay Components -->
+<div class="fixed inset-0 cyber-grid opacity-20 pointer-events-none"></div>
+<div class="scanline"></div>
+<!-- Navigation Shell (TopAppBar) -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-20 bg-surface-glass backdrop-blur-2xl border-b border-quantum-blue/30 shadow-[0_0_30px_rgba(0,245,255,0.1)]">
+<div class="font-audiowide text-display-lg-mobile md:text-display-lg text-quantum-blue tracking-tighter cursor-pointer">
+            MAGNOPVS
+        </div>
+<nav class="hidden md:flex gap-gutter">
+<a class="text-quantum-blue border-b-2 border-quantum-blue pb-1 font-headline-sm" href="#">Portals</a>
+<a class="text-on-surface-variant hover:text-quantum-blue transition-colors font-headline-sm" href="#">Nexus</a>
+<a class="text-on-surface-variant hover:text-quantum-blue transition-colors font-headline-sm" href="#">Data-Streams</a>
+<a class="text-on-surface-variant hover:text-quantum-blue transition-colors font-headline-sm" href="#">Archive</a>
+</nav>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-quantum-blue cursor-pointer hover:bg-quantum-blue/10 p-2 rounded-full transition-all">account_tree</span>
+<button class="bg-quantum-blue text-on-primary-container px-6 py-2 font-bold hover:bg-primary-fixed transition-all cursor-pointer active:scale-95">Execute</button>
+</div>
+</header>
+<!-- SideNav (Holographic Interface) -->
+<aside class="fixed left-0 top-20 bottom-0 hidden md:flex flex-col py-gutter bg-surface-container-low/80 backdrop-blur-xl border-r border-quantum-blue/15 w-64 z-40">
+<div class="px-6 mb-8">
+<p class="font-code-sm text-quantum-blue">OPERATOR_01</p>
+<p class="text-label-caps text-on-surface-variant opacity-70">Terminal: Alpha-9</p>
+</div>
+<nav class="flex-grow">
+<div class="flex items-center gap-4 px-6 py-3 text-quantum-blue font-bold bg-quantum-blue/5 border-l-4 border-quantum-blue transition-transform hover:translate-x-1 cursor-pointer">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-label-caps">Loadout</span>
+</div>
+<div class="flex items-center gap-4 px-6 py-3 text-on-surface-variant opacity-70 hover:opacity-100 transition-transform hover:translate-x-1 cursor-pointer">
+<span class="material-symbols-outlined">vital_signs</span>
+<span class="font-label-caps">Bio-Metrics</span>
+</div>
+<div class="flex items-center gap-4 px-6 py-3 text-on-surface-variant opacity-70 hover:opacity-100 transition-transform hover:translate-x-1 cursor-pointer">
+<span class="material-symbols-outlined">extension</span>
+<span class="font-label-caps">Augments</span>
+</div>
+<div class="flex items-center gap-4 px-6 py-3 text-on-surface-variant opacity-70 hover:opacity-100 transition-transform hover:translate-x-1 cursor-pointer">
+<span class="material-symbols-outlined">terminal</span>
+<span class="font-label-caps">Comms</span>
+</div>
+<div class="flex items-center gap-4 px-6 py-3 text-on-surface-variant opacity-70 hover:opacity-100 transition-transform hover:translate-x-1 cursor-pointer">
+<span class="material-symbols-outlined">enhanced_encryption</span>
+<span class="font-label-caps">Encryption</span>
+</div>
+</nav>
+<div class="px-6 mt-auto">
+<button class="w-full border border-portal-magenta/50 text-portal-magenta py-2 font-label-caps hover:bg-portal-magenta/10 transition-colors">Initialize Scan</button>
+</div>
+</aside>
+<!-- Main Cinematic Canvas -->
+<main class="relative h-screen w-full overflow-hidden flex flex-col justify-center items-center md:pl-64">
+<!-- Step 1: Reveal -->
+<div class="absolute inset-0 flex flex-col items-center justify-center transition-all duration-1000 z-30" id="step-1">
+<div class="w-48 h-48 relative mb-8 floating-energy">
+<div class="absolute inset-0 bg-quantum-blue/20 blur-3xl rounded-full"></div>
+<div class="w-full h-full neon-border-flow flex items-center justify-center portal-glass">
+<span class="material-symbols-outlined text-quantum-blue text-6xl" style="font-variation-settings: 'FILL' 1;">deployed_code</span>
+</div>
+</div>
+<h1 class="font-audiowide text-headline-md text-white mb-4">¿Qué es <span class="text-quantum-blue">MagnopVS</span>?</h1>
+<p class="font-orbitron text-on-surface-variant opacity-70 tracking-widest typewriter-cursor">ESTABLISHING QUANTVM LINK...</p>
+</div>
+<!-- Step 2: Expansion -->
+<div class="absolute inset-0 transition-all duration-1000 opacity-0 pointer-events-none z-20" id="step-2">
+<div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAeaqng99DU46Tv5QgjpZgBUF8HEHI4uVDiaSGT4byUiRtxI44EsmsDFy_DXDE5jYzH7ULtlgma34iHIhn-EPbhQ7czpIv2PXU3vnhDSFORwXj4NCaJ-vWvmchC8oaKKTwaOkWwNKE7AfZAwdXuRlYEoYG0QdAhGK-s-xIe6XKV8E2mA9X2csU6ZiBwC1bIGJCxga16Jo90IFpLUD7gHkUu0WSDNHe8Ch3dYY-l-Ghj-P9egCaUyU1ZZpQlfohxRC14HP6zkTYc2Buu')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-void-black via-transparent to-void-black/80"></div>
+<div class="relative h-full flex flex-col items-center justify-end pb-32">
+<div class="portal-glass p-8 max-w-2xl text-center border-l-4 border-l-portal-magenta">
+<h2 class="font-orbitron text-headline-sm text-portal-magenta mb-4">UN COSMOS DE POSIBILIDADES</h2>
+<p class="font-body-lg text-on-surface">Historias, juegos y creación digital fusionados en una única experiencia trascendental.</p>
+</div>
+</div>
+</div>
+<!-- Step 3: Connection -->
+<div class="absolute inset-0 transition-all duration-1000 opacity-0 pointer-events-none z-20" id="step-3">
+<div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD9OxoU486AO_YdHlTJJMTYg4_IxesdaB1l6U7qDQLPx7FEcxK1vucpJHcXN4Bd7DiiQjtoCP_75xbCl39NMXZqex16DsZGluEeno23ehZFQj2ZSm1O2CAxvYG3DVmFZB8_Xms4qpO-o2f7XErtCsrJMPbZk1Mgwr-Ky5ML0xjVEJwd7RqTDN9RNqjpt3DxllAxZgueN0SSy1eApLYfg82UZos2Xz-Za_1yspQwV9T7VrKFUZkXA8DNUSTwGOD5u3mHb2LUKm-aD-kq')"></div>
+<div class="absolute inset-0 bg-gradient-to-b from-void-black/50 to-void-black"></div>
+<div class="relative h-full flex flex-col items-center justify-center px-12">
+<div class="grid md:grid-cols-3 gap-8 w-full max-w-5xl">
+<div class="portal-glass p-6 group hover:translate-y-[-8px] transition-all duration-300">
+<div class="flex items-center gap-2 mb-4">
+<div class="w-2 h-2 rounded-full bg-quantum-blue animate-ping"></div>
+<span class="text-label-caps text-quantum-blue">JUGADOR</span>
+</div>
+<p class="font-orbitron text-body-md opacity-80">Domina los dominios digitales y reclama tu victoria en el multiverso.</p>
+</div>
+<div class="portal-glass p-6 group hover:translate-y-[-8px] transition-all duration-300">
+<div class="flex items-center gap-2 mb-4">
+<div class="w-2 h-2 rounded-full bg-portal-magenta animate-ping"></div>
+<span class="text-label-caps text-portal-magenta">CREADOR</span>
+</div>
+<p class="font-orbitron text-body-md opacity-80">Moldea la realidad con herramientas de alta fidelidad y flujos de datos.</p>
+</div>
+<div class="portal-glass p-6 group hover:translate-y-[-8px] transition-all duration-300">
+<div class="flex items-center gap-2 mb-4">
+<div class="w-2 h-2 rounded-full bg-violet-plasma animate-ping"></div>
+<span class="text-label-caps text-violet-plasma">LEYENDA</span>
+</div>
+<p class="font-orbitron text-body-md opacity-80">Escribe tu nombre en la red neuronal de la Quantvm Matrix.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Step 4: Climax -->
+<div class="absolute inset-0 transition-all duration-1000 opacity-0 pointer-events-none z-20" id="step-4">
+<div class="camera-dive absolute inset-0 bg-cover bg-center cursor-pointer group" onclick="handleFinalDive()" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAwHxJJ418hcIWDa5brF879KL1RLZ3TVmCcZFsVU-GIqxqYNf82GT7lMMnWg3p5ouSazmESNNZQCSfYurcHbMep3aCOsRJ79J8ux69892w-qKobRvpbXFRC_0CN6JQciYxwxaMdJIGBVniTELgEF8gSDA0rMzIciSGdxed2vGzHFkyko9m9XJimRJuU54tn73HsAEEvJvUvF7i7woNQJvqBirbvT9Sq6N2Z3C1ZANONU8B3GPwiNB3Y_PrKKQ4JFfRqFXV-8yJS-MXZ')">
+<div class="absolute inset-0 bg-void-black/40 group-hover:bg-transparent transition-all duration-500"></div>
+<div class="absolute inset-0 flex flex-col items-center justify-center p-8">
+<img alt="MagnopVS Logo" class="w-64 md:w-96 mb-12 drop-shadow-[0_0_40px_rgba(0,245,255,0.5)] floating-energy" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA0QLoEfzwowZA0pD9R-QOKmeASFcocniTJdVt1Cix9Gvnf2s7GA2uBR5hPPkcli5QRsH0XL9BWMkFCUZQG9xq74eJ2hPUCi56lJdwyK1MFPUmycRx9sbaLR9LLm2poET08pNtFiSsc5A0z20fa3VOjOk5fYdfJ4O84ErNwG2lcCm6JjkJKeRrV2OLVGzNP8OaFA9kACkXklxIIYl9qRkXhjzXW8Zy34UOkx_xTUszsOVfGoCoJg5akkQyyig7G9E-WdM79Sp-I210n"/>
+<h1 class="font-audiowide text-display-lg text-white mb-8 text-center drop-shadow-lg">TU VIAJE COMIENZA AQUÍ</h1>
+<button class="bg-transparent border-2 border-quantum-blue text-quantum-blue px-12 py-4 font-orbitron text-headline-sm hover:bg-quantum-blue/10 hover:shadow-[0_0_30px_rgba(0,245,255,0.3)] transition-all group-hover:scale-110">
+                        INICIAR SECUENCIA
+                    </button>
+<div class="mt-8 flex gap-4 text-on-surface-variant font-code-sm">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">sync_alt</span> LATENCY: 0.04ms</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">database</span> BUFFER: 98%</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer System Status -->
+<footer class="fixed bottom-0 w-full z-40 flex justify-between items-center px-margin-mobile h-10 bg-void-black/90 backdrop-blur-md border-t border-outline-variant/30 animate-pulse-slow">
+<div class="font-label-caps text-portal-magenta text-label-caps uppercase">© 2142 MAGNOPVS_NET // QUANTVM_CORE</div>
+<div class="flex gap-gutter font-code-sm text-on-surface-variant">
+<span class="hover:text-tertiary-fixed transition-colors cursor-pointer">Latency: 0.04ms</span>
+<span class="hover:text-tertiary-fixed transition-colors cursor-pointer">Buffer: 98%</span>
+<span class="hover:text-tertiary-fixed transition-colors cursor-pointer">Node-77-X</span>
+</div>
+</footer>
+<script>
+        let currentStep = 1;
+        const maxSteps = 4;
+
+        function nextStep() {
+            const currentEl = document.getElementById(`step-${currentStep}`);
+            currentEl.classList.add('opacity-0', 'pointer-events-none');
+            
+            currentStep++;
+            if (currentStep > maxSteps) currentStep = 1;
+
+            const nextEl = document.getElementById(`step-${currentStep}`);
+            nextEl.classList.remove('opacity-0', 'pointer-events-none');
+        }
+
+        // Automatic progression for the intro sequence
+        setTimeout(() => {
+            if (currentStep === 1) nextStep();
+        }, 4000);
+
+        setTimeout(() => {
+            if (currentStep === 2) nextStep();
+        }, 9000);
+
+        setTimeout(() => {
+            if (currentStep === 3) nextStep();
+        }, 15000);
+
+        // Click to manual cycle (except the final step which has its own action)
+        document.body.addEventListener('click', (e) => {
+            if (currentStep < maxSteps && !e.target.closest('nav') && !e.target.closest('aside')) {
+                nextStep();
+            }
+        });
+
+        function handleFinalDive() {
+            const camera = document.querySelector('.camera-dive');
+            camera.classList.add('active');
+            
+            // Simulation of transition to onboarding
+            setTimeout(() => {
+                location.reload(); // Reset for demo purposes
+            }, 1600);
+        }
+
+        // Typing effect for the first step
+        const typingText = "ESTABLISHING QUANTVM LINK...";
+        let i = 0;
+        function typeWriter() {
+            if (i < typingText.length) {
+                document.querySelector('.typewriter-cursor').textContent = typingText.substring(0, i + 1);
+                i++;
+                setTimeout(typeWriter, 100);
+            }
+        }
+        window.onload = typeWriter;
+    </script>
+</body></html>

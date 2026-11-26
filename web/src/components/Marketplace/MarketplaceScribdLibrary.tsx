@@ -268,7 +268,7 @@ export const MarketplaceScribdLibrary: React.FC<{
                   {prod.priceMp.toLocaleString()} MP
                 </span>
                 <span className="text-slate-400 text-[11px]">
-                  ~{prod.priceMicroCoins.toLocaleString()} µC
+                      {prod.priceMicroCoins > 0 ? `${prod.priceMicroCoins.toLocaleString()} µC` : 'Precio µC no disponible'}
                 </span>
               </div>
 

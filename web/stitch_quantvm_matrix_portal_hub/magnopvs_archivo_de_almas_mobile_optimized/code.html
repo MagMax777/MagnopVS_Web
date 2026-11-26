@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPVS QUANTVM // ARCHIVO DE ALMAS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;700&amp;family=Sora:wght@400;600;800&amp;family=Space+Mono:wght@400;700&amp;family=Space+Grotesk:wght@300;400;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        @font-face { font-family: 'Audiowide'; font-style: normal; }
+        @font-face { font-family: 'Orbitron'; font-style: normal; }
+
+        :root {
+            --celestial-blue: #00F5FF;
+            --aquamarine: #00dce5;
+            --magenta: #FF00FF;
+            --black-mate: #0E0A1F;
+        }
+
+        body {
+            background-color: var(--black-mate);
+            color: #e6defc;
+            overflow-x: hidden;
+        }
+
+        .font-audiowide { font-family: 'Audiowide', cursive; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+
+        .cyber-grid {
+            background-image: linear-gradient(rgba(0, 245, 255, 0.05) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 245, 255, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .portal-glass {
+            background: rgba(14, 10, 31, 0.6);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 245, 255, 0.15);
+        }
+
+        .neon-border-flow {
+            position: relative;
+            overflow: hidden;
+            border-radius: 0.25rem;
+        }
+
+        .neon-border-flow::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(transparent, var(--celestial-blue), transparent 30%);
+            animation: rotate 4s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+
+        .scan-line {
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 245, 255, 0.2);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            pointer-events: none;
+            animation: scan 8s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: -2%; }
+            100% { top: 102%; }
+        }
+
+        .pulse-dot {
+            box-shadow: 0 0 10px var(--celestial-blue);
+        }
+
+        .hologram-flicker {
+            animation: flicker 0.5s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.9; transform: scale(1.002); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "quantum-blue": "#00F5FF",
+                        "surface-container-lowest": "#0f0b20",
+                        "inverse-primary": "#00696e",
+                        "error-container": "#93000a",
+                        "surface-container-high": "#2b273d",
+                        "on-background": "#e6defc",
+                        "surface-dim": "#141025",
+                        "aquamarine": "#7FFFD4",
+                        "surface-container": "#211d32",
+                        "surface-bright": "#3b364d",
+                        "tertiary-fixed": "#ffd7f5",
+                        "secondary-fixed": "#efdbff",
+                        "error": "#ffb4ab",
+                        "on-tertiary-fixed-variant": "#810081",
+                        "surface": "#141025",
+                        "tertiary": "#fff8f9",
+                        "glow-primary": "rgba(0, 245, 255, 0.3)",
+                        "surface-variant": "#363249",
+                        "inverse-on-surface": "#322d44",
+                        "on-surface": "#e6defc",
+                        "primary-fixed-dim": "#00dce5",
+                        "glitch-white": "#F9F9F9",
+                        "on-tertiary": "#5b005b",
+                        "primary-container": "#00f5ff",
+                        "on-secondary-container": "#dcb7ff",
+                        "secondary": "#dcb8ff",
+                        "on-secondary-fixed": "#2c0051",
+                        "surface-tint": "#00dce5",
+                        "secondary-container": "#7701d0",
+                        "surface-container-low": "#1d192e",
+                        "violet-plasma": "#8A2BE2",
+                        "outline": "#849495",
+                        "inverse-surface": "#e6defc",
+                        "primary": "#e9feff",
+                        "tertiary-container": "#ffcff5",
+                        "on-surface-variant": "#b9caca",
+                        "outline-variant": "#3a494a",
+                        "on-primary": "#003739",
+                        "secondary-fixed-dim": "#dcb8ff",
+                        "on-tertiary-container": "#ad00ad",
+                        "on-secondary-fixed-variant": "#6700b5",
+                        "on-primary-container": "#006c71",
+                        "on-primary-fixed": "#002021",
+                        "celestial-blue": "#00F5FF",
+                        "on-secondary": "#480081",
+                        "surface-glass": "rgba(14, 10, 31, 0.6)",
+                        "portal-magenta": "#FF00FF",
+                        "tertiary-fixed-dim": "#ffabf3",
+                        "primary-fixed": "#63f7ff",
+                        "on-tertiary-fixed": "#380038",
+                        "on-error-container": "#ffdad6",
+                        "on-error": "#690005",
+                        "on-primary-fixed-variant": "#004f53",
+                        "void-black": "#0E0A1F",
+                        "surface-container-highest": "#363249",
+                        "background": "#141025"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    spacing: {
+                        "unit": "8px",
+                        "container-max": "1280px",
+                        "margin-mobile": "16px",
+                        "margin-desktop": "64px",
+                        "gutter": "24px"
+                    },
+                    fontFamily: {
+                        "headline-md": ["Sora"],
+                        "brand-logo": ["Audiowide"],
+                        "display-lg": ["Sora"],
+                        "body-lg": ["Space Grotesk"],
+                        "label-caps": ["Space Mono"],
+                        "headline-sm": ["Sora"],
+                        "body-md": ["Space Grotesk"],
+                        "status-number": ["Orbitron"],
+                        "display-lg-mobile": ["Sora"],
+                        "code-sm": ["Space Mono"]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-void-black selection:bg-quantum-blue/30 font-body-md overflow-x-hidden">
+<div class="scan-line"></div>
+<!-- Universal TopAppBar -->
+<nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-20 bg-surface-glass backdrop-blur-2xl border-b border-outline-variant/30 shadow-[0_0_30px_rgba(0,245,255,0.15)]">
+<div class="flex items-center gap-4">
+<span class="font-brand-logo text-brand-logo text-quantum-blue drop-shadow-[0_0_10px_rgba(0,245,255,0.5)] text-2xl md:text-3xl">MagnopVS</span>
+</div>
+<div class="hidden md:flex items-center gap-8 font-body-md text-body-md">
+<a class="text-on-surface-variant hover:text-quantum-blue transition-colors" href="#">Missions</a>
+<a class="text-on-surface-variant hover:text-quantum-blue transition-colors" href="#">Portal</a>
+<a class="text-quantum-blue font-bold border-b-2 border-quantum-blue pb-1" href="#">Archive</a>
+</div>
+<div class="flex items-center gap-3 md:gap-4">
+<span class="material-symbols-outlined text-quantum-blue cursor-pointer Active:scale-95 transition-transform hover:glow-primary p-2 rounded-full transition-all duration-300 text-xl md:text-2xl">account_tree</span>
+<span class="material-symbols-outlined text-quantum-blue cursor-pointer Active:scale-95 transition-transform hover:glow-primary p-2 rounded-full transition-all duration-300 text-xl md:text-2xl">notifications</span>
+<div class="w-8 h-8 md:w-10 md:h-10 rounded-full border border-quantum-blue/30 overflow-hidden">
+<img alt="Soul Signature Avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMsZ5N6Yv7r1n0-Y2K6j_X_fWjM_P6H5Y4B5Y4B5Y4B5Y4B5Y4B5Y4B5Y4B5Y4B5Y4B5Y4"/>
+</div>
+</div>
+</nav>
+<!-- Universal SideNavBar (Hidden on Mobile) -->
+<aside class="fixed left-0 top-0 h-full z-40 flex flex-col pt-24 bg-surface-glass backdrop-blur-2xl border-r border-outline-variant/30 w-64 hidden md:flex shadow-lg font-label-caps text-label-caps">
+<div class="p-6 border-b border-outline-variant/10">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-10 h-10 rounded bg-quantum-blue/10 flex items-center justify-center border border-quantum-blue/30">
+<span class="material-symbols-outlined text-quantum-blue">person</span>
+</div>
+<div>
+<div class="font-brand-logo text-quantum-blue">OPERATOR_01</div>
+<div class="text-[10px] text-on-surface-variant/60">Quantum Sync: 98%</div>
+</div>
+</div>
+</div>
+<div class="flex-1 py-4 overflow-y-auto">
+<div class="flex flex-col gap-1">
+<a class="text-on-surface-variant hover:bg-surface-variant/40 py-3 px-4 transition-all flex items-center gap-3 hover:text-aquamarine group" href="#">
+<span class="material-symbols-outlined text-[20px]">home</span> Home
+                </a>
+<a class="text-on-surface-variant hover:bg-surface-variant/40 py-3 px-4 transition-all flex items-center gap-3 hover:text-aquamarine group" href="#">
+<span class="material-symbols-outlined text-[20px]">terminal</span> Terminal
+                </a>
+<a class="text-on-surface-variant hover:bg-surface-variant/40 py-3 px-4 transition-all flex items-center gap-3 hover:text-aquamarine group" href="#">
+<span class="material-symbols-outlined text-[20px]">door_front</span> Portal
+                </a>
+<a class="bg-secondary-container/20 text-quantum-blue border-l-4 border-quantum-blue py-3 px-4 flex items-center gap-3" href="#">
+<span class="material-symbols-outlined text-[20px]">auto_stories</span> Archive
+                </a>
+<a class="text-on-surface-variant hover:bg-surface-variant/40 py-3 px-4 transition-all flex items-center gap-3 hover:text-aquamarine group" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span> Settings
+                </a>
+</div>
+</div>
+<div class="p-4 space-y-4">
+<button class="w-full py-3 bg-quantum-blue/10 border border-quantum-blue/30 text-quantum-blue hover:bg-quantum-blue/20 transition-all Active:translate-x-1 duration-200">
+                INITIALIZE JUMP
+            </button>
+<div class="flex flex-col gap-2 pt-2 border-t border-outline-variant/10">
+<a class="text-[11px] text-on-surface-variant flex items-center gap-2 hover:text-quantum-blue" href="#">
+<span class="material-symbols-outlined text-sm">help</span> Support
+                </a>
+<a class="text-[11px] text-on-surface-variant flex items-center gap-2 hover:text-quantum-blue" href="#">
+<span class="material-symbols-outlined text-sm">history</span> Logs
+                </a>
+</div>
+</div>
+</aside>
+<main class="md:ml-64 pt-28 pb-24 px-margin-mobile md:px-margin-desktop min-h-screen relative">
+<!-- Background Data Vault -->
+<div class="fixed inset-0 z-[-1] overflow-hidden">
+<img alt="Background Data Vault" class="w-full h-full object-cover grayscale brightness-50 contrast-125 opacity-30" src="https://lh3.googleusercontent.com/aida/AP1WRLsFU9kvZibUh40PM_N34qwqta2S92jyfA4EoEuLhpDkNBqI6d-S-Q5oVksmVNWBpcIWe3XcWqzbzktpn1TZh3FhO6AgXY07lp7HNZwjc9yWnhhLJsmAeZKx_iG3oO-S_2I3Y6tUNJnS4XxL4xHtsqEIqpGrlQN98q9LPml6ckQFe-yT3lPTWLtdojcUlY59x2K5Dn6jAhW_ArgCgqGwRLvR0ADBXAUUpxA1fowDnX81yrtCq_L-dgNB2BOE"/>
+<div class="absolute inset-0 bg-void-black/60 cyber-grid"></div>
+</div>
+<div class="relative z-10 max-w-container-max mx-auto">
+<header class="mb-8 md:mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div>
+<div class="flex items-center gap-2 mb-2">
+<span class="w-2 h-2 rounded-full bg-quantum-blue animate-ping pulse-dot"></span>
+<span class="font-code-sm text-[10px] md:text-[12px] text-quantum-blue tracking-[0.2em] md:tracking-[0.3em] uppercase">Security Level: Ethereal</span>
+</div>
+<h1 class="font-brand-logo text-display-lg-mobile md:text-display-lg text-quantum-blue leading-tight mb-2 drop-shadow-[0_0_15px_rgba(0,245,255,0.3)]">Archivo de Almas</h1>
+<p class="font-body-md md:font-body-lg text-on-surface-variant max-w-2xl text-sm md:text-base opacity-80">
+                        Universal synchronization access. Retrieval of historic consciousness matrices from the central quantum core.
+                    </p>
+</div>
+<div class="portal-glass p-3 md:p-4 rounded-lg border-quantum-blue/20 flex gap-4 md:gap-6 w-fit">
+<div class="text-center">
+<div class="font-status-number text-lg md:text-headline-sm text-quantum-blue">84.2K</div>
+<div class="font-label-caps text-[9px] md:text-[10px] text-on-surface-variant/60">ENTRIES</div>
+</div>
+<div class="w-[1px] h-full bg-quantum-blue/20"></div>
+<div class="text-center">
+<div class="font-status-number text-lg md:text-headline-sm text-portal-magenta">14MS</div>
+<div class="font-label-caps text-[9px] md:text-[10px] text-on-surface-variant/60">LATENCY</div>
+</div>
+</div>
+</header>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Visual Core Column -->
+<div class="lg:col-span-4 flex flex-col gap-6">
+<!-- Soul Archive Hologram -->
+<div class="portal-glass p-1 rounded-xl neon-border-flow overflow-hidden max-w-sm mx-auto lg:max-w-none w-full">
+<div class="bg-void-black/90 p-3 md:p-4 rounded relative">
+<div class="absolute top-2 right-2 flex gap-1 z-10">
+<span class="w-1 h-3 md:h-4 bg-quantum-blue/40"></span>
+<span class="w-1 h-3 md:h-4 bg-quantum-blue/40"></span>
+</div>
+<div class="relative group cursor-crosshair overflow-hidden rounded-sm">
+<img alt="Holographic Core" class="w-full h-auto aspect-square object-contain hologram-flicker brightness-125 filter hue-rotate-15 transition-transform duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida/AP1WRLtpHUaZGjxW_9fpzvDlsI45KDCMvHOZAN6jKfRqs1Pf7sDE6VdGfihBLBmnM-2pKKG5du3az-PUAVvkOFc9W6I6KkOwIzRWe0AR6ApkyXZDNia8D2g9I-wiZi71-cO01xlx_AOmt-O_0XIc2nD9j301jSPrL0hviTuqHgo43C1WwztUbJXRFG9_lw3-iKO7qYiVzjKsdBJ9_va6qvLuZQQB0XaCibrsYqc1s2qLFSG9JjUWYINbbMfffCZC"/>
+<div class="absolute inset-0 bg-gradient-to-t from-void-black via-transparent to-transparent opacity-60"></div>
+</div>
+<div class="mt-3 md:mt-4 border-t border-outline-variant/20 pt-3 md:pt-4">
+<div class="flex justify-between items-center mb-2">
+<span class="font-label-caps text-[9px] md:text-[10px] text-on-surface-variant">NODE CLUSTER: ARCH-00</span>
+<span class="text-quantum-blue text-[9px] md:text-[10px] font-code-sm">ACTIVE ROTATION</span>
+</div>
+<div class="space-y-1">
+<div class="h-1 bg-white/5 rounded-full overflow-hidden">
+<div class="h-full bg-quantum-blue w-2/3 animate-pulse"></div>
+</div>
+<div class="h-1 bg-white/5 rounded-full overflow-hidden">
+<div class="h-full bg-portal-magenta w-1/2 animate-pulse" style="animation-delay: 1s;"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Logs Hidden on tiny mobile, visible otherwise -->
+<div class="portal-glass p-5 rounded-xl border-outline-variant/15 hidden md:block">
+<h3 class="font-status-number text-label-caps text-quantum-blue mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">terminal</span>
+                            Terminal Logs
+                        </h3>
+<div class="space-y-3 font-code-sm text-[12px] text-on-surface-variant/80">
+<div class="flex gap-2">
+<span class="text-quantum-blue">[14:22:01]</span>
+<span>Initialising Portal Handshake...</span>
+</div>
+<div class="flex gap-2">
+<span class="text-quantum-blue">[14:22:05]</span>
+<span class="text-aquamarine">SUCCESS: Connection established</span>
+</div>
+<div class="flex gap-2">
+<span class="text-quantum-blue">[14:22:08]</span>
+<span>Syncing consciousness data...</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Records Grid / List Column -->
+<div class="lg:col-span-8 flex flex-col gap-4">
+<div class="portal-glass rounded-xl border-outline-variant/15 overflow-hidden flex flex-col min-h-[500px]">
+<!-- List Header -->
+<div class="bg-quantum-blue/5 border-b border-outline-variant/20 p-4 flex items-center justify-between sticky top-0 z-20 backdrop-blur-md">
+<div class="flex items-center gap-3">
+<span class="font-status-number text-[10px] md:text-label-caps text-quantum-blue tracking-widest uppercase">Soul Records</span>
+<span class="bg-void-black text-[9px] px-2 py-0.5 border border-quantum-blue/40 rounded-full text-quantum-blue hidden sm:inline-block">LIVE_QUERY</span>
+</div>
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-quantum-blue text-xl">search</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-quantum-blue text-xl">sort</span>
+</div>
+</div>
+<!-- Horizontal Chip Filters -->
+<div class="px-4 py-3 border-b border-outline-variant/15 bg-void-black/40 flex items-center overflow-x-auto hide-scrollbar whitespace-nowrap sticky top-[61px] z-20 backdrop-blur-md">
+<div class="flex gap-2">
+<button class="px-4 py-1.5 rounded-full border border-quantum-blue bg-quantum-blue/20 text-quantum-blue font-status-number text-[10px] shadow-[0_0_10px_rgba(0,245,255,0.3)] transition-all">ALL</button>
+<button class="px-4 py-1.5 rounded-full border border-outline-variant/30 hover:border-quantum-blue/50 hover:bg-quantum-blue/5 text-on-surface-variant font-status-number text-[10px] transition-all">NEO-KYOTO</button>
+<button class="px-4 py-1.5 rounded-full border border-outline-variant/30 hover:border-quantum-blue/50 hover:bg-quantum-blue/5 text-on-surface-variant font-status-number text-[10px] transition-all">LAZARUS CLUSTER</button>
+<button class="px-4 py-1.5 rounded-full border border-outline-variant/30 hover:border-quantum-blue/50 hover:bg-quantum-blue/5 text-on-surface-variant font-status-number text-[10px] transition-all">VOID GUTTER</button>
+<button class="px-4 py-1.5 rounded-full border border-outline-variant/30 hover:border-quantum-blue/50 hover:bg-quantum-blue/5 text-on-surface-variant font-status-number text-[10px] transition-all">TERRA PRIME</button>
+</div>
+</div>
+<!-- Card-based scrollable list -->
+<div class="flex-1 overflow-y-auto p-4 space-y-4">
+<!-- Mobile Card 1 -->
+<div class="portal-glass p-4 rounded-lg border-outline-variant/10 hover:border-quantum-blue/40 transition-all group cursor-pointer Active:scale-[0.98]">
+<div class="flex justify-between items-start mb-3">
+<div class="space-y-1">
+<div class="text-[9px] font-label-caps text-on-surface-variant/40 tracking-wider">SOUL ID</div>
+<div class="font-status-number text-lg text-quantum-blue tracking-tight">#X-9982-A</div>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-aquamarine/10 text-[9px] text-aquamarine border border-aquamarine/30">
+<span class="w-1.5 h-1.5 rounded-full bg-aquamarine animate-pulse"></span> STABLE
+                                    </span>
+</div>
+<div class="grid grid-cols-2 gap-4 border-t border-outline-variant/10 pt-3">
+<div>
+<div class="text-[9px] font-label-caps text-on-surface-variant/40 mb-1">ORIGIN</div>
+<div class="text-xs text-on-surface-variant font-body-md">Neo-Kyoto Orbit</div>
+</div>
+<div class="text-right">
+<div class="text-[9px] font-label-caps text-on-surface-variant/40 mb-1">SYNC DATE</div>
+<div class="text-xs text-on-surface-variant/70 font-code-sm">24.11.2077</div>
+</div>
+</div>
+</div>
+<!-- Mobile Card 2 -->
+<div class="portal-glass p-4 rounded-lg border-outline-variant/10 hover:border-quantum-blue/40 transition-all group cursor-pointer Active:scale-[0.98]">
+<div class="flex justify-between items-start mb-3">
+<div class="space-y-1">
+<div class="text-[9px] font-label-caps text-on-surface-variant/40 tracking-wider">SOUL ID</div>
+<div class="font-status-number text-lg text-quantum-blue tracking-tight">#M-1120-C</div>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-portal-magenta/10 text-[9px] text-portal-magenta border border-portal-magenta/30">
+<span class="w-1.5 h-1.5 rounded-full bg-portal-magenta animate-pulse"></span> DECRYPTING
+                                    </span>
+</div>
+<div class="grid grid-cols-2 gap-4 border-t border-outline-variant/10 pt-3">
+<div>
+<div class="text-[9px] font-label-caps text-on-surface-variant/40 mb-1">ORIGIN</div>
+<div class="text-xs text-on-surface-variant font-body-md">Lazarus Cluster</div>
+</div>
+<div class="text-right">
+<div class="text-[9px] font-label-caps text-on-surface-variant/40 mb-1">SYNC DATE</div>
+<div class="text-xs text-on-surface-variant/70 font-code-sm">22.01.2078</div>
+</div>
+</div>
+</div>
+<!-- Mobile Card 3 -->
+<div class="portal-glass p-4 rounded-lg border-outline-variant/10 hover:border-quantum-blue/40 transition-all group cursor-pointer Active:scale-[0.98]">
+<div class="flex justify-between items-start mb-3">
+<div class="space-y-1">
+<div class="text-[9px] font-label-caps text-on-surface-variant/40 tracking-wider">SOUL ID</div>
+<div class="font-status-number text-lg text-quantum-blue tracking-tight">#Q-0044-K</div>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-aquamarine/10 text-[9px] text-aquamarine border border-aquamarine/30">
+<span class="w-1.5 h-1.5 rounded-full bg-aquamarine"></span> STABLE
+                                    </span>
+</div>
+<div class="grid grid-cols-2 gap-4 border-t border-outline-variant/10 pt-3">
+<div>
+<div class="text-[9px] font-label-caps text-on-surface-variant/40 mb-1">ORIGIN</div>
+<div class="text-xs text-on-surface-variant font-body-md">Void Gutter Sub</div>
+</div>
+<div class="text-right">
+<div class="text-[9px] font-label-caps text-on-surface-variant/40 mb-1">SYNC DATE</div>
+<div class="text-xs text-on-surface-variant/70 font-code-sm">15.03.2078</div>
+</div>
+</div>
+</div>
+<!-- Mobile Card 4 -->
+<div class="portal-glass p-4 rounded-lg border-outline-variant/10 hover:border-error/40 transition-all group cursor-pointer Active:scale-[0.98]">
+<div class="flex justify-between items-start mb-3">
+<div class="space-y-1">
+<div class="text-[9px] font-label-caps text-on-surface-variant/40 tracking-wider">SOUL ID</div>
+<div class="font-status-number text-lg text-quantum-blue tracking-tight">#S-7761-R</div>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-error/10 text-[9px] text-error border border-error/30">
+<span class="w-1.5 h-1.5 rounded-full bg-error animate-ping"></span> LEAK
+                                    </span>
+</div>
+<div class="grid grid-cols-2 gap-4 border-t border-outline-variant/10 pt-3">
+<div>
+<div class="text-[9px] font-label-caps text-on-surface-variant/40 mb-1">ORIGIN</div>
+<div class="text-xs text-on-surface-variant font-body-md">Terra Prime</div>
+</div>
+<div class="text-right">
+<div class="text-[9px] font-label-caps text-on-surface-variant/40 mb-1">SYNC DATE</div>
+<div class="text-xs text-on-surface-variant/70 font-code-sm">19.03.2078</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Control -->
+<div class="bg-void-black/80 p-4 border-t border-outline-variant/15 flex justify-between items-center sticky bottom-0 z-20 backdrop-blur-md">
+<div class="text-[10px] text-on-surface-variant/60 font-code-sm">Page 1 of 21,051</div>
+<div class="flex gap-2">
+<button class="p-2 portal-glass rounded hover:bg-quantum-blue/20 transition-all">
+<span class="material-symbols-outlined text-sm">arrow_back_ios</span>
+</button>
+<button class="p-2 portal-glass rounded hover:bg-quantum-blue/20 transition-all">
+<span class="material-symbols-outlined text-sm">arrow_forward_ios</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Universal Mobile Navigation Bar (Fixed Bottom) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 h-16 bg-surface-glass backdrop-blur-xl border-t border-outline-variant/30 flex justify-around items-center px-4">
+<a class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-quantum-blue transition-colors" href="#">
+<span class="material-symbols-outlined text-xl">home</span>
+<span class="text-[8px] font-label-caps">Home</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-quantum-blue transition-colors" href="#">
+<span class="material-symbols-outlined text-xl">terminal</span>
+<span class="text-[8px] font-label-caps">Logs</span>
+</a>
+<div class="relative -top-4">
+<button class="w-12 h-12 rounded-full bg-quantum-blue shadow-[0_0_20px_rgba(0,245,255,0.5)] flex items-center justify-center text-void-black">
+<span class="material-symbols-outlined text-2xl font-bold">bolt</span>
+</button>
+</div>
+<a class="flex flex-col items-center gap-1 text-quantum-blue" href="#">
+<span class="material-symbols-outlined text-xl">auto_stories</span>
+<span class="text-[8px] font-label-caps">Archive</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-quantum-blue transition-colors" href="#">
+<span class="material-symbols-outlined text-xl">settings</span>
+<span class="text-[8px] font-label-caps">Settings</span>
+</a>
+</nav>
+<!-- Desktop Universal Footer (Hidden on Mobile) -->
+<footer class="hidden md:flex w-full py-4 px-margin-desktop justify-between items-center gap-unit fixed bottom-0 z-50 bg-void-black/80 backdrop-blur-md border-t border-outline-variant/20 font-code-sm text-code-sm text-aquamarine">
+<div class="flex items-center gap-4">
+<span class="font-brand-logo text-body-md text-quantum-blue">MAGNOP_VS // MULTIVERSE_OS</span>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex gap-4 text-on-surface-variant">
+<span class="hover:text-quantum-blue transition-colors cursor-default">Latency: 24ms</span>
+<span class="hover:text-quantum-blue transition-colors cursor-default">Stability: NOMINAL</span>
+</div>
+<div class="text-on-surface-variant/40">© 2024 MAGNOPVS</div>
+</div>
+</footer>
+<script>
+        document.querySelectorAll('.portal-glass[group="card"]').forEach(card => {
+            card.addEventListener('click', () => {
+                console.log("Accessing record...");
+                card.classList.add('scale-[0.98]');
+                setTimeout(() => card.classList.remove('scale-[0.98]'), 100);
+            });
+        });
+
+        const hologram = document.querySelector('.hologram-flicker');
+        if (hologram) {
+            setInterval(() => {
+                hologram.style.filter = `hue-rotate(${Math.random() * 20}deg) brightness(${0.9 + Math.random() * 0.4})`;
+            }, 3000);
+        }
+    </script>
+</body></html>

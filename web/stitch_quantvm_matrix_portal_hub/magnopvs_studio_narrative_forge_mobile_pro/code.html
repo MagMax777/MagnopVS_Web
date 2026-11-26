@@ -1,0 +1,334 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>MagnopVS Studio - Narrative Forge</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+        body {
+            background-color: #0f1417;
+            color: #dfe3e7;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glass-panel {
+            background: rgba(11, 15, 26, 0.6);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(162, 224, 255, 0.1);
+        }
+        .glow-border-primary {
+            border: 1px solid #a2e0ff;
+            box-shadow: 0 0 10px rgba(162, 224, 255, 0.3);
+        }
+        .glow-border-error {
+            border: 1px solid #ffb4ab;
+            box-shadow: 0 0 10px rgba(255, 180, 171, 0.3);
+        }
+        .clipped-panel {
+            clip-path: polygon(0 0, 95% 0, 100% 15%, 100% 100%, 5% 100%, 0 85%);
+        }
+        .scanline {
+            background: linear-gradient(to bottom, transparent 50%, rgba(162, 224, 255, 0.05) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+        .narrative-node {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .active-tab-indicator {
+            height: 2px;
+            background: #a2e0ff;
+            box-shadow: 0 0 8px #a2e0ff;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#001f2a",
+                        "primary-container": "#5bc8f5",
+                        "inverse-surface": "#dfe3e7",
+                        "on-secondary-container": "#00725a",
+                        "on-primary-fixed-variant": "#004d65",
+                        "error-container": "#93000a",
+                        "outline-variant": "#3e484e",
+                        "outline": "#889299",
+                        "on-surface-variant": "#bdc8cf",
+                        "on-tertiary-fixed": "#35003f",
+                        "inverse-primary": "#006685",
+                        "on-tertiary-fixed-variant": "#7b008f",
+                        "surface-bright": "#353a3d",
+                        "on-primary-container": "#00526b",
+                        "secondary-fixed-dim": "#00e0b3",
+                        "tertiary": "#fec5ff",
+                        "surface-tint": "#6bd3ff",
+                        "primary-fixed-dim": "#6bd3ff",
+                        "on-tertiary": "#570066",
+                        "tertiary-container": "#f69aff",
+                        "surface-container-low": "#171c1f",
+                        "secondary-fixed": "#24ffcd",
+                        "secondary-container": "#24ffcd",
+                        "surface-container": "#1b2023",
+                        "surface-container-high": "#262b2e",
+                        "tertiary-fixed": "#ffd6fe",
+                        "primary-fixed": "#bee9ff",
+                        "inverse-on-surface": "#2c3134",
+                        "on-background": "#dfe3e7",
+                        "background": "#0f1417",
+                        "surface-dim": "#0f1417",
+                        "secondary": "#ffffff",
+                        "on-error-container": "#ffdad6",
+                        "on-secondary": "#00382b",
+                        "on-tertiary-container": "#820097",
+                        "on-secondary-fixed": "#002118",
+                        "surface-container-highest": "#303538",
+                        "on-surface": "#dfe3e7",
+                        "surface-variant": "#303538",
+                        "surface-container-lowest": "#0a0f11",
+                        "on-primary": "#003546",
+                        "tertiary-fixed-dim": "#faabff",
+                        "on-error": "#690005",
+                        "surface": "#0f1417",
+                        "primary": "#a2e0ff",
+                        "on-secondary-fixed-variant": "#00513f",
+                        "error": "#ffb4ab"
+                    },
+                    "fontFamily": {
+                        "technical-sm": ["Orbitron"],
+                        "display-lg": ["Audiowide"],
+                        "label-md": ["Orbitron"],
+                        "display-lg-mobile": ["Audiowide"],
+                        "body-lg": ["Orbitron"],
+                        "headline-md": ["Audiowide"]
+                    },
+                    "fontSize": {
+                        "technical-sm": ["10px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "display-lg": ["48px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                        "label-md": ["12px", {"lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                        "display-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "400"}],
+                        "body-lg": ["16px", {"lineHeight": "1.6", "letterSpacing": "0.02em", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "1.4", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="antialiased select-none">
+
+<!-- Top Navigation -->
+<header class="fixed top-0 left-0 w-full z-50 bg-surface/80 backdrop-blur-xl border-b border-outline-variant/30 flex justify-between items-center px-4 py-3">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">auto_stories</span>
+<h1 class="text-headline-md font-headline-md text-primary tracking-tight">Narrative Forge</h1>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-all">notifications</button>
+<div class="w-8 h-8 rounded-full border border-primary/50 overflow-hidden">
+<img alt="Director Profile" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuACO-7SOC4xlTabWj2PGn2Mg-xRvj1RA9ERuSpu_U9WguLDtUZdiTvoCTa8NbyuOdwGA-OHbP3iGB3s-uCYb6MrdhwD4KjyPsqOpU2X6a7pDMED4umGNhl_692KAa_ikjgjqA4EuvDpiofpeZZ_lJg3P1WeLlUldanal0HLs5ofqQgdNeYT7P6ujr2mA9z8Hv_uR4P0oSvJI7CmOCpdH0dri4OXoJIcyPPBqbsDj07TdrbrV1QuZWENSXshdOhBYwzgu4Cj1-I4N6Tm">
+</div>
+</div>
+</header>
+<main class="relative z-10 pt-20 pb-28 px-4 flex flex-col gap-6 max-w-lg mx-auto">
+<!-- Story Graph Visualizer Section -->
+<section class="flex flex-col gap-3">
+<div class="flex justify-between items-end">
+<span class="font-technical-sm text-technical-sm text-primary uppercase tracking-widest">System ID: NF-092-G</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Active Arc: Nexus Prime</span>
+</div>
+<div class="glass-panel rounded-xl aspect-[4/3] relative overflow-hidden flex flex-col glow-border-primary">
+<div class="absolute inset-0 scanline opacity-20"></div>
+<!-- Mini Graph Simulation -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<svg class="w-full h-full" viewBox="0 0 200 150">
+<path d="M40,75 L80,40 M80,40 L120,40 M120,40 L160,75 M40,75 L100,110 M100,110 L160,75" fill="none" stroke="#a2e0ff" stroke-dasharray="2,2" stroke-width="0.5"></path>
+</svg>
+</div>
+<!-- Interactive Nodes -->
+<div class="relative z-20 w-full h-full p-4">
+<button class="narrative-node absolute left-[15%] top-[45%] w-10 h-10 bg-primary/20 border border-primary rounded-full flex items-center justify-center text-primary glow-border-primary">
+<span class="material-symbols-outlined text-sm">hub</span>
+</button>
+<button class="narrative-node absolute left-[35%] top-[20%] w-12 h-12 bg-primary-container text-on-primary-container rounded-full flex items-center justify-center glow-border-primary">
+<span class="material-symbols-outlined">star</span>
+</button>
+<button class="narrative-node absolute right-[35%] top-[20%] w-10 h-10 bg-surface border border-outline rounded-full flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">radio_button_checked</span>
+</button>
+<button class="narrative-node absolute right-[15%] top-[45%] w-10 h-10 bg-surface border border-outline rounded-full flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">history_edu</span>
+</button>
+<button class="narrative-node absolute left-[45%] bottom-[20%] w-10 h-10 bg-error/20 border border-error rounded-full flex items-center justify-center text-error glow-border-error">
+<span class="material-symbols-outlined text-sm">warning</span>
+</button>
+</div>
+<div class="absolute bottom-3 left-3 flex gap-2">
+<div class="px-2 py-1 bg-primary/10 rounded-sm border border-primary/30 flex items-center gap-2">
+<div class="w-1.5 h-1.5 bg-primary rounded-full animate-pulse"></div>
+<span class="font-technical-sm text-technical-sm text-primary uppercase">Story Flow: Stable</span>
+</div>
+</div>
+<button class="absolute bottom-3 right-3 w-8 h-8 glass-panel border border-outline/30 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined text-sm">zoom_out_map</span>
+</button>
+</div>
+</section>
+<!-- Canon Manager Section -->
+<section class="flex flex-col gap-4">
+<h2 class="font-headline-md text-headline-md text-primary-fixed-dim">Canon Manager</h2>
+<!-- Conflict Alert Card -->
+<div class="glass-panel p-4 rounded-lg glow-border-error border-l-4 border-l-error">
+<div class="flex justify-between items-start mb-2">
+<div class="flex items-center gap-2 text-error">
+<span class="material-symbols-outlined text-base">report</span>
+<span class="font-label-md text-label-md uppercase">Conflict Detected</span>
+</div>
+<span class="font-technical-sm text-technical-sm text-on-surface-variant opacity-60">ID: CN-882</span>
+</div>
+<p class="font-body-lg text-body-lg text-on-surface leading-tight mb-3">Temporal paradox in "Arc 3: The Void": Protagonist X cannot exist before the Chrono-Gate event.</p>
+<div class="flex gap-2">
+<button class="flex-1 bg-error text-on-error font-label-md text-label-md py-2 px-4 rounded-sm uppercase font-bold transition-transform active:scale-95">Resolve Protocol</button>
+<button class="glass-panel border border-outline/30 text-on-surface-variant font-label-md text-label-md py-2 px-4 rounded-sm uppercase transition-transform active:scale-95">Ignore</button>
+</div>
+</div>
+<!-- Lore Database List -->
+<div class="flex flex-col gap-2">
+<div class="flex justify-between items-center mb-1">
+<span class="font-label-md text-label-md text-primary uppercase tracking-widest">Lore Database</span>
+<button class="text-primary text-xs uppercase font-technical-sm">See All</button>
+</div>
+<div class="flex flex-col gap-px bg-outline-variant/20 rounded-lg overflow-hidden border border-outline-variant/30">
+<div class="bg-surface-container-low p-4 flex items-center justify-between hover:bg-surface-variant transition-colors">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary opacity-70">psychology</span>
+<div>
+<h3 class="font-body-lg text-body-lg text-on-surface">The Ancients</h3>
+<p class="font-technical-sm text-technical-sm text-on-surface-variant uppercase">Mythos • Tier 1</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</div>
+<div class="bg-surface-container-low p-4 flex items-center justify-between hover:bg-surface-variant transition-colors">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary opacity-70">public</span>
+<div>
+<h3 class="font-body-lg text-body-lg text-on-surface">Neo-Tokyo District 9</h3>
+<p class="font-technical-sm text-technical-sm text-on-surface-variant uppercase">Location • Tier 2</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</div>
+<div class="bg-surface-container-low p-4 flex items-center justify-between hover:bg-surface-variant transition-colors">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary opacity-70">reorder</span>
+<div>
+<h3 class="font-body-lg text-body-lg text-on-surface">Mag-Lev Propulsion</h3>
+<p class="font-technical-sm text-technical-sm text-on-surface-variant uppercase">Tech • Tier 4</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Narrative AI Overlay Terminal (Hidden by default, triggered by FAB) -->
+<div class="fixed inset-0 z-[100] translate-y-full transition-transform duration-500 ease-in-out" id="ai-terminal">
+<div class="absolute inset-0 bg-background/95 backdrop-blur-2xl"></div>
+<div class="relative h-full flex flex-col p-6">
+<div class="flex justify-between items-center mb-8">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary animate-pulse">smart_toy</span>
+<h2 class="font-headline-md text-headline-md text-primary">Narrative AI</h2>
+</div>
+<button class="w-10 h-10 flex items-center justify-center glass-panel rounded-full text-on-surface-variant" onclick="toggleAITerminal()">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="flex-1 overflow-y-auto flex flex-col gap-6 font-body-lg text-body-lg">
+<div class="flex flex-col gap-2 opacity-60">
+<span class="font-technical-sm text-technical-sm text-primary uppercase">[09:21] System Ready</span>
+<p class="p-3 bg-surface-container rounded-lg border border-outline-variant/30">Welcome, Creative Director. How shall we expand the lore today?</p>
+</div>
+<div class="flex flex-col gap-2 self-end max-w-[85%]">
+<span class="font-technical-sm text-technical-sm text-secondary-fixed-dim uppercase text-right">User Input</span>
+<p class="p-3 bg-primary/10 rounded-lg border border-primary/20 text-primary">Suggest a motive for the antagonist in Chapter 4.</p>
+</div>
+<div class="flex flex-col gap-2 max-w-[90%]">
+<span class="font-technical-sm text-technical-sm text-primary uppercase">AI Response</span>
+<div class="p-4 glass-panel rounded-lg border-l-2 border-primary relative overflow-hidden">
+<div class="absolute inset-0 scanline opacity-10"></div>
+<p class="relative z-10">Based on established canon, the antagonist could be motivated by "The Loss of the Original Timeline". This creates a tragic parallel with the protagonist's journey and explains their obsession with the Chrono-Gate.</p>
+</div>
+</div>
+</div>
+<div class="mt-auto pt-6 border-t border-outline-variant/20">
+<div class="relative">
+<input class="w-full bg-surface-container-highest/50 border-b border-primary py-4 px-4 font-body-lg text-body-lg focus:outline-none focus:ring-0 placeholder:text-on-surface-variant/30 uppercase" placeholder="COMMAND NARRATIVE..." type="text">
+<button class="absolute right-4 top-1/2 -translate-y-1/2 text-primary">
+<span class="material-symbols-outlined">send</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Quick Action FAB (AI Terminal Trigger) -->
+<button class="fixed bottom-24 right-6 w-14 h-14 bg-primary text-on-primary rounded-full shadow-[0_0_20px_rgba(162,224,255,0.6)] flex items-center justify-center z-40 transition-transform active:scale-90 active:rotate-12" onclick="toggleAITerminal()">
+<span class="material-symbols-outlined text-3xl">smart_toy</span>
+</button>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 bg-surface-container-low/60 backdrop-blur-2xl border-t border-outline-variant/20 flex justify-around items-center px-4 py-2">
+<div class="flex flex-col items-center gap-1 text-on-surface-variant group px-4 py-2">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-technical-sm text-[8px] uppercase tracking-tighter opacity-70">System</span>
+</div>
+<div class="flex flex-col items-center gap-1 bg-primary-container text-on-primary-container rounded-xl px-4 py-2 relative">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">auto_stories</span>
+<span class="font-technical-sm text-[8px] uppercase tracking-tighter">Forge</span>
+<div class="absolute -bottom-2 w-8 h-1 bg-primary shadow-[0_0_10px_#a2e0ff] rounded-full"></div>
+</div>
+<div class="flex flex-col items-center gap-1 text-on-surface-variant group px-4 py-2">
+<span class="material-symbols-outlined">psychology</span>
+<span class="font-technical-sm text-[8px] uppercase tracking-tighter opacity-70">Lab</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-on-surface-variant group px-4 py-2">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="font-technical-sm text-[8px] uppercase tracking-tighter opacity-70">Vault</span>
+</div>
+<div class="flex flex-col items-center gap-1 text-on-surface-variant group px-4 py-2">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-technical-sm text-[8px] uppercase tracking-tighter opacity-70">Prefs</span>
+</div>
+</nav>
+<script>
+        function toggleAITerminal() {
+            const terminal = document.getElementById('ai-terminal');
+            if (terminal.classList.contains('translate-y-full')) {
+                terminal.classList.remove('translate-y-full');
+                terminal.classList.add('translate-y-0');
+            } else {
+                terminal.classList.remove('translate-y-0');
+                terminal.classList.add('translate-y-full');
+            }
+        }
+
+        // Micro-interaction for nodes
+        document.querySelectorAll('.narrative-node').forEach(node => {
+            node.addEventListener('touchstart', function() {
+                this.classList.add('scale-110');
+            });
+            node.addEventListener('touchend', function() {
+                setTimeout(() => this.classList.remove('scale-110'), 200);
+            });
+        });
+    </script>
+</body></html>

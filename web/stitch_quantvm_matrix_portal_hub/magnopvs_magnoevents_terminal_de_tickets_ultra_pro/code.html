@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnoEvents // Ticket Terminal Ultra Pro</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Space+Grotesk:wght@300;400;500;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Audiowide&amp;family=Orbitron:wght@400;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --celestial-blue: #a2e0ff;
+            --magenta-portal: #f69aff;
+            --zenith-gold: #ffd6fe; /* Using the palette's tertiary-fixed as gold-adjacent */
+        }
+
+        body {
+            background-color: #0b0e16;
+            color: #e1e1ee;
+            overflow-x: hidden;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .font-technical-ui { font-family: 'JetBrains Mono', monospace; }
+        .font-display-lg { font-family: 'Orbitron', sans-serif; }
+        .font-headline-lg { font-family: 'Orbitron', sans-serif; }
+        .font-audiowide { font-family: 'Audiowide', cursive; }
+
+        .hex-grid {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cpath d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.88v12.24l10.99 6.34 11-6.35V17.88L13.99 11.54 3 17.88z' fill='%23a2e0ff' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+
+        .glass-panel {
+            background: rgba(6, 8, 16, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(162, 224, 255, 0.1);
+        }
+
+        .energy-stroke-blue { border: 1px solid transparent; border-image: linear-gradient(to right, transparent, #a2e0ff, transparent) 1; }
+        .energy-stroke-magenta { border: 1px solid transparent; border-image: linear-gradient(to right, transparent, #f69aff, transparent) 1; }
+        .energy-stroke-gold { border: 1px solid transparent; border-image: linear-gradient(to right, transparent, #ffd6fe, transparent) 1; }
+
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(162, 224, 255, 0.2);
+            position: absolute;
+            animation: scan 4s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+
+        .glow-blue { box-shadow: 0 0 20px rgba(162, 224, 255, 0.3); }
+        .glow-magenta { box-shadow: 0 0 20px rgba(246, 154, 255, 0.3); }
+        .glow-gold { box-shadow: 0 0 20px rgba(255, 214, 254, 0.3); }
+
+        .ticket-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .ticket-container:hover .ticket-3d {
+            transform: rotateY(10deg) rotateX(5deg);
+        }
+
+        .chamfer-btn {
+            clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%);
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-secondary-fixed": "#002118",
+                      "on-surface": "#e1e1ee",
+                      "on-secondary": "#00382b",
+                      "inverse-on-surface": "#2e3039",
+                      "error": "#ffb4ab",
+                      "on-secondary-container": "#00725a",
+                      "surface-bright": "#373942",
+                      "surface": "#11131c",
+                      "outline-variant": "#3e484e",
+                      "outline": "#889299",
+                      "secondary": "#ffffff",
+                      "tertiary-fixed-dim": "#faabff",
+                      "surface-container-low": "#191b24",
+                      "on-primary-fixed": "#001f2a",
+                      "surface-container-lowest": "#0b0e16",
+                      "primary-fixed": "#bee9ff",
+                      "tertiary-fixed": "#ffd6fe",
+                      "on-error-container": "#ffdad6",
+                      "tertiary-container": "#f69aff",
+                      "surface-tint": "#6bd3ff",
+                      "on-primary-container": "#00526b",
+                      "surface-dim": "#11131c",
+                      "inverse-surface": "#e1e1ee",
+                      "secondary-container": "#24ffcd",
+                      "background": "#11131c",
+                      "primary": "#a2e0ff",
+                      "secondary-fixed-dim": "#00e0b3",
+                      "tertiary": "#fec5ff",
+                      "on-secondary-fixed-variant": "#00513f",
+                      "on-primary": "#003546",
+                      "inverse-primary": "#006685",
+                      "error-container": "#93000a",
+                      "on-surface-variant": "#bdc8cf",
+                      "secondary-fixed": "#24ffcd",
+                      "on-tertiary-container": "#820097",
+                      "surface-container-high": "#272a33",
+                      "primary-fixed-dim": "#6bd3ff",
+                      "surface-variant": "#32343e",
+                      "primary-container": "#5bc8f5",
+                      "on-primary-fixed-variant": "#004d65",
+                      "on-tertiary-fixed-variant": "#7b008f",
+                      "on-tertiary-fixed": "#35003f",
+                      "on-error": "#690005",
+                      "surface-container-highest": "#32343e",
+                      "surface-container": "#1d1f28",
+                      "on-background": "#e1e1ee",
+                      "on-tertiary": "#570066"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "margin-mobile": "16px",
+                      "gutter": "24px",
+                      "container-max": "1440px",
+                      "unit": "4px",
+                      "margin-desktop": "64px"
+              },
+              "fontFamily": {
+                      "headline-lg": ["Orbitron"],
+                      "body-lg": ["Space Grotesk"],
+                      "label-caps": ["JetBrains Mono"],
+                      "headline-md": ["Orbitron"],
+                      "display-lg": ["Orbitron"],
+                      "body-md": ["Space Grotesk"],
+                      "technical-data": ["JetBrains Mono"]
+              },
+              "fontSize": {
+                      "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                      "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                      "label-caps": ["12px", {"lineHeight": "1", "fontWeight": "700"}],
+                      "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                      "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                      "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                      "technical-data": ["14px", {"lineHeight": "1.5", "letterSpacing": "0.1em", "fontWeight": "500"}]
+              }
+            },
+          },
+        }
+    </script>
+</head>
+<body class="hex-grid">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-surface/10 backdrop-blur-xl border-b border-primary/20 shadow-[0_0_20px_rgba(107,211,255,0.15)] flex justify-between items-center px-margin-desktop py-4">
+<div class="flex items-center gap-8">
+<span class="font-display-lg text-headline-md text-primary tracking-widest drop-shadow-[0_0_15px_rgba(162,224,255,0.3)]">MagnopVS</span>
+<div class="hidden md:flex gap-6 font-technical-ui text-technical-data">
+<a class="text-on-surface-variant hover:text-primary transition-all duration-300" href="#">Hub</a>
+<a class="text-on-surface-variant hover:text-primary transition-all duration-300" href="#">Roadmap</a>
+<a class="text-primary border-b-2 border-primary pb-1" href="#">Expeditions</a>
+<a class="text-on-surface-variant hover:text-primary transition-all duration-300" href="#">Logs</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-primary material-symbols-outlined scale-95 active:scale-90 transition-transform">sync</button>
+<div class="flex items-center gap-2 bg-surface-variant/40 px-3 py-1 border border-primary/20 rounded-sm">
+<span class="font-technical-data text-xs text-secondary-fixed-dim">MAGNO_BANK:</span>
+<span class="font-technical-data text-xs text-primary">14,250 MVS</span>
+</div>
+<button class="text-primary material-symbols-outlined scale-95 active:scale-90 transition-transform">account_circle</button>
+</div>
+</nav>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full w-64 z-40 bg-surface-container-low/20 backdrop-blur-md border-r border-primary/20 flex flex-col pt-24 pb-8 px-4 hidden lg:flex">
+<div class="mb-8">
+<h3 class="font-headline-md text-primary text-sm tracking-tighter uppercase mb-1">Navigation Console</h3>
+<p class="font-technical-data text-[10px] text-secondary-fixed-dim">Signal Status: Stable</p>
+</div>
+<div class="space-y-2 flex-grow">
+<div class="bg-secondary-container/30 text-secondary-fixed-dim border-r-2 border-secondary p-2 flex items-center gap-3 cursor-pointer">
+<span class="material-symbols-outlined" data-icon="radar">radar</span>
+<span class="font-technical-data">Difficulty</span>
+</div>
+<div class="text-on-surface-variant p-2 flex items-center gap-3 hover:bg-surface-variant/40 hover:text-primary transition-colors cursor-pointer">
+<span class="material-symbols-outlined" data-icon="rocket_launch">rocket_launch</span>
+<span class="font-technical-data">Saga</span>
+</div>
+<div class="text-on-surface-variant p-2 flex items-center gap-3 hover:bg-surface-variant/40 hover:text-primary transition-colors cursor-pointer">
+<span class="material-symbols-outlined" data-icon="category">category</span>
+<span class="font-technical-data">Category</span>
+</div>
+<div class="text-on-surface-variant p-2 flex items-center gap-3 hover:bg-surface-variant/40 hover:text-primary transition-colors cursor-pointer">
+<span class="material-symbols-outlined" data-icon="change_history">change_history</span>
+<span class="font-technical-data">Geometry</span>
+</div>
+</div>
+<button class="mt-auto chamfer-btn bg-primary text-on-primary py-2 font-audiowide text-sm tracking-widest hover:bg-primary-container transition-colors">
+            Sync Log
+        </button>
+</aside>
+<!-- Main Content -->
+<main class="lg:ml-64 pt-32 pb-24 px-margin-mobile md:px-margin-desktop min-h-screen relative overflow-hidden">
+<!-- Background Animation -->
+<div class="fixed inset-0 pointer-events-none z-0 opacity-20">
+
+</div>
+<header class="relative z-10 mb-12">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<h1 class="font-audiowide text-display-lg text-primary mb-2">TICKET TERMINAL</h1>
+<div class="flex items-center gap-4">
+<span class="px-2 py-0.5 bg-error/20 border border-error text-error font-technical-data text-[10px] uppercase">Secure Layer 7</span>
+<span class="text-on-surface-variant font-technical-data text-xs">V.3.8.1-PRO_EDITION</span>
+</div>
+</div>
+<div class="text-right">
+<p class="font-technical-data text-xs text-outline mb-1">CURRENT LOCATION</p>
+<p class="font-headline-md text-on-surface">Neo-Tokyo Expedition Site</p>
+</div>
+</div>
+</header>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter relative z-10">
+<!-- Left: Tiers Selection -->
+<div class="lg:col-span-4 space-y-6">
+<h2 class="font-label-caps text-secondary-fixed-dim border-l-2 border-secondary-fixed-dim pl-3 mb-6 tracking-[0.2em]">SELECT ACCESS TIER</h2>
+<!-- Initiate Tier -->
+<div class="tier-card group cursor-pointer glass-panel p-6 border-l-4 border-l-primary hover:bg-primary/5 transition-all duration-300" id="tier-initiate" onclick="selectTier('initiate')">
+<div class="flex justify-between items-start mb-4">
+<div>
+<span class="font-technical-data text-[10px] text-primary/60 tracking-widest">RANK 01</span>
+<h3 class="font-audiowide text-xl text-primary">Initiate</h3>
+</div>
+<span class="material-symbols-outlined text-primary">offline_bolt</span>
+</div>
+<p class="text-on-surface-variant text-sm mb-6 font-body-md">Standard entry access to the MagnoEvents perimeter. Includes basic HUD integration.</p>
+<div class="flex justify-between items-center">
+<div class="font-technical-data">
+<div class="text-xs text-outline">PRICE</div>
+<div class="text-lg text-on-surface">450 MVS</div>
+</div>
+<div class="font-technical-data text-right">
+<div class="text-xs text-outline">MGC REWARD</div>
+<div class="text-lg text-secondary-fixed-dim">12.5</div>
+</div>
+</div>
+</div>
+<!-- Vortex Tier -->
+<div class="tier-card group cursor-pointer glass-panel p-6 border-l-4 border-l-tertiary-container hover:bg-tertiary-container/5 transition-all duration-300" id="tier-vortex" onclick="selectTier('vortex')">
+<div class="flex justify-between items-start mb-4">
+<div>
+<span class="font-technical-data text-[10px] text-tertiary-container/60 tracking-widest">RANK 02</span>
+<h3 class="font-audiowide text-xl text-tertiary-container">Vortex</h3>
+</div>
+<span class="material-symbols-outlined text-tertiary-container">cyclone</span>
+</div>
+<p class="text-on-surface-variant text-sm mb-6 font-body-md">Priority access with portal-side seating. 5% boost to event rewards and exclusive loot.</p>
+<div class="flex justify-between items-center">
+<div class="font-technical-data">
+<div class="text-xs text-outline">PRICE</div>
+<div class="text-lg text-on-surface">1,200 MVS</div>
+</div>
+<div class="font-technical-data text-right">
+<div class="text-xs text-outline">MGC REWARD</div>
+<div class="text-lg text-secondary-fixed-dim">45.0</div>
+</div>
+</div>
+</div>
+<!-- Zenith Tier -->
+<div class="tier-card group cursor-pointer glass-panel p-6 border-l-4 border-l-tertiary-fixed hover:bg-tertiary-fixed/5 transition-all duration-300" id="tier-zenith" onclick="selectTier('zenith')">
+<div class="flex justify-between items-start mb-4">
+<div>
+<span class="font-technical-data text-[10px] text-tertiary-fixed/60 tracking-widest">RANK 03</span>
+<h3 class="font-audiowide text-xl text-tertiary-fixed">Zenith</h3>
+</div>
+<span class="material-symbols-outlined text-tertiary-fixed">diamond</span>
+</div>
+<p class="text-on-surface-variant text-sm mb-6 font-body-md">All-access ultra pass. VIP lounge, backstage data-streams, and unique NFT drop.</p>
+<div class="flex justify-between items-center">
+<div class="font-technical-data">
+<div class="text-xs text-outline">PRICE</div>
+<div class="text-lg text-on-surface">3,500 MVS</div>
+</div>
+<div class="font-technical-data text-right">
+<div class="text-xs text-outline">MGC REWARD</div>
+<div class="text-lg text-secondary-fixed-dim">150.0</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Middle: 3D Preview -->
+<div class="lg:col-span-5 flex flex-col items-center justify-center ticket-container perspective-[1000px] py-12 lg:py-0">
+<div class="ticket-3d relative w-full max-w-sm aspect-[5/8] glass-panel rounded-xl p-8 border-2 border-primary/40 overflow-hidden shadow-[0_0_50px_rgba(162,224,255,0.1)]" id="ticket-preview">
+<div class="scanline"></div>
+<div class="flex justify-between items-start mb-12">
+<div class="font-audiowide text-primary text-lg tracking-tighter">MAGNO_PASS</div>
+<div class="text-right font-technical-data text-[10px] text-outline">
+                            ID: 882-VX-990<br/>
+                            TS: 2024.Q4
+                        </div>
+</div>
+<div class="mb-12">
+<h4 class="font-audiowide text-4xl text-primary mb-2" id="preview-tier-name">INITIATE</h4>
+<div class="h-1 w-full bg-gradient-to-right from-primary to-transparent mb-4"></div>
+<p class="font-technical-data text-xs text-on-surface-variant leading-relaxed">
+                            Authorized access granted for current sector expedition. Non-transferable soul-bound asset.
+                        </p>
+</div>
+<div class="absolute bottom-8 left-8 right-8 flex flex-col items-center">
+<div class="w-full aspect-square glass-panel p-4 mb-4 border border-primary/20 relative group overflow-hidden">
+<div class="absolute inset-0 bg-primary/5 group-hover:bg-primary/10 transition-colors"></div>
+<div class="w-full h-full flex items-center justify-center border border-dashed border-primary/30">
+<span class="material-symbols-outlined text-primary text-7xl opacity-80" style="font-variation-settings: 'FILL' 1;">qr_code_2</span>
+</div>
+<div class="absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 border-primary"></div>
+<div class="absolute top-0 right-0 w-2 h-2 border-t-2 border-r-2 border-primary"></div>
+<div class="absolute bottom-0 left-0 w-2 h-2 border-b-2 border-l-2 border-primary"></div>
+<div class="absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 border-primary"></div>
+</div>
+<div class="font-technical-data text-[10px] text-primary tracking-[0.3em] uppercase">Quantum QR Validated</div>
+</div>
+</div>
+<div class="mt-8 font-technical-data text-xs text-outline-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">3d_rotation</span>
+                    HOLOGRAPHIC PREVIEW ACTIVE
+                </div>
+</div>
+<!-- Right: Checkout -->
+<div class="lg:col-span-3 space-y-6">
+<div class="glass-panel p-6 relative">
+<h2 class="font-label-caps text-secondary-fixed-dim border-l-2 border-secondary-fixed-dim pl-3 mb-8 tracking-[0.2em]">TRANSACTION DETAILS</h2>
+<div class="space-y-4 mb-8">
+<div class="flex justify-between items-center py-2 border-b border-outline-variant/30">
+<span class="font-technical-data text-xs text-outline">Subtotal</span>
+<span class="font-headline-md text-lg text-on-surface" id="subtotal-val">450 MVS</span>
+</div>
+<div class="flex justify-between items-center py-2 border-b border-outline-variant/30">
+<span class="font-technical-data text-xs text-outline">Gas Fee</span>
+<span class="font-headline-md text-lg text-on-surface">0.05 MGC</span>
+</div>
+<div class="flex justify-between items-center py-2">
+<span class="font-technical-data text-xs text-outline">Balance After</span>
+<span class="font-headline-md text-lg text-secondary-fixed-dim" id="balance-val">13,800 MVS</span>
+</div>
+</div>
+<div class="p-4 bg-surface-variant/20 border border-outline-variant/30 rounded-sm mb-8">
+<div class="flex items-start gap-3 mb-2">
+<span class="material-symbols-outlined text-error text-lg">verified_user</span>
+<p class="font-technical-data text-[10px] text-on-surface-variant">Transaction will be encrypted with your unique soul signature (EIP-712).</p>
+</div>
+</div>
+<button class="w-full chamfer-btn py-4 bg-primary text-on-primary font-audiowide tracking-widest text-sm hover:glow-blue transition-all active:scale-95 flex items-center justify-center gap-2" onclick="confirmPurchase()">
+                        CONFIRM SOUL SIGNATURE
+                        <span class="material-symbols-outlined text-lg">fingerprint</span>
+</button>
+<div class="mt-6 flex justify-center gap-4 grayscale opacity-40">
+<div class="h-6 w-10 glass-panel border border-white/10 flex items-center justify-center">
+<span class="font-technical-data text-[8px]">MVS</span>
+</div>
+<div class="h-6 w-10 glass-panel border border-white/10 flex items-center justify-center">
+<span class="font-technical-data text-[8px]">MGC</span>
+</div>
+<div class="h-6 w-10 glass-panel border border-white/10 flex items-center justify-center">
+<span class="font-technical-data text-[8px]">CRDT</span>
+</div>
+</div>
+</div>
+<div class="glass-panel p-4 border-l-2 border-error">
+<p class="font-technical-data text-[10px] text-error uppercase mb-1">Alert: High Volatility</p>
+<p class="font-body-md text-xs text-outline">Ticket inventory for 'Zenith' tier is below 5%. Complete signature immediately.</p>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="fixed bottom-0 w-full z-50 bg-surface-container-lowest/80 backdrop-blur-sm border-t border-primary/10 flex justify-between items-center px-margin-desktop py-2">
+<div class="flex items-center gap-6">
+<span class="font-technical-data text-[10px] text-primary">Stability: 99.9% | Latency: 12ms</span>
+<div class="flex gap-4 font-technical-data text-[10px] uppercase tracking-tighter">
+<a class="text-outline hover:text-secondary transition-opacity opacity-80 hover:opacity-100" href="#">Telemetry</a>
+<a class="text-outline hover:text-secondary transition-opacity opacity-80 hover:opacity-100" href="#">Multiversal Ops</a>
+<a class="text-outline hover:text-secondary transition-opacity opacity-80 hover:opacity-100" href="#">Support</a>
+</div>
+</div>
+<div class="font-technical-data text-[10px] text-outline-variant">© MAGNOEVENTS TERMINAL 2024</div>
+</footer>
+<script>
+        const tiers = {
+            initiate: {
+                name: 'INITIATE',
+                price: 450,
+                color: '#a2e0ff',
+                glowClass: 'glow-blue',
+                borderClass: 'border-primary/40'
+            },
+            vortex: {
+                name: 'VORTEX',
+                price: 1200,
+                color: '#f69aff',
+                glowClass: 'glow-magenta',
+                borderClass: 'border-tertiary-container/40'
+            },
+            zenith: {
+                name: 'ZENITH',
+                price: 3500,
+                color: '#ffd6fe',
+                glowClass: 'glow-gold',
+                borderClass: 'border-tertiary-fixed/40'
+            }
+        };
+
+        let activeTier = 'initiate';
+        const currentBalance = 14250;
+
+        function selectTier(tierKey) {
+            activeTier = tierKey;
+            const tierData = tiers[tierKey];
+
+            // Update UI Selection
+            document.querySelectorAll('.tier-card').forEach(card => card.classList.remove('bg-primary/10', 'bg-tertiary-container/10', 'bg-tertiary-fixed/10', 'scale-[1.02]'));
+            const selectedCard = document.getElementById(`tier-${tierKey}`);
+            selectedCard.classList.add('scale-[1.02]');
+            
+            // Update Ticket Preview
+            const preview = document.getElementById('ticket-preview');
+            const previewName = document.getElementById('preview-tier-name');
+            const previewColorLine = preview.querySelector('.h-1');
+            const previewQRBorder = preview.querySelector('.group');
+            const qrIcon = preview.querySelector('.material-symbols-outlined');
+
+            previewName.innerText = tierData.name;
+            previewName.style.color = tierData.color;
+            previewColorLine.style.background = `linear-gradient(to right, ${tierData.color}, transparent)`;
+            preview.style.borderColor = tierData.color + '66';
+            qrIcon.style.color = tierData.color;
+            
+            // Interaction Feedback
+            preview.classList.remove('glow-blue', 'glow-magenta', 'glow-gold');
+            preview.classList.add(tierData.glowClass);
+
+            // Update Transaction
+            document.getElementById('subtotal-val').innerText = `${tierData.price} MVS`;
+            document.getElementById('balance-val').innerText = `${(currentBalance - tierData.price).toLocaleString()} MVS`;
+        }
+
+        function confirmPurchase() {
+            const btn = event.currentTarget;
+            btn.innerHTML = 'VALIDATING SIGNATURE...';
+            btn.classList.add('opacity-50', 'pointer-events-none');
+            
+            setTimeout(() => {
+                btn.innerHTML = 'SIGNATURE CONFIRMED';
+                btn.classList.remove('bg-primary');
+                btn.classList.add('bg-secondary-fixed-dim', 'text-on-secondary-fixed');
+                
+                // Trigger a slight "pulse" on the preview
+                const preview = document.getElementById('ticket-preview');
+                preview.style.transform = 'scale(1.05) rotateY(0deg)';
+                setTimeout(() => preview.style.transform = '', 300);
+                
+                alert(`Soul Signature successfully established for ${tiers[activeTier].name} access pass.`);
+            }, 2000);
+        }
+
+        // Initialize first tier
+        selectTier('initiate');
+
+        // Micro-interaction for 3D tilt
+        const ticketContainer = document.querySelector('.ticket-container');
+        const ticket3d = document.querySelector('.ticket-3d');
+
+        ticketContainer.addEventListener('mousemove', (e) => {
+            const rect = ticketContainer.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            
+            const rotateX = (y - centerY) / 20;
+            const rotateY = (centerX - x) / 20;
+            
+            ticket3d.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+
+        ticketContainer.addEventListener('mouseleave', () => {
+            ticket3d.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        });
+    </script>
+</body></html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AR Capture Interface</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "background": "#0e1417",
+                        "on-tertiary-container": "#8a4484",
+                        "surface-variant": "#303639",
+                        "on-secondary": "#003829",
+                        "surface-container": "#1a2024",
+                        "on-primary-container": "#12667f",
+                        "outline-variant": "#3f484c",
+                        "on-primary": "#003545",
+                        "primary-fixed": "#baeaff",
+                        "secondary-container": "#00a782",
+                        "surface-dim": "#0e1417",
+                        "inverse-primary": "#13667f",
+                        "on-primary-fixed": "#001f29",
+                        "on-secondary-fixed": "#002117",
+                        "on-secondary-fixed-variant": "#00513d",
+                        "secondary-fixed-dim": "#5adcb3",
+                        "primary": "#e8f7ff",
+                        "on-background": "#dee3e7",
+                        "tertiary": "#fff1f8",
+                        "tertiary-fixed": "#ffd7f5",
+                        "on-error": "#690005",
+                        "primary-container": "#9de2ff",
+                        "secondary": "#5adcb3",
+                        "error-container": "#93000a",
+                        "on-surface-variant": "#bfc8cd",
+                        "inverse-on-surface": "#2b3135",
+                        "error": "#ffb4ab",
+                        "tertiary-fixed-dim": "#ffabf3",
+                        "surface-bright": "#343a3d",
+                        "primary-fixed-dim": "#8bd0ec",
+                        "on-error-container": "#ffdad6",
+                        "on-surface": "#dee3e7",
+                        "surface-container-high": "#252b2e",
+                        "inverse-surface": "#dee3e7",
+                        "surface": "#0e1417",
+                        "surface-tint": "#8bd0ec",
+                        "outline": "#899297",
+                        "surface-container-lowest": "#090f12",
+                        "surface-container-highest": "#303639",
+                        "secondary-fixed": "#79f9ce",
+                        "surface-container-low": "#161c20",
+                        "on-primary-fixed-variant": "#004d62",
+                        "on-secondary-container": "#003326",
+                        "on-tertiary-fixed-variant": "#6f2c6b",
+                        "on-tertiary-fixed": "#380038",
+                        "tertiary-container": "#ffc7f4",
+                        "on-tertiary": "#551353"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "panel-padding": "12px",
+                        "element-gap": "8px",
+                        "unit": "4px",
+                        "gutter": "16px",
+                        "margin-mobile": "20px"
+                    },
+                    "fontFamily": {
+                        "body-sm": ["Orbitron"],
+                        "headline-lg": ["Audiowide"],
+                        "data-md": ["Orbitron"],
+                        "display-lg": ["Audiowide"],
+                        "data-lg": ["Orbitron"],
+                        "headline-md": ["Audiowide"],
+                        "label-xs": ["Orbitron"]
+                    },
+                    "fontSize": {
+                        "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "0.02em", "fontWeight": "400" }],
+                        "data-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.08em", "fontWeight": "500" }],
+                        "display-lg": ["42px", { "lineHeight": "52px", "letterSpacing": "0.05em", "fontWeight": "400" }],
+                        "data-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "0.1em", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "400" }],
+                        "label-xs": ["10px", { "lineHeight": "12px", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #0e1417; /* Void Space */
+            color: #dee3e7;
+            overflow: hidden; /* Prevent scrolling in AR view */
+            margin: 0;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Tactical Grid Background */
+        .tactical-grid {
+            background-image: 
+                linear-gradient(to right, rgba(90, 220, 179, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(90, 220, 179, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Reticle Animation */
+        @keyframes pulse-reticle {
+            0% { transform: scale(1); opacity: 0.8; box-shadow: 0 0 15px rgba(90, 220, 179, 0.5); }
+            50% { transform: scale(1.05); opacity: 1; box-shadow: 0 0 25px rgba(90, 220, 179, 0.8); }
+            100% { transform: scale(1); opacity: 0.8; box-shadow: 0 0 15px rgba(90, 220, 179, 0.5); }
+        }
+
+        .reticle {
+            animation: pulse-reticle 2s infinite ease-in-out;
+        }
+
+        /* Glitch Effect for text */
+        .glitch-text {
+            position: relative;
+        }
+        .glitch-text::before, .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.8;
+        }
+        .glitch-text::before {
+            left: 2px;
+            text-shadow: -1px 0 red;
+            clip: rect(24px, 550px, 90px, 0);
+            animation: glitch-anim 2s infinite linear alternate-reverse;
+        }
+        .glitch-text::after {
+            left: -2px;
+            text-shadow: -1px 0 blue;
+            clip: rect(85px, 550px, 140px, 0);
+            animation: glitch-anim 2.5s infinite linear alternate-reverse;
+        }
+        @keyframes glitch-anim {
+            0% { clip: rect(27px, 9999px, 86px, 0); }
+            20% { clip: rect(6px, 9999px, 89px, 0); }
+            40% { clip: rect(54px, 9999px, 5px, 0); }
+            60% { clip: rect(81px, 9999px, 46px, 0); }
+            80% { clip: rect(13px, 9999px, 35px, 0); }
+            100% { clip: rect(32px, 9999px, 96px, 0); }
+        }
+
+        /* Custom Scrollbar for panels if needed */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(14, 20, 23, 0.5); 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #5adcb3; 
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="relative flex flex-col items-center justify-between h-screen w-screen overflow-hidden">
+<!-- Simulated Camera Feed Background -->
+<div class="absolute inset-0 bg-cover bg-center w-full h-full opacity-40 mix-blend-screen z-[-2]" data-alt="A simulated augmented reality view of a dark, slightly blurry urban park setting at twilight. The scene is mostly shadows with sparse, distant streetlights, serving as a backdrop for a digital HUD interface." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDm9yTXwd-80qTfy59iMM4FLka2emUzJd_DiJTEfpBInAx151rRd3ni_TZDM0O-f5ZvHB1q6_JaYq_qmXBhrsx3LcxgVnJGvfm4io0-Z_yBl2lnMHbCC9KlfK3TCgxw1X0N0x0UGO26enPmBPdUYDX1cYg_lAI45-qeLRmNVNYFiOfFosmK9avnLap6IyUWlzrFZW35MPdijGWp7P0ZLSClgvF-HLiYUmv494hJuU0MQwGpAv3Ivji10Q')"></div>
+<!-- Tactical Grid Overlay -->
+<div class="tactical-grid"></div>
+<!-- Central Focus: The Entity -->
+<div class="absolute inset-0 flex items-center justify-center z-0 pointer-events-none">
+<img class="w-64 h-64 object-contain animate-pulse mix-blend-screen drop-shadow-[0_0_20px_rgba(255,171,243,0.6)]" data-alt="A small, ethereal, glowing creature resembling a mix between a rabbit and a crystalline sphere, floating in mid-air. It emits a soft, pulsing magenta and cyan light, heavily stylized as a holographic projection." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDEvwgYuBn1pcAK8scVQBm_ooCf_9AtOcMk7p-FhRCsS4ApStAV2xbwHEPEn0RE5HWurPxZOZMNuAIixefHE8qVD18vp3vX-s0W6lHNS9EuvL5dcFyLmoEXSxPJsC7WjSnEs6AcQToTuVusnUkpWfuINXdMkUS8NTmkjIhYF6hXpB8nM8HI1bpI7Nq3SBFjNQhzQTbAPKw3wzw-G-P2PqfIAUmX3Z6RT7WsdMg8EDR1VOJjejNKk6fzqw"/>
+</div>
+<!-- Reticle -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+<div class="reticle w-72 h-72 rounded-full border border-secondary/50 border-dashed relative flex items-center justify-center">
+<!-- Crosshairs -->
+<div class="absolute w-full h-[1px] bg-secondary/30"></div>
+<div class="absolute h-full w-[1px] bg-secondary/30"></div>
+<!-- Corner Brackets -->
+<div class="absolute top-0 left-0 w-4 h-4 border-t border-l border-secondary"></div>
+<div class="absolute top-0 right-0 w-4 h-4 border-t border-r border-secondary"></div>
+<div class="absolute bottom-0 left-0 w-4 h-4 border-b border-l border-secondary"></div>
+<div class="absolute bottom-0 right-0 w-4 h-4 border-b border-r border-secondary"></div>
+</div>
+</div>
+<!-- Top UI Container: Alignment Meter & Status -->
+<header class="w-full flex flex-col items-center pt-8 px-6 z-20 gap-4">
+<!-- Main Alert / Title -->
+<div class="bg-surface-container/60 backdrop-blur-md border border-secondary/30 rounded-lg py-2 px-6 shadow-[0_0_15px_rgba(90,220,179,0.2)] flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary animate-pulse" style="font-variation-settings: 'FILL' 1;">radar</span>
+<h1 class="font-headline-md text-headline-md text-secondary tracking-widest uppercase glitch-text" data-text="Captura Biométrica: MagFam Detectado">
+                Captura Biométrica: MagFam Detectado
+            </h1>
+</div>
+<!-- Alignment Meter -->
+<div class="w-full max-w-md bg-surface-container-low/80 backdrop-blur-sm border border-secondary/20 rounded-full p-1 flex items-center gap-2 relative">
+<span class="material-symbols-outlined text-secondary/70 ml-2 text-sm">tune</span>
+<div class="h-2 flex-grow bg-surface/50 rounded-full overflow-hidden relative border border-secondary/10">
+<!-- Progress Bar -->
+<div class="absolute top-0 left-0 h-full bg-secondary shadow-[0_0_10px_rgba(90,220,179,0.8)] w-[75%] transition-all duration-300"></div>
+<!-- Target Zones -->
+<div class="absolute top-0 left-[40%] h-full w-[20%] border-x border-magenta-500/50 bg-tertiary-fixed-dim/20"></div>
+</div>
+<span class="font-data-md text-data-md text-secondary mr-2">75%</span>
+</div>
+</header>
+<!-- Peripheral HUD: Tactical Data Panels -->
+<!-- Left Panel: Entity Stats -->
+<aside class="absolute left-6 top-1/2 -translate-y-1/2 flex flex-col gap-4 z-20">
+<div class="bg-surface-container/40 backdrop-blur-lg border border-secondary/30 rounded-br-xl rounded-tl-xl p-4 shadow-[0_0_10px_rgba(90,220,179,0.1)] w-48 relative overflow-hidden group hover:bg-surface-container/60 transition-colors">
+<!-- Decorative corner accent -->
+<div class="absolute top-0 left-0 w-2 h-2 bg-secondary group-hover:w-full transition-all duration-500 opacity-20"></div>
+<h2 class="font-label-xs text-label-xs text-on-surface-variant uppercase tracking-widest mb-3 border-b border-secondary/20 pb-1">Entity Telemetry</h2>
+<ul class="flex flex-col gap-2">
+<li class="flex justify-between items-center border-b border-dashed border-secondary/20 pb-1">
+<div class="flex items-center gap-1">
+<div class="w-1.5 h-1.5 rounded-full bg-secondary shadow-[0_0_5px_rgba(90,220,179,0.8)]"></div>
+<span class="font-body-sm text-body-sm text-on-surface">Class</span>
+</div>
+<span class="font-data-md text-data-md text-secondary">Aether</span>
+</li>
+<li class="flex justify-between items-center border-b border-dashed border-secondary/20 pb-1">
+<div class="flex items-center gap-1">
+<div class="w-1.5 h-1.5 rounded-full bg-secondary shadow-[0_0_5px_rgba(90,220,179,0.8)]"></div>
+<span class="font-body-sm text-body-sm text-on-surface">Level</span>
+</div>
+<span class="font-data-md text-data-md text-secondary">42</span>
+</li>
+<li class="flex justify-between items-center">
+<div class="flex items-center gap-1">
+<div class="w-1.5 h-1.5 rounded-full bg-error shadow-[0_0_5px_rgba(255,180,171,0.8)] animate-pulse"></div>
+<span class="font-body-sm text-body-sm text-on-surface">Stability</span>
+</div>
+<span class="font-data-md text-data-md text-error">Low</span>
+</li>
+</ul>
+</div>
+</aside>
+<!-- Right Panel: Environment Data -->
+<aside class="absolute right-6 top-1/2 -translate-y-1/2 flex flex-col gap-4 z-20">
+<div class="bg-surface-container/40 backdrop-blur-lg border border-secondary/30 rounded-bl-xl rounded-tr-xl p-4 shadow-[0_0_10px_rgba(90,220,179,0.1)] w-48 relative">
+<h2 class="font-label-xs text-label-xs text-on-surface-variant uppercase tracking-widest mb-3 border-b border-secondary/20 pb-1 flex items-center justify-between">
+                Enviro Scan
+                <span class="material-symbols-outlined text-[14px] text-secondary">sensors</span>
+</h2>
+<div class="flex flex-col gap-3">
+<!-- Gauge 1 -->
+<div>
+<div class="flex justify-between font-label-xs text-label-xs text-on-surface-variant mb-1">
+<span>Resonance</span>
+<span class="text-secondary">88.4Hz</span>
+</div>
+<div class="h-1 w-full bg-surface/50 rounded-full overflow-hidden">
+<div class="h-full bg-secondary w-[88%]"></div>
+</div>
+</div>
+<!-- Gauge 2 -->
+<div>
+<div class="flex justify-between font-label-xs text-label-xs text-on-surface-variant mb-1">
+<span>Interference</span>
+<span class="text-tertiary-fixed-dim">12%</span>
+</div>
+<div class="h-1 w-full bg-surface/50 rounded-full overflow-hidden">
+<div class="h-full bg-tertiary-fixed-dim w-[12%] shadow-[0_0_5px_rgba(255,171,243,0.5)]"></div>
+</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Bottom UI Container: Resonance Sphere Launcher -->
+<footer class="w-full flex flex-col items-center pb-12 px-6 z-20 gap-6">
+<!-- Launcher Controls -->
+<div class="flex items-end gap-6 w-full max-w-lg justify-center relative">
+<!-- Faint power lines connecting items -->
+<div class="absolute bottom-6 w-full h-[1px] bg-secondary/20 z-[-1]"></div>
+<!-- Secondary Action: Scan/Refresh -->
+<button class="bg-transparent border border-secondary/50 rounded-full w-12 h-12 flex items-center justify-center text-secondary hover:bg-secondary/20 hover:shadow-[0_0_15px_rgba(90,220,179,0.4)] transition-all duration-300 group">
+<span class="material-symbols-outlined group-hover:rotate-180 transition-transform duration-500">refresh</span>
+</button>
+<!-- Primary Action: Launch Sphere -->
+<button class="relative flex flex-col items-center justify-center group focus:outline-none">
+<!-- Outer Glow Ring -->
+<div class="absolute w-24 h-24 rounded-full border border-secondary/30 group-hover:border-secondary shadow-[0_0_20px_rgba(90,220,179,0.2)] group-hover:shadow-[0_0_30px_rgba(90,220,179,0.6)] group-active:scale-95 transition-all duration-300 animate-[spin_4s_linear_infinite]"></div>
+<!-- Inner Core -->
+<div class="w-16 h-16 rounded-full bg-secondary/10 border-2 border-secondary flex items-center justify-center backdrop-blur-md group-hover:bg-secondary/30 group-active:scale-90 transition-all duration-150">
+<span class="material-symbols-outlined text-[32px] text-secondary" style="font-variation-settings: 'FILL' 1;">adjust</span>
+</div>
+<!-- Label -->
+<div class="absolute -bottom-8 bg-surface-container-highest/80 px-3 py-1 rounded border border-secondary/20 font-label-xs text-label-xs text-secondary tracking-widest uppercase opacity-80 group-hover:opacity-100">
+                    Deploy Sphere
+                </div>
+</button>
+<!-- Secondary Action: Inventory/Items -->
+<button class="bg-transparent border border-secondary/50 rounded-full w-12 h-12 flex items-center justify-center text-secondary hover:bg-secondary/20 hover:shadow-[0_0_15px_rgba(90,220,179,0.4)] transition-all duration-300 relative">
+<span class="material-symbols-outlined">backpack</span>
+<!-- Badge -->
+<span class="absolute -top-1 -right-1 bg-tertiary-fixed-dim text-on-tertiary-fixed font-label-xs text-[8px] w-4 h-4 rounded-full flex items-center justify-center shadow-[0_0_5px_rgba(255,171,243,0.8)]">3</span>
+</button>
+</div>
+</footer>
+<!-- Shared Navigation Shell - Hidden on this focused task screen, uncomment if needed for other states -->
+<!-- 
+    <nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-2 bg-surface-container-lowest/90 dark:bg-surface-container-lowest/90 backdrop-blur-xl rounded-t-xl border-t border-secondary/40 shadow-[0_-5px_20px_rgba(90,220,179,0.15)] md:hidden">
+        ... navigation items ...
+    </nav> 
+    -->
+</body></html>

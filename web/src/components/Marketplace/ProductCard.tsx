@@ -176,10 +176,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onOpenDetail 
             <div className="flex items-center gap-2 text-[10px] font-mono text-[#a0a5b5]">
               <span className="text-[#ff007f] font-bold flex items-center gap-0.5">
                 <Sparkles className="w-2.5 h-2.5" />
-                {product.priceMicroCoins} µC
+                {product.priceMicroCoins > 0 ? `${product.priceMicroCoins} µC` : 'µC no disponible'}
               </span>
               <span>•</span>
-              <span>${product.priceFiatUsd.toFixed(2)} USD</span>
+              <span>Fiat no disponible</span>
             </div>
           </div>
 

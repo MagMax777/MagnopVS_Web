@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS // Quantvm Matrix</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Sora:wght@300;400;600&amp;family=Audiowide&amp;family=JetBrains+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-fixed-dim": "#98cbff",
+                        "surface-container-lowest": "#0a0f14",
+                        "background": "#0f1419",
+                        "inverse-surface": "#dfe3ea",
+                        "on-tertiary-fixed": "#380038",
+                        "on-secondary-container": "#00725c",
+                        "tertiary-fixed": "#ffd7f5",
+                        "surface-container-high": "#262a30",
+                        "surface-container-low": "#171c22",
+                        "on-surface-variant": "#bec7d4",
+                        "on-background": "#dfe3ea",
+                        "surface-bright": "#353a40",
+                        "surface-tint": "#98cbff",
+                        "on-surface": "#dfe3ea",
+                        "on-error": "#690005",
+                        "primary": "#98cbff",
+                        "on-tertiary-container": "#620061",
+                        "inverse-primary": "#00629d",
+                        "surface-container-highest": "#30353b",
+                        "secondary": "#ffffff",
+                        "secondary-fixed-dim": "#00e0b7",
+                        "on-primary-container": "#00375a",
+                        "surface-dim": "#0f1419",
+                        "on-primary-fixed-variant": "#004a77",
+                        "error-container": "#93000a",
+                        "on-secondary-fixed-variant": "#005141",
+                        "surface-variant": "#30353b",
+                        "surface": "#0f1419",
+                        "secondary-container": "#15ffd1",
+                        "outline-variant": "#3f4852",
+                        "primary-container": "#00a3ff",
+                        "on-primary": "#003354",
+                        "outline": "#88919d",
+                        "secondary-fixed": "#15ffd1",
+                        "error": "#ffb4ab",
+                        "on-secondary": "#00382c",
+                        "tertiary-container": "#ff4dfa",
+                        "tertiary": "#ffabf3",
+                        "tertiary-fixed-dim": "#ffabf3",
+                        "inverse-on-surface": "#2c3137",
+                        "on-error-container": "#ffdad6",
+                        "primary-fixed": "#cfe5ff",
+                        "on-secondary-fixed": "#002019",
+                        "on-tertiary": "#5b005b",
+                        "surface-container": "#1b2026",
+                        "on-primary-fixed": "#001d33",
+                        "on-tertiary-fixed-variant": "#810081"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "unit": "4px",
+                        "margin-desktop": "64px",
+                        "margin-mobile": "16px",
+                        "container-max": "1440px"
+                    },
+                    "fontFamily": {
+                        "nav-tech": ["Space Grotesk"],
+                        "body-sm": ["Sora"],
+                        "body-md": ["Sora"],
+                        "headline-lg-mobile": ["Audiowide"],
+                        "label-status": ["Space Grotesk"],
+                        "body-lg": ["Sora"],
+                        "display-wordmark": ["Audiowide"],
+                        "headline-lg": ["Audiowide"],
+                        "code-data": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "nav-tech": ["14px", {"lineHeight": "1.0", "letterSpacing": "0.15em", "fontWeight": "600"}],
+                        "body-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "400"}],
+                        "label-status": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "300"}],
+                        "display-wordmark": ["40px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "0.02em", "fontWeight": "400"}],
+                        "code-data": ["11px", {"lineHeight": "1.4"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #0A0A0B;
+            color: #dfe3ea;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(15, 20, 25, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(152, 203, 255, 0.15);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .energy-edge {
+            box-shadow: inset 0 0 10px rgba(152, 203, 255, 0.1), 0 0 5px rgba(152, 203, 255, 0.2);
+        }
+
+        .hud-scanline {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(152, 203, 255, 0.02) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            position: absolute;
+            top: 0; left: 0; z-index: 10;
+        }
+
+        @keyframes data-scroll {
+            from { transform: translateY(0); }
+            to { transform: translateY(-50%); }
+        }
+
+        .scrolling-data {
+            animation: data-scroll 40s linear infinite;
+        }
+
+        .light-beam {
+            position: absolute;
+            left: 0;
+            width: 2px;
+            height: 100%;
+            background: #98cbff;
+            box-shadow: 0 0 10px #98cbff;
+        }
+
+        .node-pulse {
+            animation: pulse 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: .5; transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body class="font-body-md selection:bg-primary/30">
+<div class="hud-scanline"></div>
+<!-- Background Atmospheric Effect -->
+<div class="fixed inset-0 z-0 opacity-20 pointer-events-none">
+<div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent"></div>
+</div>
+<!-- Navigation Shell -->
+<header class="fixed top-0 w-full z-50 bg-surface-container/60 backdrop-blur-xl border-b border-primary/20 flex justify-between items-center px-6 lg:px-margin-desktop h-16 shadow-[0_0_20px_rgba(157,226,255,0.1)]">
+<div class="flex items-center gap-4">
+<span class="font-headline-lg text-primary tracking-tighter text-2xl">MagnopVS</span>
+<div class="h-4 w-[1px] bg-primary/30 hidden md:block"></div>
+<span class="font-code-data text-primary/60 hidden md:block">MATRIX_NODE_ACTIVE</span>
+</div>
+<nav class="hidden md:flex items-center gap-8 font-nav-tech text-nav-tech">
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Portal</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Onboarding</a>
+<a class="text-primary border-b-2 border-primary pb-1" href="#">Matrix</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Mundos</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">MagZine</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Marketplace</a>
+</nav>
+<button class="bg-primary-container text-on-primary px-4 py-1.5 font-nav-tech text-nav-tech uppercase tracking-widest active:scale-95 transition-transform">
+            Uplink App
+        </button>
+</header>
+<!-- Side Navigation (HUD Style) -->
+<aside class="hidden lg:flex fixed left-0 top-16 h-[calc(100vh-64px)] w-64 glass-panel border-r border-outline-variant/30 flex-col py-8 z-40">
+<div class="px-6 mb-8">
+<h3 class="font-label-status text-primary opacity-50 uppercase tracking-[0.2em] mb-1">Navigation</h3>
+<div class="h-[1px] w-full bg-gradient-to-r from-primary/30 to-transparent"></div>
+</div>
+<div class="flex flex-col gap-1 px-4">
+<a class="group flex items-center gap-4 px-4 py-3 rounded-lg hover:bg-primary/5 transition-all relative" href="#">
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">home</span>
+<span class="font-nav-tech text-nav-tech uppercase text-outline group-hover:text-primary">Portal</span>
+</a>
+<a class="group flex items-center gap-4 px-4 py-3 bg-primary/10 rounded-lg relative overflow-hidden" href="#">
+<div class="light-beam"></div>
+<span class="material-symbols-outlined text-primary">grid_view</span>
+<span class="font-nav-tech text-nav-tech uppercase text-primary">Matrix Hub</span>
+</a>
+<a class="group flex items-center gap-4 px-4 py-3 rounded-lg hover:bg-primary/5 transition-all" href="#">
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">public</span>
+<span class="font-nav-tech text-nav-tech uppercase text-outline group-hover:text-primary">Mundos</span>
+</a>
+<a class="group flex items-center gap-4 px-4 py-3 rounded-lg hover:bg-primary/5 transition-all" href="#">
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">newspaper</span>
+<span class="font-nav-tech text-nav-tech uppercase text-outline group-hover:text-primary">MagZine</span>
+</a>
+<a class="group flex items-center gap-4 px-4 py-3 rounded-lg hover:bg-primary/5 transition-all" href="#">
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">shopping_bag</span>
+<span class="font-nav-tech text-nav-tech uppercase text-outline group-hover:text-primary">Market</span>
+</a>
+</div>
+<div class="mt-auto px-6 font-code-data text-[10px] text-primary/40 uppercase leading-relaxed">
+<p>System Status: Optimal</p>
+<p>Lattice Sync: 98.4%</p>
+<p>Meta-Stream: Encrypted</p>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="pt-24 pb-12 lg:ml-64 px-6 lg:px-margin-desktop min-h-screen z-10 relative">
+<!-- Hero: 3D Lattice Map Section -->
+<section class="mb-16">
+<div class="flex flex-col lg:flex-row justify-between items-end mb-8 gap-4">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-secondary uppercase tracking-tighter mb-2">Quantvm Matrix Hub</h1>
+<p class="font-body-lg text-on-surface-variant max-w-2xl">Visualizing the infrastructure of the multiverse. The 3D Lattice Map represents the connective tissue between reality layers, controlled by the balance of the Meta-Paradigma.</p>
+</div>
+<div class="glass-panel px-4 py-2 border border-primary/20 flex items-center gap-4">
+<div class="w-2 h-2 rounded-full bg-secondary-fixed node-pulse"></div>
+<span class="font-label-status text-primary uppercase">Active Uplink: L5 Node</span>
+</div>
+</div>
+<div class="relative w-full aspect-[21/9] glass-panel energy-edge overflow-hidden rounded-xl group">
+<img alt="The Quantvm Matrix 3D Lattice" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBE72-VptlktYKURBUK7dRv74ZBX1gXYStPo02yXw2RR--Xh1iYQCxken_6ZboDAOk1rG7nafR8m346bQE8pUcCVhfKBGHcMv3BXxcQyCqoGWsmCFKmMU74sJTX_O8-OpsgqV2ED3O4ATTMhvCkZgjQ6WOq8m8j2pCZ_ry2l9oQyZ4YlZ2JdZxoa483an_VxsAt1NM9zwwvcP1mGFbFvdaxoAWscU78WkpSeXIlzW9u0t27bzPppYdenXCb_X-_-sZwN9TJjNaBjDM7"/>
+<!-- HUD Overlays on Map -->
+<div class="absolute inset-0 pointer-events-none">
+<!-- Top Left HUD Data -->
+<div class="absolute top-8 left-8 p-4 bg-black/40 backdrop-blur-md border-l-2 border-primary">
+<div class="font-headline-lg text-lg text-primary mb-1">ATLAS CÓSMICO</div>
+<div class="font-code-data text-xs text-primary/60">3D LATTICE MAP // SYSTEM_ID: 8829-X</div>
+</div>
+<!-- Bottom Right Data Streams -->
+<div class="absolute bottom-8 right-8 w-48 h-32 overflow-hidden bg-black/40 backdrop-blur-md border-r-2 border-primary p-2">
+<div class="scrolling-data flex flex-col gap-1 font-code-data text-[9px] text-primary/40">
+<span>TRACE_ROUTE_START...</span>
+<span>NODE_VERIFY: OK</span>
+<span>FREQ: 440.12HZ</span>
+<span>LATENCY: 0.002MS</span>
+<span>FLUX_CAP: NOMINAL</span>
+<span>DIM_SHIFT: ENABLED</span>
+<span>SIGNAL_PEAK: 98.1</span>
+<span>VOID_SCAN: NEGATIVE</span>
+<span>LATTICE_INTEGRITY: 1.0</span>
+<span>ENCRYPT: AES-QM</span>
+<span>TRACE_ROUTE_END.</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Bento Grid: Meta-Paradigma Infrastructure -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+<!-- 1. The 11 Reality Layers -->
+<section class="md:col-span-4 glass-panel p-8 border-t-2 border-primary relative">
+<div class="absolute top-0 right-0 p-4 font-code-data text-[10px] text-primary/20">MODULE: LAYERS</div>
+<h2 class="font-headline-lg text-xl text-primary mb-6 flex items-center gap-3">
+<span class="material-symbols-outlined">layers</span>
+                    Reality Layers
+                </h2>
+<div class="space-y-4">
+<div class="group cursor-default">
+<div class="flex justify-between items-center mb-1">
+<span class="font-nav-tech text-xs text-secondary">L0: THE VOID</span>
+<span class="font-code-data text-[10px] text-primary/40">PRIMITIVE_ROOT</span>
+</div>
+<div class="w-full h-1 bg-surface-container-highest">
+<div class="h-full bg-primary/40 w-[10%]"></div>
+</div>
+</div>
+<div class="group cursor-default">
+<div class="flex justify-between items-center mb-1">
+<span class="font-nav-tech text-xs text-secondary">L1 - L4: MATERIAL PLANES</span>
+<span class="font-code-data text-[10px] text-primary/40">BIO_STABLE</span>
+</div>
+<div class="w-full h-1 bg-surface-container-highest">
+<div class="h-full bg-secondary-fixed-dim w-[40%]"></div>
+</div>
+</div>
+<div class="group cursor-default">
+<div class="flex justify-between items-center mb-1">
+<span class="font-nav-tech text-xs text-primary">L5: THE QUANTVM MATRIX</span>
+<span class="font-code-data text-[10px] text-primary/40">NEXUS_CORE</span>
+</div>
+<div class="w-full h-1 bg-surface-container-highest">
+<div class="h-full bg-primary w-[100%] shadow-[0_0_8px_#98cbff]"></div>
+</div>
+</div>
+<div class="group cursor-default">
+<div class="flex justify-between items-center mb-1">
+<span class="font-nav-tech text-xs text-secondary">L6 - L10: ETHERIC DOMAINS</span>
+<span class="font-code-data text-[10px] text-primary/40">HIGH_VIBRATION</span>
+</div>
+<div class="w-full h-1 bg-surface-container-highest">
+<div class="h-full bg-tertiary w-[35%] opacity-50"></div>
+</div>
+</div>
+</div>
+<p class="mt-8 font-body-sm text-on-surface-variant text-xs italic opacity-70">
+                    Layers represent frequency harmonics of existence. Ascension through L5 is required for Multiversal Uplink.
+                </p>
+</section>
+<!-- 2. The Role of the Life Hero -->
+<section class="md:col-span-8 glass-panel overflow-hidden flex flex-col md:flex-row border-t-2 border-secondary-fixed relative">
+<div class="p-8 md:w-1/2 flex flex-col justify-center">
+<div class="mb-4 inline-flex items-center gap-2 px-3 py-1 bg-secondary-fixed/10 border border-secondary-fixed/30 rounded-full">
+<span class="w-2 h-2 rounded-full bg-secondary-fixed"></span>
+<span class="font-label-status text-[10px] text-secondary-fixed uppercase tracking-wider">Primary Entity</span>
+</div>
+<h2 class="font-headline-lg text-2xl text-secondary mb-4 uppercase tracking-tight">The Life Hero</h2>
+<p class="font-body-md text-on-surface-variant mb-6">You are not just a traveler; you are a Life Hero—the conscious anchor that stabilizes the Lattice. Your presence allows the conversion of raw cosmic energy into manifest reality.</p>
+<ul class="space-y-3">
+<li class="flex items-start gap-3 text-sm text-secondary/80">
+<span class="material-symbols-outlined text-primary text-lg">bolt</span>
+<span>Conducting high-frequency synchronization events.</span>
+</li>
+<li class="flex items-start gap-3 text-sm text-secondary/80">
+<span class="material-symbols-outlined text-primary text-lg">shield</span>
+<span>Maintaining integrity against the Void Encroachment.</span>
+</li>
+</ul>
+</div>
+<div class="md:w-1/2 h-64 md:h-auto relative">
+<img class="w-full h-full object-cover" data-alt="A cinematic, high-fidelity rendering of a futuristic celestial entity or Life Hero. The figure is composed of translucent blue energy and glowing geometric patterns, floating in the center of a high-tech starship bridge. The environment is dark with neon blue and cyan holographic displays reflecting off the figure's surface. The mood is awe-inspiring and mystical, with a heavy emphasis on advanced sci-fi aesthetics and cinematic lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfT5rZNW_Z967Rq3LkIbJFDmqtTD-1EGYXvPmDNymIgVjKlv0BHjaIbOOAkoaZiYUfRrFNEfm5yiAYiBx-YrdlurZ0J2yVGz86TKu7imF2FOFGGdO65WPb-yTdjAosyIYeA6PPrBHfGZbu_EQ8Ityg-M061_Mg1JotHQxuQe_exwLXTjn1W9mvQd-Mg4QnLGgNazz7MAM5NTTwuS_7X2wANYpEE1y1Jl4H5A9BxglhN7avghPm5ZZW63vJSO9HDHFF02bl_iZGE-2O"/>
+<div class="absolute inset-0 bg-gradient-to-r from-[#0A0A0B] via-transparent to-transparent"></div>
+</div>
+</section>
+<!-- 3. Faction Overviews -->
+<section class="md:col-span-12 grid md:grid-cols-2 gap-6">
+<!-- White Brotherhood -->
+<div class="glass-panel p-8 border-l-4 border-primary hover:translate-y-[-4px] transition-transform duration-300">
+<div class="flex items-center justify-between mb-6">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 flex items-center justify-center bg-primary/10 border border-primary/40">
+<span class="material-symbols-outlined text-primary text-3xl">flare</span>
+</div>
+<div>
+<h3 class="font-headline-lg text-lg text-primary uppercase">White Brotherhood</h3>
+<span class="font-label-status text-[10px] tracking-[0.2em] text-primary/60">GUARDIANS OF ASCENSION</span>
+</div>
+</div>
+</div>
+<p class="font-body-md text-on-surface-variant mb-4">A collective of light-bearers dedicated to the preservation of organic harmony and the expansion of the Meta-Paradigma. They seek to unlock the secrets of L10 for all Life Heroes.</p>
+<div class="bg-primary/5 p-4 border border-primary/20 flex flex-col gap-2">
+<div class="flex justify-between text-[10px] font-code-data text-primary/60 uppercase">
+<span>Influence Range</span>
+<span>84%</span>
+</div>
+<div class="w-full h-1 bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-primary w-[84%]"></div>
+</div>
+</div>
+</div>
+<!-- Black Cube Corp -->
+<div class="glass-panel p-8 border-l-4 border-tertiary hover:translate-y-[-4px] transition-transform duration-300">
+<div class="flex items-center justify-between mb-6">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 flex items-center justify-center bg-tertiary/10 border border-tertiary/40">
+<span class="material-symbols-outlined text-tertiary text-3xl">token</span>
+</div>
+<div>
+<h3 class="font-headline-lg text-lg text-tertiary uppercase">Black Cube Corp</h3>
+<span class="font-label-status text-[10px] tracking-[0.2em] text-tertiary/60">ARCHITECTS OF CONTROL</span>
+</div>
+</div>
+</div>
+<p class="font-body-md text-on-surface-variant mb-4">A trans-dimensional conglomerate specializing in the monetization and containment of lattice nodes. They view the multiverse as a resource to be harvested and regulated.</p>
+<div class="bg-tertiary/5 p-4 border border-tertiary/20 flex flex-col gap-2">
+<div class="flex justify-between text-[10px] font-code-data text-tertiary/60 uppercase">
+<span>Influence Range</span>
+<span>62%</span>
+</div>
+<div class="w-full h-1 bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-tertiary w-[62%]"></div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Terminal Interaction Simulation -->
+<section class="mt-16 glass-panel p-1 border-primary/20 relative">
+<div class="bg-black p-6 rounded-lg font-code-data text-primary/80 leading-relaxed overflow-hidden">
+<div class="flex items-center gap-2 mb-4 border-b border-primary/20 pb-2">
+<span class="w-3 h-3 rounded-full bg-error"></span>
+<span class="w-3 h-3 rounded-full bg-secondary-fixed"></span>
+<span class="w-3 h-3 rounded-full bg-primary"></span>
+<span class="ml-2 text-[10px] uppercase opacity-50">Session Log: q-matrix-init.sh</span>
+</div>
+<div id="terminal-content">
+<p class="mb-1 text-secondary">&gt; INITIALIZING NEURAL UPLINK...</p>
+<p class="mb-1">&gt; SCANNING DIMENSIONAL VECTORS [L1 - L5]</p>
+<p class="mb-1">&gt; LATTICE NODES DETECTED: 10,244,191</p>
+<p class="mb-1 text-secondary-fixed-dim">&gt; WARNING: UNSTABLE FLUX DETECTED IN QUADRANT 7</p>
+<p class="mb-1">&gt; DEPLOYING MAGNOPVS STABILIZER...</p>
+<p class="mb-1">&gt; STATUS: READY. PROCEED WITH CAUTION, LIFE HERO.</p>
+<div class="inline-block w-2 h-4 bg-primary animate-pulse ml-1 align-middle"></div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer Shell -->
+<footer class="lg:ml-64 bg-surface-container-lowest border-t border-tertiary/10 py-8 px-6 lg:px-margin-desktop z-40 relative">
+<div class="flex flex-col md:flex-row justify-between items-center gap-6">
+<div class="flex flex-col items-center md:items-start">
+<span class="font-label-caps text-label-caps text-on-surface mb-2 tracking-widest uppercase">MAGNOPVS</span>
+<span class="font-code-data text-code-data text-tertiary/60 uppercase">© 2024 MAGNOPVS // MULTIVERSAL TELEMETRY ACTIVE</span>
+</div>
+<div class="flex gap-8 font-code-data text-code-data">
+<a class="text-outline hover:text-tertiary transition-colors uppercase" href="#">System Status</a>
+<a class="text-outline hover:text-tertiary transition-colors uppercase" href="#">Node Map</a>
+<a class="text-outline hover:text-tertiary transition-colors uppercase" href="#">Security Protocol</a>
+<a class="text-outline hover:text-tertiary transition-colors uppercase" href="#">Data Privacy</a>
+</div>
+</div>
+</footer>
+<script>
+        // Simple terminal interaction simulation
+        const terminalContent = document.getElementById('terminal-content');
+        const logs = [
+            "> SYNCING META-PARADIGMA...",
+            "> DATA PACKETS RECEIVED FROM L8",
+            "> CALCULATING HARMONIC RESONANCE...",
+            "> ENCRYPTION KEY ROTATED: QM-990-ALPHA",
+            "> VOID ANOMALY SUPPRESSED."
+        ];
+        let logIndex = 0;
+
+        setInterval(() => {
+            const p = document.createElement('p');
+            p.className = "mb-1 text-primary/60";
+            p.textContent = logs[logIndex];
+            terminalContent.insertBefore(p, terminalContent.lastElementChild);
+            
+            // Keep terminal manageable
+            if (terminalContent.children.length > 15) {
+                terminalContent.removeChild(terminalContent.children[1]);
+            }
+            
+            logIndex = (logIndex + 1) % logs.length;
+        }, 3000);
+    </script>
+</body></html>

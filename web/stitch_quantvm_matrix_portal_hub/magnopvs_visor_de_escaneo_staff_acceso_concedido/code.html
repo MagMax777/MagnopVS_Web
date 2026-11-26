@@ -1,0 +1,427 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>MAGNOPVS SCANNER // ACCESS CONTROL</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Sora:wght@300;400;600&amp;family=Space+Grotesk:wght@400;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+    :root {
+      --quantum-blue: #00f5ff;
+      --portal-magenta: #ff00ff;
+    }
+
+    body {
+      background-color: #050505;
+      color: #dce4e4;
+      overflow-x: hidden;
+    }
+
+    .glass-panel {
+      background: rgba(15, 21, 21, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 245, 255, 0.15);
+    }
+
+    .energy-edge-cyan {
+      box-shadow: 0 0 15px rgba(0, 245, 255, 0.2), inset 0 0 10px rgba(0, 245, 255, 0.1);
+    }
+
+    .energy-edge-magenta {
+      box-shadow: 0 0 15px rgba(255, 0, 255, 0.2), inset 0 0 10px rgba(255, 0, 255, 0.1);
+    }
+
+    .scanline-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+      background-size: 100% 4px, 3px 100%;
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0.1;
+    }
+
+    .hologram-flicker {
+      animation: flicker 4s infinite;
+    }
+
+    @keyframes flicker {
+      0% { opacity: 0.95; }
+      5% { opacity: 0.8; }
+      10% { opacity: 0.95; }
+      100% { opacity: 1; }
+    }
+
+    .glow-text-cyan {
+      text-shadow: 0 0 10px rgba(0, 245, 255, 0.8), 0 0 20px rgba(0, 245, 255, 0.3);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #00f5ff;
+      border-radius: 10px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+  </style>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-fixed": "#380038",
+            "primary": "#e9feff",
+            "on-primary": "#003739",
+            "on-tertiary-fixed-variant": "#810081",
+            "inverse-primary": "#00696e",
+            "tertiary": "#fff8f9",
+            "on-background": "#dce4e4",
+            "tertiary-container": "#ffcff5",
+            "quantum-blue": "#00f5ff",
+            "tertiary-fixed": "#ffd7f5",
+            "void-black": "#050505",
+            "surface-dim": "#0d1515",
+            "primary-container": "#00f5ff",
+            "surface-bright": "#323b3b",
+            "tertiary-fixed-dim": "#ffabf3",
+            "background": "#0d1515",
+            "portal-magenta": "#ff00ff",
+            "error": "#ffb4ab",
+            "sync-green": "#15ffd1",
+            "secondary-fixed": "#e2e2e2",
+            "on-secondary-container": "#b4b5b5",
+            "inverse-on-surface": "#2a3232",
+            "on-tertiary-container": "#ad00ad",
+            "primary-fixed": "#63f7ff",
+            "on-surface-variant": "#b9caca",
+            "on-surface": "#dce4e4",
+            "on-tertiary": "#5b005b",
+            "on-error-container": "#ffdad6",
+            "surface-container": "#192121",
+            "on-primary-fixed": "#002021",
+            "surface": "#0d1515",
+            "surface-tint": "#00dce5",
+            "surface-dark": "#0f1419",
+            "surface-container-low": "#151d1d",
+            "secondary-fixed-dim": "#c6c6c7",
+            "surface-container-highest": "#2e3637",
+            "secondary-container": "#454747",
+            "inverse-surface": "#dce4e4",
+            "on-primary-fixed-variant": "#004f53",
+            "secondary": "#c6c6c7",
+            "on-secondary-fixed": "#1a1c1c",
+            "surface-container-lowest": "#081010",
+            "surface-container-high": "#232b2c",
+            "on-secondary-fixed-variant": "#454747",
+            "primary-fixed-dim": "#00dce5",
+            "outline-variant": "#3a494a",
+            "on-primary-container": "#006c71",
+            "error-container": "#93000a",
+            "outline": "#849495",
+            "surface-variant": "#2e3637",
+            "on-error": "#690005",
+            "on-secondary": "#2f3131"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "container-max": "1440px",
+            "gutter": "24px",
+            "margin-mobile": "16px",
+            "unit": "4px",
+            "margin-desktop": "64px"
+          },
+          "fontFamily": {
+            "body-sm": ["Sora"],
+            "headline-md": ["Audiowide"],
+            "label-status": ["Space Grotesk"],
+            "headline-lg-mobile": ["Audiowide"],
+            "body-md": ["Sora"],
+            "code-sm": ["Space Grotesk"],
+            "headline-lg": ["Audiowide"]
+          },
+          "fontSize": {
+            "body-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "300"}],
+            "headline-md": ["22px", {"lineHeight": "1.4", "fontWeight": "400"}],
+            "label-status": ["12px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "600"}],
+            "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "400"}],
+            "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+            "code-sm": ["10px", {"lineHeight": "1", "letterSpacing": "0.2em", "fontWeight": "400"}],
+            "headline-lg": ["48px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "400"}]
+          }
+        },
+      },
+    }
+  </script>
+</head>
+<body class="font-body-md text-on-surface">
+<div class="scanline-overlay"></div>
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 right-0 z-50 h-20 bg-background/80 backdrop-blur-xl border-b border-quantum-blue/20 flex justify-between items-center px-margin-desktop">
+<div class="flex items-center space-x-4">
+<span class="material-symbols-outlined text-quantum-blue text-3xl h-10 w-10 flex items-center justify-center bg-quantum-blue/10 rounded border border-quantum-blue/30 shadow-[0_0_15px_rgba(0,245,255,0.2)]">security</span>
+<h1 class="font-headline-md text-headline-md tracking-tighter text-quantum-blue drop-shadow-[0_0_8px_#00f5ff]">MAGNOPVS SCANNER // ACCESS CONTROL</h1>
+</div>
+<nav class="hidden md:flex items-center space-x-8">
+<a class="font-body-md text-on-surface-variant hover:text-quantum-blue transition-colors" href="#">Sectors</a>
+<a class="font-body-md text-on-surface-variant hover:text-quantum-blue transition-colors" href="#">Personnel</a>
+<a class="font-body-md text-on-surface-variant hover:text-quantum-blue transition-colors" href="#">Tactical Map</a>
+<div class="flex items-center space-x-4 ml-4">
+<button class="text-on-surface-variant hover:text-quantum-blue transition-all"><span class="material-symbols-outlined">notifications_active</span></button>
+<button class="text-on-surface-variant hover:text-quantum-blue transition-all"><span class="material-symbols-outlined">settings</span></button>
+<div class="w-10 h-10 rounded bg-surface-container-highest border border-quantum-blue/30 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A highly detailed portrait of a futuristic chief security officer with integrated cybernetic optical implants and a sleek tactical uniform. The lighting is dominated by a cold cyan hue, with sharp highlights that emphasize the professional and authoritative demeanor. The style is cinematic science fiction with micro-circuitry details visible on the collar." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCu9uMpAchVwXWs5TJLzGwVsFreovc2lik7ci7wmT2P3_QLqsZpfy-yFf5v8hI65dCwSQHtrmOgX_9FsLTbRCVVnHsiURYcBPVMXN3uMNqr5D5tEZGJfkaM4xTmUKwkFUiZwjz5XgL04dCrQG1uuLKw901JoNCsV1fU4p2OFpPypfWIJe9ei77_fwlMcwqh6sJVkggXQvgZTbehexNpCq1JTNnskFG47tJA2jnXvtGeI8gIBDPM0AL1VLrxRkiHGWhJjc9F0Vyjs5ZK">
+</div>
+</div>
+</nav>
+</header>
+<div class="flex pt-20 h-screen overflow-hidden">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-20 bottom-0 w-72 bg-surface-container-lowest/60 backdrop-blur-2xl border-r border-portal-magenta/20 flex flex-col z-40">
+<div class="p-6 border-b border-portal-magenta/10">
+<div class="flex items-center space-x-3 mb-4">
+<div class="relative w-12 h-12 rounded-full border border-portal-magenta/40 flex items-center justify-center p-1">
+<div class="w-full h-full rounded-full bg-portal-magenta/20 animate-pulse"></div>
+<span class="absolute material-symbols-outlined text-portal-magenta text-xl">qr_code_scanner</span>
+</div>
+<div>
+<div class="font-headline-md text-headline-md text-portal-magenta leading-none mb-1">SECTOR OMEGA-4</div>
+<div class="font-code-sm text-code-sm text-on-surface-variant flex items-center">
+<span class="w-1.5 h-1.5 rounded-full bg-sync-green mr-2 animate-ping"></span> Stability: 99.9%
+            </div>
+</div>
+</div>
+<button class="w-full py-3 bg-portal-magenta/10 border border-portal-magenta/30 text-portal-magenta font-label-status text-label-status tracking-[0.2em] hover:bg-portal-magenta/20 transition-all energy-edge-magenta">
+          MANUAL OVERRIDE
+        </button>
+</div>
+<nav class="flex-1 py-4 px-2 space-y-1 overflow-y-auto custom-scrollbar">
+<!-- Active Tab: Operator View -->
+<a class="flex items-center space-x-3 bg-portal-magenta/10 text-portal-magenta border-l-4 border-portal-magenta px-4 py-3 shadow-[0_0_15px_rgba(255,0,255,0.2)] transition-all" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">qr_code_scanner</span>
+<span class="font-label-status text-label-status">Operator View</span>
+</a>
+<a class="flex items-center space-x-3 text-on-surface-variant px-4 py-3 hover:bg-surface-container-high/50 hover:text-portal-magenta hover:translate-x-1 duration-300 transition-all" href="#">
+<span class="material-symbols-outlined">query_stats</span>
+<span class="font-label-status text-label-status">Sector Status</span>
+</a>
+<a class="flex items-center space-x-3 text-on-surface-variant px-4 py-3 hover:bg-surface-container-high/50 hover:text-portal-magenta hover:translate-x-1 duration-300 transition-all" href="#">
+<span class="material-symbols-outlined">history_edu</span>
+<span class="font-label-status text-label-status">Log Archive</span>
+</a>
+<a class="flex items-center space-x-3 text-on-surface-variant px-4 py-3 hover:bg-surface-container-high/50 hover:text-portal-magenta hover:translate-x-1 duration-300 transition-all" href="#">
+<span class="material-symbols-outlined">sync_alt</span>
+<span class="font-label-status text-label-status">Sync Tuning</span>
+</a>
+<a class="flex items-center space-x-3 text-on-surface-variant px-4 py-3 hover:bg-surface-container-high/50 hover:text-portal-magenta hover:translate-x-1 duration-300 transition-all" href="#">
+<span class="material-symbols-outlined">admin_panel_settings</span>
+<span class="font-label-status text-label-status">Access Control</span>
+</a>
+</nav>
+<div class="p-4 border-t border-portal-magenta/10 space-y-1">
+<a class="flex items-center space-x-3 text-on-surface-variant px-4 py-2 hover:text-portal-magenta transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">biotech</span>
+<span class="font-label-status text-label-status">Diagnostics</span>
+</a>
+<a class="flex items-center space-x-3 text-on-surface-variant px-4 py-2 hover:text-portal-magenta transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">help_outline</span>
+<span class="font-label-status text-label-status">Help</span>
+</a>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="ml-72 flex-1 p-10 overflow-y-auto custom-scrollbar bg-void-black relative">
+<div class="absolute inset-0 z-0 opacity-20 overflow-hidden">
+
+</div>
+<div class="relative z-10 max-w-6xl mx-auto space-y-8">
+<!-- ACCESS STATUS HEADER -->
+<section class="flex flex-col items-center justify-center py-8 text-center animate-pulse">
+<div class="inline-block border-2 border-quantum-blue/40 px-12 py-6 glass-panel energy-edge-cyan relative overflow-hidden group">
+<div class="absolute inset-0 bg-gradient-to-r from-transparent via-quantum-blue/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+<h2 class="font-headline-lg text-headline-lg text-quantum-blue glow-text-cyan uppercase tracking-widest mb-2">ACCESO CONCEDIDO</h2>
+<div class="w-full h-px bg-quantum-blue/30 my-4"></div>
+<p class="font-label-status text-label-status text-on-surface-variant tracking-widest">VALIDACIÓN EXITOSA PARA <span class="text-quantum-blue">ELEUISIS PATH: THE REBIRTH</span></p>
+</div>
+</section>
+<!-- DASHBOARD GRID -->
+<div class="grid grid-cols-12 gap-gutter">
+<!-- Profile Card -->
+<div class="col-span-12 lg:col-span-4 glass-panel p-6 border-l-4 border-l-portal-magenta energy-edge-magenta hover:scale-[1.02] transition-transform duration-300">
+<div class="flex items-start justify-between mb-6">
+<span class="font-code-sm text-code-sm text-on-surface-variant">OPERATOR IDENTITY</span>
+<span class="font-label-status text-label-status bg-portal-magenta/10 text-portal-magenta px-2 py-1 rounded">RANK IV</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="relative w-48 h-48 mb-6 p-2 rounded-xl bg-gradient-to-br from-portal-magenta/20 to-quantum-blue/20">
+<div class="w-full h-full rounded-lg overflow-hidden border border-portal-magenta/30 bg-surface-container-lowest">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AP1WRLvoLhhfW-Fhv-fPUBEMnglWtZVesuUag-vZDF5FmlpbXwS6f_QcFBYoFp5YQhYzdAjr4emGdN_-UcQd5xNNhUQDGT1zq29e7GXfaDEsevCjWQGhhxbqSs8TU2lP34b1aEb_bAJtGy1lHBgi5ABIc_ZXrUDXmrSVezYi4o5HN9DlzFT2BryI6GuuHklevbg1uaxj-ZH1lrfZnFbC8rwvXe69cN1H8KU4l3GZ7zMphQquPjI8Ew0oLKgGBLUX">
+</div>
+<div class="absolute -bottom-2 -right-2 bg-void-black border border-portal-magenta p-2 flex items-center justify-center h-10 w-10">
+<span class="material-symbols-outlined text-portal-magenta text-sm">verified_user</span>
+</div>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-1">Operator-01</h3>
+<p class="font-label-status text-label-status text-portal-magenta tracking-[0.3em] uppercase">Violet Conclave</p>
+<div class="w-full mt-8 grid grid-cols-2 gap-4">
+<div class="bg-surface-container-high/30 p-3 border border-on-surface-variant/10">
+<span class="font-code-sm text-code-sm block text-on-surface-variant mb-1">AUTH KEY</span>
+<span class="font-body-sm text-body-sm text-quantum-blue">VC-4491-X</span>
+</div>
+<div class="bg-surface-container-high/30 p-3 border border-on-surface-variant/10">
+<span class="font-code-sm text-code-sm block text-on-surface-variant mb-1">LAST SYNC</span>
+<span class="font-body-sm text-body-sm text-quantum-blue">0.4ms AGO</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Metrics & HUD -->
+<div class="col-span-12 lg:col-span-8 flex flex-col space-y-gutter">
+<!-- Top Metrics Row -->
+<div class="grid grid-cols-2 gap-gutter h-48">
+<div class="glass-panel p-6 flex flex-col justify-between energy-edge-cyan group overflow-hidden">
+<div class="flex justify-between items-center z-10">
+<span class="font-label-status text-label-status tracking-widest text-on-surface-variant uppercase">Sync Rate</span>
+<span class="material-symbols-outlined text-quantum-blue group-hover:animate-spin">sync</span>
+</div>
+<div class="z-10">
+<span class="font-headline-lg text-headline-lg text-quantum-blue glow-text-cyan">99.8%</span>
+<div class="w-full h-1 bg-surface-container-high mt-2 rounded-full overflow-hidden">
+<div class="h-full bg-quantum-blue shadow-[0_0_10px_rgba(0,245,255,0.8)]" style="width: 99.8%"></div>
+</div>
+</div>
+<div class="font-code-sm text-code-sm text-on-surface-variant/50 tracking-widest z-10">TEMPORAL OFFSET: NOMINAL</div>
+</div>
+<div class="glass-panel p-6 flex flex-col justify-between border border-sync-green/20 group">
+<div class="flex justify-between items-center">
+<span class="font-label-status text-label-status tracking-widest text-on-surface-variant uppercase">Stability</span>
+<span class="material-symbols-outlined text-sync-green">shutter_speed</span>
+</div>
+<div>
+<span class="font-headline-lg text-headline-lg text-sync-green drop-shadow-[0_0_8px_#15ffd1]">Optimal</span>
+</div>
+<div class="flex items-center space-x-2">
+<span class="w-2 h-2 rounded-full bg-sync-green animate-pulse"></span>
+<span class="font-code-sm text-code-sm text-sync-green/80 uppercase">No Anomaly Detected</span>
+</div>
+</div>
+</div>
+<!-- Log Panel -->
+<div class="glass-panel flex-1 p-6 relative overflow-hidden flex flex-col">
+<div class="flex justify-between items-center mb-4">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">history</span>
+<h4 class="font-label-status text-label-status text-on-surface-variant tracking-[0.2em] uppercase">Live Scan Logs</h4>
+</div>
+<span class="font-code-sm text-code-sm text-quantum-blue animate-pulse">REAL-TIME DATA FEED</span>
+</div>
+<div class="flex-1 overflow-y-auto custom-scrollbar pr-2">
+<table class="w-full text-left border-separate border-spacing-y-2">
+<thead class="sticky top-0 bg-surface-container-low z-20">
+<tr class="text-on-surface-variant/60 font-code-sm text-code-sm uppercase">
+<th class="pb-2 pl-2">Timestamp</th>
+<th class="pb-2">Operator ID</th>
+<th class="pb-2">Sector</th>
+<th class="pb-2 text-right pr-2">Status</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm">
+<tr class="bg-white/5 hover:bg-quantum-blue/10 transition-colors cursor-pointer">
+<td class="py-3 pl-2 text-on-surface-variant font-code-sm">14:22:09</td>
+<td class="py-3 font-semibold text-on-surface">OPERATOR-01</td>
+<td class="py-3 text-on-surface-variant">OMEGA-4</td>
+<td class="py-3 text-right pr-2"><span class="text-sync-green border border-sync-green/30 px-2 py-0.5 rounded text-[10px] bg-sync-green/10">VALID</span></td>
+</tr>
+<tr class="bg-white/5 hover:bg-quantum-blue/10 transition-colors cursor-pointer">
+<td class="py-3 pl-2 text-on-surface-variant font-code-sm">14:21:45</td>
+<td class="py-3 font-semibold text-on-surface">OPERATOR-09</td>
+<td class="py-3 text-on-surface-variant">OMEGA-4</td>
+<td class="py-3 text-right pr-2"><span class="text-sync-green border border-sync-green/30 px-2 py-0.5 rounded text-[10px] bg-sync-green/10">VALID</span></td>
+</tr>
+<tr class="bg-white/5 hover:bg-quantum-blue/10 transition-colors cursor-pointer">
+<td class="py-3 pl-2 text-on-surface-variant font-code-sm">14:18:12</td>
+<td class="py-3 font-semibold text-on-surface">DR-XANDER</td>
+<td class="py-3 text-on-surface-variant">SIGMA-1</td>
+<td class="py-3 text-right pr-2"><span class="text-sync-green border border-sync-green/30 px-2 py-0.5 rounded text-[10px] bg-sync-green/10">VALID</span></td>
+</tr>
+<tr class="bg-white/5 hover:bg-quantum-blue/10 transition-colors cursor-pointer">
+<td class="py-3 pl-2 text-on-surface-variant font-code-sm">14:15:30</td>
+<td class="py-3 font-semibold text-on-surface">UNKNOWN-44</td>
+<td class="py-3 text-on-surface-variant">OMEGA-4</td>
+<td class="py-3 text-right pr-2"><span class="text-error border border-error/30 px-2 py-0.5 rounded text-[10px] bg-error/10">DENIED</span></td>
+</tr>
+<tr class="bg-white/5 hover:bg-quantum-blue/10 transition-colors cursor-pointer">
+<td class="py-3 pl-2 text-on-surface-variant font-code-sm">14:10:02</td>
+<td class="py-3 font-semibold text-on-surface">OPERATOR-02</td>
+<td class="py-3 text-on-surface-variant">OMEGA-4</td>
+<td class="py-3 text-right pr-2"><span class="text-sync-green border border-sync-green/30 px-2 py-0.5 rounded text-[10px] bg-sync-green/10">VALID</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<!-- TECHNICAL READOUT FOOTER -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter mt-8">
+<div class="flex items-center space-x-3 p-4 bg-surface-container-low/40 rounded border border-on-surface-variant/5">
+<span class="material-symbols-outlined text-quantum-blue/60">hub</span>
+<div>
+<div class="font-code-sm text-code-sm text-on-surface-variant uppercase">Quantum Link</div>
+<div class="font-body-sm text-body-sm text-on-surface">CONNECTED // OMEGA-GRID</div>
+</div>
+</div>
+<div class="flex items-center space-x-3 p-4 bg-surface-container-low/40 rounded border border-on-surface-variant/5">
+<span class="material-symbols-outlined text-portal-magenta/60">filter_tilt_shift</span>
+<div>
+<div class="font-code-sm text-code-sm text-on-surface-variant uppercase">Temporal Drift</div>
+<div class="font-body-sm text-body-sm text-on-surface">1.4% // STABLE</div>
+</div>
+</div>
+<div class="flex items-center space-x-3 p-4 bg-surface-container-low/40 rounded border border-on-surface-variant/5">
+<span class="material-symbols-outlined text-sync-green/60">memory</span>
+<div>
+<div class="font-code-sm text-code-sm text-on-surface-variant uppercase">Tactical Overlay</div>
+<div class="font-body-sm text-body-sm text-on-surface">ACTIVE // V.4.0.1</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<script>
+    // Subtle HUD reactivity script
+    document.addEventListener('mousemove', (e) => {
+      const panels = document.querySelectorAll('.glass-panel');
+      const mouseX = e.clientX / window.innerWidth;
+      const mouseY = e.clientY / window.innerHeight;
+
+      panels.forEach(panel => {
+        const rect = panel.getBoundingClientRect();
+        const panelX = rect.left + rect.width / 2;
+        const panelY = rect.top + rect.height / 2;
+        
+        const angleX = (window.innerHeight / 2 - e.clientY) / 80;
+        const angleY = (e.clientX - window.innerWidth / 2) / 80;
+
+        panel.style.transform = `perspective(1000px) rotateX(${angleX}deg) rotateY(${angleY}deg)`;
+      });
+    });
+
+    document.addEventListener('mouseleave', () => {
+       const panels = document.querySelectorAll('.glass-panel');
+       panels.forEach(panel => {
+         panel.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg)`;
+       });
+    });
+  </script>
+</body></html>

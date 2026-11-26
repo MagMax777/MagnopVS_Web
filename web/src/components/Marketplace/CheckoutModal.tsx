@@ -26,7 +26,6 @@ export const CheckoutModal: React.FC = () => {
     cartCount,
     cartTotalMp,
     cartTotalMicroCoins,
-    cartTotalFiatUsd,
     isCheckoutModalOpen,
     setIsCheckoutModalOpen,
     processCheckout,
@@ -37,7 +36,7 @@ export const CheckoutModal: React.FC = () => {
   const { player } = usePlayer();
 
   const [step, setStep] = useState<number>(1);
-  const [paymentMethod, setPaymentMethod] = useState<'MP' | 'MICROCOIN' | 'FIAT'>('MP');
+  const [paymentMethod, setPaymentMethod] = useState<'MP' | 'MICROCOIN'>('MP');
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [completedOrder, setCompletedOrder] = useState<MarketplaceOrder | null>(null);
@@ -96,7 +95,7 @@ export const CheckoutModal: React.FC = () => {
             </div>
             <div>
               <h2 className="text-sm sm:text-base font-audiowide font-bold text-white uppercase tracking-wider">
-                Pasarela Segura MagnopVS
+                Checkout Marketplace
               </h2>
               <span className="text-[10px] text-[#7fffd4] font-mono">
                 Paso {step} de 5 • Liquidación con Wallet Auditada
@@ -300,28 +299,24 @@ export const CheckoutModal: React.FC = () => {
                   </strong>
                 </div>
 
-                {/* 3. External Simulated Gateway */}
+                {/* Fiat payment is unavailable until an authorized provider integration exists. */}
                 <div
-                  onClick={() => setPaymentMethod('FIAT')}
-                  className={`p-4 rounded-2xl border cursor-pointer transition-all flex items-center justify-between ${
-                    paymentMethod === 'FIAT'
-                      ? 'bg-[#7fffd4]/15 border-[#7fffd4] shadow-[0_0_20px_rgba(127,255,212,0.2)]'
-                      : 'bg-[#0a0d14] border-[#1f2430] hover:border-white/20'
-                  }`}
+                  aria-disabled="true"
+                  className="p-4 rounded-2xl border border-[#1f2430] bg-[#0a0d14] opacity-60 flex items-center justify-between"
                 >
                   <div className="flex items-center gap-3">
                     <div className="p-2.5 rounded-xl bg-[#7fffd4]/10 text-[#7fffd4]">
                       <CreditCard className="w-5 h-5" />
                     </div>
                     <div>
-                      <strong className="text-white text-sm font-audiowide block">Pasarela Externa (Stripe / Tarjeta)</strong>
+                      <strong className="text-white text-sm font-audiowide block">Pago fiat no disponible</strong>
                       <span className="text-xs text-[#a0a5b5] font-mono">
-                        Adaptador preparado para pasarela fiduciaria
+                        Falta una integración de pago autorizada.
                       </span>
                     </div>
                   </div>
                   <strong className="text-sm font-audiowide text-white">
-                    ${cartTotalFiatUsd.toFixed(2)} USD
+                    No configurado
                   </strong>
                 </div>
 
@@ -356,7 +351,7 @@ export const CheckoutModal: React.FC = () => {
                 <div className="flex justify-between pb-2 border-b border-[#1f2430]">
                   <span className="text-[#a0a5b5]">Método de Pago Seleccionado:</span>
                   <span className="text-[#00f0ff] font-bold">
-                    {paymentMethod === 'MP' ? 'MagnoPoints' : paymentMethod === 'MICROCOIN' ? 'MicroCoins' : 'Pasarela Externa'}
+                    {paymentMethod === 'MP' ? 'MagnoPoints' : 'MicroCoins'}
                   </span>
                 </div>
                 {appliedCoupon && (
@@ -372,7 +367,7 @@ export const CheckoutModal: React.FC = () => {
                       ? `${cartTotalMp.toLocaleString()} MP`
                       : paymentMethod === 'MICROCOIN'
                       ? `${cartTotalMicroCoins} µC`
-                      : `$${cartTotalFiatUsd.toFixed(2)} USD`}
+                      : 'Pago fiat no disponible'}
                   </span>
                 </div>
               </div>
@@ -426,7 +421,7 @@ export const CheckoutModal: React.FC = () => {
                   ¡Transacción Exitosa!
                 </h3>
                 <p className="text-xs text-[#a0a5b5] mt-1">
-                  Tu orden ha sido liquidada y registrada de forma inmutable en el ledger de MagnopVS.
+                  La compra interna fue procesada y el movimiento fue registrado por Wallet.
                 </p>
               </div>
 
@@ -447,12 +442,12 @@ export const CheckoutModal: React.FC = () => {
                       ? `${completedOrder.totalMp.toLocaleString()} MP`
                       : completedOrder.currencyUsed === 'MICROCOIN'
                       ? `${completedOrder.totalMicroCoins} µC`
-                      : `$${completedOrder.totalFiatUsd.toFixed(2)} USD`}
+                      : 'Pago fiat no disponible'}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#a0a5b5]">Recompensa Obtenida:</span>
-                  <span className="text-[#ffaa00] font-bold">+150 MP & +200 XP</span>
+                  <span className="text-[#ffaa00] font-bold">+150 XP</span>
                 </div>
               </div>
 

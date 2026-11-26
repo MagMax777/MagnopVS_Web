@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Codex Vivo v3.0 | QUANTVM MATRIX</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-highest": "#35343b",
+                        "surface-tint": "#00dbe9",
+                        "primary-fixed-dim": "#00dbe9",
+                        "secondary-fixed": "#ffd7f5",
+                        "on-secondary": "#5b005b",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "secondary": "#ffabf3",
+                        "on-primary-container": "#006970",
+                        "on-tertiary-fixed-variant": "#5e4200",
+                        "on-error": "#690005",
+                        "surface-container-high": "#2a2930",
+                        "surface-dim": "#131319",
+                        "surface-container-low": "#1b1b22",
+                        "on-tertiary-container": "#7d5800",
+                        "inverse-primary": "#006970",
+                        "inverse-surface": "#e4e1ea",
+                        "inverse-on-surface": "#303037",
+                        "surface-container": "#1f1f26",
+                        "on-error-container": "#ffdad6",
+                        "primary": "#dbfcff",
+                        "surface-variant": "#35343b",
+                        "background": "#131319",
+                        "secondary-container": "#fe00fe",
+                        "surface-bright": "#393840",
+                        "on-tertiary-fixed": "#271900",
+                        "outline-variant": "#3b494b",
+                        "primary-fixed": "#7df4ff",
+                        "on-secondary-fixed": "#380038",
+                        "surface-container-lowest": "#0e0e14",
+                        "on-secondary-fixed-variant": "#810081",
+                        "tertiary-fixed-dim": "#ffba20",
+                        "on-background": "#e4e1ea",
+                        "outline": "#849495",
+                        "on-surface": "#e4e1ea",
+                        "on-tertiary": "#412d00",
+                        "tertiary": "#fff4e8",
+                        "on-secondary-container": "#500050",
+                        "tertiary-container": "#ffd386",
+                        "on-surface-variant": "#b9cacb",
+                        "error": "#ffb4ab",
+                        "on-primary-fixed-variant": "#004f54",
+                        "tertiary-fixed": "#ffdea8",
+                        "on-primary-fixed": "#002022",
+                        "surface": "#131319",
+                        "on-primary": "#00363a",
+                        "error-container": "#93000a",
+                        "primary-container": "#00f0ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-edge": "2rem",
+                        "gutter": "1.5rem",
+                        "hex-unit": "1rem",
+                        "overlay-padding": "1rem"
+                    },
+                    "fontFamily": {
+                        "sacred-header-mobile": ["Audiowide"],
+                        "technical-data-md": ["Orbitron"],
+                        "technical-data-lg": ["Orbitron"],
+                        "sacred-header-xl": ["Audiowide"],
+                        "sacred-header-lg": ["Audiowide"],
+                        "telemetry-label": ["Orbitron"]
+                    },
+                    "fontSize": {
+                        "sacred-header-mobile": ["24px", {"lineHeight": "1.1", "fontWeight": "400"}],
+                        "technical-data-md": ["14px", {"lineHeight": "1.6", "letterSpacing": "0.1em", "fontWeight": "400"}],
+                        "technical-data-lg": ["18px", {"lineHeight": "1.5", "letterSpacing": "0.2em", "fontWeight": "500"}],
+                        "sacred-header-xl": ["48px", {"lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "400"}],
+                        "sacred-header-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                        "telemetry-label": ["11px", {"lineHeight": "1", "letterSpacing": "0.25em", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #131319;
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        .scanlines {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.15;
+        }
+
+        .hex-bg {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cpath fill='%2300dbe9' fill-opacity='0.05' d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.9v12.7l10.99 6.34 11-6.35V17.9l-11-6.34L3 17.9z'/%3E%3C/svg%3E");
+            background-attachment: fixed;
+        }
+
+        .shard-glimmer {
+            position: relative;
+            clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        .shard-glimmer:hover {
+            transform: scale(1.02) translateY(-4px);
+            box-shadow: 0 0 25px rgba(0, 219, 233, 0.4);
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+        .pulse-node { animation: pulse-glow 2s infinite ease-in-out; }
+
+        .glass-panel {
+            background: rgba(19, 19, 25, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 219, 233, 0.2);
+        }
+
+        .perspective-container {
+            perspective: 1000px;
+        }
+
+        .hologram-tilt {
+            transform-style: preserve-3d;
+            transform: rotateX(5deg) rotateY(-5deg);
+        }
+        
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body class="hex-bg selection:bg-surface-tint selection:text-on-primary">
+<div class="scanlines"></div>
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-edge h-16 bg-background/80 dark:bg-background/80 backdrop-blur-xl border-b border-surface-tint/30 transition-all duration-300 ease-in-out">
+<div class="flex items-center gap-6">
+<span class="font-sacred-header-mobile text-sacred-header-mobile text-surface-tint dark:text-primary-fixed-dim uppercase tracking-widest">QUANTVM MATRIX</span>
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-primary-container dark:text-primary-container border-b-2 border-primary-container pb-1 transition-all duration-300 ease-in-out font-technical-data-md text-technical-data-md" href="#">Codex</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant font-technical-data-md text-technical-data-md hover:text-primary-fixed hover:drop-shadow-[0_0_8px_rgba(0,219,233,0.6)] transition-all duration-300 ease-in-out" href="#">Archive</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant font-technical-data-md text-technical-data-md hover:text-primary-fixed hover:drop-shadow-[0_0_8_rgba(0,219,233,0.6)] transition-all duration-300 ease-in-out" href="#">Nexus</a>
+</nav>
+</div>
+<div class="flex items-center gap-4 text-surface-tint">
+<button class="hover:text-primary-fixed hover:drop-shadow-[0_0_8px_rgba(0,219,233,0.6)] transition-all duration-300 ease-in-out">
+<span class="material-symbols-outlined">sync</span>
+</button>
+<button class="hover:text-primary-fixed hover:drop-shadow-[0_0_8px_rgba(0,219,233,0.6)] transition-all duration-300 ease-in-out">
+<span class="material-symbols-outlined">bolt</span>
+</button>
+<button class="hover:text-primary-fixed hover:drop-shadow-[0_0_8px_rgba(0,219,233,0.6)] transition-all duration-300 ease-in-out relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-0 right-0 w-2 h-2 bg-error rounded-full pulse-node"></span>
+</button>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] z-40 flex flex-col bg-surface-dim/40 dark:bg-surface-dim/40 backdrop-blur-md border-r border-surface-tint/20 w-64 transition-all duration-300">
+<div class="p-6 border-b border-surface-tint/10">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full border border-surface-tint flex items-center justify-center bg-surface-container">
+<span class="material-symbols-outlined text-surface-tint">hub</span>
+</div>
+<div>
+<h2 class="font-technical-data-md text-technical-data-md text-surface-tint">LORE LAYERS</h2>
+<p class="font-telemetry-label text-telemetry-label text-on-surface-variant/70">V3.0 MATRIX ACTIVE</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 py-4 overflow-y-auto space-y-2">
+<a class="text-on-surface-variant p-4 flex items-center gap-4 hover:bg-surface-container-high transition-colors font-technical-data-md text-technical-data-md" href="#">
+<span class="material-symbols-outlined">auto_stories</span> Viñetas
+            </a>
+<a class="bg-secondary/20 text-secondary border-l-4 border-secondary p-4 flex items-center gap-4 active:scale-95 transition-transform font-technical-data-md text-technical-data-md" href="#">
+<span class="material-symbols-outlined">token</span> Artefactos
+            </a>
+<a class="text-on-surface-variant p-4 flex items-center gap-4 hover:bg-surface-container-high transition-colors font-technical-data-md text-technical-data-md" href="#">
+<span class="material-symbols-outlined">group</span> Personajes
+            </a>
+<a class="text-on-surface-variant p-4 flex items-center gap-4 hover:bg-surface-container-high transition-colors font-technical-data-md text-technical-data-md" href="#">
+<span class="material-symbols-outlined">diversity_2</span> MagFam
+            </a>
+<a class="text-on-surface-variant p-4 flex items-center gap-4 hover:bg-surface-container-high transition-colors font-technical-data-md text-technical-data-md" href="#">
+<span class="material-symbols-outlined">extension</span> Fragmentos
+            </a>
+</nav>
+<div class="p-4 border-t border-surface-tint/10">
+<button class="w-full py-3 bg-primary-container/20 border border-primary-container text-primary-container font-technical-data-md text-technical-data-md uppercase tracking-widest hover:bg-primary-container hover:text-on-primary-container transition-all flex items-center justify-center gap-2" style="clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);">
+                INITIATE SCAN
+            </button>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-64 mt-16 p-margin-edge min-h-screen pb-24 relative overflow-hidden">
+<!-- Background Atmospheric Shader -->
+
+<!-- Header Section -->
+<section class="relative z-10 flex flex-col md:flex-row justify-between items-end gap-8 mb-12">
+<div class="space-y-2">
+<div class="flex items-center gap-4 mb-2">
+<span class="font-telemetry-label text-telemetry-label text-secondary tracking-[0.4em] uppercase">Status: Core Online</span>
+<div class="h-[1px] w-32 bg-secondary/30"></div>
+</div>
+<h1 class="font-sacred-header-xl text-sacred-header-xl text-primary drop-shadow-[0_0_15px_rgba(219,252,255,0.4)]">Codex Vivo v3.0</h1>
+<p class="font-technical-data-md text-technical-data-md text-on-surface-variant max-w-2xl">
+                    Navigating the multiversal records of conscious entities and ethereal relics. Scientific precision meets ancient lore.
+                </p>
+</div>
+<div class="w-full md:w-96 glass-panel p-4 flex items-center gap-3" style="clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%);">
+<span class="material-symbols-outlined text-surface-tint">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-primary font-technical-data-md text-technical-data-md w-full placeholder:text-on-surface-variant/40" placeholder="QUERY RECORDS..." type="text"/>
+<span class="font-telemetry-label text-telemetry-label text-surface-tint/50">ALT+S</span>
+</div>
+</section>
+<!-- Shard Memory Grid (Bento Style) -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter relative z-10">
+<!-- Primary Visualization Shard -->
+<div class="md:col-span-8 group relative">
+<div class="glass-panel p-6 h-[500px] overflow-hidden flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<div>
+<span class="font-telemetry-label text-telemetry-label text-surface-tint block mb-1">DATA TYPE: MULTIVERSAL_ARTIFACT_ARRAY</span>
+<h3 class="font-sacred-header-lg text-sacred-header-lg text-primary">Relics of the First Sage</h3>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-technical-data-md text-technical-data-md text-secondary">ACTIVE SCAN</span>
+<div class="flex gap-1 mt-2">
+<div class="w-2 h-4 bg-secondary pulse-node"></div>
+<div class="w-2 h-4 bg-secondary/60"></div>
+<div class="w-2 h-4 bg-secondary/30"></div>
+</div>
+</div>
+</div>
+<div class="relative flex-1 flex items-center justify-center py-8">
+<div class="absolute inset-0 bg-gradient-to-t from-background to-transparent pointer-events-none"></div>
+<img class="w-full h-full object-contain filter grayscale-[0.2] contrast-[1.1] hover:grayscale-0 transition-all duration-700" data-alt="A macro cinematic view of high-tech sci-fi fantasy artifacts like glowing amber crystals and dark metallic cores with violet energy floating in a dark atmospheric digital space. The image uses celestial blue and magenta energy highlights with subtle HUD technical elements, creating a cyber-mystic feeling of a data vault." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAP3s33um1BcwPOEYuPlopafDxqYir6gsrofVIwvbT8TJZr3dhoVLuTUJ4IPHACwZKvGOy85-uS6JZi6YliVMzSd2PwN0qzA048GZQGZq1WPvmlPFI7c9ANHPP0lcPNaACGmUcMr2f_jyrab2R-V54bXVRIK8JdWbHMTLJmSjF_Vuv7N0xFbF5L3xaXPqHhr_1cyqENDzNSg1RoMtZuujfZv1VQNtbDrHruFfr6PErPpyc28IuxXVcWaxFFHcBDXtKgTvLV0eQ3FGWv"/>
+<!-- Floating Data Chips -->
+<div class="absolute top-1/4 left-1/4 animate-bounce" style="animation-duration: 3s;">
+<div class="bg-surface-tint/10 border border-surface-tint p-2 flex items-center gap-2 backdrop-blur-md" style="clip-path: polygon(0 0, 100% 0, 100% 70%, 80% 100%, 0 100%);">
+<span class="w-2 h-2 rounded-full bg-surface-tint shadow-[0_0_8px_#00dbe9]"></span>
+<span class="font-telemetry-label text-telemetry-label text-surface-tint">CHRONOS_SHARD_V1</span>
+</div>
+</div>
+<div class="absolute bottom-1/3 right-1/4 animate-bounce" style="animation-duration: 4s; animation-delay: 1s;">
+<div class="bg-secondary/10 border border-secondary p-2 flex items-center gap-2 backdrop-blur-md" style="clip-path: polygon(0 0, 100% 0, 100% 70%, 80% 100%, 0 100%);">
+<span class="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_#ffabf3]"></span>
+<span class="font-telemetry-label text-telemetry-label text-secondary">VOID_ENGINE_STABLE</span>
+</div>
+</div>
+</div>
+<div class="border-t border-surface-tint/20 pt-4 flex justify-between items-center">
+<div class="flex gap-4">
+<div class="text-center px-4 border-r border-surface-tint/10">
+<span class="block font-telemetry-label text-telemetry-label text-on-surface-variant">PURITY</span>
+<span class="font-technical-data-md text-technical-data-md text-primary">99.98%</span>
+</div>
+<div class="text-center px-4">
+<span class="block font-telemetry-label text-telemetry-label text-on-surface-variant">RESONANCE</span>
+<span class="font-technical-data-md text-technical-data-md text-primary">0.03 mHz</span>
+</div>
+</div>
+<button class="bg-primary/10 border border-primary text-primary px-6 py-2 font-technical-data-md text-technical-data-md uppercase hover:bg-primary hover:text-on-primary transition-all">
+                            Access Specs
+                        </button>
+</div>
+</div>
+</div>
+<!-- Side Stream Shards -->
+<div class="md:col-span-4 flex flex-col gap-gutter">
+<!-- Character Highlight -->
+<div class="glass-panel p-6 shard-glimmer flex-1 flex flex-col justify-between">
+<div>
+<span class="font-telemetry-label text-telemetry-label text-secondary block mb-1">TOP RECONNAISSANCE</span>
+<h4 class="font-sacred-header-mobile text-sacred-header-mobile text-primary">Astraea Prime</h4>
+<p class="font-technical-data-md text-[12px] text-on-surface-variant mt-2">Guardian of the Fractal Gateway. Consciousness linked to the Void Engine.</p>
+</div>
+<div class="mt-4 flex justify-between items-end">
+<div class="w-16 h-16 rounded border border-surface-tint bg-surface-container overflow-hidden p-1">
+<img class="w-full h-full object-cover" data-alt="Close up portrait of a cybernetic ethereal character with glowing eyes and fractal skin patterns. Luminescent teal and purple lighting. The style is futuristic oracle, detailed and high-contrast digital art." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjbx-ynHJzYWZiCF23pLX5hjI1fTSjPXvwVeRznYBZfZa7coOlTPvAka-f2TrrdfhQyNpkxeTQstodCITO9BsmGook6_aAnXPYZ-t6z1nRB1yaoXhdGSL07L1SH-WTrtuYtrC2ichpFbKXUqeY9PCcgYIEJt9VAAQ4VYADFYQspsspqgF5WuwE9nrAisgVzoUoWwFJBkmgimyjlwRQXtn8eBh2uVP3yFxrc01QuinrafyN95TZc5dmGseFtteRz1HbKY8tAjBOShar"/>
+</div>
+<div class="text-right">
+<span class="font-telemetry-label text-telemetry-label text-on-surface-variant block">THREAT LEVEL</span>
+<span class="font-technical-data-md text-technical-data-md text-error">CRITICAL (Ω)</span>
+</div>
+</div>
+</div>
+<!-- Prophecy Stream -->
+<div class="glass-panel p-6 shard-glimmer flex-1">
+<span class="font-telemetry-label text-telemetry-label text-primary-fixed block mb-2">VIGNETTE_LINK // 0092</span>
+<p class="font-technical-data-md text-technical-data-md text-primary-fixed-dim italic leading-relaxed">
+                        "When the glass shatters upward, the shards will form the map of the next existence..."
+                    </p>
+<div class="mt-4 flex items-center justify-between border-t border-primary/20 pt-4">
+<span class="font-telemetry-label text-telemetry-label text-on-surface-variant">STABILITY: 44.2mg</span>
+<span class="material-symbols-outlined text-primary-fixed animate-pulse">noise_aware</span>
+</div>
+</div>
+</div>
+<!-- Bottom Data Row -->
+<div class="md:col-span-4 glass-panel p-6 shard-glimmer h-64 flex flex-col justify-between">
+<div>
+<span class="font-telemetry-label text-telemetry-label text-surface-tint block mb-2">LOCATIONS // NEXUS_NODE</span>
+<h4 class="font-sacred-header-mobile text-sacred-header-mobile text-primary">Obsidian Spires</h4>
+</div>
+<div class="w-full h-24 bg-surface-container-low rounded border border-surface-tint/10 relative overflow-hidden">
+<div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle at 20% 50%, #00dbe9 1px, transparent 1px); background-size: 15px 15px;"></div>
+<div class="absolute bottom-0 left-0 w-full h-1 bg-surface-tint/20"></div>
+<div class="absolute bottom-0 left-0 h-1 bg-surface-tint w-3/4 shadow-[0_0_10px_#00dbe9]"></div>
+</div>
+<div class="flex justify-between font-telemetry-label text-telemetry-label text-on-surface-variant">
+<span>SECTOR 7G</span>
+<span>99.8% DISCOVERED</span>
+</div>
+</div>
+<div class="md:col-span-8 glass-panel p-6 relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-48 h-48 bg-secondary/10 blur-3xl rounded-full -mr-24 -mt-24 group-hover:bg-secondary/20 transition-all duration-700"></div>
+<div class="flex items-center gap-6">
+<div class="flex-shrink-0 w-32 h-32 border border-secondary border-dashed p-2 flex items-center justify-center">
+<span class="material-symbols-outlined text-[64px] text-secondary">all_inclusive</span>
+</div>
+<div class="flex-1">
+<span class="font-telemetry-label text-telemetry-label text-secondary block mb-2">INTEGRATION HUB</span>
+<h4 class="font-sacred-header-mobile text-sacred-header-mobile text-primary mb-2">Multiversal Flow Rate</h4>
+<p class="font-technical-data-md text-technical-data-md text-on-surface-variant">
+                            Cross-referencing artifact resonance with historical vignettes. Current throughput: 0.003ms latency.
+                        </p>
+</div>
+<div class="hidden lg:flex flex-col gap-2">
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 bg-secondary"></div>
+<span class="font-telemetry-label text-telemetry-label text-on-surface-variant">SAGA_LINK_ACTIVE</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-3 h-3 bg-surface-tint"></div>
+<span class="font-telemetry-label text-telemetry-label text-on-surface-variant">CORE_SYNCED</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="fixed bottom-0 w-full z-50 flex justify-around items-center h-8 px-4 bg-surface-container-lowest/90 dark:bg-surface-container-lowest/90 border-t border-surface-tint/40">
+<span class="font-telemetry-label text-telemetry-label text-surface-tint dark:text-surface-tint">SYSTEM STATUS: SACRED_LINK_ACTIVE</span>
+<div class="flex gap-8">
+<span class="font-telemetry-label text-telemetry-label text-on-surface-variant uppercase hover:text-primary-container transition-colors cursor-default">Node Weight: 44.2mg</span>
+<span class="font-telemetry-label text-telemetry-label text-on-surface-variant uppercase hover:text-primary-container transition-colors cursor-default">Latency: 0.003ms</span>
+<span class="font-telemetry-label text-telemetry-label text-on-surface-variant uppercase hover:text-primary-container transition-colors cursor-default">Stability: 99.8%</span>
+</div>
+</footer>
+<!-- Interactive Elements Scripts -->
+<script>
+        // Micro-interaction for shard movement
+        document.addEventListener('mousemove', (e) => {
+            const panels = document.querySelectorAll('.shard-glimmer');
+            const x = (window.innerWidth / 2 - e.pageX) / 50;
+            const y = (window.innerHeight / 2 - e.pageY) / 50;
+
+            panels.forEach(panel => {
+                panel.style.transform = `rotateY(${x}deg) rotateX(${-y}deg)`;
+            });
+        });
+
+        // Click interaction for Data Chips
+        document.querySelectorAll('.bg-surface-tint\\/10, .bg-secondary\\/10').forEach(chip => {
+            chip.addEventListener('click', () => {
+                chip.classList.add('scale-110');
+                setTimeout(() => chip.classList.remove('scale-110'), 200);
+                console.log('Accessing specific multiversal record: ' + chip.innerText);
+            });
+        });
+    </script>
+</body></html>

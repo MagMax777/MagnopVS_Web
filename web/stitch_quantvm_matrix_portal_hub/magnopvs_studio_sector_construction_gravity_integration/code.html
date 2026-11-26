@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS Studio - Sector Construction Terminal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-container-high": "#262a32",
+                        "tertiary": "#ffabf3",
+                        "surface-bright": "#363941",
+                        "on-tertiary": "#5b005b",
+                        "inverse-on-surface": "#2d3039",
+                        "inverse-surface": "#e0e2ed",
+                        "surface-dim": "#10131b",
+                        "surface-variant": "#31353d",
+                        "tertiary-fixed": "#ffd7f5",
+                        "surface-container-low": "#181c23",
+                        "surface-container-lowest": "#0b0e15",
+                        "on-primary-fixed": "#001b3f",
+                        "on-secondary": "#003829",
+                        "outline-variant": "#414754",
+                        "secondary": "#5adcb3",
+                        "outline": "#8b91a0",
+                        "tertiary-container": "#fe00fe",
+                        "on-error": "#690005",
+                        "on-error-container": "#ffdad6",
+                        "primary": "#abc7ff",
+                        "surface-container-highest": "#31353d",
+                        "on-primary-fixed-variant": "#004590",
+                        "primary-fixed-dim": "#abc7ff",
+                        "on-surface-variant": "#c1c6d7",
+                        "on-tertiary-fixed-variant": "#810081",
+                        "secondary-fixed": "#79f9ce",
+                        "on-primary-container": "#002859",
+                        "secondary-container": "#00a782",
+                        "surface": "#10131b",
+                        "inverse-primary": "#005cbc",
+                        "on-tertiary-container": "#500050",
+                        "on-primary": "#002f66",
+                        "background": "#10131b",
+                        "on-background": "#e0e2ed",
+                        "primary-container": "#448fff",
+                        "tertiary-fixed-dim": "#ffabf3",
+                        "on-surface": "#e0e2ed",
+                        "on-tertiary-fixed": "#380038",
+                        "error": "#ffb4ab",
+                        "on-secondary-fixed-variant": "#00513d",
+                        "on-secondary-container": "#003326",
+                        "secondary-fixed-dim": "#5adcb3",
+                        "primary-fixed": "#d7e2ff",
+                        "on-secondary-fixed": "#002117",
+                        "surface-container": "#1c2027",
+                        "error-container": "#93000a",
+                        "surface-tint": "#abc7ff"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "safe-area": "24px",
+                        "scalar-margin": "40px",
+                        "grid-unit": "8px",
+                        "gutter": "16px"
+                    },
+                    fontFamily: {
+                        "coord-label": ["Orbitron"],
+                        "body-standard": ["Orbitron"],
+                        "zoom-level-display": ["Audiowide"],
+                        "technical-data": ["Orbitron"],
+                        "scalar-header-mobile": ["Audiowide"],
+                        "scalar-header": ["Audiowide"]
+                    },
+                    fontSize: {
+                        "coord-label": ["10px", { "lineHeight": "1", "letterSpacing": "0.3em", "fontWeight": "700" }],
+                        "body-standard": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "zoom-level-display": ["48px", { "lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "400" }],
+                        "technical-data": ["14px", { "lineHeight": "1.5", "letterSpacing": "0.2em", "fontWeight": "500" }],
+                        "scalar-header-mobile": ["20px", { "lineHeight": "1.2", "fontWeight": "400" }],
+                        "scalar-header": ["24px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #0b0e15; /* surface-container-lowest */
+            background-image: 
+                linear-gradient(rgba(171, 199, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(171, 199, 255, 0.03) 1px, transparent 1px);
+            background-size: 32px 32px;
+            overflow: hidden;
+        }
+        
+        .glass-panel {
+            background: rgba(16, 19, 27, 0.7); /* surface */
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(171, 199, 255, 0.3); /* primary */
+        }
+
+        .cyber-border-b {
+            border-bottom: 1px solid rgba(90, 220, 179, 0.3); /* secondary */
+        }
+        
+        .hologram-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(171, 199, 255, 0) 0%,
+                rgba(171, 199, 255, 0.05) 50%,
+                rgba(171, 199, 255, 0) 100%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 10;
+            animation: scanline 8s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        .glow-text-primary {
+            text-shadow: 0 0 10px rgba(171, 199, 255, 0.5);
+        }
+        
+        .glow-text-secondary {
+            text-shadow: 0 0 10px rgba(90, 220, 179, 0.5);
+        }
+
+        .glow-text-alert {
+            text-shadow: 0 0 10px rgba(254, 0, 254, 0.7);
+        }
+
+        /* Custom Scrollbar for dark theme */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(16, 19, 27, 0.5); }
+        ::-webkit-scrollbar-thumb { background: rgba(171, 199, 255, 0.3); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(171, 199, 255, 0.5); }
+    </style>
+</head>
+<body class="text-on-surface font-body-standard text-body-standard h-screen w-screen flex flex-col antialiased">
+<!-- TopAppBar -->
+<header class="bg-background/80 backdrop-blur-xl border-b border-outline-variant/20 flex justify-between items-center px-margin-edge h-20 w-full shrink-0 z-50 fixed top-0 w-full px-safe-area">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary text-3xl">hub</span>
+<h1 class="font-scalar-header text-scalar-header text-primary tracking-widest uppercase glow-text-primary">Magnop VS Studio</h1>
+</div>
+<nav class="hidden md:flex items-center gap-8 h-full">
+<a class="h-full flex items-center text-on-surface-variant font-medium hover:text-tertiary-fixed-dim transition-colors px-2 cursor-pointer active:scale-95" href="#">Manifold</a>
+<a class="h-full flex items-center text-on-surface-variant font-medium hover:text-tertiary-fixed-dim transition-colors px-2 cursor-pointer active:scale-95" href="#">Topology</a>
+<a class="h-full flex items-center text-tertiary-fixed border-b border-tertiary-fixed font-bold hover:text-tertiary-fixed-dim transition-colors px-2 cursor-pointer active:scale-95" href="#">Physics</a>
+<a class="h-full flex items-center text-on-surface-variant font-medium hover:text-tertiary-fixed-dim transition-colors px-2 cursor-pointer active:scale-95" href="#">Chronos</a>
+</nav>
+<div class="flex items-center gap-6">
+<button class="text-on-surface hover:text-primary transition-colors cursor-pointer active:scale-95">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="text-on-surface hover:text-primary transition-colors cursor-pointer active:scale-95">
+<span class="material-symbols-outlined">terminal</span>
+</button>
+<div class="w-10 h-10 rounded-full border border-primary/50 overflow-hidden ml-2 cursor-pointer hover:border-primary transition-colors">
+<img alt="Chief Architect Avatar" class="w-full h-full object-cover" data-alt="A futuristic sci-fi avatar portrait of a chief architect, wearing a dark matte cybernetic suit with faint neon blue accents. The lighting is dramatic, high-contrast, moody light-mode aesthetic, set against a deep obsidian background. 8k resolution, highly detailed." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0fjs4fq16qH9Z_Y5Qd8VaclIsm3ldjReM7k59ENaNfVia98uA_J9wYbdA4mxTA1p5Fy8dBawdewye_QVTsbHpaxBLt8q3BVgV7pc7x1VfrBl38PRPVciBBNs9_40YhSrkM8t1CHa8cRIhV5zf-0IYeLcUpU-CM75qaI-j7AtnvjSYdzoKsh9zGbRoSNEkb-OI3HncYF0Xcw1CehxQXijd1308M7B_sNfrN1GNFGbK2XN4uzI5GNm-iQ"/>
+</div>
+</div>
+</header>
+<!-- Main Workspace Area -->
+<main class="flex-1 flex w-full pt-20 pb-16 overflow-hidden relative">
+<!-- Dimensional Hierarchy (Left Panel) -->
+<aside class="w-72 shrink-0 glass-panel border-r border-y-0 border-l-0 flex flex-col h-full z-20 relative">
+<div class="p-4 cyber-border-b bg-surface-container/50">
+<h2 class="font-scalar-header text-scalar-header text-secondary glow-text-secondary text-sm">DIMENSIONAL HIERARCHY</h2>
+<div class="mt-2 text-coord-label font-coord-label text-outline flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+                    SECTOR: OMEGA-7
+                </div>
+</div>
+<div class="flex-1 overflow-y-auto p-2 space-y-1">
+<!-- Tree Node: Singularity Core (Active) -->
+<div class="flex items-center gap-2 p-2 bg-secondary-container/10 border-l-2 border-secondary-fixed cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-secondary-fixed text-sm">adjust</span>
+<span class="font-technical-data text-technical-data text-secondary-fixed-dim">Singularity Core</span>
+<span class="material-symbols-outlined text-outline text-xs ml-auto">visibility</span>
+</div>
+<!-- Tree Node: Atmospheric Shell -->
+<div class="flex items-center gap-2 p-2 hover:bg-surface-container-highest/50 cursor-pointer transition-colors border-l-2 border-transparent">
+<span class="material-symbols-outlined text-outline text-sm">cloud</span>
+<span class="font-technical-data text-technical-data text-on-surface-variant">Atmospheric Shell</span>
+<span class="material-symbols-outlined text-outline text-xs ml-auto">visibility</span>
+</div>
+<!-- Tree Node: Terrain Mesh -->
+<div class="flex items-center gap-2 p-2 hover:bg-surface-container-highest/50 cursor-pointer transition-colors border-l-2 border-transparent">
+<span class="material-symbols-outlined text-outline text-sm">terrain</span>
+<span class="font-technical-data text-technical-data text-on-surface-variant">Terrain Mesh</span>
+<span class="material-symbols-outlined text-outline text-xs ml-auto">visibility</span>
+</div>
+<!-- Tree Node: Energy Grid -->
+<div class="flex items-center gap-2 p-2 hover:bg-surface-container-highest/50 cursor-pointer transition-colors border-l-2 border-transparent">
+<span class="material-symbols-outlined text-outline text-sm">grid_4x4</span>
+<span class="font-technical-data text-technical-data text-on-surface-variant">Energy Grid</span>
+<span class="material-symbols-outlined text-outline text-xs ml-auto">visibility_off</span>
+</div>
+</div>
+</aside>
+<!-- 3D Viewport (Center) -->
+<section class="flex-1 relative flex flex-col overflow-hidden bg-black/50">
+<!-- Central Construction Visual -->
+<div class="absolute inset-0 z-0 flex items-center justify-center">
+<div class="w-full h-full bg-cover bg-center opacity-40" data-alt="A breathtaking, cinematic 3D render of a sci-fi sector under construction in deep space. Massive floating islands of dark obsidian rock are intertwined with ancient, intricate Grecofuturistic architectural structures. Glowing energy filaments in vivid cyan and magenta pulse through the ruins and space. The lighting is dramatic, casting deep shadows against the matte black cosmic background, highlighting a sophisticated glassmorphism aesthetic. 8k resolution, ultra-detailed." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBVoPiKNRIZ4YP_sOMfbTgBuWeKOPZF46_ShByviqDFyEa2EbW8CVaJBd9pcsWHbBEUre8fYBwx47Sc9BgJ0eCSCSeglLyOlD8dT5mNjAN3kP1nWIKk-XqFWiWJ3mUuQn2G-Mk1d5-nh2rXK6wtzTxM4YsXsqF0dIFr6uGVUItqmJgqvjlZ7c7KbTcNd2hYqzhdsBVcjab_Z7EomGG5YzRGOPlGjNzg5L-2hAznOcyOS8Kx1aK6aoZYdw')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-transparent to-surface-container-lowest opacity-80 pointer-events-none"></div>
+</div>
+<div class="hologram-overlay"></div>
+<!-- Viewport Overlay Controls -->
+<div class="absolute top-4 left-4 z-10 flex gap-2">
+<button class="bg-surface-container/80 backdrop-blur border border-outline-variant px-3 py-1 text-coord-label font-coord-label text-on-surface hover:border-primary transition-colors">PERSPECTIVE</button>
+<button class="bg-surface-container/80 backdrop-blur border border-outline-variant px-3 py-1 text-coord-label font-coord-label text-outline hover:text-on-surface transition-colors">ORTHOGRAPHIC</button>
+</div>
+<div class="absolute top-4 right-4 z-10 flex gap-2">
+<div class="bg-surface-container/80 backdrop-blur border border-outline-variant px-3 py-1 flex items-center gap-2">
+<span class="w-1.5 h-1.5 bg-primary animate-pulse rounded-full"></span>
+<span class="text-coord-label font-coord-label text-primary">RENDER: ONLINE</span>
+</div>
+</div>
+<!-- Targeting Reticle Overlay -->
+<div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none z-10 opacity-30">
+<div class="w-64 h-64 border border-primary rounded-full relative">
+<div class="absolute top-0 bottom-0 left-1/2 border-l border-primary transform -translate-x-1/2"></div>
+<div class="absolute left-0 right-0 top-1/2 border-t border-primary transform -translate-y-1/2"></div>
+<div class="absolute inset-8 border border-secondary border-dashed rounded-full animate-[spin_30s_linear_infinite]"></div>
+</div>
+</div>
+</section>
+<!-- Gravity Integration (Right Panel) -->
+<aside class="w-80 shrink-0 glass-panel border-l border-y-0 border-r-0 flex flex-col h-full z-20 relative">
+<div class="p-4 cyber-border-b bg-surface-container/50 flex justify-between items-center">
+<h2 class="font-scalar-header text-scalar-header text-tertiary glow-text-alert text-sm">GRAVITY INTEGRATION</h2>
+<span class="material-symbols-outlined text-tertiary">science</span>
+</div>
+<div class="p-4 flex-1 overflow-y-auto space-y-6">
+<!-- Metric Tensor Controls -->
+<div class="space-y-4">
+<h3 class="font-technical-data text-technical-data text-outline border-b border-outline-variant/30 pb-1">METRIC TENSOR</h3>
+<!-- G-Force -->
+<div class="space-y-1">
+<div class="flex justify-between items-center text-coord-label font-coord-label text-on-surface-variant">
+<span>G-FORCE SCALAR</span>
+<span class="text-primary">1.042 G</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary w-2/3 shadow-[0_0_8px_rgba(171,199,255,0.8)]"></div>
+</div>
+</div>
+<!-- Time Dilation -->
+<div class="space-y-1">
+<div class="flex justify-between items-center text-coord-label font-coord-label text-on-surface-variant">
+<span>TIME DILATION</span>
+<span class="text-secondary">0.998 Δt</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-secondary w-1/2 shadow-[0_0_8px_rgba(90,220,179,0.8)]"></div>
+</div>
+</div>
+<!-- Spatial Warp (Alert) -->
+<div class="space-y-1">
+<div class="flex justify-between items-center text-coord-label font-coord-label text-on-surface-variant">
+<span class="text-tertiary-container animate-pulse">SPATIAL WARP (UNSTABLE)</span>
+<span class="text-tertiary-container">14.2%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-tertiary-container w-4/5 shadow-[0_0_10px_rgba(254,0,254,0.9)] animate-pulse"></div>
+</div>
+</div>
+</div>
+<!-- Stability Matrix -->
+<div class="space-y-2 mt-6">
+<h3 class="font-technical-data text-technical-data text-outline border-b border-outline-variant/30 pb-1">STABILITY MATRIX</h3>
+<div class="h-32 bg-surface-container-low border border-outline-variant/50 relative overflow-hidden flex items-end p-2 gap-1">
+<!-- Mock Graph Bars -->
+<div class="w-full bg-primary/20 hover:bg-primary/40 transition-colors h-[40%] border-t border-primary"></div>
+<div class="w-full bg-primary/20 hover:bg-primary/40 transition-colors h-[60%] border-t border-primary"></div>
+<div class="w-full bg-primary/20 hover:bg-primary/40 transition-colors h-[30%] border-t border-primary"></div>
+<div class="w-full bg-secondary/20 hover:bg-secondary/40 transition-colors h-[75%] border-t border-secondary"></div>
+<div class="w-full bg-secondary/20 hover:bg-secondary/40 transition-colors h-[85%] border-t border-secondary"></div>
+<div class="w-full bg-tertiary-container/30 hover:bg-tertiary-container/50 transition-colors h-[95%] border-t border-tertiary-container animate-pulse"></div>
+<div class="w-full bg-primary/20 hover:bg-primary/40 transition-colors h-[50%] border-t border-primary"></div>
+</div>
+<div class="flex justify-between text-coord-label font-coord-label text-outline mt-1">
+<span>t-60s</span>
+<span>NOW</span>
+</div>
+</div>
+</div>
+</aside>
+</main>
+<!-- Construction Bar (Bottom Tools) -->
+<footer class="bg-surface-container-highest/90 backdrop-blur-3xl border-t border-outline-variant/30 h-16 w-full fixed bottom-0 z-50 flex items-center px-6 justify-center gap-8">
+<button class="flex items-center gap-2 px-4 py-2 bg-surface-container hover:bg-surface-bright border border-outline-variant hover:border-primary transition-all rounded text-on-surface font-technical-data text-technical-data group">
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">category</span>
+<span>Geometry Sculpting</span>
+</button>
+<button class="flex items-center gap-2 px-4 py-2 bg-primary/10 border border-primary/50 text-primary-fixed font-technical-data text-technical-data shadow-[0_0_15px_rgba(171,199,255,0.2)]">
+<span class="material-symbols-outlined">view_in_ar</span>
+<span>Voxel Placement</span>
+</button>
+<button class="flex items-center gap-2 px-4 py-2 bg-surface-container hover:bg-surface-bright border border-outline-variant hover:border-secondary transition-all rounded text-on-surface font-technical-data text-technical-data group">
+<span class="material-symbols-outlined text-outline group-hover:text-secondary transition-colors">waves</span>
+<span>Resonance Mapping</span>
+</button>
+<div class="absolute right-6 flex items-center gap-4 text-coord-label font-coord-label text-outline">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">memory</span> CPU: 42%</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">storage</span> MEM: 8.4TB</span>
+</div>
+</footer>
+</body></html>

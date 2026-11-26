@@ -1,0 +1,651 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>MagnopVS - Living Reality Interface</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&amp;family=Audiowide&amp;family=Space+Mono&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-low": "#161d1e",
+                    "surface-container": "#1a2122",
+                    "on-primary-container": "#005c62",
+                    "on-primary": "#00363b",
+                    "tertiary": "#f0dbff",
+                    "surface-variant": "#2f3637",
+                    "on-tertiary-container": "#634583",
+                    "on-error": "#690005",
+                    "error": "#ffb4ab",
+                    "surface-container-high": "#242b2c",
+                    "on-secondary-fixed": "#380038",
+                    "surface-container-lowest": "#080f10",
+                    "outline": "#849395",
+                    "surface-dim": "#0d1515",
+                    "secondary-container": "#fe00fe",
+                    "secondary-fixed": "#ffd7f5",
+                    "on-secondary-fixed-variant": "#810081",
+                    "surface-bright": "#333b3b",
+                    "surface": "#0d1515",
+                    "inverse-primary": "#006970",
+                    "primary-fixed-dim": "#01dbe9",
+                    "secondary": "#ffabf3",
+                    "tertiary-container": "#dcb8ff",
+                    "on-tertiary-fixed": "#290947",
+                    "inverse-surface": "#dce4e4",
+                    "tertiary-fixed": "#efdbff",
+                    "primary-container": "#00dbe9",
+                    "primary": "#7cf4ff",
+                    "surface-container-highest": "#2f3637",
+                    "on-tertiary": "#3f225e",
+                    "secondary-fixed-dim": "#ffabf3",
+                    "tertiary-fixed-dim": "#dcb8ff",
+                    "on-primary-fixed-variant": "#004f55",
+                    "on-background": "#dce4e4",
+                    "outline-variant": "#3b494b",
+                    "on-tertiary-fixed-variant": "#573976",
+                    "on-secondary": "#5b005b",
+                    "inverse-on-surface": "#2a3232",
+                    "background": "#0d1515",
+                    "surface-tint": "#01dbe9",
+                    "on-surface-variant": "#bac9cb",
+                    "on-secondary-container": "#500050",
+                    "error-container": "#93000a",
+                    "primary-fixed": "#7ef4ff",
+                    "on-error-container": "#ffdad6",
+                    "on-surface": "#dce4e4",
+                    "on-primary-fixed": "#002022"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "hex-grid-size": "64px",
+                    "container-padding": "24px",
+                    "unit": "8px",
+                    "gutter": "16px"
+            },
+            "fontFamily": {
+                    "headline-lg-mobile": ["Audiowide"],
+                    "display-lg": ["Audiowide"],
+                    "display-md": ["Audiowide"],
+                    "mono-data": ["Space Mono"],
+                    "label-caps": ["Orbitron"],
+                    "body-md": ["Orbitron"],
+                    "headline-lg": ["Audiowide"],
+                    "body-lg": ["Orbitron"]
+            },
+            "fontSize": {
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "400"}],
+                    "display-lg": ["72px", {"lineHeight": "80px", "letterSpacing": "0.1em", "fontWeight": "400"}],
+                    "display-md": ["48px", {"lineHeight": "56px", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                    "mono-data": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                    "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.2em", "fontWeight": "700"}],
+                    "body-md": ["14px", {"lineHeight": "22px", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "0.02em", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "letterSpacing": "0.05em", "fontWeight": "500"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #0d1515;
+            color: #dce4e4;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .hex-grid-overlay {
+            background-image: radial-gradient(circle, rgba(1, 219, 233, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .resonance-string {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #01dbe9, transparent);
+            position: relative;
+        }
+
+        .resonance-string::before, .resonance-string::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: inherit;
+            opacity: 0.5;
+        }
+
+        .resonance-string::before { top: -4px; }
+        .resonance-string::after { top: 4px; }
+
+        .scanline {
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 219, 233, 0.05) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+
+        .glitch-hover:hover {
+            animation: glitch 0.2s infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        .octagonal-clip {
+            clip-path: polygon(10% 0, 90% 0, 100% 10%, 100% 90%, 90% 100%, 10% 100%, 0 90%, 0 10%);
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #080f10; }
+        ::-webkit-scrollbar-thumb { background: #01dbe9; }
+
+        .bioluminescent-border {
+            box-shadow: 0 0 10px rgba(1, 219, 233, 0.3), inset 0 0 5px rgba(1, 219, 233, 0.2);
+            border: 1px solid rgba(1, 219, 233, 0.4);
+        }
+
+        .terminal-text {
+            font-family: 'Space Mono', monospace;
+            text-shadow: 0 0 5px rgba(1, 219, 233, 0.5);
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { filter: drop-shadow(0 0 5px rgba(1, 219, 233, 0.3)); }
+            50% { filter: drop-shadow(0 0 15px rgba(1, 219, 233, 0.6)); }
+        }
+
+        .monomyth-active {
+            box-shadow: 0 0 15px #7cf4ff;
+            background-color: #7cf4ff !important;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md selection:bg-primary/30 selection:text-primary">
+<!-- Global Background Elements -->
+<div class="fixed inset-0 z-0 bg-background pointer-events-none">
+<div class="absolute inset-0 hex-grid-overlay opacity-30"></div>
+<div class="absolute inset-0 scanline"></div>
+<div class="absolute inset-0 bg-gradient-to-b from-transparent via-background/20 to-background"></div>
+</div>
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-container-padding h-16 bg-background/70 backdrop-blur-xl border-b border-primary/30">
+<div class="flex items-center gap-4">
+<h1 class="font-display-md text-headline-lg text-primary drop-shadow-[0_0_10px_rgba(1,219,233,0.5)]">MagnopVS</h1>
+<span class="font-mono-data text-mono-data text-on-surface-variant bg-surface-container px-2 py-0.5 rounded border border-outline-variant hidden sm:inline">OS_NODE://0x77AF</span>
+</div>
+<!-- MAGNOWALLET HUB (NEW) -->
+<div class="hidden md:flex items-center gap-6 px-4 py-1.5 bg-surface-container-low border border-outline-variant/30 rounded-full font-mono-data text-[11px]">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-yellow-500">toll</span>
+<span class="text-white">1240</span>
+</div>
+<div class="w-px h-3 bg-outline-variant"></div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-secondary">star</span>
+<span class="text-white">18</span>
+</div>
+<div class="w-px h-3 bg-outline-variant"></div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-primary">inventory_2</span>
+<span class="text-white">6</span>
+</div>
+<div class="w-px h-3 bg-outline-variant"></div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-tertiary">badge</span>
+<span class="text-white">2</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-primary hover:rotate-180 transition-transform duration-500" data-action="sync" id="btn-sync-global">
+<span class="material-symbols-outlined text-[24px]">sync</span>
+</button>
+<div class="w-8 h-8 rounded bg-primary/20 border border-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-[18px]">person</span>
+</div>
+</div>
+</header>
+<!-- CBC DETECTED Terminal (REPLACED Sidebar) -->
+<aside class="fixed left-0 top-0 h-full z-40 flex flex-col p-4 space-y-4 bg-surface-container-lowest/90 backdrop-blur-3xl border-r border-primary/20 w-80 pt-20 hidden xl:flex">
+<div class="border border-primary/40 bg-primary/5 p-4 rounded space-y-4">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-[10px] text-primary animate-pulse">CBC_DETECTION://ACTIVE</span>
+<span class="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_#01dbe9]"></span>
+</div>
+<div class="terminal-text text-[13px] space-y-3 leading-relaxed">
+<p class="text-primary">GREETINGS, <span class="text-white font-bold uppercase">Jean Rogo</span>.</p>
+<p class="text-on-surface-variant">RESONANCE PROBABILITY: <span class="text-primary">73.2%</span></p>
+<div class="h-px w-full bg-primary/20"></div>
+<p class="text-[11px] text-on-surface-variant italic">"Current fragment density in sector 7 is rising. I suggest recalibrating your Chronos Shard before proceeding to the Threshold."</p>
+</div>
+</div>
+<!-- LIVE REALITY STREAM (NEW) -->
+<div class="flex-1 overflow-hidden flex flex-col border border-outline-variant/30 rounded bg-surface-container-low/50">
+<div class="bg-surface-container px-3 py-2 border-b border-outline-variant/30">
+<p class="font-label-caps text-[9px] text-on-surface-variant">MULTIVERSAL_STREAM</p>
+</div>
+<div class="flex-1 p-3 font-mono-data text-[10px] space-y-3 overflow-y-auto" id="reality-stream">
+<div class="opacity-80"><span class="text-secondary">[ARKANUM42]</span> unlocked Resonance</div>
+<div class="opacity-80"><span class="text-primary">[SYS]</span> Golden Apple stability dropped 2%</div>
+<div class="opacity-80"><span class="text-tertiary">[W_RABBIT]</span> discovered Fragment #21</div>
+<div class="opacity-80"><span class="text-primary">[SYS]</span> Node 0x77AF synchronized</div>
+<div class="opacity-80"><span class="text-error">[CRIT]</span> Paradox detected in Sumer sector</div>
+<div class="opacity-80"><span class="text-secondary">[NEXA]</span> Path of Mythos chosen</div>
+</div>
+</div>
+<!-- QUANTVM MATRIX STATUS (NEW) -->
+<div class="space-y-2">
+<p class="font-label-caps text-[9px] text-on-surface-variant px-1">ACTIVE_REALITIES</p>
+<div class="space-y-1">
+<div class="flex items-center justify-between px-3 py-2 bg-surface-container rounded text-[10px] font-mono-data">
+<span class="text-white">Lords of Sumer</span>
+<span class="text-primary">92% STB | 1.2k</span>
+</div>
+<div class="flex items-center justify-between px-3 py-2 bg-surface-container rounded text-[10px] font-mono-data">
+<span class="text-white">Golden Apple</span>
+<span class="text-error">44% STB | 0.8k</span>
+</div>
+<div class="flex items-center justify-between px-3 py-2 bg-surface-container rounded text-[10px] font-mono-data">
+<span class="text-white">White Brotherhood</span>
+<span class="text-tertiary">78% STB | 2.5k</span>
+</div>
+</div>
+</div>
+<button class="w-full py-4 bg-primary text-on-primary font-label-caps text-label-caps tracking-widest hover:brightness-125 transition-all octagonal-clip shadow-[0_0_20px_rgba(0,219,233,0.3)]" data-action="protocol" id="btn-initiate-protocol">
+        INITIATE PROTOCOL
+    </button>
+</aside>
+<main class="relative z-10 xl:ml-80">
+<!-- 1. Hero Frame -->
+<section class="relative h-screen flex flex-col items-center justify-center text-center px-container-padding overflow-hidden" id="hero-frame">
+<div class="absolute inset-0 -z-10 bg-cover bg-center bg-no-repeat" style="background-image: url('https://lh3.googleusercontent.com/aida/AP1WRLtfrzllVZ05duln7IANxu5xFobq76dpU5xdNC31EpCxdYU64a9Y7xBgcF1Ap6VOGIHL57u8ze6YHyg1vUAWQdSHrlW9hqGIhksJfTvY-lB-yoJM6-P5HLd6-bgQShjrYLFzynEShBqaldbSRxf_gHqqb2B2m5ZTOKD2yccEHL8cwDnntiREum6KKuLD9nnMCrU-ku_5RWgjSL9U8N-swh9Ji35Ba87l4Q9Zy0xB7n7azD3PUbrPSNwIbdyq')">
+<div class="absolute inset-0 bg-background/40 backdrop-blur-[2px]"></div>
+</div>
+<div class="max-w-4xl space-y-6">
+<p class="font-mono-data text-primary animate-pulse tracking-[0.3em]">JOURNEY_OS V1.4 // ACTIVE_NODE</p>
+<h2 class="font-display-lg text-[64px] md:text-[80px] leading-tight text-white drop-shadow-[0_0_30px_rgba(1,219,233,0.8)] uppercase">
+                The Chronicle of <br> The Arcane Egg
+            </h2>
+<div class="resonance-string w-64 mx-auto mb-8"></div>
+<!-- THE HERO'S PATH (MONOMYTH MAP) - NEW INTEGRATION -->
+<div class="max-w-2xl mx-auto mb-12 flex items-center justify-between gap-2 px-4 py-6 border border-primary/20 bg-background/60 backdrop-blur rounded-lg">
+<div class="flex flex-col items-center gap-2 flex-1 group">
+<div class="w-3 h-3 rounded-full bg-primary/30 border border-primary/50 group-hover:bg-primary transition-colors"></div>
+<span class="text-[8px] font-mono-data text-on-surface-variant uppercase">Call</span>
+</div>
+<div class="h-px bg-primary/20 flex-1"></div>
+<div class="flex flex-col items-center gap-2 flex-1 group">
+<div class="w-3 h-3 rounded-full bg-primary/30 border border-primary/50 group-hover:bg-primary transition-colors"></div>
+<span class="text-[8px] font-mono-data text-on-surface-variant uppercase">Refusal</span>
+</div>
+<div class="h-px bg-primary/20 flex-1"></div>
+<div class="flex flex-col items-center gap-2 flex-1 group">
+<div class="w-3 h-3 rounded-full bg-primary/30 border border-primary/50 group-hover:bg-primary transition-colors"></div>
+<span class="text-[8px] font-mono-data text-on-surface-variant uppercase">Mentor</span>
+</div>
+<div class="h-px bg-primary/40 flex-1 relative">
+<div class="absolute inset-0 bg-primary/20 animate-pulse"></div>
+</div>
+<div class="flex flex-col items-center gap-2 flex-1">
+<div class="w-5 h-5 rounded-full bg-primary monomyth-active flex items-center justify-center">
+<div class="w-2 h-2 rounded-full bg-on-primary"></div>
+</div>
+<span class="text-[9px] font-mono-data text-primary font-bold uppercase tracking-tighter">Threshold</span>
+</div>
+<div class="h-px bg-surface-container-highest flex-1"></div>
+<div class="flex flex-col items-center gap-2 flex-1 group opacity-40">
+<div class="w-3 h-3 rounded-full bg-surface-container border border-outline-variant"></div>
+<span class="text-[8px] font-mono-data text-on-surface-variant uppercase">Ordeal</span>
+</div>
+</div>
+<button class="group relative inline-flex items-center justify-center px-12 py-5 font-label-caps text-label-caps tracking-[0.4em] text-primary border-2 border-primary overflow-hidden transition-all duration-300 hover:shadow-[0_0_40px_rgba(1,219,233,0.6)] glitch-hover" data-action="enter" id="enter-node">
+<span class="relative z-10">ENTER NODE</span>
+<div class="absolute inset-0 bg-primary/20 -translate-x-full group-hover:translate-x-0 transition-transform duration-300"></div>
+</button>
+</div>
+<div class="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined animate-bounce">keyboard_double_arrow_down</span>
+<span class="font-mono-data text-[10px] tracking-widest">DESCEND TO SYNC</span>
+</div>
+</section>
+<!-- 3. MLH HERO CARD -->
+<section class="py-24 px-container-padding bg-surface-container-low/30 relative">
+<div class="max-w-5xl mx-auto bioluminescent-border p-8 rounded-xl bg-surface-container-high/40 backdrop-blur-xl grid md:grid-cols-5 gap-10">
+<div class="md:col-span-2 relative group">
+<div class="aspect-[1/1] overflow-hidden rounded-lg border-2 border-primary/50 relative">
+<img alt="Hero Persona Image" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700" src="https://lh3.googleusercontent.com/aida/AP1WRLtL3O-UWpGvHSrgHj1xu_8WYQtz4WJenSD8L_ma-CxhBGgB1C20VF8NP8OexWXlipUzyxelA53nCaFI4Y7fPUtvwFxLtL4k2sfQLUvmuLin4TJR4sbrmJZ1G7mkCVXa5QX14x0rUTmmeRbVhh6Cn7BXNlDFeUJcdH3DTaQE6wzXITbtRqdj1NJ1CPLvCr1I6dXZ3gT1_gjBRFuwNb90RSM6r35YAlWERh3j5CYmD5O5i5WXWCAkMegYMUhk">
+<div class="absolute inset-0 bg-gradient-to-t from-primary/30 to-transparent"></div>
+</div>
+<div class="absolute -bottom-4 -left-4 bg-primary text-on-primary px-4 py-2 font-display-md text-sm skew-x-[-12deg]">
+                    RANK: ADEPT
+                </div>
+</div>
+<div class="md:col-span-3 space-y-6">
+<div class="border-b border-primary/20 pb-4 flex justify-between items-end">
+<div>
+<p class="font-label-caps text-primary text-[10px] tracking-widest mb-1">PLAYER PROFILE // JOURNEY_OS</p>
+<h3 class="font-display-md text-4xl text-white">JEAN ROGO</h3>
+</div>
+<div class="font-mono-data text-[10px] text-on-surface-variant text-right">
+                        STATUS: SYNCED<br>
+                        ID: 0x88...FF2
+                    </div>
+</div>
+<div class="grid grid-cols-2 gap-4 font-mono-data">
+<div class="bg-surface-container p-3 rounded border border-outline-variant">
+<p class="text-[10px] text-on-surface-variant">LEVEL</p>
+<p class="text-2xl text-primary">12</p>
+</div>
+<div class="bg-surface-container p-3 rounded border border-outline-variant">
+<p class="text-[10px] text-on-surface-variant">PROGRESSION</p>
+<p class="text-sm text-secondary mt-1">1500 / 3000 XP</p>
+<div class="w-full h-1 bg-surface-container-highest mt-1">
+<div class="h-full bg-secondary" style="width: 50%"></div>
+</div>
+</div>
+</div>
+<div class="space-y-3">
+<p class="font-label-caps text-xs text-on-surface-variant">ACTIVE SHIDDIS</p>
+<div class="flex flex-wrap gap-2">
+<span class="px-3 py-1 bg-primary/10 border border-primary/30 text-primary text-[11px] font-mono-data rounded-full">RESONANCE</span>
+<span class="px-3 py-1 bg-primary/10 border border-primary/30 text-primary text-[11px] font-mono-data rounded-full">INSIGHT</span>
+<span class="px-3 py-1 bg-primary/10 border border-primary/30 text-primary text-[11px] font-mono-data rounded-full">DREAMWALKING</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. Synchronization Frame -->
+<section class="py-20 px-container-padding border-y border-primary/20 bg-surface-container-low/50 backdrop-blur-md">
+<div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
+<div class="md:col-span-3 space-y-4">
+<div class="flex justify-between items-end">
+<span class="font-label-caps text-label-caps text-primary">Synchronization Process</span>
+<span class="font-mono-data text-headline-lg text-primary">89.5%</span>
+</div>
+<div class="h-4 bg-surface-container-highest border border-primary/30 flex p-0.5 overflow-hidden">
+<div class="h-full w-[89.5%] bg-primary shadow-[0_0_15px_rgba(1,219,233,0.8)] relative flex">
+<div class="absolute inset-0 bg-[linear-gradient(45deg,transparent_25%,rgba(255,255,255,0.2)_50%,transparent_75%)] bg-[length:40px_40px] animate-[pulse_2s_infinite]"></div>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-1 gap-4 font-mono-data text-[11px]">
+<div class="bg-surface-container p-3 border-l-2 border-tertiary">
+<p class="text-on-surface-variant uppercase">Node Weight</p>
+<p class="text-tertiary text-lg">1.24 YB</p>
+</div>
+<div class="bg-surface-container p-3 border-l-2 border-error">
+<p class="text-on-surface-variant uppercase">Stability</p>
+<p class="text-error text-lg animate-pulse">CRITICAL</p>
+</div>
+</div>
+</div>
+</section>
+<!-- 5. Narrative Frame -->
+<section class="py-32 px-container-padding relative overflow-hidden">
+<div class="max-w-6xl mx-auto flex flex-col lg:flex-row gap-16 items-center">
+<div class="w-full lg:w-1/2 relative">
+<div class="aspect-[4/3] rounded-lg overflow-hidden border border-primary/30 shadow-[0_0_50px_rgba(0,0,0,0.5)]">
+<img class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AP1WRLvBKgDacAd6ijT3M-_eGnHm3otVIjjzpgxAK6hzlBljbDm824QyDwoy0jr0BRkBP5fQtai1Pc1X3rcZYgUvnC0kZ1kOeFcFyCPM66I5xsa2r9aUGuGm68jvUpvLxtLOATy3dz2DNM2X4Lv9GxI_8pipGkO_E6y8NCjm3jihuBkguDr3vD_asjDTl0ViRVQOGJoOIbzNKgerQK3GAyAqpXWd0LQgeQkmKIXrrGAvQ76qqqR3_y_2uVpjlMks">
+</div>
+<div class="absolute -top-4 -left-4 w-12 h-12 border-t-2 border-l-2 border-primary"></div>
+<div class="absolute -bottom-4 -right-4 w-12 h-12 border-b-2 border-r-2 border-secondary"></div>
+</div>
+<div class="w-full lg:w-1/2 space-y-8">
+<div class="space-y-2">
+<span class="font-label-caps text-secondary uppercase">Data Stream Record // Archive_01</span>
+<h3 class="font-headline-lg text-white">Crystalline Convergence</h3>
+</div>
+<div class="resonance-string w-full"></div>
+<p class="font-body-lg text-on-surface leading-relaxed first-letter:text-5xl first-letter:font-display-md first-letter:text-primary first-letter:float-left first-letter:mr-3">
+                    Beneath the crystalline canopy of the forest, the artifact hummed with a frequency that resonated directly in the marrow of your bones. It was not a physical meeting, but a synchronization of data streams spanning eons.
+                </p>
+<div class="bg-surface-container-highest p-6 border border-outline-variant rounded-lg">
+<div class="flex items-center gap-4">
+<button class="w-10 h-10 rounded-full border border-primary flex items-center justify-center text-primary hover:bg-primary/20 transition-all" data-action="play" id="btn-play-audio">
+<span class="material-symbols-outlined">play_arrow</span>
+</button>
+<div class="flex-1 space-y-1">
+<p class="font-mono-data text-[10px] text-on-surface-variant uppercase">Ambient_Resonance.mag</p>
+<div class="flex items-end gap-1 h-8">
+<div class="w-1 bg-primary h-2 animate-[bounce_1.2s_infinite]"></div>
+<div class="w-1 bg-primary h-4 animate-[bounce_0.8s_infinite]"></div>
+<div class="w-1 bg-primary h-6 animate-[bounce_1.5s_infinite]"></div>
+<div class="w-1 bg-primary h-3 animate-[bounce_1s_infinite]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 6. Artifact Frame -->
+<section class="py-20 px-container-padding bg-gradient-to-b from-transparent to-surface-container-lowest">
+<div class="max-w-4xl mx-auto text-center space-y-12">
+<div class="inline-block px-6 py-2 bg-yellow-500/10 border border-yellow-500 text-yellow-500 font-label-caps text-[10px] rounded-full animate-pulse">
+                UNLOCKED: LEGENDARY ARTIFACT
+            </div>
+<div class="relative group">
+<div class="absolute inset-0 bg-yellow-500/20 blur-[100px] group-hover:bg-yellow-500/40 transition-all"></div>
+<div class="relative w-48 h-48 mx-auto bg-surface-container-low border-2 border-yellow-500 rounded-2xl flex items-center justify-center transform rotate-45 overflow-hidden group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[80px] text-yellow-500 transform -rotate-45" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<div class="mt-16">
+<h4 class="font-display-md text-white text-3xl">Chronos Shard</h4>
+<p class="font-mono-data text-yellow-500">RARITY: EXOTIC_DIVINE</p>
+</div>
+</div>
+</div>
+</section>
+<!-- 7. MEMORY FRAGMENT -->
+<section class="py-32 px-container-padding bg-surface-container-lowest/80 relative overflow-hidden">
+<div class="max-w-6xl mx-auto space-y-12">
+<div class="text-center space-y-4">
+<h3 class="font-display-md text-3xl text-secondary uppercase">Memory Fragment #008</h3>
+<p class="font-mono-data text-secondary/60 text-sm">ARCHIVE_KEY: THE FIRST TIME THE EGG OPENED</p>
+</div>
+<div class="grid lg:grid-cols-2 gap-12 items-center">
+<div class="relative rounded-lg overflow-hidden border border-secondary/30 group">
+<img alt="Cinematic Memory Image" class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition-opacity duration-1000" src="https://lh3.googleusercontent.com/aida/AP1WRLs3xZV9ElLDGL09puZzj_TBW6NvpBJZ1QtmtaTtcDAwLtg7afLAIyjyHAw12J_Ms8386dSkMEs2TXxGZy5MUE36oZqVq2DFtrjX941_q2jrBY7w-5ckkDLmB_-VUwt7jFUS_cf8xaeFH3CqnEYC_Ec2TCytIdH9U5qBaHQLUDXQwkBgp0nTp0O7lEVM_8sYGPU5KsyE62YpCxbLMdSf_tODN6r0RLreSlbCwXSwvv53VM5jBEpVlB9DiA43">
+<div class="absolute inset-0 bg-gradient-to-t from-background to-transparent"></div>
+</div>
+<div class="space-y-6">
+<div class="p-8 border-l-2 border-secondary bg-surface-container/30 backdrop-blur">
+<p class="font-body-lg text-on-surface italic leading-relaxed">
+                            "The light was not visual; it was mathematical. We didn't see what was inside—we felt what we had forgotten."
+                        </p>
+<p class="mt-4 font-label-caps text-secondary text-[10px]">— RECOVERED LOG 08-ALPHA</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 8. WORLD RESONANCE (Global Voting Visualizer) -->
+<section class="py-24 px-container-padding bg-surface-container relative">
+<div class="max-w-4xl mx-auto text-center space-y-10">
+<h4 class="font-display-md text-2xl text-white uppercase tracking-widest">Global Resonance Equilibrium</h4>
+<div class="relative h-14 bg-surface-container-highest border border-outline-variant flex rounded-lg overflow-hidden p-1 shadow-[inset_0_2px_10px_rgba(0,0,0,0.5)]">
+<div class="h-full bg-primary flex items-center justify-center font-display-md text-sm text-on-primary transition-all duration-1000" style="width: 48%">
+                    LOGOS: 48%
+                </div>
+<div class="h-full bg-secondary flex items-center justify-center font-display-md text-sm text-on-secondary transition-all duration-1000" style="width: 52%">
+                    MYTHOS: 52%
+                </div>
+<div class="absolute top-1/2 left-[48%] -translate-x-1/2 -translate-y-1/2 w-1.5 h-16 bg-white shadow-[0_0_20px_white] z-10"></div>
+</div>
+<div class="space-y-2">
+<p class="font-body-md text-on-surface-variant">The collective consciousness of the node is leaning toward the sublime unknown.</p>
+<p class="font-mono-data text-primary animate-pulse text-[12px] uppercase">This consensus shapes Node 0x77AF in real-time</p>
+</div>
+</div>
+</section>
+<!-- 9. Bifurcation Frame (PERSISTENT VS SYSTEM) -->
+<section class="py-32 px-container-padding relative">
+<div class="max-w-6xl mx-auto relative z-10 grid grid-cols-1 md:grid-cols-2 gap-12">
+<!-- Path of Logos -->
+<button class="group p-10 border border-primary/40 bg-primary/5 hover:bg-primary/20 transition-all duration-500 text-left space-y-6 relative overflow-hidden octagonal-clip" data-action="vote" data-value="logos" id="choice-logos">
+<div class="absolute top-0 right-0 p-4 opacity-20 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-[64px] text-primary">hub</span>
+</div>
+<span class="font-label-caps text-primary tracking-widest">VOTE://LOGOS</span>
+<h5 class="font-display-md text-white text-2xl">Absolute Certainty</h5>
+<p class="font-body-md text-on-surface-variant">Prioritize systemic stability. Impose order upon the fragmented narrative.</p>
+<div class="flex gap-4">
+<span class="px-2 py-1 bg-primary/10 border border-primary/30 text-primary font-mono-data text-[10px]">ORDER MODIFIER</span>
+</div>
+</button>
+<!-- Path of Mythos -->
+<button class="group p-10 border border-secondary/40 bg-secondary/5 hover:bg-secondary/20 transition-all duration-500 text-left space-y-6 relative overflow-hidden octagonal-clip" data-action="vote" data-value="mythos" id="choice-mythos">
+<div class="absolute top-0 right-0 p-4 opacity-20 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-[64px] text-secondary">flare</span>
+</div>
+<span class="font-label-caps text-secondary tracking-widest">VOTE://MYTHOS</span>
+<h5 class="font-display-md text-white text-2xl">Sublime Horror</h5>
+<p class="font-body-md text-on-surface-variant">Embrace the unknown beauty in the chaotic fragments of eons-old narratives.</p>
+<div class="flex gap-4">
+<span class="px-2 py-1 bg-secondary/10 border border-secondary/30 text-secondary font-mono-data text-[10px]">BEAUTY SCALING</span>
+</div>
+</button>
+</div>
+</section>
+<!-- 6. Reward Summary -->
+<section class="py-20 px-container-padding bg-surface-container-highest/30">
+<div class="max-w-4xl mx-auto border-t-2 border-b-2 border-primary/10 py-12">
+<h6 class="font-label-caps text-center mb-12 text-primary tracking-[0.2em]">SESSION_YIELD://DATA_PACK_0x01</h6>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+<div class="text-center">
+<div class="w-16 h-16 mx-auto mb-4 bg-primary/10 border border-primary flex items-center justify-center rounded-lg">
+<span class="material-symbols-outlined text-primary text-3xl">trending_up</span>
+</div>
+<p class="font-mono-data text-white">+1500 XP</p>
+</div>
+<div class="text-center">
+<div class="w-16 h-16 mx-auto mb-4 bg-secondary/10 border border-secondary flex items-center justify-center rounded-lg">
+<span class="material-symbols-outlined text-secondary text-3xl">psychology</span>
+</div>
+<p class="font-mono-data text-white">Resonance</p>
+</div>
+<div class="text-center">
+<div class="w-16 h-16 mx-auto mb-4 bg-tertiary/10 border border-tertiary flex items-center justify-center rounded-lg">
+<span class="material-symbols-outlined text-tertiary text-3xl">toll</span>
+</div>
+<p class="font-mono-data text-white">120 Coins</p>
+</div>
+<div class="text-center">
+<div class="w-16 h-16 mx-auto mb-4 bg-error/10 border border-error flex items-center justify-center rounded-lg">
+<span class="material-symbols-outlined text-error text-3xl">shield</span>
+</div>
+<p class="font-mono-data text-white">Silver Rank</p>
+</div>
+</div>
+</div>
+</section>
+<!-- 7. Chapter Recap / SUMMARY FRAME -->
+<section class="py-32 px-container-padding text-center">
+<div class="max-w-3xl mx-auto space-y-12">
+<div class="space-y-4">
+<h2 class="font-display-md text-white text-4xl uppercase">Node Finalized</h2>
+<p class="font-body-md text-on-surface-variant">Your contribution to the Saga has been hashed into the Void-Core.</p>
+</div>
+<div class="flex justify-center gap-12">
+<div class="space-y-1">
+<p class="font-display-md text-primary text-3xl">100%</p>
+<p class="font-label-caps text-[10px] text-on-surface-variant">SYNC STATUS</p>
+</div>
+<div class="space-y-1">
+<p class="font-display-md text-secondary text-3xl">18%</p>
+<p class="font-label-caps text-[10px] text-on-surface-variant">LORE RECOVERY</p>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row gap-6 justify-center items-center pt-8">
+<button class="relative group px-12 py-5 bg-primary text-on-primary font-display-md text-lg octagonal-clip hover:scale-105 transition-all shadow-[0_0_30px_rgba(1,219,233,0.4)] w-full sm:w-auto" data-action="continue" id="btn-continue-journey">
+                    CONTINUE JOURNEY
+                </button>
+<button class="relative group px-12 py-5 border border-primary text-primary font-display-md text-lg octagonal-clip hover:bg-primary/10 transition-all w-full sm:w-auto" data-action="review" id="btn-review-decisions">
+                    REVIEW DECISIONS
+                </button>
+</div>
+<p class="font-mono-data text-[10px] text-on-surface-variant mt-8 uppercase">Next_Node://The_Withered_Gateway_Detected</p>
+</div>
+</section>
+<!-- Footer -->
+<footer class="w-full bg-surface-container-lowest/90 border-t border-primary/10 flex flex-col md:flex-row justify-around items-center py-12 px-8 space-y-4 md:space-y-0 relative z-10">
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+<p class="font-mono-data text-mono-data text-tertiary">JOURNEY_OS: STATUS_NOMINAL</p>
+</div>
+<div class="text-on-surface-variant/40 font-mono-data text-[10px]">
+            © 2024 MAGNOPVS ENTERTAINMENT // ALL DATA ARCHIVED // V1.4
+        </div>
+</footer>
+</main>
+<script>
+    // TECHNICAL FIX: Centralized Event Handler using data-actions
+    document.addEventListener('click', (e) => {
+        const button = e.target.closest('button');
+        if (!button) return;
+
+        const action = button.getAttribute('data-action');
+        const id = button.id;
+
+        console.log(`Action triggered: ${action} on ID: ${id}`);
+
+        if (action === 'enter' || action === 'protocol') {
+            button.innerHTML = "INITIALIZING...";
+            button.classList.add('animate-pulse');
+            setTimeout(() => {
+                window.scrollBy({ top: 600, behavior: 'smooth' });
+                button.innerHTML = action === 'enter' ? "ENTERED" : "PROTOCOL ACTIVE";
+                button.classList.remove('animate-pulse');
+            }, 1000);
+        }
+
+        if (action === 'vote') {
+            const value = button.getAttribute('data-value');
+            alert(`Vote cast for ${value.toUpperCase()}. Recalculating world resonance...`);
+            button.classList.add('ring-2', 'ring-white');
+        }
+
+        if (action === 'sync') {
+            button.classList.add('animate-spin');
+            setTimeout(() => button.classList.remove('animate-spin'), 2000);
+        }
+    });
+
+    // Parallax & UI effects
+    document.addEventListener('mousemove', (e) => {
+        const moveX = (e.clientX - window.innerWidth / 2) * 0.005;
+        const moveY = (e.clientY - window.innerHeight / 2) * 0.005;
+        
+        const heroBg = document.querySelector('#hero-frame div');
+        if(heroBg) {
+            heroBg.style.transform = `translate(${moveX}px, ${moveY}px) scale(1.05)`;
+        }
+    });
+
+    // Auto-scroll the live reality stream
+    const stream = document.getElementById('reality-stream');
+    if(stream) {
+        setInterval(() => {
+            stream.scrollTop += 1;
+            if (stream.scrollTop >= stream.scrollHeight - stream.offsetHeight) {
+                stream.scrollTop = 0;
+            }
+        }, 50);
+    }
+</script>
+</body></html>

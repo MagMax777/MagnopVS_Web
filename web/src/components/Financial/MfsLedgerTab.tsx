@@ -1,7 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { useFinancial } from '../../context/FinancialContext';
 import { usePlayer } from '../../context/PlayerContext';
-import { MagnoCurrency, FinancialLedgerEntry } from '../../types/financial';
 import {
   FileCheck2,
   Clock,
@@ -20,13 +18,19 @@ import {
 } from 'lucide-react';
 
 export const MfsLedgerTab: React.FC = () => {
-  const { ledgerEntries } = useFinancial();
-  const { transactions, playSoundEffect } = usePlayer();
+  const { transactions, playSoundEffect, walletTransactionHistoryState } = usePlayer();
 
   const [selectedCurrency, setSelectedCurrency] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [inspectingTx, setInspectingTx] = useState<any | null>(null);
   const [copiedKey, setCopiedKey] = useState<boolean>(false);
+  const inspectionMovement = inspectingTx
+    ? inspectingTx.transactionType === 'CREDIT' || inspectingTx.transactionType === 'REWARD' || inspectingTx.transactionType === 'REFUND'
+      ? { sign: '+', label: 'Entrada', color: 'text-[#7fffd4]', amount: Math.abs(inspectingTx.amount) }
+      : inspectingTx.transactionType === 'DEBIT' || inspectingTx.transactionType === 'PURCHASE'
+        ? { sign: '−', label: 'Salida', color: 'text-[#ff007f]', amount: Math.abs(inspectingTx.amount) }
+        : { sign: '', label: 'Signo no determinado', color: 'text-slate-300', amount: inspectingTx.amount }
+    : null;
 
   // Filter transactions
   const filteredTransactions = useMemo(() => {
@@ -62,19 +66,19 @@ export const MfsLedgerTab: React.FC = () => {
       <div className="p-4 bg-[#0a0d14] border border-[#1f2430] rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <span className="text-[10px] text-[#00f0ff] font-mono uppercase font-bold tracking-widest block">
-            IMMUTABLE ACCOUNTING // DOBLE ENTRADA & AUDITORÍA
+            HISTORIAL DE MOVIMIENTOS WALLET
           </span>
           <h3 className="text-lg font-bold font-audiowide text-white">
             Libro Mayor Financiero & Trazabilidad
           </h3>
           <p className="text-xs text-[#a0a5b5] mt-0.5">
-            Registro inmutable de movimientos con balance debit/credit, balance before/after y hashes de auditoría.
+            Movimientos consultados desde el backend. Esta vista no representa doble entrada ni hashes criptográficos.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <span className="px-3 py-1 rounded-xl bg-[#00f0ff]/10 text-[#00f0ff] border border-[#00f0ff]/30 text-xs font-mono font-bold">
-            {transactions.length} Asientos Registrados
+            {transactions.length} Movimientos recibidos
           </span>
         </div>
       </div>
@@ -117,7 +121,11 @@ export const MfsLedgerTab: React.FC = () => {
         {filteredTransactions.length > 0 ? (
           <div className="space-y-2">
             {filteredTransactions.map((tx) => {
-              const isPositive = tx.amount > 0 && tx.transactionType !== 'PURCHASE';
+              const movement = tx.transactionType === 'CREDIT' || tx.transactionType === 'REWARD' || tx.transactionType === 'REFUND'
+                ? { sign: '+', label: 'Entrada', color: 'text-[#7fffd4]', amount: Math.abs(tx.amount) }
+                : tx.transactionType === 'DEBIT' || tx.transactionType === 'PURCHASE'
+                  ? { sign: '−', label: 'Salida', color: 'text-[#ff007f]', amount: Math.abs(tx.amount) }
+                  : { sign: '', label: 'Signo no determinado', color: 'text-slate-300', amount: tx.amount };
 
               return (
                 <div
@@ -161,22 +169,29 @@ export const MfsLedgerTab: React.FC = () => {
                   </div>
 
                   <div className="text-right self-end sm:self-center shrink-0">
-                    <div className={`text-sm font-bold ${
-                      isPositive ? 'text-[#7fffd4]' : 'text-[#ff007f]'
-                    }`}>
-                      {isPositive ? '+' : '-'}{Math.abs(tx.amount).toLocaleString()} {tx.currency}
+                    <div className={`text-sm font-bold ${movement.color}`}>
+                      {movement.sign}{movement.amount.toLocaleString()} {tx.currency}
                     </div>
+                    <span className="text-[10px] text-slate-400">{movement.label} · {tx.transactionType}</span>
                     <span className="text-[10px] text-[#a0a5b5]">
-                      Saldo: {tx.balanceAfter?.toLocaleString() || tx.amount} {tx.currency}
+                      Saldo posterior: {tx.balanceAfter != null ? tx.balanceAfter.toLocaleString() : 'No informado'} {tx.currency}
                     </span>
                   </div>
                 </div>
               );
             })}
           </div>
+        ) : walletTransactionHistoryState === 'loading' || walletTransactionHistoryState === 'idle' ? (
+          <div className="p-12 text-center text-xs text-[#a0a5b5] font-mono">
+            Consultando el historial autenticado…
+          </div>
+        ) : walletTransactionHistoryState === 'error' ? (
+          <div className="p-12 text-center text-xs text-amber-300 font-mono">
+            No se pudo consultar el historial. Esto no confirma que la cuenta esté vacía.
+          </div>
         ) : (
           <div className="p-12 text-center text-xs text-[#a0a5b5] font-mono">
-            No se encontraron movimientos registrados con los filtros seleccionados.
+            No hay movimientos que coincidan con los filtros seleccionados.
           </div>
         )}
       </div>
@@ -188,7 +203,7 @@ export const MfsLedgerTab: React.FC = () => {
             <div className="flex items-center justify-between border-b border-[#1f2430] pb-3">
               <div>
                 <span className="text-[10px] text-[#00f0ff] font-mono uppercase font-bold">
-                  COMPROBANTE DIGITAL INMUTABLE
+                  DETALLE DEL MOVIMIENTO WALLET
                 </span>
                 <h3 className="text-base font-bold font-audiowide text-white">
                   Asiento #{inspectingTx.id.substring(0, 16)}
@@ -196,7 +211,7 @@ export const MfsLedgerTab: React.FC = () => {
               </div>
 
               <span className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-[#7fffd4]/15 border border-[#7fffd4] text-[#7fffd4]">
-                {inspectingTx.status || 'COMPLETED'}
+                {inspectingTx.status || 'Estado no informado'}
               </span>
             </div>
 
@@ -211,11 +226,13 @@ export const MfsLedgerTab: React.FC = () => {
               </div>
               <div className="flex justify-between">
                 <span className="text-[#a0a5b5]">Importe del Movimiento:</span>
-                <span className="text-white font-bold">{inspectingTx.amount.toLocaleString()} {inspectingTx.currency}</span>
+                <span className={`font-bold ${inspectionMovement?.color || 'text-slate-300'}`}>
+                  {inspectionMovement?.sign}{inspectionMovement?.amount.toLocaleString()} {inspectingTx.currency} · {inspectionMovement?.label}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[#a0a5b5]">Saldo Anterior / Posterior:</span>
-                <span className="text-white">{inspectingTx.balanceBefore || 0} → {inspectingTx.balanceAfter || inspectingTx.amount}</span>
+                <span className="text-white">{inspectingTx.balanceBefore != null ? inspectingTx.balanceBefore.toLocaleString() : 'No informado'} → {inspectingTx.balanceAfter != null ? inspectingTx.balanceAfter.toLocaleString() : 'No informado'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-[#a0a5b5]">Fecha y Hora:</span>

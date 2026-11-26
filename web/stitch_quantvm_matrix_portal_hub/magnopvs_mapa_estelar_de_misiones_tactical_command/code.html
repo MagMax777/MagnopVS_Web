@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPVS Quantvm - Mission Star Map</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&amp;family=Space+Grotesk:wght@400;700&amp;family=Space+Mono:wght@400;700&amp;family=Orbitron:wght@400;700&amp;family=Audiowide&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "error-container": "#93000a",
+                        "on-tertiary-fixed-variant": "#810081",
+                        "surface-container": "#211d32",
+                        "error": "#ffb4ab",
+                        "portal-magenta": "#FF00FF",
+                        "surface-variant": "#363249",
+                        "surface-container-low": "#1d192e",
+                        "surface-container-high": "#2b273d",
+                        "on-tertiary-fixed": "#380038",
+                        "celestial-blue": "#00F5FF",
+                        "tertiary-fixed": "#ffd7f5",
+                        "on-secondary-fixed-variant": "#6700b5",
+                        "secondary-container": "#7701d0",
+                        "primary-fixed-dim": "#00dce5",
+                        "secondary-fixed": "#efdbff",
+                        "primary-fixed": "#63f7ff",
+                        "on-surface-variant": "#b9caca",
+                        "on-primary-fixed": "#002021",
+                        "void-black": "#0E0A1F",
+                        "glow-primary": "rgba(0, 245, 255, 0.3)",
+                        "primary": "#e9feff",
+                        "tertiary-fixed-dim": "#ffabf3",
+                        "aquamarine": "#7FFFD4",
+                        "on-primary-container": "#006c71",
+                        "surface-container-highest": "#363249",
+                        "inverse-surface": "#e6defc",
+                        "violet-plasma": "#8A2BE2",
+                        "primary-container": "#00f5ff",
+                        "on-error": "#690005",
+                        "on-secondary-fixed": "#2c0051",
+                        "surface-bright": "#3b364d",
+                        "secondary": "#dcb8ff",
+                        "on-error-container": "#ffdad6",
+                        "surface-container-lowest": "#0f0b20",
+                        "surface": "#141025",
+                        "secondary-fixed-dim": "#dcb8ff",
+                        "on-secondary": "#480081",
+                        "on-secondary-container": "#dcb7ff",
+                        "surface-glass": "rgba(14, 10, 31, 0.6)",
+                        "tertiary": "#fff8f9",
+                        "on-primary-fixed-variant": "#004f53",
+                        "glitch-white": "#F9F9F9",
+                        "inverse-primary": "#00696e",
+                        "on-tertiary": "#5b005b",
+                        "on-primary": "#003739",
+                        "surface-tint": "#00dce5",
+                        "on-surface": "#e6defc",
+                        "inverse-on-surface": "#322d44",
+                        "tertiary-container": "#ffcff5",
+                        "on-background": "#e6defc",
+                        "quantum-blue": "#00F5FF",
+                        "surface-dim": "#141025",
+                        "outline-variant": "#3a494a",
+                        "outline": "#849495",
+                        "on-tertiary-container": "#ad00ad",
+                        "background": "#141025"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "container-max": "1280px",
+                        "margin-mobile": "16px",
+                        "margin-desktop": "64px",
+                        "gutter": "24px",
+                        "unit": "8px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Sora"],
+                        "body-lg": ["Space Grotesk"],
+                        "code-sm": ["Space Mono"],
+                        "status-number": ["Orbitron"],
+                        "body-md": ["Space Grotesk"],
+                        "label-caps": ["Space Mono"],
+                        "display-lg-mobile": ["Sora"],
+                        "headline-md": ["Sora"],
+                        "brand-logo": ["Audiowide"],
+                        "headline-sm": ["Sora"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["80px", {"lineHeight": "1.1", "letterSpacing": "-0.04em", "fontWeight": "800"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "code-sm": ["13px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "status-number": ["24px", {"letterSpacing": "0.02em", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.15em", "fontWeight": "700"}],
+                        "display-lg-mobile": ["42px", {"lineHeight": "1.1", "fontWeight": "800"}],
+                        "headline-md": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                        "brand-logo": ["32px", {"letterSpacing": "0.05em", "fontWeight": "400"}],
+                        "headline-sm": ["24px", {"lineHeight": "32px", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        .scanline {
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 245, 255, 0.05) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .map-container {
+            background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBYOYlXFqiokHTpWmMM3smRREUKkGL2bWyHyxWY7xzhCGgC4l0d4Pg6zbCW5QGjjlxWsvlhEOf0C5UTtjnAP7yXNiv4DUb8ZGBbJLYHsZBvMbXNZimAcC-0QcvQQ3kolQdPSasnp2goFHOhzzk7QaoPsjTPmq4lezZIvn64i0YT8_NwiPa0ipecfh7k5VPZ_C81-ZnB6ESVNg52zUdZbq3_9KZLZuoZ_Q9Kf52peFjDag--Flfw9iYMDhaHx7ueV5TZFjuw9nXshcR_');
+            background-size: cover;
+            background-position: center;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { filter: drop-shadow(0 0 5px rgba(0, 245, 255, 0.5)); }
+            50% { filter: drop-shadow(0 0 15px rgba(0, 245, 255, 0.8)); }
+        }
+
+        .mission-node {
+            animation: pulse-glow 2s infinite ease-in-out;
+        }
+
+        .glass-panel {
+            background: rgba(14, 10, 31, 0.65);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 245, 255, 0.15);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(0, 245, 255, 0.3);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-void-black text-on-surface font-body-md overflow-hidden h-screen flex flex-col">
+<div class="fixed inset-0 scanline"></div>
+<!-- TopNavBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-desktop h-20 bg-surface-glass border-b border-quantum-blue/30 backdrop-blur-2xl shadow-[0_0_30px_rgba(0,245,255,0.1)]">
+<div class="flex items-center gap-4">
+<span class="font-brand-logo text-brand-logo text-primary-container drop-shadow-[0_0_10px_rgba(0,245,255,0.5)]">MAGNOPVS</span>
+</div>
+<nav class="hidden md:flex items-center gap-gutter">
+<a class="text-on-surface-variant font-medium hover:text-primary-fixed hover:drop-shadow-[0_0_8px_rgba(0,245,255,0.4)] transition-all cursor-pointer active:scale-95 duration-200" href="#">Portals</a>
+<a class="text-primary-container font-bold border-b-2 border-primary-container pb-1 cursor-pointer active:scale-95 duration-200" href="#">Nexus</a>
+<a class="text-on-surface-variant font-medium hover:text-primary-fixed hover:drop-shadow-[0_0_8px_rgba(0,245,255,0.4)] transition-all cursor-pointer active:scale-95 duration-200" href="#">Data-Streams</a>
+<a class="text-on-surface-variant font-medium hover:text-primary-fixed hover:drop-shadow-[0_0_8px_rgba(0,245,255,0.4)] transition-all cursor-pointer active:scale-95 duration-200" href="#">Archive</a>
+</nav>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary-container cursor-pointer">hub</span>
+<span class="material-symbols-outlined text-primary-container cursor-pointer">monitor_heart</span>
+</div>
+<div class="w-10 h-10 rounded-full border border-quantum-blue/50 overflow-hidden">
+<img alt="Operator Avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAe9Vi7WkpBgyD9JpTbLPErwsPH4s6rJV-7F75ohJ25ix7WhAwdS9uS9SNkl9i41Ac2BAGjrTNDLikD7hFjPcxPxl_BK9zW0OLp2F983eq3QRpGLfbrKQRolH5sJojTEot_Iq2Ac46zL8BSjtvstN7-E3zIJ-6GNvEn_n-QGEGGXbm3KjxHG9cOAbmuO_CvIqNxx3I-lmrF70Pzzuy91ZrLJE6eMY68CKTbfgOqC9r6aWbCaTbz8G6TFVhOma6FK_BrCbbdBxt0FTuw"/>
+</div>
+</div>
+</header>
+<!-- SideNavBar (Desktop Only) -->
+<aside class="hidden lg:flex flex-col fixed left-0 top-20 h-[calc(100vh-80px)] w-64 z-40 bg-void-black/80 border-r border-quantum-blue/15 backdrop-blur-xl transition-all duration-300 ease-in-out">
+<div class="p-6 border-b border-quantum-blue/10">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-primary-container/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary-container text-sm">settings_input_component</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-portal-magenta">Multiversal Core</h3>
+<p class="font-label-caps text-label-caps text-aquamarine">Stability: 99.9%</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 py-4 flex flex-col gap-1">
+<div class="px-4 py-3 bg-primary-container/10 text-primary-container border-r-4 border-primary-container flex items-center gap-4 cursor-pointer">
+<span class="material-symbols-outlined">fort</span>
+<span class="font-label-caps text-label-caps">Portals</span>
+</div>
+<div class="px-4 py-3 text-on-surface-variant hover:bg-surface-container-high hover:text-primary-fixed-dim transition-colors flex items-center gap-4 cursor-pointer">
+<span class="material-symbols-outlined">hub</span>
+<span class="font-label-caps text-label-caps">Nexus</span>
+</div>
+<div class="px-4 py-3 text-on-surface-variant hover:bg-surface-container-high hover:text-primary-fixed-dim transition-colors flex items-center gap-4 cursor-pointer">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-label-caps text-label-caps">Data-Streams</span>
+</div>
+<div class="px-4 py-3 text-on-surface-variant hover:bg-surface-container-high hover:text-primary-fixed-dim transition-colors flex items-center gap-4 cursor-pointer">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-label-caps text-label-caps">Archive</span>
+</div>
+</nav>
+<div class="mt-auto p-4 flex flex-col gap-2 border-t border-quantum-blue/10">
+<div class="flex items-center gap-4 px-4 py-2 text-on-surface-variant hover:text-primary-fixed transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-sm">settings</span>
+<span class="font-label-caps text-label-caps">Settings</span>
+</div>
+<div class="flex items-center gap-4 px-4 py-2 text-on-surface-variant hover:text-error transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-sm">logout</span>
+<span class="font-label-caps text-label-caps">Logout</span>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 lg:ml-64 mt-20 relative overflow-hidden flex">
+<!-- Background Mission Map -->
+<div class="absolute inset-0 map-container opacity-60 mix-blend-screen"></div>
+<!-- Left Briefing Panel -->
+<section class="relative z-10 w-80 h-full p-6 flex flex-col gap-gutter">
+<div class="glass-panel p-4 rounded-xl flex flex-col gap-4">
+<div class="flex justify-between items-center">
+<h2 class="font-brand-logo text-lg text-primary-container">MISSION BRIEF</h2>
+<span class="font-label-caps text-label-caps text-portal-magenta px-2 py-1 bg-portal-magenta/10 rounded">LEVEL: OMEGA</span>
+</div>
+<div class="space-y-4 custom-scrollbar overflow-y-auto max-h-64">
+<div class="p-3 border-l-2 border-aquamarine bg-aquamarine/5">
+<p class="font-code-sm text-code-sm text-aquamarine mb-1">// SEC_CRD: 401.99.X</p>
+<p class="font-body-md text-sm text-on-surface-variant">The Ethereal Core is fluctuating. Stabilization sequence required in Sector 001-ALPHA.</p>
+</div>
+<div class="p-3 border-l-2 border-portal-magenta bg-portal-magenta/5">
+<p class="font-code-sm text-code-sm text-portal-magenta mb-1">// THREAT: ETHEREAL</p>
+<p class="font-body-md text-sm text-on-surface-variant">Hostile data-entities detected. Deploy neutralizing streams immediately.</p>
+</div>
+</div>
+</div>
+<div class="glass-panel p-4 rounded-xl mt-auto">
+<h3 class="font-label-caps text-label-caps text-primary-container mb-4">SECTOR COORDINATES</h3>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-widest">Longitude</p>
+<p class="font-status-number text-status-number text-aquamarine">45.02</p>
+</div>
+<div>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-widest">Latitude</p>
+<p class="font-status-number text-status-number text-aquamarine">12.88</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Map Layer (Selection Nodes) -->
+<section class="flex-1 relative">
+<!-- Node 1: Terminal Táctico -->
+<div class="absolute top-1/4 left-1/3 mission-node group cursor-pointer" onclick="selectNode('terminal')">
+<div class="w-4 h-4 bg-primary-container rounded-full ring-4 ring-primary-container/20"></div>
+<div class="absolute -top-16 -left-20 w-48 glass-panel p-3 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none translate-y-2 group-hover:translate-y-0">
+<h4 class="font-brand-logo text-xs text-primary-container mb-1">Misión 01: Terminal Táctico</h4>
+<p class="font-label-caps text-[10px] text-aquamarine">Reward: 500 Quantum Units</p>
+</div>
+</div>
+<!-- Node 2: Archivo de Almas -->
+<div class="absolute bottom-1/3 right-1/4 mission-node group cursor-pointer" onclick="selectNode('archivo')">
+<div class="w-4 h-4 bg-portal-magenta rounded-full ring-4 ring-portal-magenta/20"></div>
+<div class="absolute -top-16 -left-20 w-48 glass-panel p-3 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none translate-y-2 group-hover:translate-y-0">
+<h4 class="font-brand-logo text-xs text-portal-magenta mb-1">Archivo de Almas</h4>
+<p class="font-label-caps text-[10px] text-aquamarine">Reward: Legendary Data Fragment</p>
+</div>
+</div>
+<!-- Node 3: Nexus Gateway -->
+<div class="absolute top-2/3 left-1/2 mission-node group cursor-pointer" onclick="selectNode('nexus')">
+<div class="w-4 h-4 bg-aquamarine rounded-full ring-4 ring-aquamarine/20"></div>
+<div class="absolute -top-16 -left-20 w-48 glass-panel p-3 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none translate-y-2 group-hover:translate-y-0">
+<h4 class="font-brand-logo text-xs text-aquamarine mb-1">Nexus Gateway</h4>
+<p class="font-label-caps text-[10px] text-primary-container">Reward: System Boost (2h)</p>
+</div>
+</div>
+</section>
+<!-- Right Telemetry Panel -->
+<section class="relative z-10 w-80 h-full p-6 flex flex-col gap-gutter">
+<div class="glass-panel p-4 rounded-xl space-y-6">
+<div>
+<div class="flex justify-between items-center mb-2">
+<span class="font-label-caps text-label-caps text-on-surface-variant">REAL-TIME TELEMETRY</span>
+<div class="flex items-center gap-1">
+<div class="w-1.5 h-1.5 rounded-full bg-aquamarine animate-pulse"></div>
+<span class="text-[10px] text-aquamarine">LIVE</span>
+</div>
+</div>
+<div class="flex justify-between items-end">
+<p class="font-status-number text-4xl text-primary-container">0.04<span class="text-sm font-label-caps ml-1">MS</span></p>
+<p class="font-code-sm text-xs text-on-surface-variant pb-1">LATENCY</p>
+</div>
+</div>
+<div class="space-y-4">
+<div class="h-[1px] bg-quantum-blue/20"></div>
+<div class="flex justify-between items-center">
+<span class="font-label-caps text-[10px] text-on-surface-variant">CPU LOAD</span>
+<div class="w-32 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+<div class="w-[64%] h-full bg-primary-container"></div>
+</div>
+</div>
+<div class="flex justify-between items-center">
+<span class="font-label-caps text-[10px] text-on-surface-variant">PORTAL UPLINK</span>
+<div class="w-32 h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+<div class="w-[88%] h-full bg-portal-magenta"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="glass-panel p-4 rounded-xl">
+<h3 class="font-label-caps text-label-caps text-primary-container mb-4">ACTIVE OPERATORS</h3>
+<div class="flex -space-x-3 overflow-hidden mb-4">
+<img alt="Op 1" class="inline-block h-8 w-8 rounded-full ring-2 ring-void-black" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCTDbx4iPNpx-XI4fU2LMOFI_Hz64MyF658qCTlp7kplhenzVpA3xZGrJ5vHYHe0T_lWFtsXWsBZ1EwXt6KJrJVJSiAcQd_i9_GONeRAEpB8aelA_3EAQA9mKErG02REXdq3T1VJg7vaz8rN_mD48Z6HuZ-jfSWUBJCncJtWDG9ZunZcU_qzotu_Pfaw4Cwo4tLBmVNsLcBOVQ2SQw3KuEzhRIu5mTTxZxJBu8DSMwd2EOf96v4BSBx4g2lY1IQUb8xrLFD2OfDDZdw"/>
+<img alt="Op 2" class="inline-block h-8 w-8 rounded-full ring-2 ring-void-black" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDIf7cQ3xOBxiwnmyZ3Mxfbta0mBg1SsQwlLxQLCZfdP3aaeV86WdV05tx7Wni9t188hhAHjeQTpG19t8bXbLDgB0XmMYRUFmbVl_AHxDyFzpPpaW8MtorZIlq6fZJeEhXP4iSVhN-AOqwCfIIIg-hVWuXJKigcSdKFZ0cGlhpRZ9FyqBjtTep4e_QltUQBFRdIWJSr6ceIwN5MpFc2wQEmqN-Wyyu3zkF2A0OALAUSTB3yF5YW5yU6NIuZIAXBxRPs-hsBQpnXJS5F"/>
+<img alt="Op 3" class="inline-block h-8 w-8 rounded-full ring-2 ring-void-black" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCTiN9PR7sFl9vhXH_WQxdaaIob83Jen9xeLHYQjMuDAwFpeD3sgYI_NvmBHDXGQ41kED8khEvFGlsLdBMVUFVxkIr4JpDe9hENwFj0c1s__PrB4d0wvJSIrifSl-GM34nab0Wut7YoR5RflKlSEAIx5YiqzrLT3-ZWj5JHx4dFYS-4YHd4B3cLLl2_GvF50eQ_6P3T69FdppAly3RJaHePjAZMneWKrkiby9nPpWxsmehpuM-9ay6lAw9wcpwz_y5dYfRDaC82lVu1"/>
+<div class="flex items-center justify-center h-8 w-8 rounded-full ring-2 ring-void-black bg-surface-container text-[10px] text-on-surface font-bold">+12</div>
+</div>
+<button class="w-full py-2 border border-primary-container text-primary-container font-label-caps text-label-caps hover:bg-primary-container hover:text-on-primary-container transition-all active:scale-95">RECRUIT SQUAD</button>
+</div>
+<div class="mt-auto glass-panel p-4 rounded-xl border-aquamarine/40">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full border-2 border-aquamarine flex items-center justify-center text-aquamarine">
+<span class="material-symbols-outlined">rocket_launch</span>
+</div>
+<div>
+<p class="font-label-caps text-label-caps text-on-surface">VOYAGER-7</p>
+<p class="font-code-sm text-[10px] text-aquamarine">READY FOR DEPLOYMENT</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<footer class="lg:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-margin-mobile py-2 bg-surface-glass border-t border-quantum-blue/30 backdrop-blur-2xl shadow-[0_-10px_30px_rgba(0,245,255,0.15)] rounded-t-xl">
+<div class="flex flex-col items-center justify-center text-on-surface-variant/70 animate-pulse-slow active:scale-90">
+<span class="material-symbols-outlined">auto_awesome_motion</span>
+<span class="font-label-caps-mobile text-label-caps-mobile">Portals</span>
+</div>
+<div class="flex flex-col items-center justify-center text-primary-container scale-110 animate-pulse-slow active:scale-90">
+<span class="material-symbols-outlined">center_focus_strong</span>
+<span class="font-label-caps-mobile text-label-caps-mobile">Nexus</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant/70 animate-pulse-slow active:scale-90">
+<span class="material-symbols-outlined">dynamic_feed</span>
+<span class="font-label-caps-mobile text-label-caps-mobile">Streams</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant/70 animate-pulse-slow active:scale-90">
+<span class="material-symbols-outlined">history_edu</span>
+<span class="font-label-caps-mobile text-label-caps-mobile">Archive</span>
+</div>
+</footer>
+<!-- Selection Status HUD -->
+<div class="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 hidden opacity-0 transition-opacity duration-500" id="selection-hud">
+<div class="glass-panel px-8 py-4 rounded-full flex items-center gap-6 border-primary-container shadow-[0_0_50px_rgba(0,245,255,0.2)]">
+<div class="flex flex-col items-center">
+<span class="text-[10px] font-label-caps text-on-surface-variant">TARGETED SECTOR</span>
+<span class="font-brand-logo text-primary-container" id="hud-sector-name">ALPHA-X</span>
+</div>
+<div class="h-10 w-[1px] bg-quantum-blue/20"></div>
+<button class="bg-primary-container text-on-primary-container px-6 py-2 rounded-full font-label-caps text-label-caps hover:brightness-110 active:scale-95 transition-all">INITIATE WARP</button>
+</div>
+</div>
+<script>
+        function selectNode(type) {
+            const hud = document.getElementById('selection-hud');
+            const sectorName = document.getElementById('hud-sector-name');
+            
+            hud.classList.remove('hidden');
+            setTimeout(() => hud.classList.remove('opacity-0'), 10);
+            
+            switch(type) {
+                case 'terminal':
+                    sectorName.innerText = 'TERMINAL TÁCTICO';
+                    sectorName.className = 'font-brand-logo text-primary-container';
+                    break;
+                case 'archivo':
+                    sectorName.innerText = 'ARCHIVO DE ALMAS';
+                    sectorName.className = 'font-brand-logo text-portal-magenta';
+                    break;
+                case 'nexus':
+                    sectorName.innerText = 'NEXUS GATEWAY';
+                    sectorName.className = 'font-brand-logo text-aquamarine';
+                    break;
+            }
+        }
+
+        // Ambient Flicker Effect
+        setInterval(() => {
+            const header = document.querySelector('header');
+            header.style.boxShadow = `0 0 ${Math.random() * 40}px rgba(0, 245, 255, 0.1)`;
+        }, 1500);
+    </script>
+</body></html>

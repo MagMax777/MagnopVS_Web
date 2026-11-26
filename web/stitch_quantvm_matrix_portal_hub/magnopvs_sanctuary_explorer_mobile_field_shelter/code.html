@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS Sanctuary Explorer</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "secondary-fixed": "#79f9ce",
+                    "on-primary-fixed-variant": "#004d63",
+                    "on-secondary-container": "#003326",
+                    "outline": "#869399",
+                    "primary-container": "#00ccff",
+                    "surface-tint": "#5ed4ff",
+                    "tertiary-fixed": "#ffd7f5",
+                    "glow-magenta": "rgba(255, 0, 255, 0.6)",
+                    "on-background": "#dee3e7",
+                    "surface-container-lowest": "#090f12",
+                    "border-primary": "rgba(0, 204, 255, 0.2)",
+                    "on-tertiary-fixed": "#380038",
+                    "primary-fixed-dim": "#5ed4ff",
+                    "error-container": "#93000a",
+                    "on-secondary": "#003829",
+                    "failed-node": "#ffb4ab",
+                    "on-primary-fixed": "#001f29",
+                    "tertiary": "#ffc7f4",
+                    "on-error-container": "#ffdad6",
+                    "surface-dim": "#0e1417",
+                    "glow-cyan": "rgba(0, 204, 255, 0.6)",
+                    "inverse-primary": "#006782",
+                    "surface": "#0e1417",
+                    "surface-variant": "#303639",
+                    "surface-glass": "rgba(26, 34, 38, 0.6)",
+                    "on-tertiary-fixed-variant": "#810081",
+                    "tertiary-container": "#ff99f4",
+                    "secondary-container": "#00a782",
+                    "primary-fixed": "#bbe9ff",
+                    "outline-variant": "#3c494e",
+                    "on-tertiary-container": "#890089",
+                    "surface-bright": "#343a3d",
+                    "error": "#ffb4ab",
+                    "surface-container-low": "#161c20",
+                    "on-surface": "#dee3e7",
+                    "on-surface-variant": "#bbc8d0",
+                    "on-secondary-fixed-variant": "#00513d",
+                    "on-primary-container": "#005369",
+                    "inverse-on-surface": "#2b3135",
+                    "surface-container-highest": "#303639",
+                    "inverse-surface": "#dee3e7",
+                    "on-primary": "#003545",
+                    "primary": "#9de2ff",
+                    "on-tertiary": "#5b005b",
+                    "secondary-fixed-dim": "#5adcb3",
+                    "background": "#0e1417",
+                    "tertiary-fixed-dim": "#ffabf3",
+                    "secondary": "#5adcb3",
+                    "on-error": "#690005",
+                    "on-secondary-fixed": "#002117",
+                    "surface-container-high": "#252b2e",
+                    "surface-container": "#1a2024",
+                    "celestial-blue": "#00ccff",
+                    "magenta-flare": "#ff00ff",
+                    "aquamarine-neon": "#15ffd1",
+                    "surface-deep": "#070b0d"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "panel-padding": "20px",
+                    "margin-desktop": "32px",
+                    "unit": "4px",
+                    "gutter": "16px",
+                    "margin-mobile": "16px",
+                    "sidebar-width": "280px"
+            },
+            "fontFamily": {
+                    "mono-data": ["Orbitron"],
+                    "headline-lg": ["Audiowide"],
+                    "headline-md": ["Audiowide"],
+                    "headline-md-mobile": ["Audiowide"],
+                    "technical-data": ["Orbitron"],
+                    "label-caps": ["Orbitron"],
+                    "body-md": ["Orbitron"],
+                    "label-sm": ["Orbitron"]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+      @keyframes pulse-cyan {
+        0%, 100% { box-shadow: 0 0 5px rgba(0, 204, 255, 0.2); }
+        50% { box-shadow: 0 0 15px rgba(0, 204, 255, 0.5); }
+      }
+      @keyframes pulse-magenta {
+        0%, 100% { box-shadow: 0 0 5px rgba(255, 0, 255, 0.2); }
+        50% { box-shadow: 0 0 15px rgba(255, 0, 255, 0.5); }
+      }
+      .glow-border-cyan { border: 1px solid rgba(0, 204, 255, 0.3); }
+      .glow-border-magenta { border: 1px solid rgba(255, 0, 255, 0.3); }
+      .hud-grid {
+        background-image: radial-gradient(circle, rgba(134, 147, 153, 0.1) 1px, transparent 1px);
+        background-size: 24px 24px;
+      }
+      .glass-panel {
+        background: rgba(26, 34, 38, 0.6);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+      }
+      .active-category {
+        border-color: #15ffd1;
+        box-shadow: 0 0 10px rgba(21, 255, 209, 0.4);
+      }
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface hud-grid min-h-screen font-body-md overflow-x-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- Top Navigation Anchor -->
+<header class="sticky top-0 z-50 w-full bg-surface/70 backdrop-blur-xl border-b border-outline-variant flex justify-between items-center px-gutter py-4 shadow-[0_0_15px_rgba(152,203,255,0.1)]">
+<div class="flex flex-col">
+<h1 class="font-headline-md-mobile text-headline-md-mobile text-celestial-blue tracking-widest uppercase">
+                SANCTUARY
+            </h1>
+<span class="font-technical-data text-[10px] text-on-surface-variant uppercase tracking-tighter">Field Terminal / Nexus-7</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-celestial-blue transition-colors">notifications</button>
+<div class="w-8 h-8 rounded-full border border-celestial-blue p-0.5 overflow-hidden">
+<img class="w-full h-full object-cover rounded-full" data-alt="A high-tech digital portrait of a cybernetic field operator with glowing blue ocular implants and a sleek, armored tactical suit. The background is a dark, tech-filled mission control room with soft holographic light reflecting off the metallic surfaces. Cyberpunk aesthetic with high fidelity and cinematic lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCBXX6cs7ZNXiGYaWFq3NMN0z3zxo2ZO7j5fA6D3y5xhLePaI9_K50MTKoxvOatny8amvFEB_uV6H6UPKo-gTGRTWNOR3_tdHBP0KFRZo5IXMMz94TJJKh2np7645l7iDcrcexeMPoLL-9H9X247R4SXuHE3vDccMyVApkKaH6PuN-iIoR8R4UOYkX7ubD-RQdHlrjQLem8-jTG9MtVk22CKo-uR1oc1A4Ajl3o7dbeQAQZNZdiStlBoOJUkSq-BlUj_T0YyiqHVEF0"/>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pb-24 px-margin-mobile pt-6 space-y-8 max-w-lg mx-auto">
+<!-- Category Filter Section -->
+<section class="space-y-4">
+<div class="flex justify-between items-end">
+<h2 class="font-headline-md-mobile text-headline-md-mobile text-on-surface">Categories</h2>
+<span class="font-technical-data text-[10px] text-aquamarine-neon animate-pulse">Scanning Proximal nodes...</span>
+</div>
+<div class="flex gap-4 overflow-x-auto no-scrollbar py-2">
+<!-- Lofts -->
+<button class="flex-shrink-0 w-20 flex flex-col items-center gap-2 group">
+<div class="w-16 h-16 rounded-lg glass-panel glow-border-cyan flex items-center justify-center group-hover:scale-105 transition-transform overflow-hidden relative active-category">
+<img alt="Loft Icon" class="w-32 h-32 absolute -top-4 -left-0 opacity-80" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDGiImw5OKhhf1NtJC1cjtUrMDENEXG834596VNmfTq1AFDgObBcVfabSKlXFobHdphRmpQm1O-dvhxLc69IVwTxrqdyCr0swR1U9UhHwQWeroY7150HclQaHqVue9Qm9kUs-A48OanMwHLlkt80anVCyfgNjl7CbuHetuwiGA_NsNAZ37NrC21alZp5gGcPZ4cAc4Xj-c-4ZTp3pNruWqfUGi8MijsPZ5VJPOVdsvD-Winx56FRmT4OiTOEU8wgxiqBFfG3IurlqF3"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest to-transparent opacity-40"></div>
+</div>
+<span class="font-technical-data text-[10px] uppercase tracking-wider text-celestial-blue">Lofts</span>
+</button>
+<!-- Temples -->
+<button class="flex-shrink-0 w-20 flex flex-col items-center gap-2 group">
+<div class="w-16 h-16 rounded-lg glass-panel border border-outline-variant/30 flex items-center justify-center group-hover:scale-105 transition-transform overflow-hidden relative">
+<img alt="Temple Icon" class="w-32 h-32 absolute -top-4 -left-16 opacity-40 group-hover:opacity-80" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDGiImw5OKhhf1NtJC1cjtUrMDENEXG834596VNmfTq1AFDgObBcVfabSKlXFobHdphRmpQm1O-dvhxLc69IVwTxrqdyCr0swR1U9UhHwQWeroY7150HclQaHqVue9Qm9kUs-A48OanMwHLlkt80anVCyfgNjl7CbuHetuwiGA_NsNAZ37NrC21alZp5gGcPZ4cAc4Xj-c-4ZTp3pNruWqfUGi8MijsPZ5VJPOVdsvD-Winx56FRmT4OiTOEU8wgxiqBFfG3IurlqF3"/>
+</div>
+<span class="font-technical-data text-[10px] uppercase tracking-wider text-on-surface-variant">Temples</span>
+</button>
+<!-- Capsules -->
+<button class="flex-shrink-0 w-20 flex flex-col items-center gap-2 group">
+<div class="w-16 h-16 rounded-lg glass-panel border border-outline-variant/30 flex items-center justify-center group-hover:scale-105 transition-transform overflow-hidden relative">
+<img alt="Capsule Icon" class="w-32 h-32 absolute -bottom-12 -left-0 opacity-40 group-hover:opacity-80" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDGiImw5OKhhf1NtJC1cjtUrMDENEXG834596VNmfTq1AFDgObBcVfabSKlXFobHdphRmpQm1O-dvhxLc69IVwTxrqdyCr0swR1U9UhHwQWeroY7150HclQaHqVue9Qm9kUs-A48OanMwHLlkt80anVCyfgNjl7CbuHetuwiGA_NsNAZ37NrC21alZp5gGcPZ4cAc4Xj-c-4ZTp3pNruWqfUGi8MijsPZ5VJPOVdsvD-Winx56FRmT4OiTOEU8wgxiqBFfG3IurlqF3"/>
+</div>
+<span class="font-technical-data text-[10px] uppercase tracking-wider text-on-surface-variant">Capsules</span>
+</button>
+<!-- Villas -->
+<button class="flex-shrink-0 w-20 flex flex-col items-center gap-2 group">
+<div class="w-16 h-16 rounded-lg glass-panel border border-outline-variant/30 flex items-center justify-center group-hover:scale-105 transition-transform overflow-hidden relative">
+<img alt="Villa Icon" class="w-32 h-32 absolute -bottom-12 -left-16 opacity-40 group-hover:opacity-80" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDGiImw5OKhhf1NtJC1cjtUrMDENEXG834596VNmfTq1AFDgObBcVfabSKlXFobHdphRmpQm1O-dvhxLc69IVwTxrqdyCr0swR1U9UhHwQWeroY7150HclQaHqVue9Qm9kUs-A48OanMwHLlkt80anVCyfgNjl7CbuHetuwiGA_NsNAZ37NrC21alZp5gGcPZ4cAc4Xj-c-4ZTp3pNruWqfUGi8MijsPZ5VJPOVdsvD-Winx56FRmT4OiTOEU8wgxiqBFfG3IurlqF3"/>
+</div>
+<span class="font-technical-data text-[10px] uppercase tracking-wider text-on-surface-variant">Villas</span>
+</button>
+</div>
+</section>
+<!-- Main Feed: Sanctuary Cards -->
+<section class="space-y-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-celestial-blue text-sm">explore</span>
+<h2 class="font-headline-md-mobile text-headline-md-mobile text-on-surface">Nearby Relics</h2>
+</div>
+<!-- Sanctuary Card 1 -->
+<div class="glass-panel rounded-xl overflow-hidden glow-border-cyan relative group">
+<!-- Light Bar Accent -->
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-celestial-blue shadow-[0_0_10px_rgba(0,204,255,0.6)]"></div>
+<div class="relative h-64 w-full">
+<img class="w-full h-full object-cover" data-alt="A breathtaking holographic preview of a Cyber-Loft sanctuary in a futuristic neon city. The apartment features floor-to-ceiling glass windows overlooking a rain-slicked cyberpunk street filled with neon signs. Inside, minimalist furniture glows with blue accents, and a digital interface is projected in the center of the room. Moody, high-contrast lighting with deep blues and magenta highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAV6J3mCfThoptHPt9bjpUGzyqtj7UR37JVUejMwek0fgK5JtExoLch_HXtX4NXsBA0kdCfxEbVk1CXMmjSm5hsQeZ7X8a3tErRAF8cX4uAQMHUoCbby7PRzcz9YhIF4h_0DuIzRuK1HTzdxbMYNFCgxft5p7OrH1PopGQkyLbO31w0vuu0DAHwrVu9wHR9E6Ubmqg6b2PeYjQGBfHjexrraXI3hZ4mMhw1cwJa36O9rw2bVngaGyqKf5XSON8NfuKbGIJMTc7dW0Hj"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-deep via-transparent to-transparent"></div>
+<div class="absolute top-4 right-4 bg-surface-deep/80 backdrop-blur-md border border-celestial-blue/30 px-3 py-1 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-aquamarine-neon animate-pulse shadow-[0_0_5px_#15ffd1]"></span>
+<span class="font-technical-data text-[10px] text-on-surface tracking-widest">STABLE</span>
+</div>
+<div class="absolute bottom-4 left-4">
+<h3 class="font-headline-md-mobile text-headline-md-mobile text-on-surface mb-1">Neo-Tokyo Loft 09</h3>
+<div class="flex items-center gap-3 font-technical-data text-xs text-on-surface-variant">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">location_on</span>Sector 4G</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">shield</span>Level 4 Protection</span>
+</div>
+</div>
+</div>
+<div class="p-panel-padding flex justify-between items-center">
+<div class="space-y-1">
+<p class="font-technical-data text-[10px] text-on-surface-variant uppercase tracking-widest">Rate / Cycle</p>
+<p class="font-headline-md text-celestial-blue">450 <span class="text-xs">QNTM</span></p>
+</div>
+<button class="bg-celestial-blue/10 border border-celestial-blue text-celestial-blue px-6 py-2.5 rounded-lg font-technical-data text-sm uppercase tracking-widest hover:bg-celestial-blue hover:text-surface transition-all duration-300 shadow-[0_0_15px_rgba(0,204,255,0.2)]">
+                        Sync Key
+                    </button>
+</div>
+</div>
+<!-- Sanctuary Card 2 -->
+<div class="glass-panel rounded-xl overflow-hidden glow-border-magenta relative group">
+<!-- Light Bar Accent -->
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-magenta-flare shadow-[0_0_10px_rgba(255,0,255,0.6)]"></div>
+<div class="relative h-64 w-full">
+<img class="w-full h-full object-cover" data-alt="A mysterious Aetheric Temple sanctuary hidden within a dense, bioluminescent forest. Ancient white marble pillars are intertwined with glowing light trees that pulse with soft violet energy. A serene holographic fountain sits in the center of a courtyard, casting reflections on the stone floor. The lighting is ethereal and atmospheric, with a palette of deep forest greens, soft purples, and brilliant magenta highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB-ityI6mbYr9KRMFvNNcm9T_W76vaRJEAZQE4U_sBCIO4KLBiylnHXK5aAi_sL6iRAx4rp9YxKShWDrJho2H6bf8PbyzOj_I-5roqHwWNJp1Z-nYHjy3ntanRYk0GaBQaWl9eqlhzQtg9mW9Zttcl_Ee0TTVmWhOw1bDh_3qrin9UEJcxshqKT3sgxD9uXm4ZtC94ZPfd3cZM47Ilcxhr3zVd3TIA8xSoc36k8mWTZlCBB9gjruDQm3fqhTUHoNM2t-IiK-ZG4op7p"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-deep via-transparent to-transparent"></div>
+<div class="absolute top-4 right-4 bg-surface-deep/80 backdrop-blur-md border border-magenta-flare/30 px-3 py-1 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-magenta-flare animate-pulse shadow-[0_0_5px_#ff00ff]"></span>
+<span class="font-technical-data text-[10px] text-on-surface tracking-widest">DENSE SYNC</span>
+</div>
+<div class="absolute bottom-4 left-4">
+<h3 class="font-headline-md-mobile text-headline-md-mobile text-on-surface mb-1">Aetheric Haven X</h3>
+<div class="flex items-center gap-3 font-technical-data text-xs text-on-surface-variant">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">location_on</span>Cloud Spire</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">bolt</span>Stealth Class A</span>
+</div>
+</div>
+</div>
+<div class="p-panel-padding flex justify-between items-center">
+<div class="space-y-1">
+<p class="font-technical-data text-[10px] text-on-surface-variant uppercase tracking-widest">Rate / Cycle</p>
+<p class="font-headline-md text-magenta-flare">1,200 <span class="text-xs">QNTM</span></p>
+</div>
+<button class="bg-magenta-flare/10 border border-magenta-flare text-magenta-flare px-6 py-2.5 rounded-lg font-technical-data text-sm uppercase tracking-widest hover:bg-magenta-flare hover:text-surface transition-all duration-300 shadow-[0_0_15px_rgba(255,0,255,0.2)]">
+                        Sync Key
+                    </button>
+</div>
+</div>
+<!-- More nodes scanning simulation -->
+<div class="flex flex-col items-center justify-center py-8 gap-4 opacity-40">
+<div class="flex gap-2">
+<div class="w-1.5 h-6 bg-celestial-blue animate-pulse"></div>
+<div class="w-1.5 h-6 bg-celestial-blue/50 animate-pulse delay-75"></div>
+<div class="w-1.5 h-6 bg-celestial-blue/20 animate-pulse delay-150"></div>
+</div>
+<p class="font-technical-data text-[10px] uppercase tracking-widest">Loading distant relays...</p>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Shell -->
+<nav class="fixed bottom-0 left-0 w-full z-50 bg-surface/70 backdrop-blur-xl border-t border-outline-variant px-gutter py-2 flex justify-between items-center md:hidden">
+<div class="flex flex-col items-center gap-1 flex-1 py-1">
+<span class="material-symbols-outlined text-celestial-blue">explore</span>
+<span class="font-technical-data text-[10px] text-celestial-blue uppercase">Explore</span>
+<div class="w-1 h-1 rounded-full bg-celestial-blue"></div>
+</div>
+<div class="flex flex-col items-center gap-1 flex-1 py-1 text-on-surface-variant opacity-60">
+<span class="material-symbols-outlined">shield</span>
+<span class="font-technical-data text-[10px] uppercase">My Shelters</span>
+</div>
+<!-- Center FAB - Integrated Action -->
+<div class="relative -top-6 flex flex-col items-center">
+<button class="w-14 h-14 bg-surface-deep border border-celestial-blue rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(0,204,255,0.4)] text-celestial-blue hover:scale-110 transition-transform active:scale-95">
+<span class="material-symbols-outlined text-3xl">add</span>
+</button>
+<span class="font-technical-data text-[10px] text-on-surface-variant uppercase mt-1">Host</span>
+</div>
+<div class="flex flex-col items-center gap-1 flex-1 py-1 text-on-surface-variant opacity-60">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-technical-data text-[10px] uppercase">Wallet</span>
+</div>
+<div class="flex flex-col items-center gap-1 flex-1 py-1 text-on-surface-variant opacity-60">
+<span class="material-symbols-outlined">person</span>
+<span class="font-technical-data text-[10px] uppercase">Profile</span>
+</div>
+</nav>
+<!-- Global Interface Overlays -->
+<footer class="hidden md:flex justify-between items-center px-margin-desktop py-2 w-full bg-surface-deep text-magenta-flare font-technical-data text-[10px] opacity-70 border-t border-outline-variant/30 fixed bottom-0 z-50">
+<div>© 2124 MagnopVS Quantvm Matrix System. Unauthorized access is a cortical violation.</div>
+<div class="flex gap-4">
+<span class="animate-pulse">Network Status: Stable</span>
+<span>Latency: 4ms</span>
+<span>Core Temp: 32K</span>
+</div>
+</footer>
+<script>
+        // Micro-interaction: Card Tilt Effect
+        document.querySelectorAll('.glass-panel').forEach(panel => {
+            panel.addEventListener('mousemove', (e) => {
+                const rect = panel.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = (y - centerY) / 20;
+                const rotateY = (centerX - x) / 20;
+                
+                panel.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+            
+            panel.addEventListener('mouseleave', () => {
+                panel.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg)`;
+            });
+        });
+
+        // Simulating data updates
+        setInterval(() => {
+            const temp = (31.5 + Math.random()).toFixed(1);
+            const status = document.querySelector('footer div:last-child span:last-child');
+            if(status) status.innerText = `Core Temp: ${temp}K`;
+        }, 3000);
+    </script>
+</body></html>

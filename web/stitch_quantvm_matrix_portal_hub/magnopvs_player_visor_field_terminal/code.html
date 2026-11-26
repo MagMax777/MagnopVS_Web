@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPVS: PROTOCOLO NERVE - Player Visor</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400&amp;family=Sora:wght@700;800&amp;family=Space+Mono:ital,wght@0,700;1,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed-variant": "#810081",
+                        "on-tertiary-container": "#003227",
+                        "secondary-container": "#00cbfe",
+                        "on-error": "#690005",
+                        "primary-fixed-dim": "#ffabf3",
+                        "primary-container": "#ff00ff",
+                        "on-secondary-fixed": "#001f29",
+                        "tertiary-container": "#00a586",
+                        "on-error-container": "#ffdad6",
+                        "surface-tint": "#ffabf3",
+                        "on-background": "#e5e2e1",
+                        "surface-container-lowest": "#0e0e0e",
+                        "on-tertiary-fixed-variant": "#005140",
+                        "tertiary": "#00e0b7",
+                        "on-tertiary": "#00382c",
+                        "on-surface": "#e5e2e1",
+                        "inverse-surface": "#e5e2e1",
+                        "outline": "#a4899d",
+                        "on-primary": "#5b005b",
+                        "secondary-fixed": "#bbe9ff",
+                        "on-secondary": "#003545",
+                        "secondary-fixed-dim": "#5ed4ff",
+                        "error": "#ffb4ab",
+                        "surface": "#131313",
+                        "outline-variant": "#564052",
+                        "tertiary-fixed-dim": "#00e0b7",
+                        "surface-container-highest": "#353534",
+                        "surface-variant": "#353534",
+                        "surface-container-low": "#1c1b1b",
+                        "background": "#131313",
+                        "error-container": "#93000a",
+                        "primary": "#ffabf3",
+                        "on-primary-fixed": "#380038",
+                        "primary-fixed": "#ffd7f5",
+                        "surface-container": "#201f1f",
+                        "inverse-primary": "#a900a9",
+                        "inverse-on-surface": "#313030",
+                        "on-secondary-fixed-variant": "#004d63",
+                        "on-primary-container": "#510051",
+                        "on-secondary-container": "#005268",
+                        "surface-container-high": "#2a2a2a",
+                        "surface-bright": "#3a3939",
+                        "on-surface-variant": "#dcbed4",
+                        "surface-dim": "#131313",
+                        "on-tertiary-fixed": "#002018",
+                        "secondary": "#9be1ff",
+                        "tertiary-fixed": "#17ffd1"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-desktop": "40px",
+                        "container-max": "1440px",
+                        "unit": "4px",
+                        "gutter": "16px",
+                        "margin-mobile": "20px"
+                    },
+                    "fontFamily": {
+                        "body-main": ["Geist"],
+                        "display-lg-mobile": ["Sora"],
+                        "data-mono-lg": ["Space Mono"],
+                        "headline-md": ["Sora"],
+                        "display-lg": ["Sora"],
+                        "label-caps": ["Space Mono"]
+                    },
+                    "fontSize": {
+                        "body-main": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "display-lg-mobile": ["32px", { "lineHeight": "1.1", "fontWeight": "800" }],
+                        "data-mono-lg": ["18px", { "lineHeight": "1.4", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                        "label-caps": ["12px", { "lineHeight": "1", "letterSpacing": "0.2em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glitch-anim {
+            animation: glitch-skew 1s infinite linear alternate-reverse;
+        }
+        @keyframes glitch-skew {
+            0% { transform: skew(0deg); }
+            20% { transform: skew(-2deg); }
+            40% { transform: skew(2deg); }
+            60% { transform: skew(-1deg); }
+            80% { transform: skew(1deg); }
+            100% { transform: skew(0deg); }
+        }
+        .scanline {
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2));
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+        .hud-border {
+            border: 1px solid rgba(0, 224, 183, 0.3);
+            box-shadow: 0 0 10px rgba(0, 224, 183, 0.1), inset 0 0 10px rgba(0, 224, 183, 0.1);
+        }
+        .hud-border-magenta {
+            border: 1px solid rgba(255, 171, 243, 0.3);
+            box-shadow: 0 0 10px rgba(255, 171, 243, 0.1), inset 0 0 10px rgba(255, 171, 243, 0.1);
+        }
+        .glass-panel {
+            background: rgba(19, 19, 19, 0.6);
+            backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-main h-screen w-screen overflow-hidden flex flex-col relative selection:bg-primary-container selection:text-on-primary-container">
+<!-- AR Background via placeholder image -->
+<div class="absolute inset-0 z-0">
+<img alt="Player Visor First Person View" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCsHgVmb7OyskVt9wt3o4rbos0oyCoRiJawZi5Tycmp5xlA5qEudpk-XtgVmmkH78CxkTt8-AN5Nyi4ANWSpwOVeabeubqf0RSPVFr3MrIuhl4Bz9misK84O0rmLEh9WdlYkO6JqR08WBpADk3NaT8uVa4je_4KDcc5SHn3N3qbPflEzCQAeF5NF3OfphGA0a-CPTQj1UsmAkiWKiO5WHGssMakJTadjX6DgzNautU1CU20xM4hPof9dw"/>
+<div class="absolute inset-0 bg-background/40 mix-blend-multiply"></div>
+<div class="absolute inset-0 scanline z-10 opacity-30"></div>
+</div>
+<!-- MAIN HUD CANVAS -->
+<main class="relative z-20 flex-1 flex flex-col justify-between p-4 md:p-margin-desktop w-full max-w-container-max mx-auto h-full pointer-events-none">
+<!-- TOP HUD ROW -->
+<header class="flex justify-between items-start w-full">
+<!-- Watcher Count -->
+<div class="glass-panel hud-border p-3 md:p-4 rounded-sm flex flex-col gap-1 pointer-events-auto hover:scale-105 transition-transform origin-top-left group relative overflow-hidden">
+<div class="absolute top-0 left-0 w-2 h-2 border-t border-l border-tertiary"></div>
+<div class="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-tertiary"></div>
+<span class="font-label-caps text-label-caps text-secondary uppercase tracking-widest">WATCHER COUNT:</span>
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface">24,501</span>
+<span class="font-data-mono-lg text-label-caps text-error animate-pulse">[LIVE]</span>
+</div>
+</div>
+<!-- Current Bid -->
+<div class="glass-panel hud-border-magenta p-3 md:p-4 rounded-sm flex flex-col gap-1 pointer-events-auto hover:scale-105 transition-transform origin-top-right group text-right relative overflow-hidden">
+<div class="absolute top-0 right-0 w-2 h-2 border-t border-r border-primary"></div>
+<div class="absolute bottom-0 left-0 w-2 h-2 border-b border-l border-primary"></div>
+<span class="font-label-caps text-label-caps text-primary uppercase tracking-widest">CURRENT BID:</span>
+<span class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface">350,000</span>
+<span class="font-data-mono-lg text-label-caps text-primary-fixed-dim">MAGNOCOINS</span>
+</div>
+</header>
+<!-- CENTER RETICLE / CHALLENGE MARKER -->
+<div class="flex-1 flex flex-col items-center justify-center gap-6 mt-12">
+<div class="relative flex flex-col items-center group cursor-crosshair pointer-events-auto">
+<div class="absolute inset-0 rounded-full border-2 border-tertiary/20 scale-[1.5] group-hover:scale-[1.8] transition-transform duration-500 rounded-full animate-ping opacity-20"></div>
+<div class="w-24 h-24 md:w-32 md:h-32 rounded-full border-2 border-primary/50 flex items-center justify-center relative shadow-[0_0_30px_rgba(255,171,243,0.3)] bg-surface/20 backdrop-blur-sm group-hover:border-primary transition-colors">
+<div class="absolute inset-2 border border-tertiary/30 rounded-full rotate-45 group-hover:rotate-90 transition-transform duration-1000"></div>
+<span class="material-symbols-outlined text-[48px] md:text-[64px] text-tertiary" data-icon="location_on" style="font-variation-settings: 'FILL' 0;">location_on</span>
+</div>
+<div class="mt-4 flex flex-col items-center gap-1">
+<span class="font-label-caps text-label-caps text-on-surface tracking-[0.3em] uppercase">CHALLENGE MARKER</span>
+<span class="font-data-mono-lg text-label-caps text-tertiary-fixed-dim">LAT: 41.8781 // LNG: -87.6298</span>
+</div>
+</div>
+</div>
+<!-- BOTTOM ACTION AREA -->
+<div class="w-full flex justify-center mb-8 md:mb-16 pointer-events-auto">
+<div class="glass-panel border border-outline-variant/50 p-6 md:p-8 flex flex-col items-center gap-6 w-full max-w-md relative overflow-hidden shadow-[0_0_40px_rgba(255,0,255,0.1)]">
+<!-- Glitch accents -->
+<div class="absolute top-0 left-10 w-16 h-[1px] bg-primary-container shadow-[0_0_10px_#ff00ff]"></div>
+<div class="absolute bottom-0 right-10 w-24 h-[1px] bg-tertiary shadow-[0_0_10px_#00e0b7]"></div>
+<h2 class="font-headline-md text-headline-md text-on-surface uppercase text-center flex flex-col items-center gap-2">
+<span class="material-symbols-outlined text-primary-fixed-dim animate-pulse" data-icon="warning">warning</span>
+                    INCOMING CHALLENGE
+                </h2>
+<div class="flex flex-col md:flex-row gap-4 w-full">
+<button class="flex-1 bg-tertiary-container/20 border border-tertiary hover:bg-tertiary hover:text-on-tertiary text-tertiary font-data-mono-lg text-data-mono-lg py-4 px-6 uppercase tracking-wider transition-all duration-200 group relative overflow-hidden shadow-[0_0_15px_rgba(0,224,183,0.1)] hover:shadow-[0_0_25px_rgba(0,224,183,0.4)]">
+<span class="relative z-10 flex items-center justify-center gap-2">
+<span class="material-symbols-outlined" data-icon="check_circle">check_circle</span>
+                            ACCEPT
+                        </span>
+<div class="absolute inset-0 bg-tertiary scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-200 z-0"></div>
+</button>
+<button class="flex-1 bg-error-container/20 border border-error hover:bg-error hover:text-on-error text-error font-data-mono-lg text-data-mono-lg py-4 px-6 uppercase tracking-wider transition-all duration-200 group relative overflow-hidden shadow-[0_0_15px_rgba(255,180,171,0.1)] hover:shadow-[0_0_25px_rgba(255,180,171,0.4)]">
+<span class="relative z-10 flex items-center justify-center gap-2">
+<span class="material-symbols-outlined" data-icon="cancel">cancel</span>
+                            DECLINE
+                        </span>
+<div class="absolute inset-0 bg-error scale-x-0 group-hover:scale-x-100 origin-right transition-transform duration-200 z-0"></div>
+</button>
+</div>
+<!-- Audio Waveform decorative -->
+<div class="w-full h-8 flex items-end justify-center gap-1 opacity-50">
+<div class="w-1 bg-tertiary h-2 animate-[pulse_1s_ease-in-out_infinite]"></div>
+<div class="w-1 bg-tertiary h-6 animate-[pulse_1.2s_ease-in-out_infinite_0.1s]"></div>
+<div class="w-1 bg-tertiary h-4 animate-[pulse_0.8s_ease-in-out_infinite_0.2s]"></div>
+<div class="w-1 bg-tertiary h-8 animate-[pulse_1.5s_ease-in-out_infinite_0.3s]"></div>
+<div class="w-1 bg-primary h-3 animate-[pulse_1.1s_ease-in-out_infinite_0.4s]"></div>
+<div class="w-1 bg-primary h-7 animate-[pulse_1.3s_ease-in-out_infinite_0.5s]"></div>
+<div class="w-1 bg-error h-2 animate-[pulse_0.9s_ease-in-out_infinite_0.6s]"></div>
+<div class="w-1 bg-error h-5 animate-[pulse_1.4s_ease-in-out_infinite_0.7s]"></div>
+</div>
+</div>
+</div>
+</main>
+<!-- FOOTER (Telemetry overlay) -->
+<footer class="fixed bottom-0 w-full z-50 flex justify-between items-center px-margin-mobile py-2 border-t border-outline-variant shadow-[0_-4px_20px_rgba(0,203,254,0.15)] bg-background/95 pointer-events-none">
+<span class="font-label-caps text-label-caps text-secondary">MAGNOPVS OS v2.4 // PROTOCOLO NERVE</span>
+<div class="flex gap-4">
+<span class="font-label-caps text-label-caps text-on-surface-variant hidden md:inline-block">TELEMETRY: STABLE</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant hidden md:inline-block">STRENGTH: 98% UNCRYPTED</span>
+</div>
+</footer>
+<script>
+        // Simple ambient glitch effect on random intervals
+        setInterval(() => {
+            const panels = document.querySelectorAll('.glass-panel');
+            const randomPanel = panels[Math.floor(Math.random() * panels.length)];
+            randomPanel.classList.add('glitch-anim');
+            setTimeout(() => {
+                randomPanel.classList.remove('glitch-anim');
+            }, 200);
+        }, 5000);
+    </script>
+</body></html>

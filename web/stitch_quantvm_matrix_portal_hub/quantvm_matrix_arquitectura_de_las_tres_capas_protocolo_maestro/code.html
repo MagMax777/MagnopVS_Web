@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPVS - Tri-Layer Architecture</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&amp;family=Sora:wght@400;600;800&amp;family=JetBrains+Mono:wght@500&amp;family=Orbitron:wght@400;700&amp;family=Audiowide&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-surface": "#dee3e7",
+                        "primary-fixed": "#baeaff",
+                        "surface-container": "#1a2024",
+                        "surface-container-low": "#161c20",
+                        "tertiary-fixed": "#e8deff",
+                        "error": "#ffb4ab",
+                        "surface-container-highest": "#303639",
+                        "error-container": "#93000a",
+                        "on-tertiary-container": "#6733ea",
+                        "outline": "#899297",
+                        "on-surface-variant": "#bfc8cd",
+                        "outline-variant": "#3f484c",
+                        "surface-dim": "#0e1417",
+                        "inverse-on-surface": "#2b3135",
+                        "surface-variant": "#303639",
+                        "on-primary-fixed-variant": "#004d62",
+                        "surface": "#0e1417",
+                        "inverse-primary": "#13667f",
+                        "on-tertiary-fixed": "#20005f",
+                        "primary-fixed-dim": "#8bd0ec",
+                        "tertiary-fixed-dim": "#cdbdff",
+                        "on-error": "#690005",
+                        "on-secondary": "#5b005b",
+                        "secondary": "#ffabf3",
+                        "on-primary-container": "#12667f",
+                        "on-error-container": "#ffdad6",
+                        "surface-bright": "#343a3d",
+                        "primary": "#e8f7ff",
+                        "surface-container-high": "#252b2e",
+                        "on-tertiary-fixed-variant": "#4f00d0",
+                        "inverse-surface": "#dee3e7",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "on-background": "#dee3e7",
+                        "on-secondary-fixed-variant": "#810081",
+                        "tertiary-container": "#ded2ff",
+                        "secondary-container": "#fe00fe",
+                        "background": "#0e1417",
+                        "primary-container": "#9de2ff",
+                        "secondary-fixed": "#ffd7f5",
+                        "surface-container-lowest": "#090f12",
+                        "on-secondary-container": "#500050",
+                        "on-primary": "#003545",
+                        "on-primary-fixed": "#001f29",
+                        "tertiary": "#f9f2ff",
+                        "on-secondary-fixed": "#380038",
+                        "surface-tint": "#8bd0ec",
+                        "on-tertiary": "#370096",
+                        "portal-magenta": "#fe00fe",
+                        "celestial-blue": "#9de2ff",
+                        "aquamarine": "#8bd0ec"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "grid-columns": "12",
+                        "margin-mobile": "20px",
+                        "margin-desktop": "64px",
+                        "unit": "4px"
+                    },
+                    "fontFamily": {
+                        "data-label": ["JetBrains Mono"],
+                        "body-rg": ["Space Grotesk"],
+                        "headline-lg-mobile": ["Sora"],
+                        "headline-lg": ["Sora"],
+                        "monument-xl": ["Sora"],
+                        "tactical-md": ["Space Grotesk"],
+                        "display": ["Audiowide"],
+                        "tech": ["Orbitron"]
+                    },
+                    "fontSize": {
+                        "data-label": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "500" }],
+                        "body-rg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "headline-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+                        "monument-xl": ["80px", { "lineHeight": "90px", "letterSpacing": "-0.04em", "fontWeight": "800" }],
+                        "tactical-md": ["18px", { "lineHeight": "28px", "letterSpacing": "0.05em", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: theme('colors.background');
+            background-image: radial-gradient(circle at 50% 50%, rgba(14, 20, 23, 0.9) 0%, rgba(9, 15, 18, 1) 100%), 
+                              url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><path d="M0 0h100v100H0z" fill="none"/><path d="M10 10h80v80H10z" stroke="rgba(255,255,255,0.03)" stroke-width="1" fill="none"/></svg>');
+            color: theme('colors.on-surface');
+            overflow-x: hidden;
+        }
+        
+        .glass-panel {
+            background: rgba(48, 54, 57, 0.4);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.05);
+        }
+
+        .energy-line {
+            position: absolute;
+            background: theme('colors.celestial-blue');
+            opacity: 0.6;
+            box-shadow: 0 0 10px theme('colors.celestial-blue');
+        }
+
+        .energy-line.magenta {
+            background: theme('colors.portal-magenta');
+            box-shadow: 0 0 10px theme('colors.portal-magenta');
+        }
+
+        .glow-text {
+            text-shadow: 0 0 10px rgba(157, 226, 255, 0.5);
+        }
+
+        .pulse-border {
+            position: relative;
+        }
+        .pulse-border::after {
+            content: '';
+            position: absolute;
+            top: -1px; left: -1px; right: -1px; bottom: -1px;
+            border: 1px solid theme('colors.aquamarine');
+            border-radius: inherit;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .pulse-border:hover::after {
+            opacity: 1;
+            box-shadow: 0 0 15px theme('colors.aquamarine');
+        }
+
+        /* Abstract Node Styles */
+        .node {
+            position: relative;
+            z-index: 10;
+        }
+        
+        .node-core {
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, rgba(157, 226, 255, 0.2) 0%, rgba(26, 32, 36, 0.9) 80%);
+            border: 1px solid theme('colors.celestial-blue');
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 30px rgba(157, 226, 255, 0.3);
+            transition: all 0.4s ease;
+        }
+        
+        .node-core.magenta-core {
+            border-color: theme('colors.portal-magenta');
+            box-shadow: 0 0 30px rgba(254, 0, 254, 0.3);
+            background: radial-gradient(circle, rgba(254, 0, 254, 0.2) 0%, rgba(26, 32, 36, 0.9) 80%);
+        }
+
+        .node:hover .node-core {
+            transform: scale(1.1);
+            box-shadow: 0 0 50px rgba(157, 226, 255, 0.6);
+        }
+        .node:hover .node-core.magenta-core {
+            box-shadow: 0 0 50px rgba(254, 0, 254, 0.6);
+        }
+
+        /* Meander Path */
+        .meander-path {
+            width: 2px;
+            background: linear-gradient(to bottom, transparent, theme('colors.celestial-blue'), transparent);
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-body-rg antialiased selection:bg-portal-magenta selection:text-white">
+<!-- Top Navigation Anchor (Web) / Suppressed on Mobile for Bottom Nav -->
+<header class="hidden md:flex justify-between items-center px-gutter-mobile h-16 fixed top-0 w-full z-50 bg-surface-dim/80 backdrop-blur-xl border-b border-outline-variant/30">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">hub</span>
+<span class="font-display font-h2-headline text-h2-headline tracking-widest text-primary">MAGNOPVS</span>
+</div>
+<nav class="flex gap-8">
+<a class="text-on-surface-variant hover:text-primary transition-colors font-tactical-md" href="#">Architect</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-tactical-md" href="#">Forge</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-tactical-md" href="#">Archive</a>
+<!-- Active State Navigation (Flux / Data) -->
+<a class="text-primary-container border-b-2 border-primary-container pb-1 font-tactical-md glow-text" href="#">Flux</a>
+</nav>
+<div class="flex items-center gap-4">
+<div class="w-8 h-8 rounded-full bg-surface-variant border border-outline flex items-center justify-center overflow-hidden">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">person</span>
+</div>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="flex-grow pt-24 pb-32 md:pb-24 px-4 md:px-gutter relative overflow-hidden flex flex-col items-center justify-center min-h-screen">
+<!-- Background Ambient Glow -->
+<div class="absolute inset-0 z-0 pointer-events-none flex justify-center items-center opacity-30">
+<div class="w-[800px] h-[800px] rounded-full bg-primary-container/10 blur-[120px]"></div>
+</div>
+<!-- Section Title -->
+<div class="relative z-20 text-center mb-16 w-full max-w-4xl">
+<p class="font-data-label text-data-label text-primary-fixed mb-4 tracking-widest uppercase glow-text">System Initialization</p>
+<h1 class="font-display font-monument-xl text-headline-lg-mobile md:text-monument-xl text-primary mb-6">QUANTVM MATRIX</h1>
+<div class="h-px w-full bg-gradient-to-r from-transparent via-celestial-blue to-transparent opacity-50 my-6"></div>
+<p class="font-tech text-tactical-md text-on-surface-variant">TRI-LAYER ARCHITECTURE // MULTIVERSAL DEPLOYMENT</p>
+</div>
+<!-- Tri-Layer Diagram Container -->
+<div class="relative w-full max-w-6xl h-[600px] md:h-[800px] flex flex-col items-center justify-between z-10">
+<!-- Central Vertical Connection -->
+<div class="meander-path h-[90%] top-[5%]"></div>
+<!-- Layer 1: The Matrix Base (Top) -->
+<div class="node text-center">
+<div class="font-data-label text-data-label text-on-surface-variant mb-2">SOURCE</div>
+<div class="node-core mx-auto mb-4 pulse-border">
+<span class="material-symbols-outlined text-primary-container text-4xl" style="font-variation-settings: 'FILL' 1;">dataset</span>
+</div>
+<h2 class="font-display text-headline-lg-mobile text-primary tracking-wider">QUANTVM MATRIX</h2>
+</div>
+<!-- Layer 2: The Triad (Middle) -->
+<div class="w-full flex justify-between items-center relative my-12 md:my-24 px-4 md:px-24">
+<!-- Horizontal connecting lines -->
+<div class="energy-line h-px w-[40%] top-1/2 left-[10%] opacity-40"></div>
+<div class="energy-line h-px w-[40%] top-1/2 right-[10%] opacity-40 magenta"></div>
+<!-- Web Node -->
+<div class="node text-center flex-1">
+<div class="font-data-label text-data-label text-celestial-blue mb-2">CONTEXT</div>
+<div class="node-core mx-auto mb-4 pulse-border glass-panel">
+<span class="material-symbols-outlined text-celestial-blue text-3xl">language</span>
+</div>
+<h3 class="font-display text-tactical-md text-primary mb-1">WEB</h3>
+<p class="font-tech text-xs text-on-surface-variant opacity-70">DISCOVER / ORGANIZE</p>
+</div>
+<!-- Magzine Node -->
+<div class="node text-center flex-1 relative -top-8 md:-top-16">
+<div class="font-data-label text-data-label text-primary-fixed mb-2">STORY</div>
+<div class="node-core mx-auto mb-4 pulse-border glass-panel w-[100px] h-[100px] border-primary">
+<span class="material-symbols-outlined text-primary text-4xl">auto_stories</span>
+</div>
+<h3 class="font-display text-tactical-md text-primary mb-1">MAGZINE</h3>
+<p class="font-tech text-xs text-on-surface-variant opacity-70">READ / COLLECT</p>
+</div>
+<!-- App Node -->
+<div class="node text-center flex-1">
+<div class="font-data-label text-data-label text-portal-magenta mb-2">EXPERIENCE</div>
+<div class="node-core magenta-core mx-auto mb-4 pulse-border glass-panel">
+<span class="material-symbols-outlined text-portal-magenta text-3xl">sports_esports</span>
+</div>
+<h3 class="font-display text-tactical-md text-primary mb-1">APP</h3>
+<p class="font-tech text-xs text-on-surface-variant opacity-70">LIVE / PLAY</p>
+</div>
+</div>
+<!-- Convergence Lines (SVG Overlay for complex curves) -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none z-0" style="top: 0; left: 0;">
+<path class="dash-anim" d="M 25% 60% Q 50% 75% 50% 85%" fill="none" stroke="rgba(157, 226, 255, 0.4)" stroke-width="2"></path>
+<path class="dash-anim" d="M 75% 60% Q 50% 75% 50% 85%" fill="none" stroke="rgba(254, 0, 254, 0.4)" stroke-width="2"></path>
+<path d="M 50% 55% L 50% 85%" fill="none" stroke="rgba(255, 255, 255, 0.2)" stroke-dasharray="4 4" stroke-width="2"></path>
+</svg>
+<!-- Layer 3: The Anchor (Bottom) -->
+<div class="node text-center relative w-full flex flex-col items-center">
+<div class="glass-panel p-6 rounded-xl border-b-2 border-primary-container w-[300px] mb-8 relative overflow-hidden group">
+<div class="absolute inset-0 bg-gradient-to-t from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+<h2 class="font-display text-headline-lg-mobile md:text-3xl text-primary tracking-widest relative z-10">PLAYER PROFILE</h2>
+<div class="h-px w-full bg-outline-variant my-4 relative z-10"></div>
+<p class="font-tech text-tactical-md text-primary-container glow-text relative z-10">MLH</p>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Anchor (Mobile) / Suppressed on Web -->
+<nav class="md:hidden bg-surface-container-lowest/90 backdrop-blur-2xl border-t border-primary/20 shadow-[0_-8px_24px_rgba(0,204,255,0.15)] fixed bottom-0 left-0 w-full z-50 flex justify-around items-center pt-2 pb-6 px-4 rounded-t-xl">
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 gap-1 hover:text-primary transition-all active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">deployed_code</span>
+<span class="font-data-label text-[10px]">Architect</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 gap-1 hover:text-primary transition-all active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">auto_awesome</span>
+<span class="font-data-label text-[10px]">Forge</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 gap-1 hover:text-primary transition-all active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined">auto_stories</span>
+<span class="font-data-label text-[10px]">Archive</span>
+</a>
+<!-- Active Tab -->
+<a class="flex flex-col items-center justify-center text-primary-container font-bold gap-1 active:scale-90 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">analytics</span>
+<span class="font-data-label text-[10px]">Flux</span>
+</a>
+</nav>
+<style>
+        .dash-anim {
+            stroke-dasharray: 10 10;
+            animation: flow 20s linear infinite;
+        }
+        @keyframes flow {
+            to { stroke-dashoffset: 200; }
+        }
+    </style>
+</body></html>

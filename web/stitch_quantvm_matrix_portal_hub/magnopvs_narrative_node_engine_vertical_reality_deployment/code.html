@@ -1,0 +1,372 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>MagnopVS | Narrative Node Engine</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed-dim": "#faabff",
+                        "tertiary-container": "#f69aff",
+                        "surface-container-lowest": "#0a0f11",
+                        "surface-container-high": "#262b2e",
+                        "on-secondary-fixed": "#002118",
+                        "on-tertiary-container": "#820097",
+                        "secondary-fixed-dim": "#00e0b3",
+                        "inverse-surface": "#dfe3e7",
+                        "primary-fixed-dim": "#6bd3ff",
+                        "outline-variant": "#3e484e",
+                        "on-primary-container": "#00526b",
+                        "primary-container": "#5bc8f5",
+                        "surface-container-low": "#171c1f",
+                        "secondary-fixed": "#24ffcd",
+                        "secondary": "#ffffff",
+                        "surface": "#0f1417",
+                        "on-tertiary-fixed": "#35003f",
+                        "on-error-container": "#ffdad6",
+                        "surface-container": "#1b2023",
+                        "primary-fixed": "#bee9ff",
+                        "on-primary-fixed-variant": "#004d65",
+                        "surface-variant": "#303538",
+                        "on-error": "#690005",
+                        "on-primary-fixed": "#001f2a",
+                        "outline": "#889299",
+                        "on-secondary-container": "#00725a",
+                        "surface-tint": "#6bd3ff",
+                        "surface-dim": "#0f1417",
+                        "error": "#ffb4ab",
+                        "surface-container-highest": "#303538",
+                        "inverse-on-surface": "#2c3134",
+                        "on-surface": "#dfe3e7",
+                        "on-primary": "#003546",
+                        "on-tertiary": "#570066",
+                        "on-secondary": "#00382b",
+                        "on-tertiary-fixed-variant": "#7b008f",
+                        "secondary-container": "#24ffcd",
+                        "on-surface-variant": "#bdc8cf",
+                        "on-background": "#dfe3e7",
+                        "on-secondary-fixed-variant": "#00513f",
+                        "inverse-primary": "#006685",
+                        "background": "#0f1417",
+                        "primary": "#a2e0ff",
+                        "tertiary": "#fec5ff",
+                        "surface-bright": "#353a3d",
+                        "error-container": "#93000a",
+                        "tertiary-fixed": "#ffd6fe"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-safe": "24px",
+                        "hex-unit": "32px",
+                        "vignette-padding": "40px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "body-rg": ["Orbitron"],
+                        "label-xs": ["Orbitron"],
+                        "ui-bold": ["Orbitron"],
+                        "display-lg": ["Audiowide"],
+                        "headline-md": ["Audiowide"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #0f1417;
+            color: #dfe3e7;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+        .glass-panel {
+            backdrop-filter: blur(12px);
+            background: rgba(15, 20, 23, 0.7);
+        }
+        .holographic-border {
+            border: 1px solid transparent;
+            border-image: linear-gradient(to bottom, #5BC8F5, transparent) 1;
+        }
+        .magenta-glow {
+            filter: drop-shadow(0 0 10px #f69aff);
+        }
+        .cyan-glow {
+            filter: drop-shadow(0 0 10px #5bc8f5);
+        }
+        .scanline {
+            background: linear-gradient(
+                to bottom,
+                rgba(18, 16, 16, 0) 50%,
+                rgba(0, 0, 0, 0.25) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+        .node-line {
+            background: linear-gradient(to bottom, #5bc8f5, #f69aff, transparent);
+            width: 2px;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 0;
+        }
+        @keyframes flicker {
+            0%, 19.999%, 22%, 62.999%, 64%, 64.999%, 70%, 100% { opacity: 1; }
+            20%, 21.999%, 63%, 63.999%, 65%, 69.999% { opacity: 0.4; }
+        }
+        .animate-flicker {
+            animation: flicker 4s infinite;
+        }
+        .hex-clip {
+            clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+        }
+    </style>
+</head>
+<body class="font-body-rg text-body-rg">
+<!-- Minimalist HUD Overlay -->
+<div class="fixed top-8 left-8 z-[100] flex flex-col gap-4 pointer-events-none">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 hex-clip bg-primary cyan-glow flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary">shield</span>
+</div>
+<div class="flex flex-col">
+<div class="h-2 w-48 bg-surface-container-low overflow-hidden rounded-full">
+<div class="h-full w-4/5 bg-primary cyan-glow"></div>
+</div>
+<span class="font-label-xs text-label-xs text-primary mt-1">HP SYNC: 82%</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 hex-clip bg-tertiary-container magenta-glow flex items-center justify-center">
+<span class="material-symbols-outlined text-on-tertiary-container" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</div>
+<div class="flex flex-col">
+<div class="h-2 w-40 bg-surface-container-low overflow-hidden rounded-full">
+<div class="h-full w-2/3 bg-tertiary-container magenta-glow"></div>
+</div>
+<span class="font-label-xs text-label-xs text-tertiary-container mt-1">QUANTUM MANA: 64%</span>
+</div>
+</div>
+</div>
+<!-- Continuous Scroll Container -->
+<main class="relative w-full max-w-4xl mx-auto px-4 py-32">
+<!-- Persistent Node Path Line -->
+<div class="node-line h-full"></div>
+<!-- Node 1: Comic Vignette -->
+<section class="relative z-10 mb-64 opacity-0 transition-opacity duration-1000" id="node-01" onscroll="this.style.opacity=1">
+<div class="absolute -top-12 left-1/2 -translate-x-1/2 flex flex-col items-center">
+<span class="font-headline-md text-headline-md text-primary bg-background px-4">NODE-01</span>
+<span class="font-label-xs text-label-xs text-outline tracking-widest uppercase">Initiation Sequence</span>
+</div>
+<div class="holographic-border p-1 bg-surface-container-lowest mt-8">
+<div class="relative aspect-[21/9] overflow-hidden group">
+<img class="w-full h-full object-cover transition-transform duration-[10s] group-hover:scale-110" data-alt="A cinematic comic vignette in a sacred cyberpunk style. Two silhouetted figures stand before a massive, glowing holographic portal in an ancient, high-tech temple. The portal is swirling with cyan and magenta energy threads, casting long shadows. Intricate circuit patterns are etched into the stone pillars around them, glowing with celestial light. The atmosphere is dense, ritualistic, and charged with digital energy." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4ACIF9eHL_dW8t1JV4zBQ0ukmM3T9z7S8Dw_Jr9XAeyI0pEEK2QhsMzBYmxKA_LRq7dyWocym482vyZ2wdjX_z4CVuNJGtYmm8tbZsQm838PaJbVsNZZU6DtlkR-aHufE1NZMI5OPK7elECavCFG-P0WZxcdvOsbEBSLgxaZFwPEZL0708-FcEH6CnQF-Sptd-XU9S8gVqZw0yCLxsIq_ZJiNfcwfkuutvmt5IabT2RQOhZlS9wA3pio2lp24omK7Yxx1VhSigU0T">
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent"></div>
+<div class="absolute bottom-6 left-6 max-w-md">
+<p class="font-headline-md text-headline-md text-secondary animate-flicker">The Caosfera beckons.</p>
+<p class="font-body-rg text-body-rg text-on-surface-variant mt-2">Beyond the threshold lies the source of all code. The Primordial Nexus awaits.</p>
+</div>
+<div class="absolute top-4 right-4 flex gap-2">
+<span class="px-2 py-1 bg-primary/20 text-primary font-label-xs text-label-xs border border-primary/40 backdrop-blur-md">COORD: 45.2N / 12.8W</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Node 2: NPC Dialogue -->
+<section class="relative z-10 mb-64" id="node-02">
+<div class="absolute -top-12 left-1/2 -translate-x-1/2 flex flex-col items-center">
+<span class="font-headline-md text-headline-md text-tertiary bg-background px-4">NODE-02</span>
+<span class="font-label-xs text-label-xs text-outline tracking-widest uppercase">Dialogic Interface</span>
+</div>
+<div class="flex flex-col gap-8 mt-12">
+<!-- Oracle Dialogue -->
+<div class="flex items-start gap-6 max-w-2xl">
+<div class="w-20 h-20 flex-shrink-0 hex-clip bg-surface-container-highest border border-tertiary/30 p-1">
+<img class="w-full h-full object-cover hex-clip" data-alt="Close up portrait of a digital oracle named CBC. Her face is composed of shimmering white light and floating data streams. Her eyes glow with intense magenta luminescence. She wears a high-collar ceremonial robe that looks like it's woven from fiber optic cables. The background is a soft, dark blur of digital rain." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZVbkzvT3ds9O8aU-02lqwHCp9L9UpZPDblkehDsN8d90fs1eac1qvzTtaisslLOF-KNT9ubwem2JxwOCs3PrwMjO7ksmOEZJgR1VUZ4RnIltx9R1pstpG-k6vP0eAPyu7VJD-C3sE88ake7ffnL26etiqBz4YcHnhvuYS25L8wx6K_YFTIt1EE2nOtPurQpetz8HaOj5-lCv4FXpb6SCaJbDc0FweHx2fSIG36d9JKbt9zuhAh-3sGwuJHdqQHWWi9tvE53Q384JA">
+</div>
+<div class="glass-panel p-6 border-l-4 border-tertiary">
+<span class="font-ui-bold text-ui-bold text-tertiary uppercase block mb-2">CBC Oracle</span>
+<p class="font-body-rg text-body-rg leading-relaxed">
+                            "Jean... you carry the weight of a thousand fragmented timelines. Do you truly believe your 'Quantum Dice' can reshape the terminal reality?"
+                        </p>
+</div>
+</div>
+<!-- Player Response Window -->
+<div class="flex items-start gap-6 max-w-2xl ml-auto flex-row-reverse">
+<div class="w-16 h-16 flex-shrink-0 hex-clip bg-surface-container-highest border border-primary/30 p-1">
+<div class="w-full h-full bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-3xl">account_circle</span>
+</div>
+</div>
+<div class="glass-panel p-4 border-r-4 border-primary text-right">
+<span class="font-ui-bold text-ui-bold text-primary uppercase block mb-1">Jean</span>
+<div class="flex flex-col gap-2 items-end">
+<button class="font-body-rg text-body-rg text-on-surface-variant hover:text-primary transition-colors cursor-pointer italic">
+                                [ Choice A ] "The probability is low, but the intent is absolute."
+                            </button>
+<button class="font-body-rg text-body-rg text-on-surface-variant hover:text-primary transition-colors cursor-pointer italic">
+                                [ Choice B ] "I don't believe in belief. I believe in calculation."
+                            </button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Node 3: Quantum Dice Interaction -->
+<section class="relative z-10 mb-64 flex flex-col items-center" id="node-03">
+<div class="absolute -top-12 left-1/2 -translate-x-1/2 flex flex-col items-center">
+<span class="font-headline-md text-headline-md text-secondary bg-background px-4">NODE-03</span>
+<span class="font-label-xs text-label-xs text-outline tracking-widest uppercase">Probability Collapse</span>
+</div>
+<div class="mt-16 relative flex flex-col items-center gap-12">
+<!-- 3D Shader Placeholder for the Dice -->
+<div class="w-64 h-64 relative group cursor-pointer" id="dice-container">
+
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<span class="font-display-lg text-display-lg text-secondary opacity-20 group-hover:opacity-100 transition-opacity" id="dice-result">??</span>
+</div>
+</div>
+<div class="glass-panel p-8 text-center border border-primary/20 max-w-lg">
+<p class="font-ui-bold text-ui-bold text-primary mb-4">ROLL FOR RESONANCE</p>
+<p class="font-body-rg text-body-rg text-on-surface-variant mb-6">Your alignment with the Oracle's data-stream depends on the outcome of this quantum collapse.</p>
+<button class="px-12 py-3 bg-transparent border border-primary text-primary font-ui-bold text-ui-bold hover:bg-primary/10 transition-all active:scale-95 uppercase tracking-widest" onclick="rollDice()">
+                        Initiate Collapse
+                    </button>
+</div>
+</div>
+</section>
+<!-- Node 4: Branching Path Visualization -->
+<section class="relative z-10 mb-32" id="node-04">
+<div class="absolute -top-12 left-1/2 -translate-x-1/2 flex flex-col items-center">
+<span class="font-headline-md text-headline-md text-outline bg-background px-4">NODE-04</span>
+<span class="font-label-xs text-label-xs text-outline tracking-widest uppercase">Temporal Divergence</span>
+</div>
+<div class="mt-20 grid grid-cols-1 md:grid-cols-2 gap-12 relative">
+<!-- Connecting Threads -->
+<svg class="absolute inset-0 w-full h-full -z-10 opacity-30" preserveAspectRatio="none">
+<path d="M 50% 0 L 25% 100%" fill="none" stroke="url(#cyan-grad)" stroke-width="2"></path>
+<path d="M 50% 0 L 75% 100%" fill="none" stroke="url(#magenta-grad)" stroke-width="2"></path>
+<defs>
+<linearGradient id="cyan-grad" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#5bc8f5"></stop>
+<stop offset="100%" stop-color="transparent"></stop>
+</linearGradient>
+<linearGradient id="magenta-grad" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#f69aff"></stop>
+<stop offset="100%" stop-color="transparent"></stop>
+</linearGradient>
+</defs>
+</svg>
+<!-- Rama A -->
+<div class="group relative">
+<div class="holographic-border p-1 bg-surface-container hover:bg-surface-container-high transition-colors cursor-pointer overflow-hidden">
+<div class="aspect-video relative overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="Concept art for Rama A: The Path of Logic. A sterile, high-tech laboratory filled with glowing blue screens, floating mathematical equations, and white geometric architecture. The lighting is clinical and bright. One side of the frame shows a figure in a sleek silver suit analyzing complex holographic data charts. Sacred cyberpunk style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDu5gBxUk6kBVK_nAg-6aAU0Pd6eIDxT9FqLqu9210AO9bV8lVaLPeN_9SkRNuzZEc2CcRYlQLVrFIKzA9hTZY_RGgkEBb3aWsYSKRA_K5LDBvTZPT8lJwccLyrQMMiXjVe-pwhSuWNEk9A09ututGm1LsjVYCSxdpvqtV1SdBs7gb7l_jk6WKxQY-KNI5Vbwd0QlobGDMGEiLbPh0PoEOMMVXDKvan6OAaSWqbrWbuaBUg8XajT61xf3bsOc5eTk5_hkgaKhZ38u8q">
+<div class="absolute inset-0 bg-primary/10 mix-blend-overlay"></div>
+</div>
+<div class="p-6">
+<span class="font-headline-md text-headline-md text-primary block mb-2">Rama A: Logic System</span>
+<p class="font-body-rg text-body-rg text-on-surface-variant">Prioritize data integrity and system stability. Silence the Oracle's emotional echoes.</p>
+<div class="mt-4 flex items-center justify-between">
+<span class="font-label-xs text-label-xs text-primary/60 uppercase">Complexity: High</span>
+<span class="material-symbols-outlined text-primary">arrow_forward</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Rama B -->
+<div class="group relative">
+<div class="holographic-border p-1 bg-surface-container hover:bg-surface-container-high transition-colors cursor-pointer overflow-hidden">
+<div class="aspect-video relative overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="Concept art for Rama B: The Path of Chaos. A wild, overgrown digital forest where trees are made of magenta light cables and floating runes drift like fireflies. The sky is a deep violet storm of energy. A silhouette of a wanderer moves through the bioluminescent undergrowth. Sacred cyberpunk style with intense ritualistic mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdaizmk12JtNu2nPHw9XnpLnFHBepFjB7mLtMxpJHKcRBQNZ7jb5cRCwF-8AprUFxfHaedq1bapX1zDVyXGAxBQnqJYDgIB9jB1f0mHDpnjX0XqdeqNPSspJnTY59idJfVfC5ZeDni0SRB6IYVUOsth_E_S5po1vKOyqGtX3vDHzCyo3ShH08Q8_m3jfuCiHUeUjgxDLkbxkwPHPajYEKBLoUfxyUjGxyG_ReXiK6HHEC8D-TULqmTbP2X6W69rBr18s_mFtcgXozV">
+<div class="absolute inset-0 bg-tertiary-container/10 mix-blend-overlay"></div>
+</div>
+<div class="p-6">
+<span class="font-headline-md text-headline-md text-tertiary block mb-2">Rama B: Chaos Echo</span>
+<p class="font-body-rg text-body-rg text-on-surface-variant">Embrace the volatile nature of the Caosfera. Let the fragmentation guide the evolution.</p>
+<div class="mt-4 flex items-center justify-between">
+<span class="font-label-xs text-label-xs text-tertiary/60 uppercase">Complexity: Critical</span>
+<span class="material-symbols-outlined text-tertiary">arrow_forward</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Interactive Footer / Scroll Progress -->
+<footer class="fixed bottom-0 w-full h-1 bg-surface-container-low z-[100]">
+<div class="h-full bg-gradient-to-r from-primary via-tertiary to-primary cyan-glow" id="scroll-progress" style="width: 0%"></div>
+</footer>
+<!-- Atmosphere FX Layer -->
+<div class="fixed inset-0 pointer-events-none z-[-1] overflow-hidden">
+<div class="scanline absolute inset-0"></div>
+
+</div>
+<script>
+        // Dice Rolling Simulation
+        function rollDice() {
+            const resultDisplay = document.getElementById('dice-result');
+            const container = document.getElementById('dice-container');
+            
+            container.classList.add('animate-pulse');
+            let count = 0;
+            const interval = setInterval(() => {
+                resultDisplay.innerText = Math.floor(Math.random() * 20) + 1;
+                count++;
+                if (count > 15) {
+                    clearInterval(interval);
+                    const finalResult = Math.floor(Math.random() * 20) + 1;
+                    resultDisplay.innerText = finalResult;
+                    resultDisplay.classList.remove('opacity-20');
+                    resultDisplay.classList.add('opacity-100', 'scale-125');
+                    container.classList.remove('animate-pulse');
+                    
+                    // Trigger haptic-like visual feedback
+                    document.body.style.transform = 'translate(2px, 2px)';
+                    setTimeout(() => document.body.style.transform = 'translate(-2px, -2px)', 50);
+                    setTimeout(() => document.body.style.transform = 'translate(0, 0)', 100);
+                }
+            }, 80);
+        }
+
+        // Scroll Progress & Intersection Observers
+        window.onscroll = function() {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("scroll-progress").style.width = scrolled + "%";
+        };
+
+        const observerOptions = {
+            threshold: 0.2
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('opacity-100');
+                    entry.target.classList.remove('opacity-0');
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section').forEach(section => {
+            section.style.transform = 'translateY(40px)';
+            section.classList.add('transition-all', 'duration-1000', 'ease-out');
+            observer.observe(section);
+        });
+    </script>
+</body></html>

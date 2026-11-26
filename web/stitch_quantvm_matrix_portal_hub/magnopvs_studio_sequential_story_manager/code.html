@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPVS | Sequential Story Manager</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&amp;family=Hanken+Grotesk:wght@400;600&amp;family=Space+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --celestial-blue: #b3c5ff;
+            --pearl-white: #e4e2e2;
+            --matrix-glow: rgba(179, 197, 255, 0.3);
+        }
+
+        body {
+            background-color: #050505;
+            background-image: 
+                linear-gradient(rgba(179, 197, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(179, 197, 255, 0.02) 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: var(--pearl-white);
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(179, 197, 255, 0.1);
+        }
+
+        .glitch-border {
+            position: relative;
+        }
+        .glitch-border::before, .glitch-border::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 1px;
+            background: var(--celestial-blue);
+        }
+        .glitch-border::before { top: -1px; left: 10%; }
+        .glitch-border::after { bottom: -1px; right: 10%; }
+
+        .node-hover:hover {
+            transform: translateX(4px);
+            background: rgba(179, 197, 255, 0.08);
+            box-shadow: -4px 0 15px var(--matrix-glow);
+        }
+
+        .scanning-line {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--celestial-blue), transparent);
+            position: absolute;
+            top: 0;
+            animation: scan 4s linear infinite;
+            opacity: 0.2;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        .active-tab {
+            background: rgba(179, 197, 255, 0.1);
+            color: #b3c5ff;
+            border-right: 2px solid #b3c5ff;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-dim": "#131314",
+                        "secondary": "#dcb8ff",
+                        "surface-container": "#1f2020",
+                        "surface": "#050505",
+                        "primary": "#b3c5ff",
+                        "on-surface": "#e4e2e2",
+                        "on-surface-variant": "#c2c6d8",
+                        "primary-fixed-dim": "#b3c5ff",
+                        "outline-variant": "#424656",
+                        "primary-container": "#0066ff"
+                    },
+                    fontFamily: {
+                        "code-sm": ["Space Mono"],
+                        "body-md": ["Hanken Grotesk"],
+                        "headline-lg": ["Sora"],
+                        "monumental-display": ["Sora"]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-body-md">
+<!-- Global Background Shader -->
+<div class="fixed inset-0 z-0 opacity-20 pointer-events-none">
+
+</div>
+<!-- Predicted Component: SideNavBar (The Blueprint) -->
+<aside class="fixed left-0 top-0 h-full w-64 z-50 bg-surface-container/30 backdrop-blur-3xl border-r border-outline-variant/20 flex flex-col py-8">
+<div class="px-6 mb-12">
+<h1 class="font-monumental-display text-2xl font-extrabold text-primary-fixed-dim tracking-tighter leading-none">MAGNOPVS</h1>
+<p class="font-code-sm text-[10px] text-on-surface-variant/40 mt-1 uppercase tracking-widest">Sacred Suite v1.0</p>
+</div>
+<nav class="flex-1 flex flex-col">
+<!-- Active Tab: Studio Codex (Story Manager) -->
+<a class="flex items-center gap-4 text-on-surface-variant/60 hover:text-primary-fixed-dim px-6 py-4 transition-all duration-500 ease-in-out hover:bg-primary-container/5" href="#">
+<span class="material-symbols-outlined">timeline</span>
+<span class="text-sm font-medium">Chronos Editor</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant/60 hover:text-primary-fixed-dim px-6 py-4 transition-all duration-500 ease-in-out hover:bg-primary-container/5" href="#">
+<span class="material-symbols-outlined">auto_awesome</span>
+<span class="text-sm font-medium">VFX Oracle</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant/60 hover:text-primary-fixed-dim px-6 py-4 transition-all duration-500 ease-in-out hover:bg-primary-container/5" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="text-sm font-medium">Nodal Assets</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant/60 hover:text-primary-fixed-dim px-6 py-4 transition-all duration-500 ease-in-out hover:bg-primary-container/5" href="#">
+<span class="material-symbols-outlined">insights</span>
+<span class="text-sm font-medium">Aura Analytics</span>
+</a>
+<a class="flex items-center gap-4 bg-primary-container/10 text-primary-fixed-dim border-r-2 border-primary-fixed-dim px-6 py-4" href="#">
+<span class="material-symbols-outlined">account_tree</span>
+<span class="text-sm font-medium">Studio Codex</span>
+</a>
+</nav>
+<div class="px-6 mt-auto">
+<button class="w-full py-3 bg-primary-container/20 border border-primary/30 text-primary text-xs font-bold tracking-widest uppercase rounded-sm hover:bg-primary-container/40 transition-colors">
+                New Node
+            </button>
+<div class="mt-8 pt-8 border-t border-outline-variant/10">
+<a class="flex items-center gap-4 text-on-surface-variant/60 hover:text-primary-fixed-dim py-2 transition-colors" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-xs">Transcendence Settings</span>
+</a>
+</div>
+</div>
+</aside>
+<!-- Predicted Component: TopAppBar -->
+<header class="fixed top-0 right-0 w-[calc(100%-16rem)] h-16 z-40 backdrop-blur-xl bg-surface/10 border-b border-outline-variant/10 flex justify-between items-center px-10">
+<div class="flex items-center gap-8">
+<span class="font-monumental-display text-sm font-bold text-primary-fixed-dim tracking-tight">MAGNOPVS STUDIO</span>
+<nav class="hidden lg:flex items-center gap-6 font-code-sm text-[11px] tracking-widest uppercase">
+<a class="text-on-surface-variant/70 hover:text-primary-fixed-dim transition-colors" href="#">Project</a>
+<a class="text-on-surface-variant/70 hover:text-primary-fixed-dim transition-colors" href="#">Composition</a>
+<a class="text-primary-fixed-dim border-b border-primary-fixed-dim pb-1" href="#">Sequence</a>
+<a class="text-on-surface-variant/70 hover:text-primary-fixed-dim transition-colors" href="#">Render</a>
+<a class="text-on-surface-variant/70 hover:text-primary-fixed-dim transition-colors" href="#">Divine View</a>
+</nav>
+</div>
+<div class="flex items-center gap-6">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined text-on-surface-variant/50 absolute left-3 text-lg">search</span>
+<input class="bg-surface-container-low border-none text-[11px] font-code-sm pl-10 pr-4 py-2 w-48 rounded-full focus:ring-1 focus:ring-primary/40" placeholder="QUERY ENGINE..." type="text"/>
+</div>
+<button class="px-4 py-1.5 border border-primary/20 text-primary-fixed-dim font-code-sm text-[10px] tracking-tighter uppercase hover:bg-primary/5 transition-all">
+                Transmit
+            </button>
+<div class="flex items-center gap-3 border-l border-outline-variant/20 pl-6">
+<span class="material-symbols-outlined text-on-surface-variant/60 hover:text-primary transition-colors cursor-pointer">notifications</span>
+<div class="w-8 h-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A futuristic profile portrait of a digital initiate wearing a translucent cybernetic visor with glowing blue accents against a dark, tech-grid background in a high-fidelity digital art style with intense focus." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAVEbISs-WBD7wLKBVVmoMqFjxAKvq4f9sRsc73_BOLE5ZLLZLO3vOTLaZfMfGSEQDVBX-kUuGri2oRsknT_FyvWtLkm2s2P6yFn6JmmYfeCT0C-XjbxW028Ph0txOn9Ezqa1Iwp7ibEl0vepSXaC2keA3tMMOn_C04kV0d1RANBE-3E8aNPcGassnoPe-RqQ6mg4e-FSTEMRnmL7WtJ1ytv5UxsylfCwsiaS5SrAGYvnSjDFvaXYJsJg"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="ml-64 mt-16 p-10 flex gap-8 h-[calc(100vh-4rem)] overflow-hidden">
+<!-- Vertical Story Strip (Thumbnails) -->
+<section class="w-80 flex flex-col">
+<div class="flex items-center justify-between mb-4 px-2">
+<h3 class="font-headline-lg text-sm font-bold tracking-[0.2em] uppercase text-primary">Sequence Strip</h3>
+<span class="font-code-sm text-[10px] text-primary/40">[ CHAPTER_04 ]</span>
+</div>
+<div class="flex-1 overflow-y-auto pr-2 space-y-6 scrollbar-hide">
+<!-- Thumbnail 1 -->
+<div class="glass-panel glitch-border p-3 node-hover transition-all cursor-pointer group">
+<div class="aspect-[2/3] w-full bg-surface-container relative overflow-hidden mb-3">
+<img class="w-full h-full object-cover grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700" data-alt="A highly detailed vertical comic panel from 'White Brotherhood' showing a celestial warrior surrounded by shards of broken crystal and swirling white energy. Deep blacks and piercing blue glows dominate the frame." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZIXQ0SHvAn1nwVmUfIHQaEySJpMkX44kluACQk9ITfy82Ot07i6_nmE3707HHRQIZM0wc-Uufua5eFiXDXYw8AXvyEi1obm5WZItNl8d9SRlE1iJ_1on9V_RzTSTC1ZI49s_QRcvCe42aCmmwduSsu1dW2j3Mv2aqrvP5OQb2ihKEopD9DNo7ZALP-vPjPSIHs6mfHNQ7YLd6tLcvDqzV2IKHP-5FuV3W_0hY3HhYxOBTawtOO6dZWw"/>
+<div class="absolute top-2 right-2 font-code-sm text-[9px] bg-black/80 px-2 py-0.5 border border-primary/20">PAGE_001</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex justify-between items-center">
+<span class="text-[9px] font-code-sm text-on-surface-variant/50 uppercase tracking-tighter">Resonance Score</span>
+<span class="text-[10px] font-code-sm text-primary">8.4 Qm</span>
+</div>
+<div class="w-full h-[1px] bg-outline-variant/20">
+<div class="h-full bg-primary w-[84%]"></div>
+</div>
+<div class="flex gap-4 pt-1">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px] text-on-surface-variant/40">chat_bubble</span>
+<span class="text-[9px] font-code-sm">12</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px] text-on-surface-variant/40">layers</span>
+<span class="text-[9px] font-code-sm">48</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Thumbnail 2 -->
+<div class="glass-panel glitch-border p-3 node-hover transition-all cursor-pointer group border-primary/40">
+<div class="aspect-[2/3] w-full bg-surface-container relative overflow-hidden mb-3">
+<img class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-all duration-700" data-alt="A cinematic vertical comic page showing a wide landscape of a digital cathedral with floating geometric symbols and a single figure standing at the altar. The style is hyper-detailed manga with intense cross-hatching and blue highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9-lU1LsuBfl9yQOlatVftkJmPljrE17REiPWprGYspfvBbJetOTqdeD_KjV5oldPz4JNw7hq8w9U_7oKMa-aAGHQ0wWHJqRSz2cf1P8F79fvwpprfWsnnrMjGVihi_Q2tC0b55m_P2E0lhtV7TCiF3v4Do0Id7hM3qzJdy3bQksX-DYJZ2kcA0THel8dosv8bVx3JUHUYDAVh1ybvjaEEK1CQLRB_TbU5v4uuWPjdvWj3X0LBeAzB0Q"/>
+<div class="absolute top-2 right-2 font-code-sm text-[9px] bg-primary/20 px-2 py-0.5 border border-primary/50 text-primary">ACTIVE</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex justify-between items-center">
+<span class="text-[9px] font-code-sm text-on-surface-variant/50 uppercase tracking-tighter">Resonance Score</span>
+<span class="text-[10px] font-code-sm text-primary">9.1 Qm</span>
+</div>
+<div class="w-full h-[1px] bg-outline-variant/20">
+<div class="h-full bg-primary w-[91%] shadow-[0_0_8px_#b3c5ff]"></div>
+</div>
+<div class="flex gap-4 pt-1">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px] text-on-surface-variant/40">chat_bubble</span>
+<span class="text-[9px] font-code-sm">04</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px] text-on-surface-variant/40">layers</span>
+<span class="text-[9px] font-code-sm">124</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Thumbnail 3 -->
+<div class="glass-panel glitch-border p-3 node-hover transition-all cursor-pointer group opacity-60">
+<div class="aspect-[2/3] w-full bg-surface-container relative overflow-hidden mb-3">
+<img class="w-full h-full object-cover grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700" data-alt="Close-up vertical comic art of a character's eyes glowing with intense cyan energy, reflections of code scrolling in the pupils. The artwork is monochromatic with cyan accents and heavy ink textures." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDvfGUo4hJSoCkbi7w0zf38eJd7Skuu0HoWguFJKuAwEfdT2Y1eJdzlne9RtAXH06TI6r58Qf0FUW0U0zsfuXY_waZsktqLevMUJUr_2oUec2iEY9ldqIkpwZvPe7Z5DHzcpMW6Z5Q3gLEeYwTdnTmcODNIxahTX7k0Y7O2JKvxUHjPjlLjXSNg40knc8SmeMF7x6p-FPMEPsQUmwrgDJzQYhUiR-Rp7-J79hUNM-z3WXogCmTGKz7Afw"/>
+<div class="absolute top-2 right-2 font-code-sm text-[9px] bg-black/80 px-2 py-0.5 border border-primary/20">PAGE_003</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex justify-between items-center">
+<span class="text-[9px] font-code-sm text-on-surface-variant/50 uppercase tracking-tighter">Resonance Score</span>
+<span class="text-[10px] font-code-sm text-primary">6.7 Qm</span>
+</div>
+<div class="w-full h-[1px] bg-outline-variant/20">
+<div class="h-full bg-primary w-[67%]"></div>
+</div>
+<div class="flex gap-4 pt-1">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px] text-on-surface-variant/40">chat_bubble</span>
+<span class="text-[9px] font-code-sm">28</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px] text-on-surface-variant/40">layers</span>
+<span class="text-[9px] font-code-sm">62</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Central Storyboarding Canvas -->
+<section class="flex-1 glass-panel border-primary/5 rounded-lg relative overflow-hidden flex flex-col">
+<div class="scanning-line"></div>
+<!-- Canvas Header -->
+<div class="px-8 py-6 flex items-center justify-between border-b border-outline-variant/10">
+<div>
+<h2 class="font-headline-lg text-lg text-primary tracking-tight">STORYBOARDING_CANVAS</h2>
+<p class="font-code-sm text-[10px] text-on-surface-variant/40 mt-1">DRAG NODES TO RECONFIGURE NARRATIVE FLOW</p>
+</div>
+<div class="flex gap-4">
+<button class="p-2 glass-panel border-primary/20 hover:bg-primary/10 transition-colors">
+<span class="material-symbols-outlined text-primary text-lg">grid_view</span>
+</button>
+<button class="p-2 glass-panel border-primary/20 hover:bg-primary/10 transition-colors">
+<span class="material-symbols-outlined text-primary text-lg">zoom_in</span>
+</button>
+<button class="px-6 py-2 bg-primary text-surface-dim font-bold font-code-sm text-[11px] tracking-widest uppercase hover:shadow-[0_0_15px_rgba(179,197,255,0.5)] transition-all">
+                        SYNC_MATRIX
+                    </button>
+</div>
+</div>
+<!-- Canvas Area (Mock Drag/Drop) -->
+<div class="flex-1 p-12 overflow-auto bg-[radial-gradient(circle_at_center,_rgba(179,197,255,0.03)_0%,_transparent_70%)] flex items-start justify-center">
+<div class="grid grid-cols-2 gap-12 max-w-4xl">
+<!-- Large Preview 1 -->
+<div class="group relative">
+<div class="absolute -inset-4 border border-primary/5 group-hover:border-primary/20 transition-all pointer-events-none"></div>
+<div class="aspect-[3/4] w-64 glass-panel p-1 relative">
+<div class="w-full h-full bg-surface-dim overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A sprawling vertical storyboard panel showing complex action choreography of two spirits clashing in mid-air above a digital lake. High contrast ink work with vibrant blue energy trails and celestial debris." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCahnZzOqgF64Lirh4X1nT1JlrbaXR8CWvWpV9rYJW5CjVQOTDAKrk3GgToS5-0Pgtk82_kkyn1XkM4J_yJeRRjsA1Adv9yhiAnBFh3BAyZHLS8J9SRHy7bG6SHIF6u-yMOPNnYqFwVGN6mBs7xJ2a0edyqTfI1kw-Sa-XC0NG9IUjyn0EGRwQKc73WqZTMjNm563AsWMp5wQzMQc3oenozqpY8PqXpBY9G8j0qlzXpWCTeJjdTF_5I1A"/>
+</div>
+<div class="absolute -top-4 -left-4 w-10 h-10 bg-surface border border-primary/30 flex items-center justify-center font-code-sm text-primary text-xs">01</div>
+<div class="absolute -bottom-4 -right-4 px-3 py-1 bg-surface border border-primary/30 font-code-sm text-[10px] text-on-surface-variant/60">NODE: 0xFD42</div>
+</div>
+</div>
+<!-- Large Preview 2 -->
+<div class="group relative opacity-40 hover:opacity-100 transition-opacity">
+<div class="absolute -inset-4 border border-dashed border-primary/10 pointer-events-none"></div>
+<div class="aspect-[3/4] w-64 border-2 border-dashed border-primary/20 flex flex-col items-center justify-center gap-4">
+<span class="material-symbols-outlined text-4xl text-primary/20">add_circle</span>
+<span class="font-code-sm text-[10px] text-primary/30 tracking-[0.3em]">INSERT_NODE</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Matrix Stats Overlay -->
+<div class="absolute bottom-6 left-8 right-8 flex justify-between items-center pointer-events-none">
+<div class="flex gap-10">
+<div class="space-y-1">
+<p class="font-code-sm text-[9px] text-primary/40 uppercase">Total Sequence Length</p>
+<p class="font-code-sm text-sm text-primary">1,420 mm</p>
+</div>
+<div class="space-y-1">
+<p class="font-code-sm text-[9px] text-primary/40 uppercase">Complexity Index</p>
+<p class="font-code-sm text-sm text-primary">LEVEL_07</p>
+</div>
+</div>
+<div class="p-4 glass-panel font-code-sm text-[10px] text-primary/80 animate-pulse pointer-events-auto cursor-pointer border-primary/40">
+                    [ STATUS: SYSTEM_OPTIMIZED_FOR_SCROLL ]
+                </div>
+</div>
+</section>
+<!-- Right Toolbelt -->
+<section class="w-72 flex flex-col gap-6">
+<div class="glass-panel p-6 flex flex-col gap-4">
+<h3 class="font-code-sm text-[11px] font-bold text-on-surface-variant/50 border-b border-outline-variant/10 pb-2">PROPERTIES</h3>
+<div class="space-y-4">
+<div class="space-y-1">
+<label class="font-code-sm text-[9px] text-primary/60 uppercase">Page Title</label>
+<input class="w-full bg-transparent border-b border-primary/20 p-1 font-code-sm text-xs text-primary focus:border-primary transition-colors focus:ring-0" type="text" value="THE_ASCENSION_PHASE"/>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="space-y-1">
+<label class="font-code-sm text-[9px] text-primary/60 uppercase">Contrast</label>
+<input class="w-full accent-primary" type="range"/>
+</div>
+<div class="space-y-1">
+<label class="font-code-sm text-[9px] text-primary/60 uppercase">Density</label>
+<input class="w-full accent-primary" type="range"/>
+</div>
+</div>
+</div>
+</div>
+<div class="glass-panel p-6 flex-1 relative">
+<h3 class="font-code-sm text-[11px] font-bold text-on-surface-variant/50 border-b border-outline-variant/10 pb-2 mb-4">LAYER_MANIFEST</h3>
+<div class="space-y-3">
+<div class="flex items-center justify-between p-2 hover:bg-primary/5 transition-colors cursor-pointer group">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-sm text-primary/40 group-hover:text-primary transition-colors">visibility</span>
+<span class="font-code-sm text-[11px]">Celestial_VFX</span>
+</div>
+<span class="material-symbols-outlined text-[10px] text-primary/30">lock</span>
+</div>
+<div class="flex items-center justify-between p-2 hover:bg-primary/5 transition-colors cursor-pointer group">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-sm text-primary/40 group-hover:text-primary transition-colors">visibility</span>
+<span class="font-code-sm text-[11px]">Inks_Main</span>
+</div>
+<span class="material-symbols-outlined text-[10px] text-primary/30">edit</span>
+</div>
+<div class="flex items-center justify-between p-2 hover:bg-primary/5 transition-colors cursor-pointer group">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-sm text-primary/40 group-hover:text-primary transition-colors">visibility_off</span>
+<span class="font-code-sm text-[11px] opacity-40">Sketch_Nodes</span>
+</div>
+<span class="material-symbols-outlined text-[10px] text-primary/30">delete</span>
+</div>
+</div>
+<!-- Floating Mini-Map / Navigator -->
+<div class="absolute bottom-6 left-6 right-6 aspect-video bg-surface-dim border border-primary/10 overflow-hidden group">
+<div class="w-full h-full opacity-20 group-hover:opacity-40 transition-opacity">
+
+</div>
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="w-1/3 h-1/2 border border-primary/60 shadow-[0_0_10px_rgba(179,197,255,0.2)]"></div>
+</div>
+<div class="absolute top-1 left-2 font-code-sm text-[8px] text-primary/40 tracking-widest">NAV_MATRIX</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer Stats / Terminal -->
+<footer class="fixed bottom-0 right-0 w-[calc(100%-16rem)] h-8 bg-surface-container-lowest flex items-center px-10 border-t border-outline-variant/10 z-40">
+<div class="flex gap-8 items-center w-full">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse shadow-[0_0_5px_#22c55e]"></span>
+<span class="font-code-sm text-[9px] uppercase tracking-widest text-on-surface-variant/60">System Synchronized</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-code-sm text-[9px] uppercase tracking-widest text-on-surface-variant/40">Lat:</span>
+<span class="font-code-sm text-[9px] text-primary">12ms</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-code-sm text-[9px] uppercase tracking-widest text-on-surface-variant/40">Session:</span>
+<span class="font-code-sm text-[9px] text-primary">INITIATE_882</span>
+</div>
+<div class="ml-auto font-code-sm text-[9px] text-primary/40 tracking-[0.4em]">MAGNOSCROLL_CORE_v1.0.42</div>
+</div>
+</footer>
+<script>
+        // Micro-interaction for page reordering
+        document.querySelectorAll('.node-hover').forEach(card => {
+            card.addEventListener('mousedown', () => {
+                card.style.transform = 'scale(0.98) translateX(2px)';
+                card.style.opacity = '0.8';
+                card.style.filter = 'blur(1px)';
+            });
+            document.addEventListener('mouseup', () => {
+                card.style.transform = 'none';
+                card.style.opacity = '1';
+                card.style.filter = 'none';
+            });
+        });
+
+        // Simple terminal message simulator
+        const terminalText = document.querySelector('.p-4.glass-panel');
+        const statuses = [
+            '[ STATUS: SYSTEM_OPTIMIZED_FOR_SCROLL ]',
+            '[ ANALYZING: NARRATIVE_FLUX ]',
+            '[ CACHING: CELESTIAL_LAYERS ]',
+            '[ MATRIX: CONNECTED_V04 ]'
+        ];
+        let i = 0;
+        setInterval(() => {
+            i = (i + 1) % statuses.length;
+            terminalText.textContent = statuses[i];
+        }, 5000);
+    </script>
+</body></html>

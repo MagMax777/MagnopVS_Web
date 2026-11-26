@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPVS Quantvm // Quantum Gate</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Space+Grotesk:wght@400;500&amp;family=Space+Mono:wght@400;700&amp;family=Audiowide&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "inverse-on-surface": "#322d44",
+                    "surface-glass": "rgba(14, 10, 31, 0.6)",
+                    "on-background": "#e6defc",
+                    "secondary": "#dcb8ff",
+                    "secondary-container": "#7701d0",
+                    "on-primary-fixed-variant": "#004f53",
+                    "surface-dim": "#141025",
+                    "on-secondary-fixed-variant": "#6700b5",
+                    "on-primary": "#003739",
+                    "primary": "#e9feff",
+                    "surface-container-low": "#1d192e",
+                    "error": "#ffb4ab",
+                    "secondary-fixed": "#efdbff",
+                    "on-secondary": "#480081",
+                    "on-primary-container": "#006c71",
+                    "quantum-blue": "#00F5FF",
+                    "on-error-container": "#ffdad6",
+                    "tertiary": "#fff8f9",
+                    "primary-fixed-dim": "#00dce5",
+                    "tertiary-fixed-dim": "#ffabf3",
+                    "on-secondary-fixed": "#2c0051",
+                    "glitch-white": "#F9F9F9",
+                    "on-secondary-container": "#dcb7ff",
+                    "on-primary-fixed": "#002021",
+                    "error-container": "#93000a",
+                    "surface-container-highest": "#363249",
+                    "void-black": "#0E0A1F",
+                    "tertiary-fixed": "#ffd7f5",
+                    "violet-plasma": "#8A2BE2",
+                    "primary-container": "#00f5ff",
+                    "primary-fixed": "#63f7ff",
+                    "on-tertiary-container": "#ad00ad",
+                    "outline-variant": "#3a494a",
+                    "portal-magenta": "#FF00FF",
+                    "on-tertiary-fixed": "#380038",
+                    "inverse-surface": "#e6defc",
+                    "outline": "#849495",
+                    "secondary-fixed-dim": "#dcb8ff",
+                    "inverse-primary": "#00696e",
+                    "surface-container": "#211d32",
+                    "on-error": "#690005",
+                    "on-surface-variant": "#b9caca",
+                    "background": "#141025",
+                    "surface-container-lowest": "#0f0b20",
+                    "glow-primary": "rgba(0, 245, 255, 0.3)",
+                    "surface-tint": "#00dce5",
+                    "surface-bright": "#3b364d",
+                    "tertiary-container": "#ffcff5",
+                    "surface-variant": "#363249",
+                    "surface-container-high": "#2b273d",
+                    "surface": "#141025",
+                    "on-surface": "#e6defc",
+                    "on-tertiary-fixed-variant": "#810081",
+                    "on-tertiary": "#5b005b"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "gutter": "24px",
+                    "margin-mobile": "16px",
+                    "unit": "8px",
+                    "margin-desktop": "64px",
+                    "container-max": "1280px"
+            },
+            "fontFamily": {
+                    "audiowide": ["Audiowide", "sans-serif"],
+                    "label-caps": ["Space Mono"],
+                    "headline-sm": ["Sora"],
+                    "body-md": ["Space Grotesk"],
+                    "headline-md": ["Sora"],
+                    "display-lg-mobile": ["Sora"],
+                    "code-sm": ["Space Mono"],
+                    "body-lg": ["Space Grotesk"],
+                    "display-lg": ["Sora"]
+            },
+            "fontSize": {
+                    "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.15em", "fontWeight": "700"}],
+                    "headline-sm": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md": ["32px", {"lineHeight": "40px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                    "display-lg-mobile": ["36px", {"lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "code-sm": ["13px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        .hex-bg {
+            background-image: radial-gradient(circle at 2px 2px, rgba(0, 245, 255, 0.05) 1px, transparent 0);
+            background-size: 32px 32px;
+        }
+
+        .scan-line {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, rgba(0, 245, 255, 0.5), transparent);
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: scan 8s linear infinite;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(-100vh); }
+            100% { transform: translateY(100vh); }
+        }
+
+        .neon-border-flow {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .neon-border-flow::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(transparent, transparent, transparent, #00F5FF);
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .portal-pulse {
+            animation: pulse-glow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse-glow {
+            0% { filter: brightness(1) blur(0px); text-shadow: 0 0 10px rgba(0, 245, 255, 0.5); }
+            100% { filter: brightness(1.2) blur(1px); text-shadow: 0 0 30px rgba(0, 245, 255, 1); }
+        }
+
+        .gate-rotation {
+            animation: spin-slow 60s linear infinite;
+        }
+
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .glitch-text {
+            animation: glitch 5s infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            2% { transform: translate(-2px, 1px); color: #FF00FF; }
+            4% { transform: translate(2px, -1px); color: #00F5FF; }
+            6% { transform: translate(0); }
+            100% { transform: translate(0); }
+        }
+    </style>
+</head>
+<body class="bg-void-black text-on-background font-body-md overflow-hidden selection:bg-quantum-blue/30">
+<div class="fixed inset-0 hex-bg opacity-30 pointer-events-none"></div>
+<div class="scan-line"></div>
+<nav class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-20 bg-surface-glass backdrop-blur-2xl border-b border-quantum-blue/30 shadow-[0_0_30px_rgba(0,245,255,0.1)]">
+<div class="flex items-center gap-unit">
+<span class="font-audiowide text-display-lg-mobile md:text-display-lg text-quantum-blue tracking-wider cursor-pointer active:scale-95">MagnopVS</span>
+</div>
+<div class="hidden md:flex gap-gutter items-center">
+<a class="font-headline-sm text-headline-sm text-quantum-blue border-b-2 border-quantum-blue pb-1 transition-all duration-300" href="#">Nexus</a>
+<a class="font-headline-sm text-headline-sm text-on-surface-variant hover:text-quantum-blue transition-colors hover:bg-quantum-blue/10 px-2 py-1" href="#">Portals</a>
+<a class="font-headline-sm text-headline-sm text-on-surface-variant hover:text-quantum-blue transition-colors hover:bg-quantum-blue/10 px-2 py-1" href="#">Data-Streams</a>
+<a class="font-headline-sm text-headline-sm text-on-surface-variant hover:text-quantum-blue transition-colors hover:bg-quantum-blue/10 px-2 py-1" href="#">Archive</a>
+</div>
+<div class="flex items-center gap-gutter">
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-quantum-blue transition-all" data-icon="account_tree">account_tree</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-quantum-blue transition-all" data-icon="notifications_active">notifications_active</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-quantum-blue transition-all" data-icon="settings">settings</span>
+</div>
+<button class="bg-primary-container text-on-primary-container px-6 py-2 font-label-caps text-label-caps rounded-lg hover:shadow-[0_0_20px_rgba(0,245,255,0.4)] transition-all active:scale-95">
+                Execute
+            </button>
+</div>
+</nav>
+<aside class="fixed left-0 top-20 bottom-0 hidden md:flex flex-col py-gutter w-64 bg-surface-container-low/80 backdrop-blur-xl border-r border-quantum-blue/15 z-40">
+<div class="px-gutter mb-10">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 rounded-full border border-quantum-blue/50 flex items-center justify-center overflow-hidden">
+<img alt="User Ghost Identity" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-ISZyLKtw6qsqR7LRaZKSpUehYChHKnhG1uVBQqHgZ_oYqcfxhdMzBZB0ygzLrkdKCZrPakTdAdRcg20BK39GQbu83dbMa_YSs2qnLZvy8G3ftBFk1GWa5hYwNUBC_fk3fsqq5Ew2RlTfqPDMPjlXDrGooLK6MtseogjVtf-a7Dqu1Wx-ZbsG8kdfIOaDn0V8U8J4qW_UjlvAXMXLgLOfEk0dKDDnvpF7ROlMUya8tXmYatV7OHOjk-IefhONnhxzMWyzEBVDV3f0"/>
+</div>
+<div>
+<h3 class="font-code-sm text-code-sm text-quantum-blue leading-none">OPERATOR_01</h3>
+<p class="font-code-sm text-code-sm text-on-surface-variant opacity-60">Terminal: Alpha-9</p>
+</div>
+</div>
+<button class="w-full py-2 bg-quantum-blue/10 border border-quantum-blue/30 text-quantum-blue font-label-caps text-label-caps hover:bg-quantum-blue/20 transition-all active:scale-95">
+                Initialize Scan
+            </button>
+</div>
+<nav class="flex flex-col">
+<div class="flex items-center gap-4 px-gutter py-4 text-quantum-blue font-bold bg-quantum-blue/5 border-l-4 border-quantum-blue cursor-pointer group transition-all">
+<span class="material-symbols-outlined" data-icon="inventory_2" style="font-variation-settings: 'FILL' 1;">inventory_2</span>
+<span class="font-label-caps text-label-caps group-hover:translate-x-1 transition-transform">Loadout</span>
+</div>
+<div class="flex items-center gap-4 px-gutter py-4 text-on-surface-variant opacity-70 hover:opacity-100 cursor-pointer group transition-all">
+<span class="material-symbols-outlined" data-icon="vital_signs">vital_signs</span>
+<span class="font-label-caps text-label-caps group-hover:translate-x-1 transition-transform">Bio-Metrics</span>
+</div>
+<div class="flex items-center gap-4 px-gutter py-4 text-on-surface-variant opacity-70 hover:opacity-100 cursor-pointer group transition-all">
+<span class="material-symbols-outlined" data-icon="extension">extension</span>
+<span class="font-label-caps text-label-caps group-hover:translate-x-1 transition-transform">Augments</span>
+</div>
+<div class="flex items-center gap-4 px-gutter py-4 text-on-surface-variant opacity-70 hover:opacity-100 cursor-pointer group transition-all">
+<span class="material-symbols-outlined" data-icon="terminal">terminal</span>
+<span class="font-label-caps text-label-caps group-hover:translate-x-1 transition-transform">Comms</span>
+</div>
+<div class="flex items-center gap-4 px-gutter py-4 text-on-surface-variant opacity-70 hover:opacity-100 cursor-pointer group transition-all">
+<span class="material-symbols-outlined" data-icon="enhanced_encryption">enhanced_encryption</span>
+<span class="font-label-caps text-label-caps group-hover:translate-x-1 transition-transform">Encryption</span>
+</div>
+</nav>
+</aside>
+<main class="relative h-screen flex items-center justify-center pt-20 overflow-hidden md:pl-64">
+<div class="absolute inset-0 z-0 flex items-center justify-center">
+<div class="relative w-[1228px] h-[1228px] gate-rotation opacity-40">
+<div class="absolute inset-0 border-[1px] border-quantum-blue/20 rounded-full"></div>
+<div class="absolute inset-[10%] border-[2px] border-portal-magenta/10 rounded-full"></div>
+<div class="absolute inset-[20%] border-[1px] border-quantum-blue/20 rounded-full"></div>
+</div>
+</div>
+<div class="relative z-10 w-full max-w-container-max px-margin-mobile md:px-margin-desktop text-center flex flex-col items-center">
+<div class="absolute top-0 left-1/2 -translate-x-1/2 w-[80vw] max-w-[1000px] aspect-square -translate-y-1/2 pointer-events-none">
+<img class="w-full h-full object-contain portal-pulse" data-alt="A cinematic cinematic transition screen of a glowing quantum portal opening in deep space. The portal is a swirling vortex of celestial blue and pearl white light, framed by heavy, brutalist mechanical space-station structures. High-energy light rays pierce through the void, illuminating floating crystalline debris. The mood is epic and high-fidelity, with a color palette of deep navy, cyan, and brilliant white." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBImzJX9HLIqyA1ypDpBaixQQLPxd5eCsmWBQYTLiy-ANcaBTCc9S5Zr1Dl07uuKtEuHGTgXDtosVw42I52CA_--otk10uBCfBmOeE8M7EMY6VUELALOv29-RsjskTcVgMDUlhIupqJQULjgMoTusuqgO75hK_TJy_3-nTlC5yTjyy2hI5WeNq-xGkJzPTV-uo9aU9YSjy71xQNdwB9iNzK-wXIjc7InXibjEs9XZnSwMuhdKnJgHd6eHSJBCSmSbjQ9dVoNBnN0tWt"/>
+</div>
+<div class="mt-40 space-y-gutter">
+<div class="flex justify-center gap-4 items-center mb-8">
+<div class="flex items-center gap-2 bg-void-black border border-quantum-blue/40 px-4 py-1 rounded-full">
+<span class="w-2 h-2 rounded-full bg-quantum-blue animate-ping"></span>
+<span class="font-code-sm text-code-sm text-quantum-blue uppercase tracking-widest">MAGNOPVS_NET: LINKED</span>
+</div>
+<div class="flex items-center gap-2 bg-void-black border border-portal-magenta/40 px-4 py-1 rounded-full">
+<span class="font-code-sm text-code-sm text-portal-magenta uppercase tracking-widest">CONVERGENCE_INITIATED</span>
+</div>
+</div>
+<h1 class="font-audiowide text-display-lg-mobile md:text-display-lg text-white glitch-text tracking-wider uppercase">
+                    MagnopVS Access
+                </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto opacity-80">
+                    Temporal sync confirmed via MAGNOPVS_NET. The singularity has reached terminal stability. Cross-dimensional data streams are now syncing with the core.
+                </p>
+<div class="pt-8 relative group">
+<div class="absolute -inset-4 bg-portal-magenta/20 blur-2xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<button class="relative bg-portal-magenta text-white px-12 py-5 font-audiowide text-headline-md rounded-none border border-portal-magenta/50 shadow-[0_0_30px_rgba(255,0,255,0.4)] hover:shadow-[0_0_60px_rgba(255,0,255,0.7)] transition-all transform hover:-translate-y-1 active:scale-95 neon-border-flow">
+<span class="relative z-10 px-8 py-4 bg-void-black block">ENTRAR AL COSMOS</span>
+</button>
+</div>
+</div>
+<div class="mt-20 grid grid-cols-1 md:grid-cols-3 gap-gutter w-full max-w-4xl text-left">
+<div class="p-gutter bg-surface-glass backdrop-blur-xl border border-quantum-blue/20 hover:border-quantum-blue/60 transition-all group">
+<p class="font-code-sm text-code-sm text-quantum-blue mb-2">LATENCY_SYNC</p>
+<p class="font-headline-sm text-headline-sm text-white group-hover:translate-x-2 transition-transform">0.0004 MS</p>
+</div>
+<div class="p-gutter bg-surface-glass backdrop-blur-xl border border-quantum-blue/20 hover:border-quantum-blue/60 transition-all group">
+<p class="font-code-sm text-code-sm text-quantum-blue mb-2">CORE_STABILITY</p>
+<p class="font-headline-sm text-headline-sm text-white group-hover:translate-x-2 transition-transform">99.998%</p>
+</div>
+<div class="p-gutter bg-surface-glass backdrop-blur-xl border border-quantum-blue/20 hover:border-quantum-blue/60 transition-all group">
+<p class="font-code-sm text-code-sm text-quantum-blue mb-2">NODE_IDENTITY</p>
+<p class="font-headline-sm text-headline-sm text-white group-hover:translate-x-2 transition-transform">DELTA_GATE</p>
+</div>
+</div>
+</div>
+</main>
+<footer class="fixed bottom-0 w-full z-40 flex justify-between items-center px-margin-mobile h-10 bg-void-black/90 backdrop-blur-md border-t border-outline-variant/30">
+<div class="flex items-center gap-gutter">
+<span class="font-label-caps text-label-caps text-portal-magenta animate-pulse-slow">© 2142 MAGNOPVS_NET // QUANTVM_CORE</span>
+</div>
+<div class="flex gap-gutter items-center">
+<span class="font-code-sm text-code-sm text-on-surface-variant hover:text-tertiary-fixed transition-colors cursor-default">Latency: 0.04ms</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant hover:text-tertiary-fixed transition-colors cursor-default">Buffer: 98%</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant hover:text-tertiary-fixed transition-colors cursor-default">Node-77-X</span>
+</div>
+</footer>
+<script>
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            const portal = document.querySelector('.portal-pulse');
+            if (portal) {
+                portal.style.transform = `translate(${(x - 0.5) * 20}px, ${(y - 0.5) * 20}px)`;
+            }
+        });
+
+        const typewriter = (el, text, speed) => {
+            let i = 0;
+            el.innerHTML = '';
+            const interval = setInterval(() => {
+                el.innerHTML += text.charAt(i);
+                i++;
+                if (i > text.length) {
+                    clearInterval(interval);
+                    el.innerHTML += '<span class="animate-pulse">_</span>';
+                }
+            }, speed);
+        }
+        
+        const operatorName = document.querySelector('h3.font-code-sm');
+        if (operatorName) {
+            typewriter(operatorName, 'OPERATOR_01', 100);
+        }
+    </script>
+</body></html>

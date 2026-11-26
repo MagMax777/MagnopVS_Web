@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPVS | The Definitive Entry Point</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#9de2ff",
+                        "on-primary": "#003545",
+                        "primary-container": "#00ccff",
+                        "on-primary-container": "#005369",
+                        "background": "#131313",
+                        "on-background": "#e2e2e2",
+                        "surface": "#131313",
+                        "on-surface": "#e2e2e2",
+                        "on-surface-variant": "#bbc8d0",
+                        "secondary": "#ffabf3",
+                        "tertiary": "#ddd1ff",
+                    },
+                    spacing: {
+                        "void-xs": "4px",
+                        "void-sm": "12px",
+                        "void-md": "24px",
+                        "void-lg": "48px",
+                        "void-xl": "96px",
+                        "safe-margin": "5vw",
+                    },
+                    fontFamily: {
+                        "monolith-xl": ["Audiowide"],
+                        "monolith-lg": ["Audiowide"],
+                        "sacred-label-md": ["Orbitron"],
+                        "telemetry-body": ["Space Mono"],
+                    },
+                    fontSize: {
+                        "monolith-xl": ["84px", { lineHeight: "100px", letterSpacing: "0.15em" }],
+                        "monolith-xl-mobile": ["42px", { lineHeight: "48px", letterSpacing: "0.1em" }],
+                        "monolith-lg": ["48px", { lineHeight: "56px", letterSpacing: "0.1em" }],
+                        "sacred-label-md": ["14px", { lineHeight: "20px", letterSpacing: "0.3em", fontWeight: "700" }],
+                        "telemetry-body": ["16px", { lineHeight: "24px" }],
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #000000;
+            color: #e2e2e2;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .act-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+            padding: 5vw;
+        }
+
+        /* Breathing Universe */
+        @keyframes breathing {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.03); opacity: 0.8; }
+        }
+
+        .breathing-bg {
+            animation: breathing 15s ease-in-out infinite;
+        }
+
+        .glow-text {
+            text-shadow: 0 0 20px rgba(157, 226, 255, 0.6);
+        }
+
+        .metatron-cube {
+            transition: transform 0.1s ease-out;
+            cursor: pointer;
+            filter: drop-shadow(0 0 15px rgba(0, 204, 255, 0.4));
+        }
+
+        .parallax-bg {
+            position: absolute;
+            top: -10%;
+            left: -10%;
+            width: 120%;
+            height: 120%;
+            object-fit: cover;
+            z-index: -1;
+            transition: transform 0.2s ease-out;
+        }
+
+        .monolith-fragment {
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(157, 226, 255, 0.1);
+            backdrop-filter: blur(20px);
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+
+        .monolith-fragment:hover {
+            border-color: #9de2ff;
+            box-shadow: 0 0 50px rgba(0, 204, 255, 0.4);
+            transform: translateY(-20px) scale(1.05);
+        }
+
+        .scanning-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, #00ccff, transparent);
+            animation: scan 4s linear infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes scan {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+
+        .voice-text {
+            animation: fadeInOut 8s ease-in-out infinite;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; transform: translateY(10px); }
+            20%, 80% { opacity: 1; transform: translateY(0); }
+        }
+
+        .luminous-actuator {
+            position: relative;
+            padding: 10px 40px;
+            text-decoration: none;
+            overflow: visible;
+        }
+
+        .luminous-actuator::before, .luminous-actuator::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 30px;
+            height: 1px;
+            background: #9de2ff;
+            box-shadow: 0 0 8px #9de2ff;
+            transition: width 0.5s ease;
+        }
+
+        .luminous-actuator::before { left: -10px; }
+        .luminous-actuator::after { right: -10px; }
+
+        .luminous-actuator:hover::before, .luminous-actuator:hover::after {
+            width: 60px;
+            animation: pulse-energy 1s infinite alternate;
+        }
+
+        @keyframes pulse-energy {
+            from { opacity: 0.5; }
+            to { opacity: 1; box-shadow: 0 0 15px #9de2ff; }
+        }
+
+        /* Scroll Revelations */
+        .reveal-element {
+            opacity: 0;
+            transform: translateY(40px) scale(0.95);
+            transition: opacity 1.2s ease-out, transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-element.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Sacred Navigation */
+        #sacred-nav-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #9de2ff;
+            box-shadow: 0 0 10px #9de2ff;
+            z-index: 100;
+            transform: scaleX(0);
+            transition: transform 0.6s ease, opacity 0.6s ease;
+            opacity: 0;
+        }
+
+        .nav-visible #sacred-nav-line {
+            transform: scaleX(1);
+            opacity: 1;
+        }
+
+        #global-header {
+            transition: all 0.6s ease;
+            transform: translateY(-100%);
+        }
+
+        .nav-visible #global-header {
+            transform: translateY(0);
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-blur: 10px;
+        }
+
+        /* Act I Materialization */
+        #act-1-text {
+            opacity: 0;
+            transition: opacity 3s ease-in-out;
+        }
+
+        .materialize #act-1-text {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="dark bg-black selection:bg-primary selection:text-black">
+<canvas id="particle-canvas"></canvas>
+<div id="sacred-nav-line"></div>
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-safe-margin py-void-md" id="global-header">
+<div class="font-monolith-lg text-monolith-lg tracking-[0.2em] text-primary opacity-80 text-xl">AETHEREUM NEXUS</div>
+<div class="flex gap-void-md">
+<span class="material-symbols-outlined text-primary hover:opacity-100 transition-opacity duration-700 cursor-pointer">language</span>
+<span class="material-symbols-outlined text-primary hover:opacity-100 transition-opacity duration-700 cursor-pointer">emergency_home</span>
+</div>
+</header>
+<main>
+<!-- ACT I: The Void -->
+<section class="act-container overflow-hidden" id="act-1">
+<!-- STITCH_SHADER_START:ANIMATION_441 class="absolute inset-0 w-full h-full opacity-30 pointer-events-none breathing-bg" -->
+<div class="absolute inset-0 w-full h-full opacity-30 pointer-events-none breathing-bg" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_441" style="display:block;width:100%;height:100%"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_441');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+varying vec2 v_texCoord;
+uniform float u_time;
+uniform vec2 u_resolution;
+
+float noise(vec2 p) {
+    return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+void main() {
+    vec2 uv = v_texCoord;
+    vec2 p = uv - 0.5;
+    p.x *= u_resolution.x / u_resolution.y;
+    
+    // Cosmic Void Base
+    vec3 color = vec3(0.01, 0.01, 0.02);
+    
+    // Nebula flow
+    float n = 0.0;
+    for(float i = 1.0; i < 4.0; i++) {
+        n += noise(uv * 2.0 * i + u_time * 0.05) / i;
+    }
+    
+    vec3 nebula = vec3(0.1, 0.0, 0.2) * n;
+    color += nebula * (0.5 + 0.5 * sin(u_time * 0.1));
+    
+    // Star field
+    float stars = pow(noise(uv * 50.0 + floor(u_time * 0.01)), 20.0);
+    color += vec3(stars) * (0.8 + 0.2 * sin(u_time + uv.x * 10.0));
+    
+    // Deep Space Depth
+    float dist = length(p);
+    color *= 1.0 - smoothstep(0.4, 1.2, dist);
+    
+    gl_FragColor = vec4(color, 1.0);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_441 -->
+<div class="text-center max-w-5xl z-20">
+<h1 class="font-monolith-xl text-monolith-xl-mobile md:text-monolith-xl text-primary glow-text uppercase" id="act-1-text">
+                The game began long before you were born
+            </h1>
+</div>
+<div class="absolute bottom-void-xl animate-bounce opacity-40">
+<span class="material-symbols-outlined text-4xl">keyboard_double_arrow_down</span>
+</div>
+</section>
+<!-- ACT II: The Cube -->
+<section class="act-container" id="act-2">
+<div class="relative w-96 h-96 flex items-center justify-center reveal-element">
+<svg class="metatron-cube w-full h-full text-primary" id="interactive-cube" viewbox="0 0 200 200">
+<circle cx="100" cy="100" fill="currentColor" r="2"></circle>
+<g fill="none" opacity="0.8" stroke="currentColor" stroke-width="0.5">
+<circle cx="100" cy="100" r="30"></circle>
+<circle cx="100" cy="40" r="30"></circle>
+<circle cx="100" cy="160" r="30"></circle>
+<circle cx="48" cy="70" r="30"></circle>
+<circle cx="152" cy="70" r="30"></circle>
+<circle cx="48" cy="130" r="30"></circle>
+<circle cx="152" cy="130" r="30"></circle>
+<path d="M100 40 L48 130 L152 130 Z"></path>
+<path d="M100 160 L48 70 L152 70 Z"></path>
+<path d="M100 40 L100 160 M48 70 L152 130 M152 70 L48 130"></path>
+</g>
+</svg>
+<div class="absolute inset-0 bg-primary/5 rounded-full blur-3xl -z-10 breathing-bg"></div>
+</div>
+<p class="font-sacred-label-md text-primary mt-void-lg tracking-[0.5em] uppercase opacity-60 reveal-element">Resonance Initialized</p>
+</section>
+<!-- ACT III: The Portal -->
+<section class="act-container relative overflow-hidden" id="act-3">
+<div class="parallax-bg bg-cover bg-center breathing-bg" id="portal-bg" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAjA9H-HqPmxbtEOMCpK1vacSdGje6R-9snBHT9af7qdo0TFx7EiYm3-q9_--yO4wjw6RBCKRPvR6bWFXkDLmB2EcFGELEu3HlygqLek7rzyvtLPQqV3j2xtwo-Fsbm5veZIdGV59-2h06sgjFJXFcZchvWbXZzu9OJDE0sQQ8IPTPLRcmU2KbWh5soMa40Rtef__sN3oYbjFD4cL1WkfEc9UXwytN5PZiyII1tnLPrNBiNPRffgDbx7w-7GUX0wcyokRBx6vMEu1bx')"></div>
+<div class="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black"></div>
+<div class="z-10 text-center max-w-4xl reveal-element">
+<h2 class="font-monolith-lg text-monolith-lg text-primary glow-text mb-void-md uppercase">CELESTIAL THRESHOLD</h2>
+<div class="w-1 h-32 bg-gradient-to-b from-primary to-transparent mx-auto"></div>
+</div>
+</section>
+<!-- ACT IV: The Voice -->
+<section class="act-container bg-black" id="act-4">
+<div class="text-center space-y-void-xl reveal-element">
+<p class="voice-text font-monolith-lg text-primary/80 italic text-3xl md:text-5xl" style="animation-delay: 0s;">What do you seek?</p>
+<p class="voice-text font-monolith-lg text-secondary/60 italic text-3xl md:text-5xl" style="animation-delay: 2s;">What have you lost?</p>
+<p class="voice-text font-monolith-lg text-tertiary/60 italic text-3xl md:text-5xl" style="animation-delay: 4s;">What are you willing to sacrifice to remember who you are?</p>
+</div>
+</section>
+<!-- ACT V: The Reveal -->
+<section class="act-container" id="act-5">
+<div class="text-center z-10 reveal-element">
+<h1 class="font-monolith-xl text-6xl md:text-9xl text-white tracking-[0.3em] mb-4 drop-shadow-[0_0_40px_rgba(255,255,255,0.4)]">MAGNOPVS</h1>
+<p class="font-sacred-label-md text-primary tracking-[0.6em] uppercase text-xl md:text-2xl mt-void-md">Every soul hides a secret desire</p>
+</div>
+<div class="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden">
+<div class="scanning-line"></div>
+</div>
+</section>
+<!-- ACT VI: The Path -->
+<section class="act-container" id="act-6">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-void-lg w-full max-w-7xl px-safe-margin z-10">
+<!-- Engine 1: Remember -->
+<div class="monolith-fragment relative aspect-[3/4] p-void-md flex flex-col justify-end group cursor-pointer overflow-hidden reveal-element" style="transition-delay: 0.1s;">
+<div class="absolute inset-0 bg-cover bg-left opacity-30 group-hover:opacity-70 transition-opacity duration-1000 grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCHnCONWjWnQRzn4k-PHidYZoBJhduW1AYZqhoCI4TgA8CFVG1o6-ZpeeHldSmdM6-R_ZXLzcx8mR34FDi2WvPQZEPjnP_75tHzSBxBnkycfi1_WJbHR2wN9OeAGnzd61LQ-2xmMNrn7DAFSFoJE5cVKvDtR-w0kllA6bbc8SQ6zkWadkkg9C6c2zcZPnPHkD-zCyXNtUBBPMzhDe17LFWKnkSTid9ftJfdqCymkTZ05xbRRLA2aLtSV-bqU4SRRXv9T_lMa_ISzUyu')"></div>
+<div class="relative z-20">
+<span class="font-sacred-label-md text-primary text-xs opacity-50 mb-2 block">FRAGMENT_01</span>
+<h3 class="font-monolith-lg text-2xl mb-2 text-white group-hover:text-primary transition-colors uppercase tracking-[0.1em]">REMEMBER</h3>
+<p class="font-telemetry-body text-on-surface-variant text-sm mb-void-md">The Quantvm Matrix awaits your recollection.</p>
+<a class="luminous-actuator font-sacred-label-md text-xs text-primary inline-block" href="#">INITIATE</a>
+</div>
+</div>
+<!-- Engine 2: Create -->
+<div class="monolith-fragment relative aspect-[3/4] p-void-md flex flex-col justify-end group cursor-pointer overflow-hidden reveal-element" style="transition-delay: 0.3s;">
+<div class="absolute inset-0 bg-cover bg-center opacity-30 group-hover:opacity-70 transition-opacity duration-1000 grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCHnCONWjWnQRzn4k-PHidYZoBJhduW1AYZqhoCI4TgA8CFVG1o6-ZpeeHldSmdM6-R_ZXLzcx8mR34FDi2WvPQZEPjnP_75tHzSBxBnkycfi1_WJbHR2wN9OeAGnzd61LQ-2xmMNrn7DAFSFoJE5cVKvDtR-w0kllA6bbc8SQ6zkWadkkg9C6c2zcZPnPHkD-zCyXNtUBBPMzhDe17LFWKnkSTid9ftJfdqCymkTZ05xbRRLA2aLtSV-bqU4SRRXv9T_lMa_ISzUyu')"></div>
+<div class="relative z-20">
+<span class="font-sacred-label-md text-primary text-xs opacity-50 mb-2 block">FRAGMENT_02</span>
+<h3 class="font-monolith-lg text-2xl mb-2 text-white group-hover:text-primary transition-colors uppercase tracking-[0.1em]">CREATE</h3>
+<p class="font-telemetry-body text-on-surface-variant text-sm mb-void-md">The Story and Dream engines hum in silence.</p>
+<a class="luminous-actuator font-sacred-label-md text-xs text-primary inline-block" href="#">MANIFEST</a>
+</div>
+</div>
+<!-- Engine 3: Transcend -->
+<div class="monolith-fragment relative aspect-[3/4] p-void-md flex flex-col justify-end group cursor-pointer overflow-hidden reveal-element" style="transition-delay: 0.5s;">
+<div class="absolute inset-0 bg-cover bg-right opacity-30 group-hover:opacity-70 transition-opacity duration-1000 grayscale group-hover:grayscale-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCHnCONWjWnQRzn4k-PHidYZoBJhduW1AYZqhoCI4TgA8CFVG1o6-ZpeeHldSmdM6-R_ZXLzcx8mR34FDi2WvPQZEPjnP_75tHzSBxBnkycfi1_WJbHR2wN9OeAGnzd61LQ-2xmMNrn7DAFSFoJE5cVKvDtR-w0kllA6bbc8SQ6zkWadkkg9C6c2zcZPnPHkD-zCyXNtUBBPMzhDe17LFWKnkSTid9ftJfdqCymkTZ05xbRRLA2aLtSV-bqU4SRRXv9T_lMa_ISzUyu')"></div>
+<div class="relative z-20">
+<span class="font-sacred-label-md text-primary text-xs opacity-50 mb-2 block">FRAGMENT_03</span>
+<h3 class="font-monolith-lg text-2xl mb-2 text-white group-hover:text-primary transition-colors uppercase tracking-[0.1em]">TRANSCEND</h3>
+<p class="font-telemetry-body text-on-surface-variant text-sm mb-void-md">Rewrite the code of your chosen destiny.</p>
+<a class="luminous-actuator font-sacred-label-md text-xs text-primary inline-block" href="#">ASCEND</a>
+</div>
+</div>
+</div>
+</section>
+</main>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const cube = document.getElementById('interactive-cube');
+        const portalBg = document.getElementById('portal-bg');
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        const act1 = document.getElementById('act-1');
+        let lastScrollTop = 0;
+
+        // 1. Particle System (Cosmic Dust)
+        let particles = [];
+        const particleCount = 100;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.5 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.3;
+                this.speedY = (Math.random() - 0.5) * 0.3;
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+            }
+            draw() {
+                ctx.fillStyle = `rgba(157, 226, 255, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        animateParticles();
+
+        // 2. Act I Materialization (2s Delay)
+        setTimeout(() => {
+            act1.classList.add('materialize');
+        }, 2000);
+
+        // 3. Interactive Cube & Parallax
+        window.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5);
+            const y = (e.clientY / window.innerHeight - 0.5);
+            
+            // Cube Parallax Tilt
+            if(cube) {
+                const rotX = -y * 30;
+                const rotY = x * 30;
+                cube.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+            }
+
+            // Portal Parallax Background
+            if(portalBg) {
+                portalBg.style.transform = `translate(${x * 2}%, ${y * 2}%) scale(1.1)`;
+            }
+        });
+
+        // 4. Scroll Revelations & Sacred Nav
+        const observerOptions = {
+            threshold: 0.15
+        };
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal-element').forEach(el => revealObserver.observe(el));
+
+        // Hidden Navigation Reveal on Scroll Up
+        window.addEventListener('scroll', () => {
+            let st = window.pageYOffset || document.documentElement.scrollTop;
+            if (st < lastScrollTop && st > 100) {
+                // Scroll Up
+                document.body.classList.add('nav-visible');
+            } else {
+                // Scroll Down or Top
+                document.body.classList.remove('nav-visible');
+            }
+            lastScrollTop = st <= 0 ? 0 : st;
+        }, false);
+
+        // Custom Cursor for interaction
+        const interactives = document.querySelectorAll('.monolith-fragment, .metatron-cube, .luminous-actuator');
+        interactives.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                document.body.style.cursor = 'crosshair';
+            });
+            el.addEventListener('mouseleave', () => {
+                document.body.style.cursor = 'default';
+            });
+        });
+    });
+</script>
+</body></html>

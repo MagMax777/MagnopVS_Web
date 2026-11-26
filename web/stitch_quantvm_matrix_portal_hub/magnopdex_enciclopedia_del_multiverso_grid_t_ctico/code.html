@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPDEX v1.0 | Tactical Bio-Grid</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "error": "#ffb4ab",
+                        "primary-fixed": "#bbe9ff",
+                        "on-secondary": "#570066",
+                        "primary": "#9de2ff",
+                        "primary-fixed-dim": "#5ed4ff",
+                        "on-primary-container": "#005369",
+                        "on-error": "#690005",
+                        "on-primary": "#003545",
+                        "secondary-fixed-dim": "#faabff",
+                        "on-tertiary-fixed": "#002018",
+                        "background": "#131313",
+                        "on-background": "#e2e2e2",
+                        "on-secondary-fixed-variant": "#7b008f",
+                        "surface-container-highest": "#353535",
+                        "surface-tint": "#5ed4ff",
+                        "inverse-primary": "#006782",
+                        "tertiary-fixed": "#17ffd1",
+                        "surface": "#131313",
+                        "surface-container-lowest": "#0e0e0e",
+                        "outline-variant": "#3c494e",
+                        "surface-bright": "#393939",
+                        "surface-container": "#1f1f1f",
+                        "surface-container-low": "#1b1b1b",
+                        "on-tertiary-fixed-variant": "#005140",
+                        "on-tertiary-container": "#005745",
+                        "on-tertiary": "#00382c",
+                        "error-container": "#93000a",
+                        "on-error-container": "#ffdad6",
+                        "inverse-on-surface": "#303030",
+                        "inverse-surface": "#e2e2e2",
+                        "surface-container-high": "#2a2a2a",
+                        "outline": "#869399",
+                        "primary-container": "#00ccff",
+                        "tertiary": "#00f4c8",
+                        "on-primary-fixed": "#001f29",
+                        "on-primary-fixed-variant": "#004d63",
+                        "secondary-fixed": "#ffd6fe",
+                        "on-surface-variant": "#bbc8d0",
+                        "surface-dim": "#131313",
+                        "secondary-container": "#bd06da",
+                        "on-secondary-container": "#fff0fb",
+                        "on-surface": "#e2e2e2",
+                        "tertiary-container": "#00d5ae",
+                        "surface-variant": "#353535",
+                        "secondary": "#faabff",
+                        "tertiary-fixed-dim": "#00e0b7",
+                        "on-secondary-fixed": "#35003f"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "hex-node-gap": "8px",
+                        "unit": "4px",
+                        "margin-mobile": "16px",
+                        "margin-desktop": "48px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "entity-name": ["Audiowide"],
+                        "category-header": ["Audiowide"],
+                        "technical-stat": ["Orbitron"],
+                        "dna-sequence": ["Orbitron"],
+                        "bio-readout": ["Orbitron"],
+                        "entity-name-mobile": ["Audiowide"]
+                    },
+                    "fontSize": {
+                        "entity-name": ["48px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                        "category-header": ["18px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "technical-stat": ["14px", {"lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                        "dna-sequence": ["10px", {"lineHeight": "1.0", "letterSpacing": "0.2em", "fontWeight": "500"}],
+                        "bio-readout": ["12px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "entity-name-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #131313;
+            overflow-x: hidden;
+            color: #e2e2e2;
+        }
+        
+        .scanline-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 204, 255, 0.05) 50%);
+            background-size: 100% 4px;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .hex-clip {
+            clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+        }
+
+        .glow-border {
+            box-shadow: 0 0 15px rgba(0, 204, 255, 0.2);
+        }
+
+        .glitch-text {
+            animation: glitch 3s infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); opacity: 1; }
+            2% { transform: translate(-2px, 2px); opacity: 0.8; }
+            4% { transform: translate(2px, -2px); opacity: 1; }
+            5% { transform: translate(0); }
+            100% { transform: translate(0); }
+        }
+
+        .resonance-pulse {
+            animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; filter: brightness(1); }
+            50% { opacity: 0.8; filter: brightness(1.5); }
+        }
+
+        /* Hide scrollbar but keep functionality */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="font-bio-readout text-bio-readout selection:bg-primary/30">
+<div class="scanline-overlay"></div>
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop py-4 bg-background/80 backdrop-blur-xl border-b border-primary/30 shadow-[0_0_15px_rgba(0,204,255,0.2)]">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary" data-icon="grid_view">grid_view</span>
+<h1 class="font-entity-name-mobile text-entity-name-mobile md:font-entity-name md:text-entity-name text-primary tracking-widest uppercase">MAGNOPDEX v1.0</h1>
+</div>
+<div class="hidden md:flex items-center bg-surface-container/50 border border-primary/20 px-4 py-2 rounded-lg gap-3 min-w-[300px]">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-on-surface placeholder:text-on-surface-variant/50 w-full font-technical-stat uppercase text-xs tracking-widest" placeholder="Query Bio-Matrix..." type="text"/>
+</div>
+<div class="flex items-center gap-6">
+<button class="text-on-surface-variant hover:text-tertiary transition-colors duration-300 active:opacity-70 active:scale-95">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="text-on-surface-variant hover:text-tertiary transition-colors duration-300 active:opacity-70 active:scale-95">
+<span class="material-symbols-outlined">signal_cellular_alt</span>
+</button>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-20 h-[calc(100vh-80px)] z-40 hidden md:flex flex-col py-8 w-64 bg-surface-container-low/40 backdrop-blur-3xl border-r border-primary/20 font-bio-readout text-bio-readout">
+<div class="px-6 mb-10">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 rounded-full border border-primary/40 p-1">
+<img class="w-full h-full rounded-full object-cover grayscale brightness-125" data-alt="A high-contrast, glowing cyberpunk operator avatar featuring a holographic headset and neural interface lines, set against a dark void background with celestial blue highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA-SRgpFjSrPS3T3neI1A4_a87D38YQeALp37eICrGY1MZBTbvmUP1QxLOuLqRbcOQHN6jucCFjjwUgPPkyJ4ZEztio3wd8UMr7N89b0ou2J6F8mO4c37vkFx23v5n7zL8PSnry6lmyjY8FaOKq9_sdBEdDzdJfSXbk959L7NV1WV38bK24rmiatwcISJZWP86TOGAY0DOOdbzk9ZuAJyfpkPenvRzzWOc2euh4gsBhpG91Hkc6-S2pi8L5_KuVJ6W_vbU5M_c-sZ7G"/>
+</div>
+<div>
+<p class="font-technical-stat text-primary text-[10px] tracking-tighter">OPERATOR-01</p>
+<p class="text-[8px] text-tertiary/80 tracking-[0.2em]">QUANTVM ACCESS GRANTED</p>
+</div>
+</div>
+</div>
+<nav class="flex flex-col gap-2">
+<a class="flex items-center gap-4 py-3 px-6 text-primary border-l-2 border-primary bg-primary/5 hover:bg-primary/10 transition-all active:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="biotech">biotech</span>
+<span class="font-category-header text-sm">Bio-Readout</span>
+</a>
+<a class="flex items-center gap-4 py-3 px-6 text-on-surface-variant hover:bg-primary/10 hover:text-primary transition-all active:translate-x-1 duration-200 pl-4" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="radar">radar</span>
+<span class="font-category-header text-sm">Resonance Scan</span>
+</a>
+<a class="flex items-center gap-4 py-3 px-6 text-on-surface-variant hover:bg-primary/10 hover:text-primary transition-all active:translate-x-1 duration-200 pl-4" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="account_tree">account_tree</span>
+<span class="font-category-header text-sm">Evolution Tree</span>
+</a>
+<a class="flex items-center gap-4 py-3 px-6 text-on-surface-variant hover:bg-primary/10 hover:text-primary transition-all active:translate-x-1 duration-200 pl-4" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="map">map</span>
+<span class="font-category-header text-sm">Habitat Data</span>
+</a>
+<a class="flex items-center gap-4 py-3 px-6 text-on-surface-variant hover:bg-primary/10 hover:text-primary transition-all active:translate-x-1 duration-200 pl-4" href="#">
+<span class="material-symbols-outlined text-xl" data-icon="history">history</span>
+<span class="font-category-header text-sm">Sector Logs</span>
+</a>
+</nav>
+<div class="mt-auto px-6 border-t border-primary/10 pt-6">
+<div class="p-3 bg-secondary-container/10 border border-secondary/20 rounded-lg">
+<div class="flex justify-between items-center mb-1">
+<span class="text-[10px] text-secondary font-technical-stat">SIGNAL STRENGTH</span>
+<span class="text-[10px] text-secondary font-technical-stat">98.4%</span>
+</div>
+<div class="h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-secondary w-[98.4%] resonance-pulse"></div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="pt-24 md:pt-28 pb-24 md:pl-72 px-margin-mobile md:px-margin-desktop min-h-screen relative overflow-hidden">
+<!-- Atmospheric Background Element -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] opacity-20 pointer-events-none">
+
+</div>
+<!-- Filter Bar (Mobile) -->
+<div class="md:hidden mb-6">
+<div class="flex items-center bg-surface-container/50 border border-primary/20 px-4 py-2 rounded-lg gap-3">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-on-surface placeholder:text-on-surface-variant/50 w-full font-technical-stat uppercase text-xs tracking-widest" placeholder="Query Bio-Matrix..." type="text"/>
+</div>
+</div>
+<!-- Stats & Breadcrumbs -->
+<div class="flex flex-wrap justify-between items-end mb-8 gap-4 relative z-10">
+<div>
+<p class="text-tertiary text-xs font-technical-stat mb-1">ENTITIES CATALOGED: 142 / 512</p>
+<h2 class="font-category-header text-category-header text-on-background uppercase tracking-[0.3em]">Sector-7G: The Prism Vault</h2>
+</div>
+<div class="flex gap-4">
+<div class="flex items-center gap-2 px-3 py-1 bg-primary/5 border border-primary/30 rounded">
+<span class="w-2 h-2 rounded-full bg-primary resonance-pulse"></span>
+<span class="text-[10px] font-technical-stat text-primary">LIVE SCAN ACTIVE</span>
+</div>
+<select class="bg-background border border-primary/20 text-on-surface-variant text-[10px] font-technical-stat py-1 px-3 rounded uppercase focus:ring-1 focus:ring-primary">
+<option>RESONANCE: ALL</option>
+<option>CLASS: PLASMA</option>
+<option>CLASS: VOID</option>
+<option>CLASS: SACRED</option>
+</select>
+</div>
+</div>
+<!-- Bio-Grid -->
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-hex-node-gap relative z-10 pb-12">
+<!-- Entity 1: Cyber-Drake -->
+<div class="group relative bg-surface-container-low/40 backdrop-blur-xl border border-primary/20 p-4 rounded-xl hover:border-primary/60 transition-all duration-300 hover:shadow-[0_0_20px_rgba(0,204,255,0.15)]">
+<div class="relative mb-4">
+<div class="hex-clip w-full aspect-square bg-surface-container-highest flex items-center justify-center border-2 border-primary/10 overflow-hidden">
+<img class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-transform duration-500" data-alt="A futuristic metallic dragon with glowing cyan neon energy lines along its mechanical wings and torso, positioned in a dynamic hovering pose against a deep space background filled with cosmic dust." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAER_rojohgN3aw5lY5yJDOmbBKNiZvyFoLP-iwRVmdAsnjpZ5f6u4661ANqSUoJwZ3BqfWeOt9VG9GmENgjGEY1Nh1BWedoz__Iw0hDXvaXfkYymjT1CKeyaNbkCZSvz89PrOPm0hjGKblHpynD18Xd0-Vqlffg-qh0NdSKcwOit6RiKFa1zWYhKdRK532GUgrPPrvp2eO6fw6SmlS668TiCh1lO8pEWyaWbdiGS_VAELf2Qn9M8lndfsYmWEYSFQCQFhD9US5JZvP"/>
+</div>
+<div class="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-primary text-on-primary font-technical-stat text-[9px] rounded">LVL 42</div>
+</div>
+<h3 class="font-category-header text-sm text-primary text-center mb-1 group-hover:text-tertiary transition-colors">Cyber-Drake</h3>
+<div class="flex justify-between items-center px-1">
+<span class="text-[9px] text-on-surface-variant font-technical-stat">PLASMA</span>
+<span class="text-[9px] text-tertiary font-technical-stat">88% RES</span>
+</div>
+<div class="mt-2 h-[2px] bg-surface-container w-full rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[88%]"></div>
+</div>
+</div>
+<!-- Entity 2: Aetheric Jellyfish -->
+<div class="group relative bg-surface-container-low/40 backdrop-blur-xl border border-primary/20 p-4 rounded-xl hover:border-primary/60 transition-all duration-300 hover:shadow-[0_0_20px_rgba(0,204,255,0.15)]">
+<div class="relative mb-4">
+<div class="hex-clip w-full aspect-square bg-surface-container-highest flex items-center justify-center border-2 border-primary/10 overflow-hidden">
+<img class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-transform duration-500" data-alt="A translucent, bioluminescent jellyfish creature floating in a dark ethereal void. Its tentacles glow with soft pink and blue light, and its body contains a shimmering galaxy-like pattern with twinkling stars." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHe3kmzaDxLYMeJdfcG4bM4hUJ5KEswcX_M3_u11to6YP4JL90nj-eUJBObfmREZWqVhd7DSeBmdqWhDsHDsDa7_kWhK8EsC-vXMrAYamDMLaiCst71s-cFiNLkMD0xdd_Tc0cwZHw3RYQxzjO0Pxk-ZwwniWKUIXLyl1t3JfsEs63-TQt7WHK63x8ujRB1Mtxe8eECXgRs8fUPWSs_Agc_wn-RPfdosewOYTKzcQqadNSHjlCmMJvjhjqr36MNgWghCboKmET0qfI"/>
+</div>
+<div class="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-secondary text-on-secondary font-technical-stat text-[9px] rounded">LVL 29</div>
+</div>
+<h3 class="font-category-header text-sm text-primary text-center mb-1 group-hover:text-tertiary transition-colors">Aetheric Jellyfish</h3>
+<div class="flex justify-between items-center px-1">
+<span class="text-[9px] text-on-surface-variant font-technical-stat">VOID</span>
+<span class="text-[9px] text-secondary font-technical-stat">62% RES</span>
+</div>
+<div class="mt-2 h-[2px] bg-surface-container w-full rounded-full overflow-hidden">
+<div class="h-full bg-secondary w-[62%]"></div>
+</div>
+</div>
+<!-- Entity 3: Crystal Phoenix -->
+<div class="group relative bg-surface-container-low/40 backdrop-blur-xl border border-primary/20 p-4 rounded-xl hover:border-primary/60 transition-all duration-300 hover:shadow-[0_0_20px_rgba(0,204,255,0.15)]">
+<div class="relative mb-4">
+<div class="hex-clip w-full aspect-square bg-surface-container-highest flex items-center justify-center border-2 border-primary/10 overflow-hidden">
+<img class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-transform duration-500" data-alt="A magnificent phoenix made of deep purple crystalline shards, its wings emitting cosmic nebulae and bright starlight. The bird rests on a crystalline branch with sacred geometric symbols glowing in the dark background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBm_2udUCyhpnxGvqER2Av0ZCRLt2HFVLR5_5SdmjQXMlpM5Ez0SVlS41siRkrM56UUcL29YUH_DlP6NVH1io2FaBY38e2QHsnkZ4uJwenVJ1BR-sYQrIbppdqmyqbT3Yx-9jODdeY8_j2SYrQl0KF2-4JiQnG2EPP_nqH05llgh-_Gvgul0o27clX-9gialuwOj1JfwO_37GhmqEZW2XputxMTwbBNc7ICLpfmPa4XFMsgN2JmrdB2CIwtjQMnqntRUCJtpsj_sAs9"/>
+</div>
+<div class="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-tertiary text-on-tertiary font-technical-stat text-[9px] rounded">LVL 85</div>
+</div>
+<h3 class="font-category-header text-sm text-primary text-center mb-1 group-hover:text-tertiary transition-colors">Crystal Phoenix</h3>
+<div class="flex justify-between items-center px-1">
+<span class="text-[9px] text-on-surface-variant font-technical-stat">SACRED</span>
+<span class="text-[9px] text-tertiary font-technical-stat">99% RES</span>
+</div>
+<div class="mt-2 h-[2px] bg-surface-container w-full rounded-full overflow-hidden">
+<div class="h-full bg-tertiary w-[99%]"></div>
+</div>
+</div>
+<!-- Unknown Entity 1 -->
+<div class="group relative bg-surface-container-low/20 backdrop-blur-sm border border-primary/5 p-4 rounded-xl opacity-60">
+<div class="relative mb-4">
+<div class="hex-clip w-full aspect-square bg-surface-container-low flex items-center justify-center border-2 border-dashed border-primary/20">
+<span class="material-symbols-outlined text-4xl text-primary/20 glitch-text" data-icon="lock">lock</span>
+</div>
+</div>
+<h3 class="font-category-header text-sm text-on-surface-variant/40 text-center mb-1">Entity Undetected</h3>
+<div class="flex justify-center">
+<span class="text-[9px] text-primary/20 font-technical-stat">SCANNING... [4.2%]</span>
+</div>
+</div>
+<!-- Unknown Entity 2 -->
+<div class="group relative bg-surface-container-low/20 backdrop-blur-sm border border-primary/5 p-4 rounded-xl opacity-60">
+<div class="relative mb-4">
+<div class="hex-clip w-full aspect-square bg-surface-container-low flex items-center justify-center border-2 border-dashed border-primary/20">
+<span class="material-symbols-outlined text-4xl text-primary/20 glitch-text" data-icon="question_mark">question_mark</span>
+</div>
+</div>
+<h3 class="font-category-header text-sm text-on-surface-variant/40 text-center mb-1">Entity Undetected</h3>
+<div class="flex justify-center">
+<span class="text-[9px] text-primary/20 font-technical-stat">RESONANCE LOST</span>
+</div>
+</div>
+<!-- Replicated Grid Items -->
+<div class="group relative bg-surface-container-low/40 backdrop-blur-xl border border-primary/20 p-4 rounded-xl hover:border-primary/60 transition-all duration-300">
+<div class="relative mb-4">
+<div class="hex-clip w-full aspect-square bg-surface-container-highest overflow-hidden border-2 border-primary/10">
+<img class="w-full h-full object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:scale-110 transition-all" data-alt="A fluffy white rabbit with giant ethereal angel wings soaring through a glowing nebula. The rabbit wears a small mechanical harness with a glowing blue power core at its chest." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAPfmq0JHO9N_Nv2ECTt2xTqkMDcVn6mazF_PpOTTpdwyg2ngIYM1SvF5C3dbouek79L6yo-uqUA2HA3MqFFoNd5stV3qGiu_hD2t8Cd49LcjLd2TKZXbTu0stZnytfcE2JsqIw-XHN4hSYrVB36WrwwiRYpls-viLoDeqhlB17jwgLyUG4K4iecj2j3HMXwyKoYIPXtYJw6eL65aI9McFaa6FigOZoh8PHMKGX_sx8No1uyxjmHWdkIXDhLPr6tvfG79c0JtKnwNJF"/>
+</div>
+<div class="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-primary-container text-on-primary-container font-technical-stat text-[9px] rounded">LVL 12</div>
+</div>
+<h3 class="font-category-header text-sm text-primary text-center mb-1">Celestial Hare</h3>
+<div class="flex justify-between items-center px-1 text-[9px] font-technical-stat">
+<span class="text-on-surface-variant">LUMEN</span>
+<span class="text-primary">45% RES</span>
+</div>
+</div>
+<!-- Filling out more slots -->
+<div class="group relative bg-surface-container-low/20 backdrop-blur-sm border border-primary/5 p-4 rounded-xl opacity-60"><div class="relative mb-4"><div class="hex-clip w-full aspect-square bg-surface-container-low flex items-center justify-center border-2 border-dashed border-primary/20"><span class="material-symbols-outlined text-4xl text-primary/20" data-icon="lock">lock</span></div></div></div>
+<div class="group relative bg-surface-container-low/20 backdrop-blur-sm border border-primary/5 p-4 rounded-xl opacity-60"><div class="relative mb-4"><div class="hex-clip w-full aspect-square bg-surface-container-low flex items-center justify-center border-2 border-dashed border-primary/20"><span class="material-symbols-outlined text-4xl text-primary/20" data-icon="lock">lock</span></div></div></div>
+<div class="group relative bg-surface-container-low/20 backdrop-blur-sm border border-primary/5 p-4 rounded-xl opacity-60"><div class="relative mb-4"><div class="hex-clip w-full aspect-square bg-surface-container-low flex items-center justify-center border-2 border-dashed border-primary/20"><span class="material-symbols-outlined text-4xl text-primary/20" data-icon="lock">lock</span></div></div></div>
+<div class="group relative bg-surface-container-low/20 backdrop-blur-sm border border-primary/5 p-4 rounded-xl opacity-60"><div class="relative mb-4"><div class="hex-clip w-full aspect-square bg-surface-container-low flex items-center justify-center border-2 border-dashed border-primary/20"><span class="material-symbols-outlined text-4xl text-primary/20" data-icon="lock">lock</span></div></div></div>
+</div>
+<!-- Floating Detail Sidebar (Right) - Desktop Only -->
+<div class="hidden xl:block fixed right-margin-desktop top-28 w-80 h-[calc(100vh-140px)] z-30 pointer-events-none">
+<div class="pointer-events-auto h-full bg-surface-container-highest/30 backdrop-blur-2xl border border-primary/20 rounded-2xl overflow-hidden flex flex-col p-6 shadow-2xl">
+<div class="border-b border-primary/10 pb-4 mb-4">
+<h4 class="font-technical-stat text-[10px] text-tertiary mb-1 uppercase">Selection Detail</h4>
+<h3 class="font-category-header text-xl text-primary">Cyber-Drake</h3>
+<p class="text-[10px] text-on-surface-variant font-technical-stat">UUID: QD-782-XALPHA</p>
+</div>
+<div class="flex-grow no-scrollbar overflow-y-auto space-y-6">
+<div>
+<div class="flex justify-between items-center mb-2">
+<span class="text-[10px] text-on-surface-variant">BIOMETRIC INTEGRITY</span>
+<span class="text-[10px] text-primary">88%</span>
+</div>
+<div class="h-1 bg-surface-container-low rounded-full">
+<div class="h-full bg-primary w-[88%]"></div>
+</div>
+</div>
+<div class="p-4 bg-primary/5 border border-primary/20 rounded-lg">
+<p class="text-[11px] leading-relaxed text-on-surface mb-2">
+                            A highly aggressive airborne unit powered by Plasma Resonance. It is capable of short-range phase-shifting to avoid projectile damage. 
+                        </p>
+<div class="grid grid-cols-2 gap-2 text-[9px] font-technical-stat uppercase">
+<div class="text-tertiary">HABITAT: SECTOR-7G</div>
+<div class="text-tertiary">THREAT: OMEGA</div>
+</div>
+</div>
+<div>
+<p class="text-[10px] text-on-surface-variant mb-2 font-technical-stat uppercase">Evolution Path</p>
+<div class="flex justify-between items-center relative">
+<div class="w-8 h-8 rounded bg-primary/20 border border-primary/40 flex items-center justify-center"><span class="material-symbols-outlined text-xs" data-icon="egg">egg</span></div>
+<div class="flex-grow h-[1px] bg-primary/20 mx-2"></div>
+<div class="w-10 h-10 rounded bg-primary border-2 border-primary/60 flex items-center justify-center shadow-[0_0_10px_rgba(0,204,255,0.4)]"><span class="material-symbols-outlined text-on-primary text-sm" data-icon="pet_supplies">pet_supplies</span></div>
+<div class="flex-grow h-[1px] bg-primary/20 mx-2"></div>
+<div class="w-8 h-8 rounded bg-primary/10 border border-primary/20 flex items-center justify-center opacity-40"><span class="material-symbols-outlined text-xs" data-icon="military_tech">military_tech</span></div>
+</div>
+</div>
+<div class="pt-4">
+<img class="w-full h-32 object-cover rounded-lg border border-primary/20" data-alt="A top-down wireframe holographic tactical map of a futuristic research facility. The map is rendered in monochromatic celestial blue glow, with a single bright magenta dot indicating a specific sector, surrounded by data streams and coordinate overlays." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAoIgwTiMbjLGu0CXgdzN7r8aCQohDScGc5VZW7DRgXWeIRXwfw4JZv4fJjiBHHBWsDr2Y9YTOLN0FyoQeChJQV0HgCk-DA-k9qoQmrCUDc6UIQPMEQLxhT4lQSNVaEajlkBhdqGUF5H21JpmSM7xP91qentaQjSC7uDCzBQ0mze6YPlqBo0LNMPD01wSce7VxjAw987DkijtJR_btOsAsahspRShO5KTC9y_BuBI_XsvUELKB_3F6tVeHKdJPfsAI286tqUTyGjqa_"/>
+<p class="text-center text-[9px] text-tertiary mt-2 font-technical-stat">LOCATION: [48.12, -12.90]</p>
+</div>
+</div>
+<button class="mt-4 w-full py-3 bg-primary text-on-primary font-category-header text-sm rounded-lg hover:bg-primary-container transition-all hover:scale-[1.02] active:scale-95 shadow-[0_4px_15px_rgba(0,204,255,0.3)] uppercase">
+                    Engage Bio-Resonance
+                </button>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-safe h-20 bg-surface-container-lowest/90 backdrop-blur-2xl border-t border-primary/20 shadow-[0_-5px_20px_rgba(0,204,255,0.1)]">
+<a class="flex flex-col items-center justify-center text-tertiary bg-tertiary/10 rounded-xl p-2 border border-tertiary/40 shadow-[0_0_10px_rgba(0,244,200,0.3)] active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="grid_view">grid_view</span>
+<span class="font-technical-stat text-[10px] mt-1">MagnopDex</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-2 opacity-60 hover:opacity-100 hover:text-primary active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="explore">explore</span>
+<span class="font-technical-stat text-[10px] mt-1">Tactical Map</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-2 opacity-60 hover:opacity-100 hover:text-primary active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="account_tree">account_tree</span>
+<span class="font-technical-stat text-[10px] mt-1">Genetic Bridge</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-2 opacity-60 hover:opacity-100 hover:text-primary active:scale-90 duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-technical-stat text-[10px] mt-1">Operator</span>
+</a>
+</nav>
+<script>
+        // Micro-interaction for entity cards
+        document.querySelectorAll('.group').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                // Subtle audio cue or custom animation could go here
+            });
+        });
+
+        // Simple glitch effect simulator for 'Unknown' items
+        setInterval(() => {
+            document.querySelectorAll('.glitch-text').forEach(icon => {
+                if (Math.random() > 0.95) {
+                    icon.style.transform = `translate(${Math.random()*4-2}px, ${Math.random()*4-2}px)`;
+                    setTimeout(() => icon.style.transform = 'translate(0,0)', 50);
+                }
+            });
+        }, 100);
+    </script>
+</body></html>

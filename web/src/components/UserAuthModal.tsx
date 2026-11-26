@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail, setPersistence, browserLocalPersistence, browserSessionPersistence, updateProfile } from 'firebase/auth';
+import { auth } from '../firebase';
 import { usePlayer } from '../context/PlayerContext';
 import { FactionType } from '../types';
 import { 
@@ -49,13 +51,13 @@ const FACTION_OPTIONS: { type: FactionType; desc: string; color: string }[] = [
     color: '#0072ff',
   },
   {
-    type: 'Nómadas Cósmicos',
+    type: 'NÃ³madas CÃ³smicos',
     desc: 'Exploradores de la frontera, recolectores de reliquias y comerciantes.',
     color: '#ff007f',
   },
   {
     type: 'Tejedores Estelares',
-    desc: 'Guardianes de la narrativa, filósofos y artistas de la matriz.',
+    desc: 'Guardianes de la narrativa, filÃ³sofos y artistas de la matriz.',
     color: '#8a2be2',
   },
 ];
@@ -122,7 +124,7 @@ export const UserAuthModal: React.FC = () => {
 
   const getStrengthLabel = () => {
     if (!registerPassword) return { label: 'Seguridad: --', color: 'bg-white/10' };
-    if (rulesMetCount <= 1) return { label: 'Seguridad: Muy débil', color: 'bg-red-500' };
+    if (rulesMetCount <= 1) return { label: 'Seguridad: Muy dÃ©bil', color: 'bg-red-500' };
     if (rulesMetCount === 2) return { label: 'Seguridad: Media', color: 'bg-amber-500' };
     if (rulesMetCount === 3) return { label: 'Seguridad: Buena', color: 'bg-yellow-400' };
     return { label: 'Seguridad: Excelente', color: 'bg-emerald-400' };
@@ -135,80 +137,149 @@ export const UserAuthModal: React.FC = () => {
     return (parts[0][0] + parts[1][0]).toUpperCase();
   };
 
-  const handleRegisterSubmit = (e: React.FormEvent) => {
+  const getFirebaseAuthErrorMessage = (error: unknown): string => {
+    const code = (error as { code?: string })?.code || '';
+    const messages: Record<string, string> = {
+      'auth/email-already-in-use': 'Este correo ya tiene una cuenta registrada.',
+      'auth/invalid-email': 'El correo electronico no es valido.',
+      'auth/weak-password': 'La contrasena es demasiado debil.',
+      'auth/operation-not-allowed': 'El proveedor de autenticacion no esta habilitado en Firebase.',
+      'auth/network-request-failed': 'No se pudo conectar con Firebase. Comprueba tu conexion.',
+      'auth/too-many-requests': 'Demasiados intentos. Espera un momento.',
+      'auth/invalid-credential': 'Correo o contrasena incorrectos.',
+      'auth/invalid-login-credentials': 'Correo o contrasena incorrectos.',
+      'auth/user-disabled': 'Esta cuenta esta deshabilitada.',
+      'auth/user-not-found': 'No existe una cuenta con ese correo.',
+      'auth/wrong-password': 'La contrasena es incorrecta.',
+      'auth/popup-closed-by-user': 'Cerraste la ventana de Google antes de completar el acceso.',
+      'auth/popup-blocked': 'El navegador bloqueo la ventana de Google.',
+      'auth/unauthorized-domain': 'Este dominio no esta autorizado en Firebase Authentication.',
+      'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'La API Key de Firebase no es valida.',
+      'auth/configuration-not-found': 'Firebase Authentication no encuentra la configuracion del proyecto.'
+    };
+    console.error('[MagnopVS Firebase Auth]', code, error);
+    return messages[code] || 'Firebase no pudo completar la operacion. Revisa la consola del navegador.';
+  };
+  const applySessionPersistence = async () => {
+    await setPersistence(
+      auth,
+      rememberSession ? browserLocalPersistence : browserSessionPersistence
+    );
+  };
+  const finishSuccessfulAuthentication = (message: string) => {
+    playSoundEffect('portal');
+    showToast(message, 'success');
+    setTimeout(() => {
+      setIsAuthModalOpen(false);
+      setActiveTab('dashboard');
+      setIsDailyCheckInOpen(true);
+    }, 800);
+  };
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName.trim()) {
-      showToast('Debes ingresar tu nombre completo', 'error');
+      showToast('Debes ingresar tu nombre completo.', 'error');
       return;
     }
-    if (registerPassword.length < 8) {
-      showToast('La contraseña debe tener al menos 8 caracteres', 'error');
+    if (!registerEmail.trim()) {
+      showToast('Debes ingresar tu correo electronico.', 'error');
+      return;
+    }
+    if (rulesMetCount !== 4) {
+      showToast('La contrasena debe cumplir las cuatro reglas de seguridad.', 'error');
       return;
     }
     if (registerPassword !== confirmPassword) {
-      showToast('Las contraseñas no coinciden', 'error');
+      showToast('Las contrasenas no coinciden.', 'error');
       return;
     }
     if (!acceptTerms) {
-      showToast('Debes aceptar los Términos y Condiciones', 'error');
+      showToast('Debes aceptar los Terminos y Condiciones.', 'error');
       return;
     }
-
-    playSoundEffect('portal');
-    loginUser(fullName, factionInput);
-    updatePlayerProfile(fullName, factionInput, avatarInput);
-    showToast('¡Identidad vinculada con éxito en la Quantvm Matrix!', 'success');
-    setTimeout(() => {
-      setIsAuthModalOpen(false);
-      setActiveTab('dashboard');
-      setIsDailyCheckInOpen(true);
-    }, 800);
+    try {
+      await applySessionPersistence();
+      const credential = await createUserWithEmailAndPassword(
+        auth,
+        registerEmail.trim(),
+        registerPassword
+      );
+      try {
+        await updateProfile(credential.user, {
+          displayName: fullName.trim(),
+          photoURL: avatarInput || null
+        });
+      } catch (profileError) {
+        console.error('[MagnopVS] Cuenta creada, pero no se pudo actualizar el perfil:', profileError);
+      }
+      loginUser(fullName.trim(), factionInput);
+      updatePlayerProfile(fullName.trim(), factionInput, avatarInput);
+      finishSuccessfulAuthentication('Cuenta creada correctamente en Firebase.');
+    } catch (error) {
+      showToast(getFirebaseAuthErrorMessage(error), 'error');
+    }
   };
-
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!loginEmail.trim() || !loginPassword) {
-      showToast('Por favor completa tu correo y contraseña', 'error');
+      showToast('Completa tu correo y contrasena.', 'error');
       return;
     }
-
-    playSoundEffect('portal');
-    const nameFromEmail = loginEmail.split('@')[0];
-    loginUser(nameFromEmail.charAt(0).toUpperCase() + nameFromEmail.slice(1), factionInput);
-    showToast('¡Sesión iniciada correctamente!', 'success');
-    setTimeout(() => {
-      setIsAuthModalOpen(false);
-      setActiveTab('dashboard');
-      setIsDailyCheckInOpen(true);
-    }, 800);
+    try {
+      await applySessionPersistence();
+      const credential = await signInWithEmailAndPassword(
+        auth,
+        loginEmail.trim(),
+        loginPassword
+      );
+      const displayName =
+        credential.user.displayName ||
+        loginEmail.trim().split('@')[0];
+      loginUser(displayName, factionInput);
+      finishSuccessfulAuthentication('Sesion iniciada correctamente.');
+    } catch (error) {
+      showToast(getFirebaseAuthErrorMessage(error), 'error');
+    }
   };
-
-  const handleGoogleAuth = () => {
-    playSoundEffect('click');
-    playSoundEffect('portal');
-    loginUser('Operador_Google', 'Arquitectos Quantvm');
-    showToast('Autenticación mediante Google completada', 'success');
-    setTimeout(() => {
-      setIsAuthModalOpen(false);
-      setActiveTab('dashboard');
-      setIsDailyCheckInOpen(true);
-    }, 800);
+  const handleGoogleAuth = async () => {
+    try {
+      await applySessionPersistence();
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const credential = await signInWithPopup(auth, provider);
+      const displayName = credential.user.displayName || 'Operador_Google';
+      loginUser(displayName, factionInput);
+      if (credential.user.photoURL) {
+        updatePlayerProfile(
+          displayName,
+          factionInput,
+          credential.user.photoURL
+        );
+      }
+      finishSuccessfulAuthentication('Autenticacion mediante Google completada.');
+    } catch (error) {
+      showToast(getFirebaseAuthErrorMessage(error), 'error');
+    }
   };
-
-  const handleForgotSubmit = (e: React.FormEvent) => {
+  const handleForgotSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!forgotEmail.trim()) {
-      showToast('Introduce tu correo electrónico', 'error');
+      showToast('Introduce tu correo electronico.', 'error');
       return;
     }
-    playSoundEffect('click');
-    showToast(`Enlace de recuperación enviado a ${forgotEmail}`, 'success');
-    setTimeout(() => {
-      setActiveTabMode('login');
-    }, 1500);
-  };
-
-  return (
+    try {
+      await sendPasswordResetEmail(auth, forgotEmail.trim());
+      showToast(
+        'Si existe una cuenta con ese correo, recibiras instrucciones de recuperacion.',
+        'success'
+      );
+      setTimeout(() => {
+        setActiveTabMode('login');
+      }, 1500);
+    } catch (error) {
+      showToast(getFirebaseAuthErrorMessage(error), 'error');
+    }
+  };  return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#05060a]/90 backdrop-blur-xl animate-fade-in font-orbitron overflow-y-auto">
       
       {/* Background Matrix Grid */}
@@ -258,7 +329,7 @@ export const UserAuthModal: React.FC = () => {
             <span>QUANTVM MATRIX ACCESS PORTAL</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-black font-audiowide text-white uppercase tracking-tight drop-shadow-[0_0_15px_rgba(118,232,255,0.5)]">
-            {player.isLoggedIn ? 'Perfil de Operador' : 'ACCESS PORTAL'}
+            {player.isLoggedIn ? 'Perfil de Jugador' : 'ACCESS PORTAL'}
           </h2>
           <p className="text-xs text-[#d6dff3]">
             {player.isLoggedIn 
@@ -296,7 +367,7 @@ export const UserAuthModal: React.FC = () => {
                   : 'text-[#a0a5b5] hover:text-white hover:bg-white/5'
               }`}
             >
-              Iniciar Sesión
+              Iniciar SesiÃ³n
             </button>
           </div>
         )}
@@ -351,13 +422,13 @@ export const UserAuthModal: React.FC = () => {
                   className="w-full pl-10 pr-4 py-3 bg-[#05060a] border border-white/10 rounded-xl text-white text-xs focus:outline-none focus:border-[#00f0ff] transition-colors"
                 />
               </div>
-              <p className="text-[10px] text-[#a0a5b5]">Este nombre será público dentro de MagnopVS.</p>
+              <p className="text-[10px] text-[#a0a5b5]">Este nombre serÃ¡ pÃºblico dentro de MagnopVS.</p>
             </div>
 
             {/* Email */}
             <div className="space-y-1">
               <label className="text-xs text-[#d6dff3] font-bold uppercase tracking-wider block">
-                Correo Electrónico
+                Correo ElectrÃ³nico
               </label>
               <div className="relative flex items-center">
                 <Mail className="absolute left-3.5 w-4 h-4 text-[#76e8ff]" />
@@ -375,7 +446,7 @@ export const UserAuthModal: React.FC = () => {
             {/* Faction Selector */}
             <div className="space-y-1">
               <label className="text-xs text-[#7fffd4] font-bold uppercase tracking-wider block">
-                Facción de Inclinación
+                FacciÃ³n de InclinaciÃ³n
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {FACTION_OPTIONS.map((f) => (
@@ -401,7 +472,7 @@ export const UserAuthModal: React.FC = () => {
             {/* Password */}
             <div className="space-y-1">
               <label className="text-xs text-[#d6dff3] font-bold uppercase tracking-wider block">
-                Contraseña
+                ContraseÃ±a
               </label>
               <div className="relative flex items-center">
                 <Lock className="absolute left-3.5 w-4 h-4 text-[#76e8ff]" />
@@ -410,7 +481,7 @@ export const UserAuthModal: React.FC = () => {
                   required
                   value={registerPassword}
                   onChange={(e) => setRegisterPassword(e.target.value)}
-                  placeholder="••••••••••••"
+                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                   className="w-full pl-10 pr-10 py-3 bg-[#05060a] border border-white/10 rounded-xl text-white text-xs focus:outline-none focus:border-[#00f0ff] transition-colors"
                 />
                 <button
@@ -438,16 +509,16 @@ export const UserAuthModal: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-2 gap-1 text-[9px] pt-1">
                   <div className={rules.length ? 'text-emerald-400' : 'text-gray-500'}>
-                    {rules.length ? '✓' : '○'} Mínimo 8 caracteres
+                    {rules.length ? 'âœ“' : 'â—‹'} MÃ­nimo 8 caracteres
                   </div>
                   <div className={rules.uppercase ? 'text-emerald-400' : 'text-gray-500'}>
-                    {rules.uppercase ? '✓' : '○'} Una mayúscula
+                    {rules.uppercase ? 'âœ“' : 'â—‹'} Una mayÃºscula
                   </div>
                   <div className={rules.number ? 'text-emerald-400' : 'text-gray-500'}>
-                    {rules.number ? '✓' : '○'} Un número
+                    {rules.number ? 'âœ“' : 'â—‹'} Un nÃºmero
                   </div>
                   <div className={rules.symbol ? 'text-emerald-400' : 'text-gray-500'}>
-                    {rules.symbol ? '✓' : '○'} Un símbolo
+                    {rules.symbol ? 'âœ“' : 'â—‹'} Un sÃ­mbolo
                   </div>
                 </div>
               </div>
@@ -456,7 +527,7 @@ export const UserAuthModal: React.FC = () => {
             {/* Confirm Password */}
             <div className="space-y-1">
               <label className="text-xs text-[#d6dff3] font-bold uppercase tracking-wider block">
-                Confirmar Contraseña
+                Confirmar ContraseÃ±a
               </label>
               <div className="relative flex items-center">
                 <Key className="absolute left-3.5 w-4 h-4 text-[#76e8ff]" />
@@ -465,7 +536,7 @@ export const UserAuthModal: React.FC = () => {
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="••••••••••••"
+                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                   className="w-full pl-10 pr-10 py-3 bg-[#05060a] border border-white/10 rounded-xl text-white text-xs focus:outline-none focus:border-[#00f0ff] transition-colors"
                 />
                 <button
@@ -487,7 +558,7 @@ export const UserAuthModal: React.FC = () => {
                   onChange={(e) => setAcceptTerms(e.target.checked)}
                   className="mt-0.5 accent-[#00f0ff] rounded"
                 />
-                <span>Acepto los Términos y Condiciones y la Política de Privacidad del Cosmos.</span>
+                <span>Acepto los TÃ©rminos y Condiciones y la PolÃ­tica de Privacidad del Cosmos.</span>
               </label>
               <label className="flex items-start gap-2.5 cursor-pointer">
                 <input 
@@ -534,14 +605,14 @@ export const UserAuthModal: React.FC = () => {
           </form>
         )}
 
-        {/* TAB 2: INICIAR SESIÓN FORM */}
+        {/* TAB 2: INICIAR SESIÃ“N FORM */}
         {activeTab === 'login' && !player.isLoggedIn && (
           <form onSubmit={handleLoginSubmit} className="space-y-4 text-left">
             
             {/* Email */}
             <div className="space-y-1">
               <label className="text-xs text-[#d6dff3] font-bold uppercase tracking-wider block">
-                Correo Electrónico
+                Correo ElectrÃ³nico
               </label>
               <div className="relative flex items-center">
                 <Mail className="absolute left-3.5 w-4 h-4 text-[#76e8ff]" />
@@ -559,7 +630,7 @@ export const UserAuthModal: React.FC = () => {
             {/* Password */}
             <div className="space-y-1">
               <label className="text-xs text-[#d6dff3] font-bold uppercase tracking-wider block">
-                Contraseña
+                ContraseÃ±a
               </label>
               <div className="relative flex items-center">
                 <Lock className="absolute left-3.5 w-4 h-4 text-[#76e8ff]" />
@@ -568,7 +639,7 @@ export const UserAuthModal: React.FC = () => {
                   required
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
-                  placeholder="••••••••••••"
+                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                   className="w-full pl-10 pr-10 py-3.5 bg-[#05060a] border border-white/10 rounded-xl text-white text-xs focus:outline-none focus:border-[#00f0ff] transition-colors"
                 />
                 <button
@@ -590,7 +661,7 @@ export const UserAuthModal: React.FC = () => {
                   onChange={(e) => setRememberSession(e.target.checked)}
                   className="accent-[#00f0ff] rounded"
                 />
-                <span>Mantener sesión iniciada</span>
+                <span>Mantener sesiÃ³n iniciada</span>
               </label>
 
               <button
@@ -601,7 +672,7 @@ export const UserAuthModal: React.FC = () => {
                 }}
                 className="text-[#00f0ff] hover:underline"
               >
-                ¿Olvidaste tu contraseña?
+                Â¿Olvidaste tu contraseÃ±a?
               </button>
             </div>
 
@@ -611,7 +682,7 @@ export const UserAuthModal: React.FC = () => {
               className="w-full py-4 rounded-xl bg-gradient-to-r from-[#00f0ff] via-[#0072ff] to-[#8a2be2] text-white font-audiowide font-bold text-xs tracking-widest uppercase hover:brightness-125 shadow-[0_0_25px_rgba(0,240,255,0.4)] transition-all cursor-pointer flex items-center justify-center gap-2 mt-4"
             >
               <Sparkles className="w-4 h-4 text-[#7fffd4]" />
-              <span>Iniciar Sesión</span>
+              <span>Iniciar SesiÃ³n</span>
             </button>
 
             {/* Divider */}
@@ -645,13 +716,13 @@ export const UserAuthModal: React.FC = () => {
             <div className="text-center space-y-2 mb-4">
               <h3 className="font-audiowide text-lg text-[#00f0ff] uppercase">Recuperar Acceso</h3>
               <p className="text-xs text-[#a0a5b5]">
-                Introduce tu correo electrónico y te enviaremos un enlace cuántico para restablecer tu contraseña.
+                Introduce tu correo electrÃ³nico y te enviaremos un enlace cuÃ¡ntico para restablecer tu contraseÃ±a.
               </p>
             </div>
 
             <div className="space-y-1">
               <label className="text-xs text-[#d6dff3] font-bold uppercase tracking-wider block">
-                Correo Electrónico
+                Correo ElectrÃ³nico
               </label>
               <div className="relative flex items-center">
                 <Mail className="absolute left-3.5 w-4 h-4 text-[#76e8ff]" />
@@ -682,7 +753,7 @@ export const UserAuthModal: React.FC = () => {
               className="w-full py-3 rounded-xl border border-white/10 bg-transparent text-[#a0a5b5] hover:text-white font-orbitron text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Volver a Iniciar Sesión</span>
+              <span>Volver a Iniciar SesiÃ³n</span>
             </button>
           </form>
         )}
@@ -695,7 +766,7 @@ export const UserAuthModal: React.FC = () => {
               <div>
                 <h3 className="font-audiowide text-lg text-white">{player.name}</h3>
                 <span className="inline-block text-xs text-[#7fffd4] font-bold">{player.faction}</span>
-                <p className="text-[10px] text-[#a0a5b5] uppercase mt-0.5">Nivel {player.level} • {player.exp} EXP</p>
+                <p className="text-[10px] text-[#a0a5b5] uppercase mt-0.5">Nivel {player.level} â€¢ {player.exp} EXP</p>
               </div>
             </div>
 
@@ -710,7 +781,7 @@ export const UserAuthModal: React.FC = () => {
                 className="px-5 py-3 border border-[#ff007f]/40 text-[#ff007f] hover:bg-[#ff007f]/10 text-xs font-audiowide uppercase flex items-center gap-2 transition-all cursor-pointer rounded-xl"
               >
                 <LogOut className="w-4 h-4" />
-                <span>Cerrar Sesión</span>
+                <span>Cerrar SesiÃ³n</span>
               </button>
 
               <button
@@ -733,3 +804,4 @@ export const UserAuthModal: React.FC = () => {
     </div>
   );
 };
+

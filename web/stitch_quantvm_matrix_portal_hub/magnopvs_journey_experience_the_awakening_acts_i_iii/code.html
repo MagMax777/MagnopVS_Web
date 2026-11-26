@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS | The Void</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide:wght@100..900&amp;family=Orbitron:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface": "#0f1417",
+                    "primary-container": "#5bc8f5",
+                    "on-secondary-container": "#00725a",
+                    "secondary": "#ffffff",
+                    "on-secondary-fixed-variant": "#00513f",
+                    "tertiary-fixed": "#ffd6fe",
+                    "surface-container-lowest": "#0a0f11",
+                    "tertiary-fixed-dim": "#faabff",
+                    "primary": "#a2e0ff",
+                    "on-secondary": "#00382b",
+                    "surface-container-low": "#171c1f",
+                    "secondary-container": "#24ffcd",
+                    "on-background": "#dfe3e7",
+                    "inverse-surface": "#dfe3e7",
+                    "tertiary-container": "#f69aff",
+                    "surface-container": "#1b2023",
+                    "on-tertiary-fixed-variant": "#7b008f",
+                    "on-primary-container": "#00526b",
+                    "inverse-primary": "#006685",
+                    "secondary-fixed": "#24ffcd",
+                    "tertiary": "#fec5ff",
+                    "surface-container-highest": "#303538",
+                    "surface-dim": "#0f1417",
+                    "error": "#ffb4ab",
+                    "secondary-fixed-dim": "#00e0b3",
+                    "on-tertiary-container": "#820097",
+                    "on-tertiary": "#570066",
+                    "on-surface-variant": "#bdc8cf",
+                    "on-primary": "#003546",
+                    "surface-tint": "#6bd3ff",
+                    "surface-bright": "#353a3d",
+                    "outline-variant": "#3e484e",
+                    "background": "#0f1417",
+                    "surface-container-high": "#262b2e",
+                    "on-secondary-fixed": "#002118",
+                    "on-error": "#690005",
+                    "primary-fixed-dim": "#6bd3ff",
+                    "error-container": "#93000a",
+                    "on-surface": "#dfe3e7",
+                    "on-primary-fixed": "#001f2a",
+                    "primary-fixed": "#bee9ff",
+                    "outline": "#889299",
+                    "inverse-on-surface": "#2c3134",
+                    "surface-variant": "#303538",
+                    "on-primary-fixed-variant": "#004d65",
+                    "on-tertiary-fixed": "#35003f",
+                    "on-error-container": "#ffdad6"
+            },
+            "fontFamily": {
+                    "headline-md": ["Audiowide"],
+                    "body-lg": ["Orbitron"],
+                    "technical-sm": ["Orbitron"],
+                    "label-md": ["Orbitron"],
+                    "display-lg": ["Audiowide"],
+                    "display-lg-mobile": ["Audiowide"]
+            },
+            "fontSize": {
+                    "headline-md": ["24px", {"lineHeight": "1.4", "fontWeight": "400"}],
+                    "body-lg": ["16px", {"lineHeight": "1.6", "letterSpacing": "0.02em", "fontWeight": "400"}],
+                    "technical-sm": ["10px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "label-md": ["12px", {"lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                    "display-lg": ["48px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                    "display-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "400"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        body {
+            background-color: #000;
+            color: #dfe3e7;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .scene {
+            height: 100vh;
+            width: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .fade-in-text {
+            opacity: 0;
+            transition: opacity 2.5s ease-in-out;
+        }
+
+        .active .fade-in-text {
+            opacity: 1;
+        }
+
+        .parallax-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .breathing-glow {
+            animation: breathe 8s infinite ease-in-out;
+        }
+
+        @keyframes breathe {
+            0%, 100% { opacity: 0.6; transform: scale(1); filter: brightness(1); }
+            50% { opacity: 1; transform: scale(1.02); filter: brightness(1.2); }
+        }
+
+        .hidden-nav {
+            transform: translateY(-100%);
+            transition: transform 0.5s ease;
+        }
+
+        .show-nav {
+            transform: translateY(0);
+        }
+        
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        .scanline {
+            width: 100%;
+            height: 100px;
+            z-index: 10;
+            background: linear-gradient(0deg, rgba(0,0,0,0) 0%, rgba(162,224,255,0.05) 50%, rgba(0,0,0,0) 100%);
+            opacity: 0.1;
+            position: absolute;
+            top: -100px;
+            animation: scanline 6s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { top: -100px; }
+            100% { top: 100%; }
+        }
+    </style>
+</head>
+<body class="bg-black">
+<div class="scanline"></div>
+<main class="relative">
+<!-- ACTO I: THE VOID -->
+<section class="scene active snap-start" data-scene="1" id="void">
+<!-- STITCH_SHADER_START:ANIMATION_448 class="absolute inset-0 w-full h-full opacity-60" -->
+<div class="absolute inset-0 w-full h-full opacity-60" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_448" style="display:block;width:100%;height:100%"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_448');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+varying vec2 v_texCoord;
+uniform float u_time;
+uniform vec2 u_resolution;
+uniform vec2 u_mouse;
+
+// Cosmic Noise
+float noise(vec2 p) {
+    return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+float smoothNoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = noise(i);
+    float b = noise(i + vec2(1.0, 0.0));
+    float c = noise(i + vec2(0.0, 1.0));
+    float d = noise(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+float fbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 5; i++) {
+        v += a * smoothNoise(p);
+        p *= 2.0;
+        a *= 0.5;
+    }
+    return v;
+}
+
+void main() {
+    vec2 uv = v_texCoord;
+    vec2 p = (uv - 0.5) * 2.0;
+    p.x *= u_resolution.x / u_resolution.y;
+    
+    // Mouse interaction for subtle parallax
+    vec2 mouse = (u_mouse / u_resolution - 0.5) * 0.1;
+    p += mouse;
+
+    // Deep Cosmic Background
+    vec3 color = vec3(0.005, 0.005, 0.01);
+    
+    // Volumetric Nebula
+    float n1 = fbm(p * 0.8 + u_time * 0.02);
+    float n2 = fbm(p * 1.2 - u_time * 0.03);
+    
+    vec3 nebula1 = vec3(0.1, 0.0, 0.2) * n1;
+    vec3 nebula2 = vec3(0.0, 0.1, 0.15) * n2;
+    
+    color += (nebula1 + nebula2) * (0.4 + 0.2 * sin(u_time * 0.1));
+    
+    // Floating Particles (Stardust)
+    float stars = pow(noise(uv * 100.0 + floor(u_time * 0.005)), 40.0);
+    color += vec3(stars) * (0.8 + 0.5 * sin(u_time + uv.x * 20.0));
+    
+    // Distant Dead Star Glow
+    float dist = length(p - vec2(0.5, 0.3));
+    float glow = exp(-dist * 2.0) * 0.15;
+    color += vec3(0.9, 0.9, 1.0) * glow;
+
+    // Sacred Geometry Echo (Subtle Metatron Pulse)
+    float geometry = sin(length(p) * 10.0 - u_time * 0.5) * 0.02;
+    color += vec3(0.0, 0.8, 1.0) * max(0.0, geometry) * smoothstep(0.5, 0.0, length(p));
+
+    // Vignette
+    color *= 1.0 - smoothstep(0.5, 1.5, length(p));
+    
+    gl_FragColor = vec4(color, 1.0);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_448 -->
+<div class="z-10 text-center px-6">
+<p class="fade-in-text font-body-lg text-body-lg text-primary tracking-[0.3em] uppercase leading-relaxed max-w-2xl">
+                    The game began long before you were born
+                </p>
+</div>
+</section>
+<!-- ACTO II: THE TESSERACT -->
+<section class="scene snap-start" data-scene="2" id="tesseract">
+<div class="absolute inset-0 bg-gradient-to-b from-black via-surface-container-lowest/20 to-black z-0"></div>
+<div class="relative z-10 w-full h-full flex flex-col items-center justify-center">
+<div class="w-full h-[716px] flex items-center justify-center breathing-glow">
+<!-- STITCH_THREEJS_START:ANIMATION_449 class="w-full h-full max-w-5xl" -->
+<div class="w-full h-full max-w-5xl" style="display:block;">
+<script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
+<div id="threejs-container-ANIMATION_449" style="width:100%;height:100%"></div>
+<script>
+(function() {
+  const container = document.getElementById('threejs-container-ANIMATION_449');
+  const devicePixelRatio = window.devicePixelRatio || 1;
+  const container = document.querySelector('.threejs-container');
+const width = container.clientWidth || window.innerWidth;
+const height = container.clientHeight || window.innerHeight;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+
+renderer.setSize(width, height);
+renderer.setPixelRatio(window.devicePixelRatio);
+container.appendChild(renderer.domElement);
+
+// Geometry: The Tesseract / Hypercube Logic
+// We'll create a nested cube structure that feels like 4D geometry
+const createCube = (size, color, opacity) => {
+    const geometry = new THREE.BoxGeometry(size, size, size);
+    const edges = new THREE.EdgesGeometry(geometry);
+    const material = new THREE.LineBasicMaterial({ 
+        color: color, 
+        transparent: true, 
+        opacity: opacity,
+        blending: THREE.AdditiveBlending
+    });
+    return new THREE.LineSegments(edges, material);
+};
+
+const outerCube = createCube(3, 0x00ccff, 0.6);
+const innerCube = createCube(1.5, 0xff00ff, 0.4);
+const core = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.5, 2),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 })
+);
+
+scene.add(outerCube);
+scene.add(innerCube);
+scene.add(core);
+
+// Lights
+const pLight = new THREE.PointLight(0x00ccff, 2, 10);
+scene.add(pLight);
+
+camera.position.z = 6;
+
+// Mouse Tracking for distortion
+let mouseX = 0, mouseY = 0;
+window.addEventListener('mousemove', (e) => {
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+window.addEventListener('resize', () => {
+    const w = container.clientWidth || window.innerWidth;
+    const h = container.clientHeight || window.innerHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+});
+
+function animate(t) {
+    requestAnimationFrame(animate);
+    const time = t * 0.001;
+
+    outerCube.rotation.x = time * 0.2;
+    outerCube.rotation.y = time * 0.3;
+    
+    innerCube.rotation.x = -time * 0.4;
+    innerCube.rotation.z = time * 0.2;
+    
+    // Pulse effect
+    const scale = 1.0 + Math.sin(time * 2.0) * 0.05;
+    innerCube.scale.set(scale, scale, scale);
+    
+    core.scale.set(1.0 + Math.sin(time * 4.0) * 0.1, 1.0 + Math.sin(time * 4.0) * 0.1, 1.0 + Math.sin(time * 4.0) * 0.1);
+
+    // Subtle look at mouse
+    scene.rotation.y = THREE.MathUtils.lerp(scene.rotation.y, mouseX * 0.2, 0.05);
+    scene.rotation.x = THREE.MathUtils.lerp(scene.rotation.x, mouseY * 0.2, 0.05);
+
+    renderer.render(scene, camera);
+}
+
+animate(0);
+})();
+</script>
+</div>
+<!-- STITCH_THREEJS_END:ANIMATION_449 -->
+</div>
+<div class="fade-in-text absolute bottom-24 text-center">
+<h2 class="font-headline-md text-headline-md text-secondary tracking-widest uppercase">The Tesseract</h2>
+<p class="font-technical-sm text-technical-sm text-primary-container mt-4 opacity-50">RESONANCE DETECTED | COORD: 0.0.1.4</p>
+</div>
+</div>
+</section>
+<!-- ACTO III: THE PORTAL -->
+<section class="scene snap-start" data-scene="3" id="portal">
+<div class="absolute inset-0 z-0">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-[10s] ease-out scale-110" id="portal-bg" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBOFXczX1EiGOpVQh1g6aXBfhdMS07ZmdqrVwZdIb8GnBcqCtrrAcNbQtvmrq_aVWgAF-wbDGsl-ddW5UHfDTzKnX8suRz62IqWwCeHPgexADJI_BVRvVBCkXL_aueSkmfsh6t5_Y7-oTqvj_oJ95TBMjXg1609CKEJmAJ02WnzN30jqyUklWVS2lBHrPLmG0J3EY_DjmOjupRCSAf5VxYY0O19rf-oYCzBOYeuwT42fW_jdTvYEpomVNh2pguAea16EFoRcm9yyCpv')">
+</div>
+<!-- Image Description Injection -->
+<script>
+                    document.getElementById('portal-bg').dataset.alt = "A monumental, monolithic stone gateway floating in deep space next to a majestic ringed gas giant planet similar to Saturn. Glowing celestial blue energy swirls within the circular portal frame, which is covered in intricate, ancient geometric engravings. Golden sacred geometry lines like Metatron's cube float in front of the portal, pulsating with light. The scene is epic and cinematic, dominated by deep space blacks, vibrant neon cyans, and warm golden highlights against a backdrop of distant nebulae and starfields.";
+                </script>
+</div>
+<div class="absolute inset-0 bg-black/40 z-5"></div>
+<div class="relative z-10 text-center flex flex-col items-center gap-12 px-6">
+<h1 class="font-display-lg text-display-lg text-secondary tracking-[0.2em] uppercase leading-none drop-shadow-[0_0_20px_rgba(255,255,255,0.3)]">
+                    Ascension
+                </h1>
+<div class="h-px w-64 bg-gradient-to-r from-transparent via-primary to-transparent"></div>
+<p class="font-body-lg text-body-lg text-on-surface max-w-xl leading-loose opacity-80 italic">
+                    Beyond the event horizon, the architecture of existence awaits your signature.
+                </p>
+<button class="group relative px-12 py-4 mt-8 transition-all duration-300">
+<div class="absolute inset-0 border border-primary scale-100 group-hover:scale-105 transition-transform duration-300"></div>
+<div class="absolute inset-0 bg-primary opacity-10 group-hover:opacity-20 transition-opacity"></div>
+<span class="relative font-label-md text-label-md text-primary tracking-[0.4em] uppercase">Enter the Archive</span>
+</button>
+</div>
+</section>
+</main>
+<!-- HIDDEN NAVIGATION SHELL (TopNavBar from JSON) -->
+<nav class="fixed top-0 w-full h-16 bg-glass-panel backdrop-blur-xl border-b border-glass-border shadow-[0_0_20px_rgba(152,203,255,0.15)] flex justify-between items-center px-12 z-50 hidden-nav" id="global-nav">
+<div class="font-title-lg text-2xl font-bold tracking-tighter text-primary">MagnopVS</div>
+<div class="hidden md:flex items-center gap-10">
+<a class="font-label-nav text-sm tracking-widest text-primary border-b-2 border-primary pb-1 uppercase" href="#">Matrix</a>
+<a class="font-label-nav text-sm tracking-widest text-on-surface-variant hover:text-primary transition-colors duration-300 uppercase" href="#">Nexus</a>
+<a class="font-label-nav text-sm tracking-widest text-on-surface-variant hover:text-primary transition-colors duration-300 uppercase" href="#">Archive</a>
+<a class="font-label-nav text-sm tracking-widest text-on-surface-variant hover:text-primary transition-colors duration-300 uppercase" href="#">Marketplace</a>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-primary active:scale-95 transition-transform">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+</nav>
+<!-- FOOTER (From JSON) -->
+<footer class="fixed bottom-0 w-full h-8 bg-surface-container-lowest border-t border-glass-border flex justify-between items-center px-12 z-50 overflow-hidden">
+<div class="font-label-tiny text-[10px] text-on-surface tracking-widest uppercase">MagnopVS</div>
+<div class="font-label-tiny text-[10px] text-tertiary tracking-widest uppercase opacity-70">
+            SYSTEM STATUS: NOMINAL | LATENCY: 12ms | NODE: ALPHA-7
+        </div>
+<div class="flex gap-6">
+<a class="font-label-tiny text-[10px] text-outline hover:text-tertiary transition-opacity uppercase" href="#">Protocol</a>
+<a class="font-label-tiny text-[10px] text-outline hover:text-tertiary transition-opacity uppercase" href="#">Security</a>
+</div>
+</footer>
+<script>
+        // Intersection Observer for scroll-based transitions
+        const observerOptions = {
+            threshold: 0.5
+        };
+
+        const sceneObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    
+                    // Logic to show nav only in Act III
+                    const sceneId = entry.target.dataset.scene;
+                    const nav = document.getElementById('global-nav');
+                    
+                    if (sceneId === "3") {
+                        nav.classList.add('show-nav');
+                        document.getElementById('portal-bg').style.transform = 'scale(1)';
+                    } else {
+                        nav.classList.remove('show-nav');
+                        document.getElementById('portal-bg').style.transform = 'scale(1.1)';
+                    }
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.scene').forEach(section => {
+            sceneObserver.observe(section);
+        });
+
+        // ACT I Text Delay
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.querySelector('#void .fade-in-text').style.opacity = "1";
+            }, 800);
+        });
+
+        // Parallax Micro-interaction
+        window.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth) - 0.5;
+            const y = (e.clientY / window.innerHeight) - 0.5;
+            
+            const portalImg = document.getElementById('portal-bg');
+            if (portalImg) {
+                portalImg.style.translate = `${x * 20}px ${y * 20}px`;
+            }
+        });
+    </script>
+</body></html>

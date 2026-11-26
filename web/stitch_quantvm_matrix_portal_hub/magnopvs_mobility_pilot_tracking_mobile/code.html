@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>MagnopVS Mobility: Pilot Tracking</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&amp;family=Space+Mono:ital,wght@0,400;0,700;1,400&amp;family=Geist:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-container": "#dcd9d8",
+                        "on-secondary-container": "#500050",
+                        "inverse-primary": "#006970",
+                        "on-tertiary-fixed": "#1c1b1b",
+                        "background": "#131314",
+                        "surface-bright": "#3a393a",
+                        "error-container": "#93000a",
+                        "on-primary-fixed": "#002022",
+                        "primary-fixed": "#7df4ff",
+                        "on-tertiary-fixed-variant": "#474746",
+                        "secondary": "#ffabf3",
+                        "on-primary-fixed-variant": "#004f54",
+                        "on-tertiary-container": "#5f5e5e",
+                        "inverse-surface": "#e5e2e3",
+                        "surface": "#131314",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "on-surface": "#e5e2e3",
+                        "surface-container-high": "#2a2a2b",
+                        "surface-container-low": "#1c1b1c",
+                        "primary-container": "#00f0ff",
+                        "primary-fixed-dim": "#00dbe9",
+                        "secondary-fixed": "#ffd7f5",
+                        "error": "#ffb4ab",
+                        "on-primary": "#00363a",
+                        "surface-container-lowest": "#0e0e0f",
+                        "primary": "#dbfcff",
+                        "outline-variant": "#3b494b",
+                        "on-background": "#e5e2e3",
+                        "outline": "#849495",
+                        "surface-variant": "#353436",
+                        "on-tertiary": "#313030",
+                        "inverse-on-surface": "#313031",
+                        "tertiary-fixed": "#e5e2e1",
+                        "on-primary-container": "#006970",
+                        "surface-container-highest": "#353436",
+                        "surface-dim": "#131314",
+                        "on-error": "#690005",
+                        "on-error-container": "#ffdad6",
+                        "on-surface-variant": "#b9cacb",
+                        "surface-container": "#201f20",
+                        "tertiary": "#f8f5f5",
+                        "on-secondary-fixed": "#380038",
+                        "tertiary-fixed-dim": "#c8c6c5",
+                        "secondary-container": "#fe00fe",
+                        "surface-tint": "#00dbe9",
+                        "on-secondary": "#5b005b",
+                        "on-secondary-fixed-variant": "#810081"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "16px",
+                        "margin-mobile": "20px",
+                        "container-max": "1440px",
+                        "unit": "4px",
+                        "margin-desktop": "64px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Space Grotesk"],
+                        "data-primary": ["Geist"],
+                        "label-mono": ["Space Mono"],
+                        "body-reg": ["Geist"],
+                        "headline-md": ["Space Grotesk"],
+                        "display-lg-mobile": ["Space Grotesk"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "data-primary": ["18px", {"lineHeight": "24px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "label-mono": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "400"}],
+                        "body-reg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "display-lg-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .energy-frame {
+            border: 1px solid rgba(0, 219, 233, 0.3);
+            position: relative;
+        }
+        .energy-frame::before, .energy-frame::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border: 1px solid #00f0ff;
+        }
+        .energy-frame::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+        .energy-frame::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+        
+        .reticle-spin { animation: spin 10s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        
+        .flicker { animation: flicker 2s infinite; }
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+            52% { opacity: 1; }
+            54% { opacity: 0.6; }
+        }
+
+        .scanning-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00f0ff, transparent);
+            top: 0;
+            animation: scan 4s linear infinite;
+        }
+        @keyframes scan {
+            0% { top: 0; opacity: 0; }
+            5% { opacity: 1; }
+            95% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(0, 219, 233, 0.2); }
+            50% { box-shadow: 0 0 25px rgba(0, 219, 233, 0.5); }
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-reg overflow-hidden h-screen flex flex-col">
+<!-- Top Navigation Anchor -->
+<header class="w-full top-0 sticky flex justify-between items-center px-gutter py-4 w-full bg-background/80 backdrop-blur-xl border-b border-outline-variant z-50">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-2xl">cyclone</span>
+<h1 class="font-display-lg text-display-lg-mobile tracking-tighter text-primary">Tracking Signal</h1>
+</div>
+<div class="bg-surface-variant/30 px-3 py-1 rounded-full border border-primary/20">
+<span class="font-label-mono text-label-mono text-primary">12.4k QNTM</span>
+</div>
+</header>
+<!-- Main Tactical Canvas -->
+<main class="flex-1 relative overflow-hidden">
+<!-- Background Asset -->
+<div class="absolute inset-0 z-0">
+<div class="absolute inset-0 bg-black/60 z-10 backdrop-blur-sm"></div>
+<img class="w-full h-full object-cover opacity-40 scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOz0mEwBsLJEt7RbvaZdsrGawO-sFPymPYvxTw1j_J5vyw2X4ZnO4uVPDa0pWRfko40Iw7KmQYvnl5Q-4gfgnpb7TfoqDVefgyqgod4M15ATG3yPOomOFSHaRBp3xmRyqTQN8RiJDejc2QDXRD9v052WbNuL3MR8j-b6Vf3driIrjKp7nE1atj6Zx5NeH0UNvXg-QBsXuqHht7ALCpmLBlx8Oyajge0Yjvwa81PTix-aMBmkt1qTLmVQuoZ-5QefY9CDjYmBrooT1X"/>
+</div>
+<!-- Tactical Reticle & Map Overlays -->
+<div class="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
+<!-- Central Map Viewport -->
+<div class="relative w-[90vw] h-[90vw] max-w-[400px] max-h-[400px] rounded-full border border-primary/20 flex items-center justify-center">
+<!-- Rotating Compass/Reticle Components -->
+<div class="absolute inset-0 reticle-spin opacity-40">
+<div class="absolute top-0 left-1/2 -translate-x-1/2 w-1 h-4 bg-primary"></div>
+<div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-1 h-4 bg-primary"></div>
+<div class="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-1 bg-primary"></div>
+<div class="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-1 bg-primary"></div>
+</div>
+<!-- Simulated Map Render -->
+<div class="w-full h-full rounded-full overflow-hidden energy-frame bg-surface-container-lowest/50 backdrop-blur-md border border-primary/30">
+<div class="scanning-line"></div>
+<div class="absolute inset-0 flex items-center justify-center opacity-30">
+<span class="material-symbols-outlined text-[300px] text-primary" style="font-variation-settings: 'wght' 100">grid_4x4</span>
+</div>
+<!-- Tracking Point -->
+<div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+<div class="w-4 h-4 bg-primary rounded-full pulse-glow shadow-[0_0_15px_#00f0ff]"></div>
+<div class="mt-2 px-2 py-0.5 bg-primary/20 border border-primary text-[10px] font-label-mono text-primary uppercase">
+                            Vehicle Inbound
+                        </div>
+</div>
+</div>
+<!-- Secondary Data Readouts -->
+<div class="absolute -top-12 left-4 text-primary font-label-mono text-[10px] flex flex-col gap-1">
+<span class="flicker">LAT: 35.6895° N</span>
+<span class="flicker">LON: 139.6917° E</span>
+<span class="text-secondary/80">OFFSET: 0.004μs</span>
+</div>
+</div>
+</div>
+<!-- Portal Countdown HUD -->
+<div class="absolute top-8 right-gutter z-30 flex flex-col items-end gap-2">
+<div class="glass-panel p-4 border-r-4 border-r-primary">
+<span class="block font-label-mono text-[10px] text-on-surface-variant uppercase tracking-widest">Portal Opening</span>
+<div class="flex items-baseline gap-1">
+<span class="font-display-lg text-display-lg-mobile text-primary tracking-tighter" id="countdown">184</span>
+<span class="font-label-mono text-label-mono text-primary/60">SEC</span>
+</div>
+</div>
+<div class="flex gap-2">
+<span class="px-2 py-1 bg-error/10 border border-error text-[10px] font-label-mono text-error uppercase flex items-center gap-1">
+<span class="w-1.5 h-1.5 bg-error rounded-full animate-pulse"></span> Temporal Flux
+                </span>
+</div>
+</div>
+<!-- Floating Data Panels -->
+<div class="absolute bottom-40 left-gutter right-gutter z-30 flex flex-col gap-3">
+<!-- Status Ticker -->
+<div class="flex justify-between items-center bg-surface-container-highest/40 border border-outline-variant/30 px-3 py-2 rounded">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-sm">sensors</span>
+<span class="font-label-mono text-[10px] text-on-surface uppercase">Signal Strength: Optimal</span>
+</div>
+<div class="flex gap-1">
+<div class="w-1 h-3 bg-primary"></div>
+<div class="w-1 h-3 bg-primary"></div>
+<div class="w-1 h-3 bg-primary/30"></div>
+</div>
+</div>
+</div>
+<!-- Bottom Sheet: Pilot Profile -->
+<div class="absolute bottom-0 left-0 w-full z-40 px-gutter pb-32">
+<div class="glass-panel rounded-xl overflow-hidden border border-primary/20 shadow-2xl">
+<div class="p-4 flex gap-4">
+<!-- Pilot Avatar -->
+<div class="w-16 h-16 rounded-lg energy-frame flex-shrink-0 bg-surface-container overflow-hidden">
+<img class="w-full h-full object-cover grayscale brightness-125 contrast-125" data-alt="A futuristic mercenary pilot wearing high-tech tactical gear and a glowing ocular implant, illuminated by vibrant cyan and magenta neon lights against a dark, industrial cosmic background. The style is detailed digital art with a sharp cinematic focus." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2m5zFL6NLC0SO9sd2Iz7d6vzMUikEYUTMP6jAvEgLDsQxSGPeGmq45ZTEf-Kyv2qRzD24_1AzgLlL7JkLm3eCoR89EQInL4HwhKbjdACvAVIVba0LSSiiTg7oHBxr19UHcGBR2TAkZlIQloVqdJ9jGtWq385omYrw2X5Uxl7J30x63OXju4Rx8iaMahg8Tu-qGHoqEAXxkUd-kJDkZEpk5lzEeTNds3kKVVz1EJLwqp3h-TMfpJvcitPyBXpsgSLFZrABA-QejU0X"/>
+</div>
+<!-- Pilot Details -->
+<div class="flex-1">
+<div class="flex justify-between items-start">
+<div>
+<h3 class="font-headline-md text-headline-md leading-none text-primary">Kaelen-7</h3>
+<p class="font-label-mono text-[11px] text-on-surface-variant mt-1 uppercase tracking-tight">Vanquish Interceptor Mk.II</p>
+</div>
+<div class="flex gap-0.5 text-secondary">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1">pentagon</span>
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1">pentagon</span>
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1">pentagon</span>
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1">pentagon</span>
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 0">pentagon</span>
+</div>
+</div>
+<!-- Encrypted Comms -->
+<div class="mt-4 flex gap-2">
+<button class="flex-1 bg-primary/10 border border-primary/40 hover:bg-primary/20 py-2 rounded flex items-center justify-center gap-2 transition-all active:scale-95">
+<span class="material-symbols-outlined text-primary text-lg">encrypted</span>
+<span class="font-label-mono text-[10px] text-primary font-bold uppercase tracking-widest">Establish Comms</span>
+</button>
+<button class="w-12 h-10 border border-outline-variant hover:bg-surface-variant/40 flex items-center justify-center rounded transition-all active:scale-95">
+<span class="material-symbols-outlined text-on-surface-variant">emergency_home</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Sacred Geometry Watermark -->
+<div class="absolute bottom-0 right-0 opacity-5 pointer-events-none translate-x-1/4 translate-y-1/4">
+<span class="material-symbols-outlined text-[200px]" style="font-variation-settings: 'wght' 100">hive</span>
+</div>
+</div>
+</div>
+</main>
+<!-- Global Navigation Shell -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-3 pb-safe bg-surface-container-lowest/90 backdrop-blur-2xl border-t border-primary/30 shadow-[0_-4px_20px_rgba(0,219,233,0.1)]">
+<a class="flex flex-col items-center justify-center text-on-surface-variant/70 px-6 py-2 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined">explore</span>
+<span class="font-label-mono text-label-mono">Portal</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container/20 text-primary rounded-xl px-6 py-2 border border-primary/50 shadow-[0_0_8px_rgba(0,219,233,0.4)] scale-110 duration-300 ease-out" href="#">
+<span class="material-symbols-outlined">history_edu</span>
+<span class="font-label-mono text-label-mono">Missions</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/70 px-6 py-2 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined">groups</span>
+<span class="font-label-mono text-label-mono">Conclave</span>
+</a>
+</nav>
+<script>
+        // Micro-interaction: Countdown Timer
+        let seconds = 184;
+        const countdownEl = document.getElementById('countdown');
+        
+        setInterval(() => {
+            if (seconds > 0) {
+                seconds--;
+                countdownEl.innerText = seconds;
+                
+                // Add a little flicker effect on update
+                countdownEl.classList.add('flicker');
+                setTimeout(() => countdownEl.classList.remove('flicker'), 100);
+            }
+        }, 1000);
+
+        // Micro-interaction: Map Pan Effect
+        document.addEventListener('mousemove', (e) => {
+            const map = document.querySelector('img');
+            const x = (e.clientX / window.innerWidth - 0.5) * 10;
+            const y = (e.clientY / window.innerHeight - 0.5) * 10;
+            map.style.transform = `scale(1.1) translate(${x}px, ${y}px)`;
+        });
+    </script>
+</body></html>

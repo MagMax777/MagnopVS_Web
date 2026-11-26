@@ -1,0 +1,466 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>MAGNOPVS CORE - Cross-Platform Data Bridge</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;family=Space+Grotesk:wght@400;500&amp;family=Space+Mono:wght@400;700&amp;family=Orbitron:wght@400;700&amp;family=Audiowide&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+        @id tailwind-config;
+        /* Tailwind is configured via script below */
+        
+        body {
+            background-color: #0A0A0B;
+            color: #e5e2e1;
+            overflow-x: hidden;
+        }
+
+        .portal-glass {
+            background: rgba(18, 18, 18, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 204, 255, 0.2);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .portal-glass:hover {
+            border-color: #00CCFF;
+            box-shadow: 0 0 40px rgba(0, 204, 255, 0.1);
+            transform: translateY(-4px);
+        }
+
+        .scan-line {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, rgba(0, 204, 255, 0.5), transparent);
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: scan 4s linear infinite;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        @keyframes scan {
+            0% { top: 0; opacity: 0; }
+            50% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        .cyber-grid {
+            background-image: 
+                linear-gradient(rgba(0, 204, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 204, 255, 0.05) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        .glow-text {
+            text-shadow: 0 0 10px rgba(0, 204, 255, 0.8);
+        }
+
+        .glow-magenta {
+            text-shadow: 0 0 10px rgba(255, 0, 255, 0.8);
+        }
+
+        .shimmer-bg {
+            background: linear-gradient(90deg, transparent, rgba(0, 204, 255, 0.1), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 3s infinite linear;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .rotating-ring {
+            border: 2px dashed rgba(0, 204, 255, 0.3);
+            border-radius: 50%;
+            animation: spin 20s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .ping-active {
+            position: relative;
+        }
+        .ping-active::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #79f9ce;
+            border-radius: 50%;
+            top: 50%;
+            left: -16px;
+            transform: translateY(-50%);
+            animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+
+        @keyframes ping {
+            75%, 100% {
+                transform: translateY(-50%) scale(2);
+                opacity: 0;
+            }
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "tertiary-fixed-dim": "#5adcb3",
+                      "primary-container": "#00ccff",
+                      "pearl-white": "rgba(255, 255, 255, 0.8)",
+                      "surface-container-lowest": "#0e0e0e",
+                      "tertiary-fixed": "#79f9ce",
+                      "surface": "#131313",
+                      "on-primary": "#003545",
+                      "surface-variant": "#353534",
+                      "surface-container-high": "#2a2a2a",
+                      "on-surface-variant": "#bbc8d0",
+                      "on-surface": "#e5e2e1",
+                      "on-background": "#e5e2e1",
+                      "aquamarine": "#7FFFD4",
+                      "on-error-container": "#ffdad6",
+                      "error": "#ffb4ab",
+                      "outline": "#869399",
+                      "on-error": "#690005",
+                      "surface-bright": "#393939",
+                      "error-container": "#93000a",
+                      "tertiary": "#6eefc5",
+                      "celestial-blue": "#00CCFF",
+                      "primary-fixed": "#bbe9ff",
+                      "glass-surface": "rgba(18, 18, 18, 0.8)",
+                      "outline-variant": "#3c494e",
+                      "on-secondary-fixed-variant": "#810081",
+                      "surface-container-highest": "#353534",
+                      "secondary": "#ffabf3",
+                      "primary": "#9de2ff",
+                      "magenta-portal": "#FF00FF",
+                      "secondary-fixed": "#ffd7f5",
+                      "tertiary-container": "#4ed2aa",
+                      "surface-container-low": "#1c1b1b",
+                      "on-tertiary-fixed": "#002117",
+                      "surface-dim": "#131313",
+                      "primary-fixed-dim": "#5ed4ff",
+                      "on-primary-fixed-variant": "#004d63",
+                      "inverse-on-surface": "#313030",
+                      "on-secondary-container": "#500050",
+                      "on-primary-fixed": "#001f29",
+                      "on-tertiary-fixed-variant": "#00513d",
+                      "violet-plasma": "#8A2BE2",
+                      "background": "#131313",
+                      "secondary-container": "#fe00fe",
+                      "on-tertiary-container": "#005742",
+                      "on-primary-container": "#005369",
+                      "on-secondary": "#5b005b",
+                      "inverse-primary": "#006782",
+                      "secondary-fixed-dim": "#ffabf3",
+                      "on-tertiary": "#003829",
+                      "outline-muted": "#808080",
+                      "surface-tint": "#5ed4ff",
+                      "void-black": "#0A0A0B",
+                      "inverse-surface": "#e5e2e1",
+                      "surface-container": "#201f1f",
+                      "on-secondary-fixed": "#380038"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "margin-mobile": "16px",
+                      "margin-desktop": "64px",
+                      "gutter": "24px",
+                      "container-max": "1280px",
+                      "unit": "8px"
+              },
+              "fontFamily": {
+                      "label-mono": ["Space Mono"],
+                      "headline-sm": ["Sora"],
+                      "headline-display": ["Sora"],
+                      "body-md": ["Space Grotesk"],
+                      "label-micro": ["Space Mono"],
+                      "headline-display-mobile": ["Sora"]
+              },
+              "fontSize": {
+                      "label-mono": ["10px", {"lineHeight": "1.2", "letterSpacing": "0.15em", "fontWeight": "400"}],
+                      "headline-sm": ["20px", {"lineHeight": "1.4", "fontWeight": "600"}],
+                      "headline-display": ["36px", {"lineHeight": "1.2", "letterSpacing": "0.25em", "fontWeight": "700"}],
+                      "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                      "label-micro": ["9px", {"lineHeight": "1", "letterSpacing": "0px", "fontWeight": "400"}],
+                      "headline-display-mobile": ["24px", {"lineHeight": "1.2", "letterSpacing": "0.2em", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+    </script>
+</head>
+<body class="font-body-md text-body-md selection:bg-celestial-blue/30 selection:text-white">
+<!-- Background Layer -->
+<div class="fixed inset-0 z-0 bg-void-black cyber-grid"></div>
+<div class="fixed inset-0 z-0 bg-[radial-gradient(circle_at_center,_rgba(0,204,255,0.05)_0%,_transparent_70%)]"></div>
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16 bg-glass-surface border-b border-primary/20 backdrop-blur-md">
+<div class="flex items-center gap-4">
+<span class="font-headline-display-mobile text-headline-display-mobile text-celestial-blue drop-shadow-[0_0_10px_#00CCFF]" style="font-family: 'Audiowide', cursive;">MAGNOPVS CORE</span>
+</div>
+<div class="hidden md:flex gap-gutter items-center">
+<nav class="flex gap-6">
+<a class="text-on-surface-variant font-label-mono text-label-mono hover:text-magenta-portal transition-all duration-500" href="#">Atlas</a>
+<a class="text-celestial-blue font-bold font-label-mono text-label-mono hover:text-magenta-portal transition-all duration-500" href="#">Portal</a>
+<a class="text-on-surface-variant font-label-mono text-label-mono hover:text-magenta-portal transition-all duration-500" href="#">Inventory</a>
+<a class="text-on-surface-variant font-label-mono text-label-mono hover:text-magenta-portal transition-all duration-500" href="#">Chronology</a>
+</nav>
+<div class="h-6 w-px bg-primary/20"></div>
+<div class="flex gap-4 items-center">
+<span class="material-symbols-outlined text-celestial-blue cursor-pointer active:scale-95 transition-transform" data-icon="sync">sync</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer active:scale-95 transition-transform" data-icon="settings">settings</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer active:scale-95 transition-transform" data-icon="account_circle">account_circle</span>
+</div>
+</div>
+</header>
+<main class="relative z-10 pt-24 pb-32 max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
+<!-- Hero Section: Data Bridge Visualization -->
+<section class="mb-16">
+<div class="relative portal-glass rounded-xl overflow-hidden flex items-center justify-center aspect-square md:aspect-[21/9] py-8">
+<div class="scan-line"></div>
+<!-- Background Image (Tactical Grid Overlay) -->
+<div class="absolute inset-0 opacity-20 mix-blend-screen bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAlenw5YupKx5zKp6-CeRVboSwq4UbY-pjE8Hq-6vMa5k6ZLAllB-BQEH3up65NJbtp6z_7TNGbt_x9k7SfCqlDLcsgBWqElQyFTkB7eMDz-5PfiLjcEWGdDfSO1Qc90Q8het_gnpqpnJVoUTXiewJ8RYtMvtW8nLXaAUrOAfr7mnZkcZmLvEPQdDkX2-P9Xlot3WWuetZ74vZnwHEXDkOzEf3JvElSYbx5aZrpwtVSd-zmI_CLvTeAW6T_Fss0H8a6DCrMwYBoz4c6');"></div>
+<!-- Bridge Visualization Core -->
+<div class="relative z-20 flex flex-col items-center w-full max-w-4xl px-8">
+<h2 class="font-headline-sm text-headline-sm text-center mb-8 glow-text" style="font-family: 'Orbitron', sans-serif;">QUANTVM DATA BRIDGE</h2>
+<div class="flex flex-col md:flex-row items-center justify-between w-full relative gap-4 md:gap-0">
+<!-- Web Node (Atlas C3smico) -->
+<div class="flex flex-col items-center group">
+<div class="w-20 h-20 md:w-24 md:h-24 rounded-full border-2 border-celestial-blue flex items-center justify-center relative bg-void-black/80 backdrop-blur-md mb-2 md:mb-4 group-hover:shadow-[0_0_30px_#00CCFF] transition-all duration-500">
+<div class="rotating-ring absolute inset-[-8px]"></div>
+<span class="material-symbols-outlined text-3xl md:text-4xl text-celestial-blue" data-icon="language">language</span>
+</div>
+<span class="font-label-mono text-[10px] md:text-label-mono text-celestial-blue">ATLAS C3SMICO</span>
+</div>
+<!-- The Energy Bridge (Vertical on mobile) -->
+<div class="flex-1 w-full md:w-auto px-4 md:px-8 relative h-24 md:h-32 flex flex-col md:flex-row items-center justify-center overflow-hidden">
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="h-full w-[1px] md:h-[1px] md:w-full bg-gradient-to-b md:bg-gradient-to-r from-celestial-blue via-magenta-portal to-celestial-blue opacity-50"></div>
+</div>
+<div class="w-16 h-16 md:w-32 md:h-32 rounded-full border border-magenta-portal/20 flex items-center justify-center relative z-10 bg-void-black/40">
+<div class="w-10 h-10 md:w-16 md:h-16 rounded-full bg-primary-container/20 flex items-center justify-center animate-pulse">
+<span class="material-symbols-outlined text-primary-container text-xl md:text-3xl animate-spin" data-icon="hub" style="animation-duration: 8s;">hub</span>
+</div>
+</div>
+<div class="shimmer-bg absolute inset-0 opacity-30"></div>
+</div>
+<!-- App Node (Portal de Acceso) -->
+<div class="flex flex-col items-center group">
+<div class="w-20 h-20 md:w-24 md:h-24 rounded-full border-2 border-magenta-portal flex items-center justify-center relative bg-void-black/80 backdrop-blur-md mb-2 md:mb-4 group-hover:shadow-[0_0_30px_#FF00FF] transition-all duration-500">
+<div class="rotating-ring absolute inset-[-8px] border-magenta-portal/30" style="animation-direction: reverse;"></div>
+<span class="material-symbols-outlined text-3xl md:text-4xl text-magenta-portal" data-icon="sensors">sensors</span>
+</div>
+<span class="font-label-mono text-[10px] md:text-label-mono text-magenta-portal">PORTAL DE ACCESO</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Bento Grid: Status & Shared Matrix -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<!-- Column 1: Status & Telemetry (4/12) -->
+<div class="md:col-span-4 flex flex-col gap-gutter">
+<div class="portal-glass p-6 rounded-xl relative overflow-hidden">
+<div class="flex justify-between items-start mb-6">
+<div>
+<h3 class="font-headline-sm text-headline-sm glow-text" style="font-family: 'Orbitron', sans-serif;">SYNK STATUS</h3>
+<p class="font-label-mono text-[11px] text-on-surface-variant uppercase tracking-widest">Active Connectivity Hub</p>
+</div>
+<span class="material-symbols-outlined text-celestial-blue" data-icon="signal_cellular_alt">signal_cellular_alt</span>
+</div>
+<ul class="space-y-4">
+<li class="flex items-center justify-between p-3 bg-white/5 rounded-lg border border-white/5">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-tertiary text-sm" data-icon="check_circle">check_circle</span>
+<span class="font-label-mono text-label-mono">STABLE UPLINK</span>
+</div>
+<span class="font-label-mono text-[10px] text-tertiary">99.9%</span>
+</li>
+<li class="flex items-center justify-between p-3 bg-white/5 rounded-lg border border-white/5">
+<div class="flex items-center gap-3 ping-active">
+<span class="material-symbols-outlined text-celestial-blue text-sm" data-icon="sync">sync</span>
+<span class="font-label-mono text-label-mono">FIREBASE SYNC</span>
+</div>
+<span class="font-label-mono text-[10px] text-celestial-blue">ACTIVE</span>
+</li>
+<li class="flex items-center justify-between p-3 bg-white/5 rounded-lg border border-white/5">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-sm" data-icon="videogame_asset">videogame_asset</span>
+<span class="font-label-mono text-label-mono">G-PLAY GAMES</span>
+</div>
+<span class="font-label-mono text-[10px] text-secondary">LINKED</span>
+</li>
+</ul>
+</div>
+<div class="portal-glass p-6 rounded-xl p-4 md:p-6">
+<h4 class="font-label-mono text-label-mono text-on-surface-variant mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm" data-icon="analytics">analytics</span>
+                        TELEMETRY DATA [AES-Q]
+                    </h4>
+<div class="space-y-2 font-label-mono text-[11px]">
+<div class="flex justify-between border-b border-white/5 pb-1">
+<span class="opacity-60">LATENCY:</span>
+<span class="text-celestial-blue">12.4ms</span>
+</div>
+<div class="flex justify-between border-b border-white/5 pb-1">
+<span class="opacity-60">ENCRYPTION:</span>
+<span class="text-celestial-blue">AES-256-QUANTVM</span>
+</div>
+<div class="flex justify-between border-b border-white/5 pb-1">
+<span class="opacity-60">NODE ID:</span>
+<span class="text-celestial-blue">ORION-ARM-04</span>
+</div>
+<div class="flex justify-between pt-1">
+<span class="opacity-60">LAST BACKUP:</span>
+<span class="text-secondary">2024.05.21_14:30:12</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Column 2: Shared Data Matrix (8/12) -->
+<div class="md:col-span-8">
+<div class="portal-glass p-6 rounded-xl h-full">
+<div class="flex justify-between items-center mb-6">
+<h3 class="font-headline-sm text-headline-sm glow-text uppercase" style="font-family: 'Orbitron', sans-serif;">Shared Data Matrix</h3>
+<div class="flex gap-2">
+<span class="px-2 py-1 bg-void-black text-[9px] font-label-mono border border-celestial-blue/30 text-celestial-blue">DB_CONNECTED</span>
+<span class="px-2 py-1 bg-void-black text-[9px] font-label-mono border border-magenta-portal/30 text-magenta-portal">LIVE_REPLICATION</span>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter gap-4">
+<!-- Operator Profile -->
+<div class="bg-white/5 p-4 rounded-lg border border-white/10 hover:border-celestial-blue/40 transition-all cursor-crosshair">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-celestial-blue" data-icon="person_search">person_search</span>
+<span class="font-label-mono text-label-mono">OPERATOR</span>
+</div>
+<div class="space-y-2 text-[12px]">
+<p class="flex justify-between"><span class="opacity-50">RANK:</span> <span class="font-bold">X-LEVEL 9</span></p>
+<p class="flex justify-between"><span class="opacity-50">XP:</span> <span class="text-celestial-blue">145.2K</span></p>
+<div class="w-full bg-void-black h-1 rounded-full mt-2">
+<div class="bg-celestial-blue h-full w-[75%] shadow-[0_0_10px_#00CCFF]"></div>
+</div>
+<p class="text-[10px] text-tertiary mt-2">SHIDDIS MASTERY: III</p>
+</div>
+</div>
+<!-- Relic Inventory -->
+<div class="bg-white/5 p-4 rounded-lg border border-white/10 hover:border-magenta-portal/40 transition-all cursor-crosshair">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-magenta-portal" data-icon="inventory_2">inventory_2</span>
+<span class="font-label-mono text-label-mono">RELICS</span>
+</div>
+<div class="space-y-2 text-[12px]">
+<div class="flex gap-1 flex-wrap">
+<div class="w-8 h-8 rounded border border-white/10 bg-white/5 flex items-center justify-center hover:bg-magenta-portal/20">
+<span class="material-symbols-outlined text-sm" data-icon="diamond">diamond</span>
+</div>
+<div class="w-8 h-8 rounded border border-white/10 bg-white/5 flex items-center justify-center hover:bg-magenta-portal/20">
+<span class="material-symbols-outlined text-sm" data-icon="auto_awesome">auto_awesome</span>
+</div>
+<div class="w-8 h-8 rounded border border-magenta-portal/50 bg-magenta-portal/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-sm" data-icon="token">token</span>
+</div>
+</div>
+<p class="text-[10px] opacity-60 mt-2">SHARDS COLLECTED: 42/50</p>
+<p class="text-[10px] opacity-60">ARTIFACT STATUS: RESONANT</p>
+</div>
+</div>
+<!-- Multiversal Progress -->
+<div class="bg-white/5 p-4 rounded-lg border border-white/10 hover:border-celestial-blue/40 transition-all cursor-crosshair">
+<div class="flex items-center gap-2 mb-4">
+<span class="material-symbols-outlined text-primary-container" data-icon="travel_explore">travel_explore</span>
+<span class="font-label-mono text-label-mono">PROGRESS</span>
+</div>
+<div class="space-y-1 text-[11px] font-label-mono">
+<div class="flex items-center gap-2 text-tertiary">
+<span class="w-1 h-1 rounded-full bg-tertiary"></span>
+<span>PORTAL KEY [A-1]</span>
+</div>
+<div class="flex items-center gap-2 opacity-50">
+<span class="w-1 h-1 rounded-full bg-white"></span>
+<span>VOID CHRONOLOGY</span>
+</div>
+<div class="flex items-center gap-2 text-celestial-blue">
+<span class="w-1 h-1 rounded-full bg-celestial-blue"></span>
+<span>FRAGMENTS: 09</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Action Terminal Section -->
+<div class="mt-8 pt-8 border-t border-white/10 flex flex-col sm:flex-row gap-4"><button class="w-full group relative overflow-hidden bg-celestial-blue hover:bg-celestial-blue/80 py-4 rounded-lg flex items-center justify-center gap-3 active:scale-95 transition-all">
+<div class="absolute inset-0 shimmer-bg opacity-20"></div>
+<span class="material-symbols-outlined font-bold" data-icon="refresh">refresh</span>
+<span class="font-label-mono tracking-[0.2em] uppercase text-void-black font-bold">Force Sync Protocol</span>
+</button>
+<button class="w-full bg-void-black border border-magenta-portal/40 hover:bg-magenta-portal/10 text-magenta-portal py-4 rounded-lg flex items-center justify-center gap-3 active:scale-95 transition-all">
+<span class="material-symbols-outlined" data-icon="restore">restore</span>
+<span class="font-label-mono tracking-[0.1em] uppercase">Data Recovery</span>
+</button></div>
+</div>
+</div>
+</div>
+<!-- System Footer Details -->
+<div class="mt-8 flex flex-col md:flex-row justify-between items-center opacity-40 font-label-mono text-[9px] uppercase tracking-[0.3em]">
+<p>QUANTVM-MATRIX // SYNC_LAYER_VER: 4.8.0-MAGNO</p>
+<p>ESTABLISHED CONNECTION: SECURE // LOCATION: MULTIVERSE_CORE</p>
+</div>
+</main>
+<!-- BottomNavBar (Mobile only) -->
+<nav class="md:hidden fixed bottom-0 w-full z-50 flex justify-around items-center h-20 bg-void-black/95 border-t border-primary/20 backdrop-blur-xl rounded-t-xl px-margin-mobile pb-safe shadow-[0_-4px_20px_rgba(0,204,255,0.1)]">
+<a class="flex flex-col items-center justify-center text-outline-muted opacity-60 hover:opacity-100 hover:text-tertiary transition-opacity" href="#">
+<span class="material-symbols-outlined" data-icon="language">language</span>
+<span class="font-label-mono text-label-mono mt-1">Atlas</span>
+</a>
+<a class="flex flex-col items-center justify-center text-celestial-blue drop-shadow-[0_0_10px_#00CCFF] scale-110 translate-y-[-2px] transition-all duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="sensors">sensors</span>
+<span class="font-label-mono text-label-mono mt-1">Portal</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline-muted opacity-60 hover:opacity-100 hover:text-tertiary transition-opacity" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span class="font-label-mono text-label-mono mt-1">Inventory</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline-muted opacity-60 hover:opacity-100 hover:text-tertiary transition-opacity" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-label-mono text-label-mono mt-1">Chronology</span>
+</a>
+</nav>
+<!-- Decorative Corner Elements -->
+<div class="fixed top-20 left-4 w-12 h-12 border-l border-t border-celestial-blue/30 pointer-events-none z-0"></div>
+<div class="fixed bottom-24 right-4 w-12 h-12 border-r border-b border-magenta-portal/30 pointer-events-none z-0"></div>
+<script>
+        // Micro-interaction for the central bridge pulse
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            // Subtly shift the grid or background glows
+            document.querySelector('.cyber-grid').style.backgroundPosition = `${x * 10}px ${y * 10}px`;
+        });
+        
+        // Force sync button click effect
+        const syncBtn = document.querySelector('button');
+        syncBtn.addEventListener('click', () => {
+            const icon = syncBtn.querySelector('.material-symbols-outlined');
+            icon.classList.add('animate-spin');
+            setTimeout(() => {
+                icon.classList.remove('animate-spin');
+                alert('DATA BRIDGE RE-SYNCHRONIZED SUCCESSFULLY');
+            }, 2000);
+        });
+    </script>
+</body></html>

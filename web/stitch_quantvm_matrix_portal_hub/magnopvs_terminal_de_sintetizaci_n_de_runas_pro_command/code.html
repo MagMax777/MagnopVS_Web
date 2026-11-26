@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS - Rune Synthesis Terminal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-dim": "#131313",
+                        "on-secondary-fixed": "#380038",
+                        "outline": "#869399",
+                        "tertiary-fixed": "#79f9ce",
+                        "on-primary": "#003545",
+                        "secondary": "#ffabf3",
+                        "on-tertiary-container": "#005742",
+                        "on-secondary": "#5b005b",
+                        "on-primary-fixed-variant": "#004d63",
+                        "on-secondary-fixed-variant": "#810081",
+                        "on-tertiary-fixed": "#002117",
+                        "on-background": "#e5e2e1",
+                        "surface-container-lowest": "#0e0e0e",
+                        "on-tertiary-fixed-variant": "#00513d",
+                        "surface-bright": "#393939",
+                        "error-container": "#93000a",
+                        "error": "#ffb4ab",
+                        "on-error-container": "#ffdad6",
+                        "surface-container-low": "#1c1b1b",
+                        "primary-fixed-dim": "#5ed4ff",
+                        "primary": "#9de2ff",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "on-secondary-container": "#500050",
+                        "inverse-on-surface": "#313030",
+                        "on-primary-container": "#005369",
+                        "inverse-surface": "#e5e2e1",
+                        "surface": "#131313",
+                        "surface-container": "#201f1f",
+                        "on-error": "#690005",
+                        "surface-variant": "#353534",
+                        "secondary-container": "#fe00fe",
+                        "primary-fixed": "#bbe9ff",
+                        "on-primary-fixed": "#001f29",
+                        "surface-tint": "#5ed4ff",
+                        "tertiary-fixed-dim": "#5adcb3",
+                        "surface-container-high": "#2a2a2a",
+                        "on-surface": "#e5e2e1",
+                        "tertiary-container": "#4ed2aa",
+                        "outline-variant": "#3c494e",
+                        "background": "#131313",
+                        "on-surface-variant": "#bbc8d0",
+                        "inverse-primary": "#006782",
+                        "primary-container": "#00ccff",
+                        "tertiary": "#6eefc5",
+                        "surface-container-highest": "#353534",
+                        "secondary-fixed": "#ffd7f5",
+                        "on-tertiary": "#003829"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "margin-desktop": "64px",
+                        "container-max": "1440px",
+                        "unit": "4px",
+                        "margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "technical-sm": ["Orbitron"],
+                        "headline-lg-mobile": ["Audiowide"],
+                        "headline-lg": ["Audiowide"],
+                        "label-caps": ["Orbitron"],
+                        "display-xl": ["Audiowide"],
+                        "body-md": ["Orbitron"]
+                    },
+                    "fontSize": {
+                        "technical-sm": ["12px", { "lineHeight": "1.4", "letterSpacing": "0.2em", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "400" }],
+                        "label-caps": ["10px", { "lineHeight": "1", "letterSpacing": "0.3em", "fontWeight": "700" }],
+                        "display-xl": ["64px", { "lineHeight": "1.1", "letterSpacing": "0.05em", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "1.6", "letterSpacing": "0.02em", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(19, 19, 19, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-left: 1px solid rgba(157, 226, 255, 0.2);
+            box-shadow: inset 0 0 20px rgba(0, 204, 255, 0.05), 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+        .glow-primary {
+            box-shadow: 0 0 15px rgba(157, 226, 255, 0.5), inset 0 0 10px rgba(157, 226, 255, 0.3);
+        }
+        .glow-secondary {
+            box-shadow: 0 0 15px rgba(255, 171, 243, 0.5), inset 0 0 10px rgba(255, 171, 243, 0.3);
+        }
+        .text-glow {
+            text-shadow: 0 0 10px currentColor;
+        }
+        .chamber-pulse {
+            animation: pulse-ring 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+        
+        /* Scanline effect */
+        .scanlines {
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
+            background-size: 100% 4px;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface overflow-hidden h-screen w-screen relative font-body-md">
+<!-- Cinematic Background -->
+<div class="absolute inset-0 bg-cover bg-center opacity-80 z-0" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA7QJUtgEZ84dB5E9lT5EdaWZEeqJcjyWpN5t6cDpqdLTyo0uPCLTWkV6E6oAQip1z5V9szfkfdXzO4oLLxm3Ly9RleJim72zOQRnkMGt1SHm4kxx0cXMXCaYc09hARGooWiXs7KCDDDsLKfh0yW3rvJIzvLfp_0YoHKz0F5M-_xIoOg3PzILnRqiThm5pfRoI3ui-oTECIC1FxxI3E1cUhINYR7IftJ9wwsSKgJVBzkTwXNGsa-yxt8g')"></div>
+<div class="absolute inset-0 bg-gradient-to-b from-surface/80 via-transparent to-surface/90 z-0"></div>
+<div class="scanlines"></div>
+<!-- SideNavBar (Shared Component Blueprint) -->
+<nav class="fixed left-0 top-0 h-screen w-64 bg-surface/60 backdrop-blur-[20px] border-r border-primary/20 shadow-[0_0_20px_rgba(0,219,233,0.1)] flex flex-col py-gutter z-30">
+<div class="px-6 mb-8 flex flex-col items-center">
+<span class="material-symbols-outlined text-4xl text-primary-fixed mb-2 text-glow" style="font-variation-settings: 'FILL' 1;">view_in_ar</span>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-primary-fixed-dim tracking-wider text-center">MAGNOPVS</h1>
+<p class="font-technical-sm text-technical-sm text-on-surface-variant mt-1">PROTOCOLO: CBC-QUANTUM</p>
+</div>
+<div class="flex-1 flex flex-col gap-2">
+<button class="text-on-surface-variant hover:text-primary-fixed-dim px-4 py-3 transition-colors flex items-center gap-4 hover:bg-surface-variant/40 hover:backdrop-blur-md">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-technical-sm text-technical-sm">COMANDO</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary-fixed-dim px-4 py-3 transition-colors flex items-center gap-4 hover:bg-surface-variant/40 hover:backdrop-blur-md">
+<span class="material-symbols-outlined">auto_stories</span>
+<span class="font-technical-sm text-technical-sm">LORE</span>
+</button>
+<button class="text-primary-fixed bg-primary-container/20 border-l-4 border-primary-fixed px-4 py-3 font-bold flex items-center gap-4 transition-all duration-300 ease-in-out hover:glow-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">build</span>
+<span class="font-technical-sm text-technical-sm">SÍNTESIS DE RUNAS</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary-fixed-dim px-4 py-3 transition-colors flex items-center gap-4 hover:bg-surface-variant/40 hover:backdrop-blur-md">
+<span class="material-symbols-outlined">security</span>
+<span class="font-technical-sm text-technical-sm">ARSENAL</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary-fixed-dim px-4 py-3 transition-colors flex items-center gap-4 hover:bg-surface-variant/40 hover:backdrop-blur-md">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-technical-sm text-technical-sm">ARCHIVO</span>
+</button>
+</div>
+<div class="px-4 mt-auto">
+<button class="w-full py-3 bg-gradient-to-r from-primary-container to-primary text-on-primary font-technical-sm text-technical-sm rounded flex items-center justify-center gap-2 glow-primary transition-transform active:scale-95">
+<span class="material-symbols-outlined">sync</span>
+                INICIAR SYNC
+            </button>
+</div>
+</nav>
+<!-- TopNavBar (Shared Component Blueprint) -->
+<header class="fixed top-0 right-0 w-[calc(100%-256px)] h-16 bg-surface/80 backdrop-blur-[12px] border-b border-primary/20 shadow-[0_4px_30px_rgba(0,0,0,0.5)] flex justify-between items-center px-gutter z-40">
+<div class="flex items-center gap-6">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-primary-fixed-dim">TERMINAL ALFA</h2>
+<div class="flex gap-4">
+<span class="font-technical-sm text-technical-sm text-primary">MP: 100%</span>
+<span class="font-technical-sm text-technical-sm text-secondary">RESONANCIA: ALTA</span>
+<span class="font-technical-sm text-technical-sm text-tertiary">NIVEL: 84</span>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<button class="font-technical-sm text-technical-sm text-primary-fixed border border-primary/50 px-4 py-1.5 rounded hover:bg-primary/10 transition-colors glow-primary">DESCIFRAR</button>
+<div class="flex gap-4">
+<button class="text-on-surface-variant hover:text-primary-fixed transition-colors duration-200"><span class="material-symbols-outlined">notifications</span></button>
+<button class="text-on-surface-variant hover:text-primary-fixed transition-colors duration-200"><span class="material-symbols-outlined">settings</span></button>
+<button class="text-on-surface-variant hover:text-primary-fixed transition-colors duration-200"><span class="material-symbols-outlined">account_circle</span></button>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="ml-64 mt-16 p-gutter h-[calc(100vh-64px-32px)] relative z-10 flex gap-gutter">
+<!-- Left Panel: Material Inventory -->
+<aside class="w-80 flex flex-col gap-6">
+<div class="glass-panel p-6 rounded-lg flex-1 flex flex-col">
+<div class="border-b border-outline-variant pb-4 mb-4">
+<h3 class="font-headline-lg-mobile text-headline-lg-mobile text-primary mb-1">INVENTARIO</h3>
+<p class="font-technical-sm text-technical-sm text-on-surface-variant">MATERIALES DISPONIBLES</p>
+</div>
+<!-- Runes Grid -->
+<div class="grid grid-cols-2 gap-4 mb-6">
+<button class="glass-panel p-4 rounded aspect-square flex flex-col items-center justify-center gap-2 border border-primary/30 hover:glow-primary transition-all group">
+<img alt="Solar Rune" class="w-16 h-16 object-cover opacity-80 group-hover:opacity-100 transition-opacity filter hue-rotate-15" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAP0vCj4KD9jE81NU5n3gmioRrSFMtMbFfG60ALlgy7kTEJLrchlbdmRWkt7guaE6bmojOgtijQFcxXSQRfZnFqrZRCi0FzlzGwRmlFT1iH89Tt-KbRKRX6sokI6tU2Lj9DANH9qZpbq0lqI-aXM_tHv68yoKagkG2MQkxqAJI2HwfbcXh41aTtkS7ZnGKmPkHNUuzbaRbS5BJ-J5PZL8uPyjnWtiaIc31jl84pLB9eyCaa3mpI2Wklkw"/>
+<span class="font-technical-sm text-label-caps text-primary-fixed">SOLAR</span>
+<span class="text-xs text-on-surface-variant">x14</span>
+</button>
+<button class="glass-panel p-4 rounded aspect-square flex flex-col items-center justify-center gap-2 border border-secondary/30 hover:glow-secondary transition-all group">
+<img alt="Void Rune" class="w-16 h-16 object-cover opacity-80 group-hover:opacity-100 transition-opacity filter hue-rotate-90" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAP0vCj4KD9jE81NU5n3gmioRrSFMtMbFfG60ALlgy7kTEJLrchlbdmRWkt7guaE6bmojOgtijQFcxXSQRfZnFqrZRCi0FzlzGwRmlFT1iH89Tt-KbRKRX6sokI6tU2Lj9DANH9qZpbq0lqI-aXM_tHv68yoKagkG2MQkxqAJI2HwfbcXh41aTtkS7ZnGKmPkHNUuzbaRbS5BJ-J5PZL8uPyjnWtiaIc31jl84pLB9eyCaa3mpI2Wklkw"/>
+<span class="font-technical-sm text-label-caps text-secondary-fixed">VACÍO</span>
+<span class="text-xs text-on-surface-variant">x3</span>
+</button>
+<button class="glass-panel p-4 rounded aspect-square flex flex-col items-center justify-center gap-2 border border-tertiary/30 hover:shadow-[0_0_15px_rgba(110,239,197,0.5)] transition-all group">
+<img alt="Resonance Rune" class="w-16 h-16 object-cover opacity-80 group-hover:opacity-100 transition-opacity filter hue-rotate-180" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAP0vCj4KD9jE81NU5n3gmioRrSFMtMbFfG60ALlgy7kTEJLrchlbdmRWkt7guaE6bmojOgtijQFcxXSQRfZnFqrZRCi0FzlzGwRmlFT1iH89Tt-KbRKRX6sokI6tU2Lj9DANH9qZpbq0lqI-aXM_tHv68yoKagkG2MQkxqAJI2HwfbcXh41aTtkS7ZnGKmPkHNUuzbaRbS5BJ-J5PZL8uPyjnWtiaIc31jl84pLB9eyCaa3mpI2Wklkw"/>
+<span class="font-technical-sm text-label-caps text-tertiary">RESONANCIA</span>
+<span class="text-xs text-on-surface-variant">x8</span>
+</button>
+<button class="glass-panel p-4 rounded aspect-square flex flex-col items-center justify-center gap-2 border border-outline-variant hover:border-on-surface transition-all group">
+<img alt="Entropy Rune" class="w-16 h-16 object-cover opacity-80 group-hover:opacity-100 transition-opacity grayscale" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAP0vCj4KD9jE81NU5n3gmioRrSFMtMbFfG60ALlgy7kTEJLrchlbdmRWkt7guaE6bmojOgtijQFcxXSQRfZnFqrZRCi0FzlzGwRmlFT1iH89Tt-KbRKRX6sokI6tU2Lj9DANH9qZpbq0lqI-aXM_tHv68yoKagkG2MQkxqAJI2HwfbcXh41aTtkS7ZnGKmPkHNUuzbaRbS5BJ-J5PZL8uPyjnWtiaIc31jl84pLB9eyCaa3mpI2Wklkw"/>
+<span class="font-technical-sm text-label-caps text-on-surface">ENTROPÍA</span>
+<span class="text-xs text-on-surface-variant">x21</span>
+</button>
+</div>
+<!-- Lore Fragments -->
+<div class="flex-1">
+<h4 class="font-technical-sm text-technical-sm text-on-surface-variant mb-3 flex items-center justify-between">
+<span>FRAGMENTOS LORE</span>
+<span class="material-symbols-outlined text-sm">filter_list</span>
+</h4>
+<ul class="space-y-2 overflow-y-auto max-h-48 pr-2 custom-scrollbar">
+<li class="p-3 border border-outline-variant/50 rounded flex items-center gap-3 cursor-pointer hover:bg-surface-variant/30 hover:border-primary/50 transition-colors">
+<span class="material-symbols-outlined text-primary-dim">data_object</span>
+<div>
+<p class="font-technical-sm text-[11px] text-primary-fixed">CÓDICE ELEUSIS v2</p>
+<p class="text-xs text-on-surface-variant opacity-70">Estabilidad: 88%</p>
+</div>
+</li>
+<li class="p-3 border border-secondary/30 bg-secondary/5 rounded flex items-center gap-3 cursor-pointer">
+<span class="material-symbols-outlined text-secondary">memory</span>
+<div>
+<p class="font-technical-sm text-[11px] text-secondary">MEMORIA DEMETRIOS</p>
+<p class="text-xs text-secondary/70">Estabilidad: 94%</p>
+</div>
+</li>
+</ul>
+</div>
+</div>
+</aside>
+<!-- Center: Immersive Fusion Chamber -->
+<section class="flex-1 flex flex-col items-center justify-center relative">
+<!-- Chamber Core -->
+<div class="relative w-[500px] h-[500px] flex items-center justify-center chamber-pulse">
+<!-- Abstract energy rings -->
+<div class="absolute inset-0 border-[2px] border-primary/20 rounded-full animate-[spin_20s_linear_infinite]"></div>
+<div class="absolute inset-8 border-[1px] border-secondary/20 rounded-full animate-[spin_15s_linear_infinite_reverse]"></div>
+<div class="absolute inset-16 border-[1px] border-tertiary/10 rounded-full border-dashed animate-[spin_30s_linear_infinite]"></div>
+<!-- Central Node -->
+<div class="w-32 h-32 bg-background rounded-full border-4 border-primary shadow-[0_0_50px_rgba(157,226,255,0.8),inset_0_0_20px_rgba(157,226,255,0.5)] flex items-center justify-center z-10 relative">
+<span class="material-symbols-outlined text-6xl text-primary text-glow animate-pulse">all_inclusive</span>
+<!-- Projected Hologram Line -->
+<div class="absolute -bottom-24 w-[1px] h-24 bg-gradient-to-b from-primary to-transparent"></div>
+</div>
+<!-- Input Slots -->
+<div class="absolute top-1/4 left-1/4 w-16 h-16 border border-primary/50 rounded-full flex items-center justify-center bg-surface/50 backdrop-blur-sm glow-primary">
+<span class="material-symbols-outlined text-primary-fixed">add</span>
+</div>
+<div class="absolute top-1/4 right-1/4 w-16 h-16 border border-secondary/50 rounded-full flex items-center justify-center bg-surface/50 backdrop-blur-sm glow-secondary">
+<img alt="Void Rune Inserted" class="w-10 h-10 object-cover filter hue-rotate-90 mix-blend-screen" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAP0vCj4KD9jE81NU5n3gmioRrSFMtMbFfG60ALlgy7kTEJLrchlbdmRWkt7guaE6bmojOgtijQFcxXSQRfZnFqrZRCi0FzlzGwRmlFT1iH89Tt-KbRKRX6sokI6tU2Lj9DANH9qZpbq0lqI-aXM_tHv68yoKagkG2MQkxqAJI2HwfbcXh41aTtkS7ZnGKmPkHNUuzbaRbS5BJ-J5PZL8uPyjnWtiaIc31jl84pLB9eyCaa3mpI2Wklkw"/>
+</div>
+<div class="absolute bottom-1/4 left-1/2 -translate-x-1/2 w-16 h-16 border border-tertiary/50 rounded-full flex items-center justify-center bg-surface/50 backdrop-blur-sm shadow-[0_0_15px_rgba(110,239,197,0.3)]">
+<span class="material-symbols-outlined text-tertiary">add</span>
+</div>
+<!-- Connecting energy lines (SVG) -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none" viewbox="0 0 500 500">
+<path d="M 175 175 Q 250 250 250 250" fill="none" stroke="rgba(157,226,255,0.3)" stroke-dasharray="4 4" stroke-width="2"></path>
+<path class="animate-pulse" d="M 325 175 Q 250 250 250 250" fill="none" stroke="rgba(255,171,243,0.5)" stroke-width="3"></path>
+<path d="M 250 325 Q 250 250 250 250" fill="none" stroke="rgba(110,239,197,0.3)" stroke-dasharray="4 4" stroke-width="2"></path>
+</svg>
+</div>
+<!-- Action Button -->
+<button class="mt-12 px-12 py-4 bg-gradient-to-r from-primary-container via-primary to-primary-container text-on-primary font-headline-lg-mobile text-headline-lg-mobile tracking-widest rounded shadow-[0_0_30px_rgba(0,204,255,0.6)] hover:shadow-[0_0_50px_rgba(0,204,255,0.8)] transition-all duration-300 hover:scale-105 active:scale-95 border border-white/20">
+                SINTETIZAR
+            </button>
+</section>
+<!-- Right Panel: Synthesis Inspector -->
+<aside class="w-80 flex flex-col">
+<div class="glass-panel p-6 rounded-lg flex-1 border-r-0 border-l border-secondary/30 relative overflow-hidden">
+<!-- Background accent -->
+<div class="absolute top-0 right-0 w-32 h-32 bg-secondary/10 blur-2xl rounded-full translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
+<div class="border-b border-outline-variant pb-4 mb-6">
+<h3 class="font-headline-lg-mobile text-headline-lg-mobile text-secondary mb-1">INSPECCIÓN</h3>
+<p class="font-technical-sm text-technical-sm text-on-surface-variant">RESULTADO PREVISTO</p>
+</div>
+<div class="flex flex-col gap-6">
+<!-- Predicted Outcome Card -->
+<div class="p-4 border border-secondary/40 bg-surface-container-low/50 rounded relative group">
+<div class="absolute top-0 left-0 w-1 h-full bg-secondary"></div>
+<h4 class="font-headline-lg-mobile text-xl text-secondary-fixed mb-2 group-hover:text-glow transition-all">ANOMALÍA DEL VACÍO</h4>
+<p class="font-technical-sm text-[10px] text-on-surface-variant mb-4">CLASE: RUPTURA ESPACIAL | TIER: IV</p>
+<div class="grid grid-cols-2 gap-y-4 mb-4">
+<div>
+<span class="block text-[10px] text-outline uppercase tracking-wider mb-1">DAÑO BASE</span>
+<span class="font-technical-sm text-sm text-on-surface">4,250 - 5,100</span>
+</div>
+<div>
+<span class="block text-[10px] text-outline uppercase tracking-wider mb-1">PROBABILIDAD CRÍTICA</span>
+<span class="font-technical-sm text-sm text-secondary">22.5%</span>
+</div>
+<div>
+<span class="block text-[10px] text-outline uppercase tracking-wider mb-1">COSTE ENERGÍA</span>
+<span class="font-technical-sm text-sm text-primary">120 Q/s</span>
+</div>
+</div>
+</div>
+<!-- Lore Description -->
+<div>
+<span class="block text-[10px] text-primary-fixed uppercase tracking-widest mb-2 font-bold border-b border-primary/20 pb-1">ANÁLISIS LORE</span>
+<p class="text-sm text-on-surface-variant leading-relaxed opacity-80 text-justify">
+                            La convergencia de la Memoria de Demetrios con el tejido entrópico genera una micro-singularidad inestable. Se advierte desgarro en la realidad local si se mantiene el conducto abierto por más de 3.4 segundos.
+                        </p>
+</div>
+</div>
+</div>
+</aside>
+</main>
+<!-- Footer / Telemetry Bar (Shared Component Blueprint) -->
+<footer class="fixed bottom-0 right-0 w-[calc(100%-256px)] h-8 bg-surface-container-lowest/90 border-t border-tertiary/10 flex justify-between items-center px-gutter text-[10px] z-30 font-data-mono text-label-caps text-tertiary-fixed-dim">
+<div class="flex items-center gap-6">
+<span class="font-bold text-tertiary">SISTEMA NOMINAL</span>
+<span class="text-on-surface-variant opacity-60">LATENCIA: 14MS</span>
+<span class="text-on-surface-variant opacity-60">ENCRIPTACIÓN: CBC-SECURE</span>
+</div>
+<!-- Telemetry specific to Synthesis -->
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-2">
+<span class="text-primary-fixed">ESTABILIDAD RECURSOS:</span>
+<div class="w-32 h-1.5 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[75%] shadow-[0_0_5px_#9de2ff]"></div>
+</div>
+<span class="text-primary">75%</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-secondary-fixed">MATCH RESONANCIA:</span>
+<div class="w-32 h-1.5 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-secondary w-[92%] shadow-[0_0_5px_#ffabf3]"></div>
+</div>
+<span class="text-secondary">92%</span>
+</div>
+</div>
+<div class="flex gap-4">
+<span class="text-on-surface-variant opacity-60 hover:opacity-100 hover:text-tertiary-fixed cursor-pointer transition-opacity">Uptime</span>
+<span class="text-on-surface-variant opacity-60 hover:opacity-100 hover:text-tertiary-fixed cursor-pointer transition-opacity">Protocol</span>
+<span class="text-on-surface-variant opacity-60 hover:opacity-100 hover:text-tertiary-fixed cursor-pointer transition-opacity">Security</span>
+</div>
+</footer>
+<style>
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(157,226,255,0.3); border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(157,226,255,0.6); }
+    </style>
+</body></html>

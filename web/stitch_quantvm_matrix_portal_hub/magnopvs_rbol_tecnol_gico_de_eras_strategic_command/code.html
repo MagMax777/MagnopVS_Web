@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS | Tech Tree Interface</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;700;900&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-surface": "#e1e1ee",
+                        "surface-container-lowest": "#0b0e16",
+                        "surface-bright": "#373942",
+                        "tertiary-fixed-dim": "#cdbdff",
+                        "outline-variant": "#3e484e",
+                        "on-primary-container": "#00526b",
+                        "surface-variant": "#32343e",
+                        "on-primary-fixed-variant": "#004d65",
+                        "on-secondary-fixed-variant": "#7b008f",
+                        "on-surface-variant": "#bdc8cf",
+                        "on-tertiary-fixed": "#20005f",
+                        "primary-container": "#5bc8f5",
+                        "inverse-on-surface": "#2e3039",
+                        "on-secondary": "#570066",
+                        "tertiary": "#ddd1ff",
+                        "secondary": "#faabff",
+                        "primary-fixed-dim": "#6bd3ff",
+                        "tertiary-container": "#c3b1ff",
+                        "inverse-primary": "#006685",
+                        "on-background": "#e1e1ee",
+                        "secondary-fixed": "#ffd6fe",
+                        "primary": "#a2e0ff",
+                        "on-primary-fixed": "#001f2a",
+                        "secondary-container": "#bd06da",
+                        "surface-tint": "#6bd3ff",
+                        "background": "#11131c",
+                        "surface-container-high": "#272a33",
+                        "primary-fixed": "#bee9ff",
+                        "surface-dim": "#11131c",
+                        "on-secondary-fixed": "#35003f",
+                        "on-tertiary": "#370096",
+                        "surface": "#11131c",
+                        "tertiary-fixed": "#e8deff",
+                        "error-container": "#93000a",
+                        "on-primary": "#003546",
+                        "outline": "#889299",
+                        "error": "#ffb4ab",
+                        "surface-container-low": "#191b24",
+                        "surface-container": "#1d1f28",
+                        "on-error-container": "#ffdad6",
+                        "on-surface": "#e1e1ee",
+                        "surface-container-highest": "#32343e",
+                        "on-tertiary-fixed-variant": "#4f00d0",
+                        "on-secondary-container": "#fff0fb",
+                        "on-error": "#690005",
+                        "on-tertiary-container": "#540dd7",
+                        "secondary-fixed-dim": "#faabff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "gutter": "24px",
+                        "margin-edge": "40px",
+                        "node-gap": "64px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Audiowide"],
+                        "label-caps": ["Orbitron"],
+                        "display-lg": ["Audiowide"],
+                        "data-mono-lg": ["Orbitron"],
+                        "display-lg-mobile": ["Audiowide"],
+                        "body-md": ["Orbitron"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["24px", {"lineHeight": "1.4", "letterSpacing": "0.1em", "fontWeight": "400"}],
+                        "label-caps": ["11px", {"lineHeight": "1", "letterSpacing": "0.3em", "fontWeight": "900"}],
+                        "display-lg": ["48px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                        "data-mono-lg": ["18px", {"lineHeight": "1.5", "letterSpacing": "0.2em", "fontWeight": "700"}],
+                        "display-lg-mobile": ["32px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                        "body-md": ["14px", {"lineHeight": "1.6", "letterSpacing": "0.05em", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #0b0e16;
+            color: #e1e1ee;
+            overflow: hidden;
+            margin: 0;
+        }
+
+        .void-canvas {
+            width: 100vw;
+            height: 100vh;
+            perspective: 1200px;
+            background: radial-gradient(circle at 50% 50%, #11131c 0%, #0b0e16 100%);
+        }
+
+        .tech-tree-grid {
+            background-image: 
+                linear-gradient(rgba(162, 224, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(162, 224, 255, 0.05) 1px, transparent 1px);
+            background-size: 80px 80px;
+            width: 300%;
+            height: 300%;
+            position: absolute;
+            top: -100%;
+            left: -100%;
+            transform-style: preserve-3d;
+            transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .node-connector {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(162, 224, 255, 0.5), transparent);
+            filter: blur(0.5px);
+            z-index: 5;
+        }
+
+        .node-connector::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 10px;
+            height: 10px;
+            background: #a2e0ff;
+            border-radius: 50%;
+            filter: blur(4px);
+            animation: moveLight 4s infinite linear;
+        }
+
+        @keyframes moveLight {
+            0% { left: 0; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { left: 100%; opacity: 0; }
+        }
+
+        .era-column {
+            position: relative;
+            min-width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 100px;
+        }
+
+        .glass-panel {
+            background: rgba(6, 8, 16, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(162, 224, 255, 0.1);
+        }
+
+        .node-glow-caosfera { box-shadow: 0 0 25px rgba(250, 171, 255, 0.2); border-color: rgba(250, 171, 255, 0.4); }
+        .node-glow-source { box-shadow: 0 0 25px rgba(255, 214, 254, 0.2); border-color: rgba(255, 214, 254, 0.4); }
+        .node-glow-synthesis { box-shadow: 0 0 25px rgba(195, 177, 255, 0.2); border-color: rgba(195, 177, 255, 0.4); }
+        .node-glow-quantvm { box-shadow: 0 0 25px rgba(91, 200, 245, 0.3); border-color: rgba(91, 200, 245, 0.5); }
+
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #a2e0ff, transparent);
+            position: absolute;
+            top: -2px;
+            left: 0;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .energy-btn:hover .scanline {
+            opacity: 1;
+            top: 100%;
+            transition: top 0.6s linear, opacity 0.2s;
+        }
+
+        .hologram-flicker {
+            animation: flicker 2s infinite;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.8; }
+            5% { opacity: 0.9; }
+            10% { opacity: 0.6; }
+            15% { opacity: 1; }
+            20% { opacity: 0.8; }
+            80% { opacity: 0.9; }
+            100% { opacity: 0.8; }
+        }
+
+        /* Material Symbol overrides for specific design intent */
+        .material-symbols-outlined {
+            font-size: 20px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md select-none">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 w-full z-50 bg-surface/60 backdrop-blur-xl border-b border-primary/20 shadow-[0_0_20px_rgba(162,224,255,0.15)] flex justify-between items-center px-gutter h-16">
+<div class="flex items-center space-x-8">
+<span class="font-display-lg text-display-lg text-primary tracking-tighter">MagnopVS</span>
+<nav class="hidden md:flex space-x-6">
+<a class="text-primary border-b-2 border-primary pb-1 font-headline-md text-headline-md" href="#">Eras</a>
+<a class="text-on-surface-variant font-label-caps text-label-caps hover:text-primary transition-all duration-300" href="#">Research</a>
+<a class="text-on-surface-variant font-label-caps text-label-caps hover:text-primary transition-all duration-300" href="#">Archives</a>
+</nav>
+</div>
+<div class="flex items-center space-x-6">
+<div class="flex flex-col items-end">
+<span class="text-[10px] font-label-caps text-primary opacity-70">MagnoPoints</span>
+<span class="font-data-mono-lg text-data-mono-lg text-primary">84,290 MP</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="text-[10px] font-label-caps text-secondary opacity-70">Resonance Energy</span>
+<span class="font-data-mono-lg text-data-mono-lg text-secondary">1.21 GW</span>
+</div>
+<button class="material-symbols-outlined text-primary p-2 hover:bg-primary/10 rounded-full transition-colors">settings</button>
+</div>
+</header>
+<!-- Side Navigation Bar -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-64 z-40 bg-surface-container-low/60 backdrop-blur-md border-r border-outline-variant/30 flex flex-col py-6 space-y-2">
+<div class="px-6 mb-8">
+<h2 class="font-headline-md text-headline-md text-secondary">Research Paths</h2>
+<p class="text-[10px] font-label-caps text-on-surface-variant tracking-widest">Neural Synchronization</p>
+</div>
+<a class="bg-secondary-container/20 text-secondary border-l-4 border-secondary px-4 py-3 flex items-center space-x-3 group transition-transform duration-200 hover:translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="architecture">architecture</span>
+<span class="font-label-caps text-label-caps">Logos</span>
+</a>
+<a class="text-on-surface-variant px-4 py-3 flex items-center space-x-3 hover:bg-surface-variant/40 hover:text-on-surface transition-colors group transition-transform duration-200 hover:translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="auto_awesome">auto_awesome</span>
+<span class="font-label-caps text-label-caps">Mythos</span>
+</a>
+<a class="text-on-surface-variant px-4 py-3 flex items-center space-x-3 hover:bg-surface-variant/40 hover:text-on-surface transition-colors group transition-transform duration-200 hover:translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="Cyclone">cyclone</span>
+<span class="font-label-caps text-label-caps">Chaos</span>
+</a>
+<a class="text-on-surface-variant px-4 py-3 flex items-center space-x-3 hover:bg-surface-variant/40 hover:text-on-surface transition-colors group transition-transform duration-200 hover:translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="Hub">hub</span>
+<span class="font-label-caps text-label-caps">Synthesis</span>
+</a>
+<div class="mt-auto px-6 py-4 border-t border-outline-variant/20">
+<div class="flex items-center justify-between mb-2">
+<span class="text-[9px] font-label-caps text-on-surface-variant">Sync Rate</span>
+<span class="text-[9px] font-label-caps text-secondary">78%</span>
+</div>
+<div class="w-full bg-surface-container-high h-1 rounded-full overflow-hidden">
+<div class="bg-secondary h-full w-[78%]"></div>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="void-canvas overflow-auto cursor-grab active:cursor-grabbing" id="canvas-container">
+<div class="tech-tree-grid" id="tree-canvas">
+<!-- Global Shader Background (Background layer) -->
+
+<!-- Tech Tree Clusters -->
+<div class="absolute inset-0 flex items-center justify-start pl-[300px] pt-[150px] space-x-[200px]">
+<!-- Era: Caosfera -->
+<div class="era-column">
+<div class="mb-12 text-center">
+<h3 class="font-display-lg text-display-lg text-secondary opacity-80 holsogram-flicker">Caosfera</h3>
+<p class="font-label-caps text-label-caps text-on-surface-variant mt-2">The Primordial Void</p>
+</div>
+<div class="flex flex-col space-y-32">
+<!-- Research Node -->
+<div class="node-glow-caosfera glass-panel p-6 w-72 relative group hover:scale-105 transition-all duration-300">
+<div class="absolute -top-3 -left-3 w-6 h-6 border-t-2 border-l-2 border-secondary"></div>
+<div class="absolute -bottom-3 -right-3 w-6 h-6 border-b-2 border-r-2 border-secondary"></div>
+<span class="font-label-caps text-[10px] text-secondary opacity-60">X-VOID:01</span>
+<h4 class="font-headline-md text-headline-md text-secondary mb-4">Entropy Siphoning</h4>
+<div class="w-full bg-surface-container-high h-1 mb-4">
+<div class="bg-secondary h-full w-full"></div>
+</div>
+<button class="energy-btn w-full py-2 bg-secondary/10 border border-secondary text-secondary font-label-caps text-label-caps relative overflow-hidden">
+<div class="scanline"></div>
+                                COMPLETED
+                            </button>
+</div>
+<!-- Research Node -->
+<div class="node-glow-caosfera glass-panel p-6 w-72 relative group hover:scale-105 transition-all duration-300">
+<div class="absolute -top-3 -left-3 w-6 h-6 border-t-2 border-l-2 border-secondary"></div>
+<div class="absolute -bottom-3 -right-3 w-6 h-6 border-b-2 border-r-2 border-secondary opacity-20"></div>
+<span class="font-label-caps text-[10px] text-secondary opacity-60">X-VOID:04</span>
+<h4 class="font-headline-md text-headline-md text-secondary mb-4">Void Architecture</h4>
+<div class="w-full bg-surface-container-high h-1 mb-4">
+<div class="bg-secondary h-full w-[45%]"></div>
+</div>
+<button class="energy-btn w-full py-2 border border-secondary/40 text-secondary font-label-caps text-label-caps relative overflow-hidden group-hover:bg-secondary/20 transition-colors">
+<div class="scanline"></div>
+                                RESEARCHING (45%)
+                            </button>
+</div>
+</div>
+</div>
+<!-- Era: Source -->
+<div class="era-column">
+<div class="mb-12 text-center">
+<h3 class="font-display-lg text-display-lg text-tertiary opacity-80">Source</h3>
+<p class="font-label-caps text-label-caps text-on-surface-variant mt-2">Lumen Resonance</p>
+</div>
+<div class="flex flex-col space-y-32">
+<!-- Research Node -->
+<div class="node-glow-source glass-panel p-6 w-72 relative group hover:scale-105 transition-all duration-300 opacity-90">
+<div class="absolute -top-3 -left-3 w-6 h-6 border-t-2 border-l-2 border-tertiary"></div>
+<span class="font-label-caps text-[10px] text-tertiary opacity-60">S-LUX:12</span>
+<h4 class="font-headline-md text-headline-md text-tertiary mb-4">Resonance Tuning</h4>
+<div class="w-full bg-surface-container-high h-1 mb-4">
+<div class="bg-tertiary h-full w-[12%]"></div>
+</div>
+<button class="energy-btn w-full py-2 border border-tertiary/40 text-tertiary font-label-caps text-label-caps relative overflow-hidden">
+<div class="scanline"></div>
+                                INITIATE UNLOCK
+                            </button>
+</div>
+<!-- Research Node -->
+<div class="node-glow-source glass-panel p-6 w-72 relative group border-dashed opacity-50 grayscale">
+<span class="font-label-caps text-[10px] text-on-surface-variant">LOCKED</span>
+<h4 class="font-headline-md text-headline-md text-on-surface-variant mb-4 opacity-50">Lumen Manipulation</h4>
+<div class="flex items-center text-error space-x-2">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+<span class="text-[9px] font-label-caps">REQUIRES VOID ARCHITECTURE LVL 5</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Era: Great Synthesis -->
+<div class="era-column">
+<div class="mb-12 text-center">
+<h3 class="font-display-lg text-display-lg text-tertiary-container opacity-80">Synthesis</h3>
+<p class="font-label-caps text-label-caps text-on-surface-variant mt-2">The Great Bridge</p>
+</div>
+<div class="flex flex-col space-y-32">
+<div class="w-80 h-80 flex items-center justify-center relative">
+
+<div class="node-glow-synthesis glass-panel p-6 w-72 relative group z-10 border-tertiary-container/30">
+<h4 class="font-headline-md text-headline-md text-tertiary-container mb-4">Neural Bridge</h4>
+<p class="text-[11px] mb-4 opacity-70">Converging the logos of the ancients with the mythos of tomorrow.</p>
+<button class="energy-btn w-full py-2 border border-tertiary-container/40 text-tertiary-container font-label-caps text-label-caps">
+                                    PENDING DATA
+                                </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Era: Quantvm -->
+<div class="era-column">
+<div class="mb-12 text-center">
+<h3 class="font-display-lg text-display-lg text-primary opacity-80">Quantvm</h3>
+<p class="font-label-caps text-label-caps text-on-surface-variant mt-2">Matrix Overclock</p>
+</div>
+<div class="flex flex-col space-y-32">
+<!-- Floating Node Display -->
+<div class="node-glow-quantvm glass-panel p-8 w-[400px] border-primary/40 relative">
+<div class="flex justify-between items-start mb-6">
+<div>
+<span class="font-label-caps text-[10px] text-primary">Q-MTRX:99</span>
+<h4 class="font-headline-md text-[28px] text-primary">Interdimensional Uplink</h4>
+</div>
+<div class="bg-primary/20 p-2 rounded">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">hub</span>
+</div>
+</div>
+<div class="space-y-4">
+<div class="flex justify-between text-[11px] font-label-caps text-on-surface-variant">
+<span>Signal Integrity</span>
+<span>Locked</span>
+</div>
+<div class="grid grid-cols-5 gap-2">
+<div class="h-6 bg-primary opacity-20 border border-primary/40"></div>
+<div class="h-6 bg-primary opacity-20 border border-primary/40"></div>
+<div class="h-6 border border-primary/20"></div>
+<div class="h-6 border border-primary/20"></div>
+<div class="h-6 border border-primary/20"></div>
+</div>
+<button class="w-full mt-6 py-4 bg-primary text-on-primary font-label-caps tracking-[0.4em] hover:bg-primary-container transition-colors">
+                                    ESTABLISH LINK
+                                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Coordinate HUD Markers -->
+<div class="fixed bottom-20 right-gutter z-30 flex space-x-8 text-[10px] font-data-mono-lg text-primary/40 uppercase">
+<div>COORD_X: <span id="pos-x">0.00</span></div>
+<div>COORD_Y: <span id="pos-y">0.00</span></div>
+<div>ZOOM: <span id="zoom-lvl">1.0x</span></div>
+</div>
+</div>
+</main>
+<!-- Footer Status Bar -->
+<footer class="fixed bottom-0 w-full z-50 bg-surface-container-lowest/80 backdrop-blur-lg border-t border-tertiary/20 flex justify-between items-center px-margin-edge h-12">
+<div class="flex items-center space-x-6">
+<span class="text-label-caps font-label-caps text-tertiary">System Status: Optimal</span>
+<div class="flex items-center space-x-2">
+<div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+<span class="font-data-mono-lg text-[12px] text-on-tertiary-fixed-variant">Stability: 98.4%</span>
+</div>
+<span class="font-data-mono-lg text-[12px] text-on-tertiary-fixed-variant">Global Sync: 100%</span>
+</div>
+<div class="flex items-center space-x-8">
+<a class="text-on-tertiary-fixed-variant font-data-mono-lg text-[12px] hover:text-tertiary brightness-125 transition-opacity duration-500" href="#">Telemetry</a>
+<a class="text-on-tertiary-fixed-variant font-data-mono-lg text-[12px] hover:text-tertiary brightness-125 transition-opacity duration-500" href="#">Security</a>
+<a class="text-on-tertiary-fixed-variant font-data-mono-lg text-[12px] hover:text-tertiary brightness-125 transition-opacity duration-500" href="#">Help</a>
+</div>
+</footer>
+<script>
+        // Simple Interaction Logic for the Canvas
+        const canvas = document.getElementById('tree-canvas');
+        const container = document.getElementById('canvas-container');
+        const posX = document.getElementById('pos-x');
+        const posY = document.getElementById('pos-y');
+        const zoomLvl = document.getElementById('zoom-lvl');
+
+        let isDragging = false;
+        let startX, startY, scrollLeft, scrollTop;
+        let scale = 1;
+
+        container.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            startX = e.pageX - container.offsetLeft;
+            startY = e.pageY - container.offsetTop;
+            scrollLeft = container.scrollLeft;
+            scrollTop = container.scrollTop;
+        });
+
+        container.addEventListener('mouseleave', () => { isDragging = false; });
+        container.addEventListener('mouseup', () => { isDragging = false; });
+
+        container.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            e.preventDefault();
+            const x = e.pageX - container.offsetLeft;
+            const y = e.pageY - container.offsetTop;
+            const walkX = (x - startX) * 2;
+            const walkY = (y - startY) * 2;
+            container.scrollLeft = scrollLeft - walkX;
+            container.scrollTop = scrollTop - walkY;
+            
+            // Update HUD
+            posX.innerText = (container.scrollLeft / 10).toFixed(2);
+            posY.innerText = (container.scrollTop / 10).toFixed(2);
+        });
+
+        // Simple Wheel Zoom (Visual only for this demo)
+        container.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            scale += e.deltaY * -0.001;
+            scale = Math.min(Math.max(.5, scale), 1.5);
+            canvas.style.transform = `scale(${scale})`;
+            zoomLvl.innerText = scale.toFixed(1) + 'x';
+        }, { passive: false });
+
+        // HUD Initialization
+        container.scrollLeft = 0;
+        container.scrollTop = 0;
+    </script>
+</body></html>

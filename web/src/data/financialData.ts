@@ -2,8 +2,8 @@
  * ==============================================================================
  * MagnopVS FINANCIAL SYSTEM (MFS) V1.1 - MASTER FINANCIAL DATA & PROVIDERS
  * ==============================================================================
- * Official reference data for international fiat currencies, payment adapters,
- * dynamic conversion engine rules, and pre-configured value packs.
+ * Legacy reference data only. Fiat rates, provider fees, and limits below are
+ * historical placeholders, not approved/current quotes and not operational.
  * Strict Brand Rule: Capitalization strictly as MagnopVS.
  * ==============================================================================
  */
@@ -14,6 +14,7 @@ import {
   ConversionRule,
 } from '../types/financial';
 
+/** @deprecated Historical reference only; never use for wallet valuation or checkout. */
 export const SUPPORTED_FIAT_CURRENCIES: FiatCurrency[] = [
   {
     code: 'USD',
@@ -113,6 +114,7 @@ export const SUPPORTED_FIAT_CURRENCIES: FiatCurrency[] = [
   },
 ];
 
+/** @deprecated Historical provider examples only; no payment integration is active. */
 export const INITIAL_PAYMENT_PROVIDERS: PaymentProviderInfo[] = [
   {
     id: 'stripe-card-global',
@@ -215,66 +217,10 @@ export const INITIAL_PAYMENT_PROVIDERS: PaymentProviderInfo[] = [
 ];
 
 export const INITIAL_CONVERSION_RULE: ConversionRule = {
-  id: 'MC_TO_MP_ACTIVE',
-  fromCurrency: 'MC',
-  toCurrency: 'MP',
-  currentRateMpPerMc: 0.01000000, // 100 MC = 1 MP
-  minConvertibleMc: 100,
-  maxDailyMc: 50000,
-  feePercentage: 0.0200, // 2%
-  quoteValiditySeconds: 60,
-  isActive: true,
-  version: 1,
-  updatedAt: '2026-11-04T10:00:00Z',
+  id: 'CONVERSION_DISABLED_PENDING_APPROVED_RULE',
+  fromCurrency: 'MP',
+  toCurrency: 'MC',
+  isActive: false,
 };
 
-export const INITIAL_TOP_UP_PACKS = [
-  {
-    id: 'pack-starter-10',
-    usdAmount: 10,
-    magnoPoints: 10, // 1 MP = 1 USD
-    title: 'Pack Iniciado',
-    popular: false,
-    bonusLabel: 'Sin Recargo',
-  },
-  {
-    id: 'pack-explorer-25',
-    usdAmount: 25,
-    magnoPoints: 25,
-    title: 'Pack Explorador',
-    popular: false,
-    bonusLabel: 'Acceso Temprano',
-  },
-  {
-    id: 'pack-quantvm-50',
-    usdAmount: 50,
-    magnoPoints: 50,
-    title: 'Pack Arquitecto Quantvm',
-    popular: true,
-    bonusLabel: 'Más Elegido',
-  },
-  {
-    id: 'pack-master-100',
-    usdAmount: 100,
-    magnoPoints: 100,
-    title: 'Pack Maestro Transmedia',
-    popular: false,
-    bonusLabel: 'Insignia Exclusiva',
-  },
-  {
-    id: 'pack-cosmic-250',
-    usdAmount: 250,
-    magnoPoints: 250,
-    title: 'Pack Alquimia Cósmica',
-    popular: false,
-    bonusLabel: 'Prioridad de Retiro',
-  },
-  {
-    id: 'pack-syndicate-500',
-    usdAmount: 500,
-    magnoPoints: 500,
-    title: 'Pack Soberano Omniversal',
-    popular: false,
-    bonusLabel: 'VIP Concierge',
-  },
-];
+export const INITIAL_TOP_UP_PACKS = [];

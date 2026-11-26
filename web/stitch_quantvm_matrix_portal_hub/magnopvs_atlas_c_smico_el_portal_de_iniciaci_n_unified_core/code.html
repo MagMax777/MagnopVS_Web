@@ -1,0 +1,552 @@
+<html class="scroll-smooth" lang="es"><head></head><body class="text-on-surface font-orbitron selection:bg-celestial-blue selection:text-black overflow-x-hidden">```html
+
+
+
+    <meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS - Atlas Cósmico</title>
+<!-- Google Fonts: Audiowide, Orbitron, Space Mono -->
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "tertiary-container": "#4ed2aa",
+                        "outline": "#869399",
+                        "on-secondary-fixed-variant": "#810081",
+                        "on-primary-container": "#005369",
+                        "surface-container-lowest": "#0e0e0f",
+                        "outline-variant": "#3c494e",
+                        "surface-container": "#201f20",
+                        "primary": "#9de2ff",
+                        "on-surface-variant": "#BBC8D0",
+                        "on-error": "#690005",
+                        "secondary-container": "#fe00fe",
+                        "primary-fixed": "#bbe9ff",
+                        "on-tertiary-fixed": "#002117",
+                        "tertiary-fixed": "#79f9ce",
+                        "tertiary": "#6eefc5",
+                        "on-surface": "#E5E2E1",
+                        "secondary-fixed": "#ffd7f5",
+                        "inverse-primary": "#006782",
+                        "on-secondary-container": "#500050",
+                        "on-primary": "#003545",
+                        "tertiary-fixed-dim": "#5adcb3",
+                        "surface-container-low": "#1c1b1c",
+                        "glass-border": "rgba(0, 204, 255, 0.2)",
+                        "surface-container-highest": "#353436",
+                        "error": "#ffb4ab",
+                        "surface-bright": "#3a393a",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary-container": "#005742",
+                        "on-primary-fixed-variant": "#004d63",
+                        "error-container": "#93000a",
+                        "on-background": "#e5e2e3",
+                        "surface-variant": "#353436",
+                        "secondary": "#ffabf3",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "on-tertiary-fixed-variant": "#00513d",
+                        "magenta-portal": "#FF00FF",
+                        "on-tertiary": "#003829",
+                        "inverse-on-surface": "#313031",
+                        "primary-fixed-dim": "#5ed4ff",
+                        "on-primary-fixed": "#001f29",
+                        "surface-container-high": "#2a2a2b",
+                        "on-secondary-fixed": "#380038",
+                        "celestial-blue": "#00CCFF",
+                        "background": "#131314",
+                        "primary-container": "#00ccff",
+                        "surface-tint": "#5ed4ff",
+                        "inverse-surface": "#e5e2e3",
+                        "surface-dim": "#131314",
+                        "void-black": "#0A0A0B"
+                    },
+                    fontFamily: {
+                        "audiowide": ["Audiowide", "cursive"],
+                        "orbitron": ["Orbitron", "sans-serif"],
+                        "mono": ["Space Mono", "monospace"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: #0A0A0B; }
+        .glass-morphism {
+            background: rgba(10, 10, 11, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 204, 255, 0.1);
+        }
+        .text-glow-blue { text-shadow: 0 0 10px rgba(0, 204, 255, 0.5); }
+        .text-glow-magenta { text-shadow: 0 0 10px rgba(255, 0, 255, 0.5); }
+        .card-glow:hover {
+            box-shadow: 0 0 30px rgba(0, 204, 255, 0.15);
+            border-color: rgba(0, 204, 255, 0.4);
+        }
+        @keyframes breathing {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.02); opacity: 1; }
+        }
+        .breathing-pulse { animation: breathing 4s ease-in-out infinite; }
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        .node-line {
+            stroke: rgba(0, 204, 255, 0.3);
+            stroke-dasharray: 5, 5;
+            animation: dash 20s linear infinite;
+        }
+        @keyframes dash {
+            to { stroke-dashoffset: -100; }
+        }
+    </style>
+<canvas id="canvas-bg"></canvas>
+<!-- BEGIN: Navigation -->
+<nav class="fixed top-0 left-0 w-full z-[100] glass-morphism h-16 flex items-center px-6 md:px-12 justify-between border-b border-celestial-blue/20">
+<div class="flex items-center gap-8">
+<a class="flex items-center gap-3" href="#">
+<img alt="MagnopVS" class="w-8 h-8 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXTJOWCPrmYxWZsSACLXQfQfQBKlC95pxo134mg4NwKmY7FeP1x9GB1hMv7XyXQYXSgsdRjiYVaX23qLkx1J0xkUjgYG4g4KGOCjD_yxRh36vmMCHvZQzNMBxuf4RWYunOZmurQnZO3J-PxbppvQiiG-h9SRQZMFcG-VwpA3QR9oR_W2XibQfFj8tIy51HXOM3DMjVm3HnTKsDay1ZBYEFqjmerBWxLPx2di6yGA3roSnJDVA804ZJtXOCFu61KcTldyHnFuvYKOvA"/>
+<h1 class="font-audiowide text-xl tracking-tighter text-white">MAGNOPVS</h1>
+</a>
+<div class="hidden lg:flex items-center gap-6 text-[10px] uppercase tracking-[0.3em] font-bold">
+<a class="text-celestial-blue" href="#matrix">Matrix</a>
+<a class="hover:text-celestial-blue transition-colors" href="#atlas">Atlas</a>
+<a class="hover:text-celestial-blue transition-colors" href="#magzine">MagZine</a>
+<a class="hover:text-celestial-blue transition-colors" href="#reliquias">Reliquias</a>
+</div>
+</div>
+<button class="px-6 py-2 border border-celestial-blue text-celestial-blue text-[10px] font-bold uppercase tracking-widest hover:bg-celestial-blue hover:text-black transition-all">
+        UPLINK APP
+    </button>
+</nav>
+<!-- BEGIN: Hero Section -->
+<section class="relative min-h-screen flex flex-col items-center justify-center pt-20 px-6 text-center overflow-hidden">
+<div class="relative z-10 max-w-5xl">
+<h1 class="font-audiowide text-6xl md:text-9xl mb-6 tracking-tighter text-white text-glow-blue">MagnopVS</h1>
+<p class="text-on-surface-variant font-orbitron text-sm md:text-xl max-w-3xl mx-auto mb-12 tracking-wide leading-relaxed">
+            No es un videojuego. Es un universo vivo donde puedes explorar mundos, jugar historias, crear personajes y convertirte en parte del lore.
+        </p>
+<div class="flex flex-col md:flex-row gap-8 justify-center items-center">
+<button class="px-12 py-5 bg-celestial-blue text-black font-bold uppercase tracking-[0.2em] shadow-[0_0_40px_rgba(0,204,255,0.4)] hover:scale-105 transition-transform">
+                Entrar al Quantvm Matrix
+            </button>
+<a class="text-celestial-blue font-bold uppercase tracking-[0.2em] text-xs hover:text-white transition-colors" href="#">
+                Descargar Uplink App
+            </a>
+</div>
+</div>
+</section>
+<!-- BEGIN: ¿Qué puedes hacer? Section -->
+<section class="py-32 relative bg-void-black/40">
+<div class="max-w-7xl mx-auto px-6">
+<div class="text-center mb-20">
+<h2 class="text-celestial-blue font-mono text-[10px] tracking-[0.8em] uppercase mb-4">Misión y Propósito</h2>
+<h3 class="font-audiowide text-4xl md:text-5xl text-white uppercase">TU ROL EN EL COSMOS</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+<!-- Icon Mapping: Explorar Mundos -->
+<div class="glass-morphism p-8 rounded-xl card-glow transition-all group breathing-pulse">
+<div class="w-full aspect-video mb-6 overflow-hidden flex items-center justify-center">
+<img alt="Explorar Mundos" class="w-48 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7H7bDJx74cZklUL9G-18K6jFC8wvIsWYeCcjGmGOxL-aae7yeBjuMh6a7mHV1JKH3jhqPaCtFRRKG2lhR4kJ04LeXS7Upp7kfLXLMPeI4dQoqsHdyIzK-t-MsujKv6irT3vIcKQPunnZHRW697XQ0ic3EZxlBKDLv0Qc311zuRbWuZEu9H92yaDu8LGSBGVWP_57BfUL_pUoDj2tp51mYwTecTfSs35WKPymaOymQWH2J8I5E3IanSO5f3a0TxRY32VhfcFFWmRnq" style="object-position: 0 0; transform: scale(2) translate(15%, 15%);"/>
+</div>
+<h4 class="font-audiowide text-xl text-white mb-4">🌍 Explorar Mundos</h4>
+<p class="text-sm text-on-surface-variant leading-relaxed">Descubre paisajes alienígenas y civilizaciones perdidas en el Atlas Cósmico.</p>
+</div>
+<!-- icon Mapping: Vivir Historias -->
+<div class="glass-morphism p-8 rounded-xl card-glow transition-all group">
+<div class="w-full aspect-video mb-6 overflow-hidden flex items-center justify-center">
+<img alt="Vivir Historias" class="w-48 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7H7bDJx74cZklUL9G-18K6jFC8wvIsWYeCcjGmGOxL-aae7yeBjuMh6a7mHV1JKH3jhqPaCtFRRKG2lhR4kJ04LeXS7Upp7kfLXLMPeI4dQoqsHdyIzK-t-MsujKv6irT3vIcKQPunnZHRW697XQ0ic3EZxlBKDLv0Qc311zuRbWuZEu9H92yaDu8LGSBGVWP_57BfUL_pUoDj2tp51mYwTecTfSs35WKPymaOymQWH2J8I5E3IanSO5f3a0TxRY32VhfcFFWmRnq" style="object-position: -50% 0; transform: scale(2) translate(0%, 15%);"/>
+</div>
+<h4 class="font-audiowide text-xl text-white mb-4">📖 Vivir Historias</h4>
+<p class="text-sm text-on-surface-variant leading-relaxed">Participa en narrativas emergentes donde tus decisiones forjan el destino.</p>
+</div>
+<!-- Icon Mapping: Convertirte en Héroe -->
+<div class="glass-morphism p-8 rounded-xl card-glow transition-all group">
+<div class="w-full aspect-video mb-6 overflow-hidden flex items-center justify-center">
+<img alt="Convertirte en Héroe" class="w-48 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7H7bDJx74cZklUL9G-18K6jFC8wvIsWYeCcjGmGOxL-aae7yeBjuMh6a7mHV1JKH3jhqPaCtFRRKG2lhR4kJ04LeXS7Upp7kfLXLMPeI4dQoqsHdyIzK-t-MsujKv6irT3vIcKQPunnZHRW697XQ0ic3EZxlBKDLv0Qc311zuRbWuZEu9H92yaDu8LGSBGVWP_57BfUL_pUoDj2tp51mYwTecTfSs35WKPymaOymQWH2J8I5E3IanSO5f3a0TxRY32VhfcFFWmRnq" style="object-position: -100% 0; transform: scale(2) translate(-15%, 15%);"/>
+</div>
+<h4 class="font-audiowide text-xl text-white mb-4">⚔ Convertirte en Héroe</h4>
+<p class="text-sm text-on-surface-variant leading-relaxed">Evoluciona tu identidad MLH y desbloquea poderes Shiddis ancestrales.</p>
+</div>
+<!-- Icon Mapping: Coleccionar Cartas -->
+<div class="glass-morphism p-8 rounded-xl card-glow transition-all group">
+<div class="w-full aspect-video mb-6 overflow-hidden flex items-center justify-center">
+<img alt="Coleccionar Cartas" class="w-48 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7H7bDJx74cZklUL9G-18K6jFC8wvIsWYeCcjGmGOxL-aae7yeBjuMh6a7mHV1JKH3jhqPaCtFRRKG2lhR4kJ04LeXS7Upp7kfLXLMPeI4dQoqsHdyIzK-t-MsujKv6irT3vIcKQPunnZHRW697XQ0ic3EZxlBKDLv0Qc311zuRbWuZEu9H92yaDu8LGSBGVWP_57BfUL_pUoDj2tp51mYwTecTfSs35WKPymaOymQWH2J8I5E3IanSO5f3a0TxRY32VhfcFFWmRnq" style="object-position: 0 -100%; transform: scale(2) translate(15%, -15%);"/>
+</div>
+<h4 class="font-audiowide text-xl text-white mb-4">🃏 Coleccionar Cartas</h4>
+<p class="text-sm text-on-surface-variant leading-relaxed">Adquiere reliquias únicas y construye tu mazo de influencia cuántica.</p>
+</div>
+<!-- Icon Mapping: Crear Contenido -->
+<div class="glass-morphism p-8 rounded-xl card-glow transition-all group">
+<div class="w-full aspect-video mb-6 overflow-hidden flex items-center justify-center">
+<img alt="Crear Contenido" class="w-48 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7H7bDJx74cZklUL9G-18K6jFC8wvIsWYeCcjGmGOxL-aae7yeBjuMh6a7mHV1JKH3jhqPaCtFRRKG2lhR4kJ04LeXS7Upp7kfLXLMPeI4dQoqsHdyIzK-t-MsujKv6irT3vIcKQPunnZHRW697XQ0ic3EZxlBKDLv0Qc311zuRbWuZEu9H92yaDu8LGSBGVWP_57BfUL_pUoDj2tp51mYwTecTfSs35WKPymaOymQWH2J8I5E3IanSO5f3a0TxRY32VhfcFFWmRnq" style="object-position: -50% -100%; transform: scale(2) translate(0%, -15%);"/>
+</div>
+<h4 class="font-audiowide text-xl text-white mb-4">🎨 Crear Contenido</h4>
+<p class="text-sm text-on-surface-variant leading-relaxed">Aporta al lore del Matrix diseñando tus propios mundos y mitos.</p>
+</div>
+<!-- Icon Mapping: Unirte a una Facción -->
+<div class="glass-morphism p-8 rounded-xl card-glow transition-all group">
+<div class="w-full aspect-video mb-6 overflow-hidden flex items-center justify-center">
+<img alt="Unirte a una Facción" class="w-48 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7H7bDJx74cZklUL9G-18K6jFC8wvIsWYeCcjGmGOxL-aae7yeBjuMh6a7mHV1JKH3jhqPaCtFRRKG2lhR4kJ04LeXS7Upp7kfLXLMPeI4dQoqsHdyIzK-t-MsujKv6irT3vIcKQPunnZHRW697XQ0ic3EZxlBKDLv0Qc311zuRbWuZEu9H92yaDu8LGSBGVWP_57BfUL_pUoDj2tp51mYwTecTfSs35WKPymaOymQWH2J8I5E3IanSO5f3a0TxRY32VhfcFFWmRnq" style="object-position: -100% -100%; transform: scale(2) translate(-15%, -15%);"/>
+</div>
+<h4 class="font-audiowide text-xl text-white mb-4">🤝 Unirte a una Facción</h4>
+<p class="text-sm text-on-surface-variant leading-relaxed">Alíate con poderes galácticos en una guerra ideológica eterna.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- BEGIN: Explora el Quantvm Matrix Section -->
+<section class="py-32 relative overflow-hidden" id="matrix">
+<div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+<div class="relative group cursor-crosshair">
+<div class="absolute inset-0 bg-celestial-blue/10 blur-[100px] opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<img alt="Quantvm Matrix" class="w-full h-auto rounded-2xl shadow-2xl relative z-10 border border-white/5 grayscale group-hover:grayscale-0 transition-all duration-700" src="https://lh3.googleusercontent.com/aida/AP1WRLsags1Jyv-BiVAqR5ucd52E2YI6HpfgWja4Rw7fmoK0BAoveOUboXKuaV0_Q_q89OPh3C7jW5TPpJNXn4Y9z7fNrTbeOIyuBMF6farZ6yKK6tgnSKWZWa9N7n61Bm8QRAxsLQJZRvsbIF599Nb0-lR6YoSAm1fB4nNukMBZUWMlh_CuLpEwfgTAAIrQoVZkexc9zWyoDHT5j7U4sbJQGWzdW3sTv-oliRsEhuNGaYeuqmxXFhwDZHLi_nQ"/>
+<!-- Pulsing Overlay Nodes -->
+<div class="absolute top-1/4 left-1/3 w-3 h-3 bg-celestial-blue rounded-full animate-ping z-20"></div>
+<div class="absolute top-1/2 right-1/4 w-3 h-3 bg-magenta-portal rounded-full animate-ping z-20"></div>
+</div>
+<div>
+<h2 class="font-audiowide text-4xl text-white mb-8 uppercase leading-tight">Explora el Quantvm Matrix</h2>
+<p class="text-on-surface-variant text-lg leading-relaxed mb-8">
+                Miles de nodos conectados. Historias, mundos y eventos en constante expansión. El Matrix no es un mapa estático; es un organismo digital que respira con la actividad de sus usuarios.
+            </p>
+<div class="space-y-4">
+<div class="flex items-center gap-4 text-xs font-mono text-celestial-blue tracking-widest">
+<span class="w-1.5 h-1.5 bg-celestial-blue rounded-full"></span>
+                    NODOS ACTIVOS: 142,892
+                </div>
+<div class="flex items-center gap-4 text-xs font-mono text-magenta-portal tracking-widest">
+<span class="w-1.5 h-1.5 bg-magenta-portal rounded-full"></span>
+                    EVENTOS EN CURSO: 12
+                </div>
+</div>
+</div>
+</div>
+</section>
+<!-- BEGIN: Mundos (El Atlas) Section -->
+<section class="py-32 bg-surface-container-lowest" id="atlas">
+<div class="max-w-7xl mx-auto px-6">
+<div class="text-center mb-24">
+<h2 class="font-audiowide text-5xl text-white uppercase tracking-tighter">El Atlas Cósmico</h2>
+<p class="text-magenta-portal font-mono text-[10px] tracking-[0.5em] uppercase mt-4">PORTALES DIMENSIONALES ACTIVOS</p>
+</div>
+<div class="flex flex-wrap justify-center gap-12 relative">
+<!-- SVG Lines Background -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none opacity-20">
+<path d="M100,200 Q400,100 700,200 T1100,200" fill="none" stroke="cyan" stroke-dasharray="4" stroke-width="1"></path>
+<path d="M200,400 Q600,300 1000,400" fill="none" stroke="magenta" stroke-dasharray="4" stroke-width="1"></path>
+</svg>
+<!-- Sumer -->
+<div class="w-64 flex flex-col items-center group">
+<div class="w-48 h-48 rounded-full border-2 border-celestial-blue/30 p-2 group-hover:border-celestial-blue transition-all mb-6 relative">
+<img alt="Lords of Sumer" class="w-full h-full object-cover rounded-full group-hover:scale-110 transition-transform" src="https://lh3.googleusercontent.com/aida/AP1WRLt0ZlQ5uKkEUmJ9w1p5W1-PtBfIg_jJqfqLtmck8SUf2ychCXXVWN3d4Mkn0uSfUutvHqE7Ejlmor0TsuiNnj7igLOydbq6e0bzYMA3VszoMf4E3c7vrRy2cA4BDZR2dBGx5kEv8cYBCnN5aah02MuzEoW1F0hJxnZHJ10orJuAu33Lx3Fr8sPEJAnCRpPdC19zj8kih8Wi_VcmgTyjXW_-CWUStzUN1phe5fAn_P4mzVUC-oCIa4ZPmS-S"/>
+<div class="absolute inset-0 rounded-full bg-celestial-blue/10 opacity-0 group-hover:opacity-100 blur-xl"></div>
+</div>
+<h4 class="font-audiowide text-lg text-white">Lords of Sumer</h4>
+<span class="text-[9px] font-mono text-on-surface-variant uppercase tracking-widest mt-2">SECTOR_ALPHA</span>
+</div>
+<!-- Golden Apple -->
+<div class="w-64 flex flex-col items-center group">
+<div class="w-48 h-48 rounded-full border-2 border-magenta-portal/30 p-2 group-hover:border-magenta-portal transition-all mb-6 relative">
+<img alt="Golden Apple" class="w-full h-full object-contain p-4 group-hover:scale-110 transition-transform" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCoVeKCVj8ovmxiSzG_i8PmyXvz2q9L0jiivwkk4ZOS5L_bfCd4abrK2Y_AFhIDd-0DKyNvxRXiwNvGgGG-XoLxQSg7x2aReMnYVc3z7xL3DRuWf6n2Fsxm1Oga3TQ07YK9V_0Fatk2F5npcxVoj8WH4_G0Z1vI-qKMsBfwTvb8BcqFXZiZVbje3QGGZNQX44chaR5TdfTeat76qt2pED5Ds4lNSxtKDjlsrHceaZ83ImFooAmA9nUpMYru6dA55XQMZK6oaStsx_u4"/>
+<div class="absolute inset-0 rounded-full bg-magenta-portal/10 opacity-0 group-hover:opacity-100 blur-xl"></div>
+</div>
+<h4 class="font-audiowide text-lg text-white">Golden Apple</h4>
+<span class="text-[9px] font-mono text-on-surface-variant uppercase tracking-widest mt-2">SECTOR_BETA</span>
+</div>
+<!-- Butsu no Baka -->
+<div class="w-64 flex flex-col items-center group">
+<div class="w-48 h-48 rounded-full border-2 border-white/10 p-2 group-hover:border-white transition-all mb-6 relative overflow-hidden">
+<img alt="Butsu no Baka" class="w-full h-full object-cover rounded-full group-hover:scale-110 transition-transform" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAX8P9HAoZr_8M8mhvQcqELuRegCDQuc-pU87iwqqajNKJ8N6VQWSJmgDAAwfr9lP85SaUKbqj18S2Y68jyhcurlZLAE_VdVINCJsUz-Od09cX5XN5UiTGvt2uX92RE76MAAh75CO3QhCJEEiaa2NS9ht_aTtO4nUFiqJUypbA_4w0HrnCuLylpNZSJR0VbYNner53B0vq-uw8HWVhTjb8BXvghTGoj602v3OlkYWHR6PTDrcW-VKBcnM-qWiPYUsYkrpvYdlhV7Yaw"/>
+</div>
+<h4 class="font-audiowide text-lg text-white">Butsu no Baka</h4>
+<span class="text-[9px] font-mono text-on-surface-variant uppercase tracking-widest mt-2">TOKYO_3000</span>
+</div>
+</div>
+</div>
+</section>
+<!-- BEGIN: Facciones Section -->
+<section class="py-32 relative glass-morphism border-y border-white/5">
+<div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-12">
+<div class="p-12 border-r border-white/10 flex flex-col items-center text-center">
+<img alt="White Brotherhood" class="w-48 h-48 object-contain mb-8 filter drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]" src="https://lh3.googleusercontent.com/aida/AP1WRLsWvwH1fAIeD_oxnnN1pJ7mzr30S36hevXkJ9On0d4brhqFVD_lo6C0qnxiIdc7kopKIGvFXmFW1vDWFRHQyurzsRG6895anSnRTkZSQullz0wf4GkvALCoiCXbFQh1f5nBilnOTdZUE0WZAmEmp6pQ6QQu7HMUkRBT1slU02rUfNPg-Z1SHC9XgcPJcsLqsladghzPEboC54CWDllfFzj9tyxuok5ptRDr_sVMVdPKQTKV67EFwF_np_gh"/>
+<h3 class="font-audiowide text-3xl text-white mb-4 uppercase">White Brotherhood</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed max-w-sm">La búsqueda de la trascendencia pura y el orden cósmico a través del dominio de la luz cuántica.</p>
+</div>
+<div class="p-12 flex flex-col items-center text-center">
+<img alt="Black Cube Corp" class="w-48 h-48 object-contain mb-8 filter drop-shadow-[0_0_20px_rgba(255,0,255,0.2)]" src="https://lh3.googleusercontent.com/aida/AP1WRLtFS-TzVH9XNjB_gfarShsFdq3VT_lNbmN6dndda2kG4PRpLp96RHDwolPRADlpicxpHLtBy6n0PQ3IOAbl2TcAuZFRn5F8r1zn7evFeSDXsFZMhIGuQhEAKTp9fkV8BaBb1LhKx5h3_dxXDsA4I6Dnp2XGBpnVJ3scy3JfWmGVb3bJcZ0hIVzWTlXT3FeEHi7bWq1oJ_5XBGx4-nrTu3T2Vo1nOyMB4BkXRmo3EpwZNoBlM4IGgd7Na1c"/>
+<h3 class="font-audiowide text-3xl text-white mb-4 uppercase">Black Cube Corp</h3>
+<p class="text-sm text-on-surface-variant leading-relaxed max-w-sm">Corporación interdimensional que busca la eficiencia total y la recolección de energía del vacío.</p>
+</div>
+</div>
+<div class="text-center mt-12 px-6">
+<p class="font-mono text-[10px] text-celestial-blue uppercase tracking-[0.4em]">El Conflicto Ideológico define el lore del Matrix</p>
+</div>
+</section>
+<!-- BEGIN: MLH (MagnopVS Life Hero) Section -->
+<section class="py-32 relative overflow-hidden">
+<div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+<div>
+<h2 class="font-audiowide text-4xl text-white mb-8 uppercase leading-tight">MLH: Tu Identidad Cósmica</h2>
+<p class="text-on-surface-variant text-lg leading-relaxed mb-12">
+                El sistema MagnopVS Life Hero (MLH) gestiona tu identidad a través de capas dimensionales. Tu Hero no es estático; evoluciona con cada acción.
+            </p>
+<div class="grid grid-cols-2 gap-8">
+<div class="glass-morphism p-6">
+<h4 class="font-audiowide text-celestial-blue mb-2">SHIDDIS POWER</h4>
+<p class="text-xs text-on-surface-variant leading-relaxed">Habilidades ancestrales desbloqueadas mediante sincronización.</p>
+</div>
+<div class="glass-morphism p-6">
+<h4 class="font-audiowide text-magenta-portal mb-2">QUANTUM LEVEL</h4>
+<p class="text-xs text-on-surface-variant leading-relaxed">Nivel de resonancia con el núcleo del Quantvm Matrix.</p>
+</div>
+</div>
+</div>
+<div class="relative flex justify-center">
+<div class="absolute inset-0 bg-celestial-blue/5 blur-[120px] rounded-full"></div>
+<img alt="MLH Hero Interface" class="relative z-10 w-full max-w-md drop-shadow-2xl" src="https://lh3.googleusercontent.com/aida/AP1WRLuLCzQ52fPCZpQNZdFDTYhvqE7nrGWdJfvi34Zz60dhL83M9EnSFIDSsTswaBR4SH4eJ_HvPBKTe8uiIobqQDz9V__jO5rgthsAZYbw9Fckgq-e2ZFEYxcCk_mI3v0KwjM6Wj1HfUHvKofqvS-wpUaQzbW8nQ0jIty_KbBgVnDgLER_yOmtWZnx4npzZaWb6neRwGoamG0kGNE3rnW2FFKogiO2lu3vQrK0MmsBSQcd2ZJ-yC33ge65mitP"/>
+</div>
+</div>
+</section>
+<!-- BEGIN: MagZine (Sagas & Crónicas) Section -->
+<section class="py-32 bg-void-black/80" id="magzine">
+<div class="max-w-7xl mx-auto px-6">
+<div class="flex justify-between items-end mb-16">
+<div>
+<h2 class="font-audiowide text-4xl text-white uppercase tracking-widest">MagZine: Crónicas</h2>
+<div class="h-1 w-24 bg-magenta-portal mt-4"></div>
+</div>
+<a class="text-[10px] text-celestial-blue hover:text-white transition-colors tracking-[0.3em] font-bold uppercase" href="#">Ver Catálogo →</a>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+<!-- Eleusis Path -->
+<article class="group relative overflow-hidden rounded-2xl glass-morphism border border-white/10 aspect-[16/9] cursor-pointer">
+<img alt="Eleusis Path" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-60" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmRinP0xiDDT_R69rqLGJAOTninDPU122_DLkQ8JxQyw7QOrBgjF4r1xdq7bafCp6ZCE6k1u_G59aywd3SssTPPPmpWUuMEXqfKt1V6G-EAwpuO1weh9mPs-t_aZwziGoN7QmKZSC7JbkQeUTHSHlJADIJKshIemRTJFXBKu1sjnZYqdh7uVpQluYjwRxJjnafg-RHvvAXdKiCiZHYgjGgT1JcEdFXF5C9xOrhrDdx7PoTy4svTWg3z_SZ8dizs2udSaYROxz28eqA"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-8">
+<span class="text-magenta-portal font-mono text-[9px] tracking-widest uppercase mb-2 block">MITO_QUANTVM</span>
+<h3 class="font-audiowide text-3xl text-white mb-2">Eleusis Path</h3>
+<p class="text-xs text-on-surface-variant group-hover:text-white transition-colors">Cada decisión descifra el destino.</p>
+</div>
+</article>
+<!-- Butsu no Baka -->
+<article class="group relative overflow-hidden rounded-2xl glass-morphism border border-white/10 aspect-[16/9] cursor-pointer">
+<img alt="Butsu no Baka" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-60" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAX8P9HAoZr_8M8mhvQcqELuRegCDQuc-pU87iwqqajNKJ8N6VQWSJmgDAAwfr9lP85SaUKbqj18S2Y68jyhcurlZLAE_VdVINCJsUz-Od09cX5XN5UiTGvt2uX92RE76MAAh75CO3QhCJEEiaa2NS9ht_aTtO4nUFiqJUypbA_4w0HrnCuLylpNZSJR0VbYNner53B0vq-uw8HWVhTjb8BXvghTGoj602v3OlkYWHR6PTDrcW-VKBcnM-qWiPYUsYkrpvYdlhV7Yaw"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-8">
+<span class="text-celestial-blue font-mono text-[9px] tracking-widest uppercase mb-2 block">SAGA_ESTELAR</span>
+<h3 class="font-audiowide text-3xl text-white mb-2">Tokyo 3000</h3>
+<p class="text-xs text-on-surface-variant group-hover:text-white transition-colors">El futuro que dominan las especies antiguas.</p>
+</div>
+</article>
+</div>
+</div>
+</section>
+<!-- BEGIN: Marketplace Showcase -->
+<section class="py-32 relative" id="reliquias">
+<div class="max-w-7xl mx-auto px-6 text-center">
+<h2 class="font-audiowide text-4xl text-white uppercase mb-4">Reliquias Cuánticas</h2>
+<p class="text-celestial-blue font-mono text-[10px] tracking-[0.6em] uppercase mb-20">CATÁLOGO TÁCTICO</p>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-16">
+<!-- Chronos Shard -->
+<div class="flex flex-col items-center">
+<div class="relative w-64 h-64 mb-8 group cursor-pointer">
+<div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-48 h-8 bg-celestial-blue/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<img class="absolute inset-0 w-full h-full object-contain opacity-30" src="https://lh3.googleusercontent.com/aida/AP1WRLvRDI9DI9ZqodCijrJVCCbhoH7OlN0jLLB1fhdCMka0RN_kBnsqVzGv_i9wd5nyml0G4jMu5g5BxaSJHgsAGHL5ShfiAjzH1_alEuV_GTwqa0hgSWydsDAKacXq-8U5j127emibWLTasH6Zn9B0TJrCElVBu2FKPFd2alpBB7rYnYqll257sgNNtrKSYQLG-EvyVxkHNNBSRTrHUCK9GUyaUj8HPh20wlb8AB1cqLwrtTrbUGVtSKK486Y"/>
+<img class="relative z-10 w-full h-full object-contain group-hover:-translate-y-6 transition-transform duration-700 ease-out" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDXSjen7dDAKVOMNxck7qPQISM3GDKCVOSoyS4TR3fuyM-YqEdvNvPzIXuA6AznR5B0Zd6D4c3-po3jXc6zchgL1m8xMmHDTEAnVvxBLcUYafvVmQm1l5FUjXIvmeDf1s-zSjExKrFcYuYTe71ocKwA9dhrE7L4mDHZptIa1OY_KB46M2srUG1wPiDtBw-pH_M8eDGryZQrYGDoVACHnwIvNlGoDACjeX-buDVaSDuyahUPTl1Y1GJ_9uXegnWyKquia89lbdE3VV9b"/>
+</div>
+<h4 class="font-audiowide text-xl text-white mb-2">Chronos Shard</h4>
+<p class="text-celestial-blue font-mono text-xs mb-6">1,250 MVS</p>
+<button class="px-8 py-2 border border-white/20 text-[10px] font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-all">ANALIZAR</button>
+</div>
+<!-- MagnoCoins -->
+<div class="flex flex-col items-center">
+<div class="relative w-64 h-64 mb-8 group cursor-pointer">
+<div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-48 h-8 bg-magenta-portal/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<img class="absolute inset-0 w-full h-full object-contain opacity-30" src="https://lh3.googleusercontent.com/aida/AP1WRLvRDI9DI9ZqodCijrJVCCbhoH7OlN0jLLB1fhdCMka0RN_kBnsqVzGv_i9wd5nyml0G4jMu5g5BxaSJHgsAGHL5ShfiAjzH1_alEuV_GTwqa0hgSWydsDAKacXq-8U5j127emibWLTasH6Zn9B0TJrCElVBu2FKPFd2alpBB7rYnYqll257sgNNtrKSYQLG-EvyVxkHNNBSRTrHUCK9GUyaUj8HPh20wlb8AB1cqLwrtTrbUGVtSKK486Y"/>
+<img class="relative z-10 w-full h-full object-contain group-hover:-translate-y-6 transition-transform duration-700 ease-out" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCt-5i-lj8x8-3c9-O8mSd0XSYtSx9lkSXCZHWADhiV1f1sLDI3AlhQYciiCcJnkVniQn42QCArLyrkgaEO07NfcznmS0RQ52xTbN7nIBkeNHsYdAlm4uFDqX9jMUEJyBhch20ddh45ykN8Bv6EdsyCvAho63znDHKdWScP5wVLz9_ek0jqvwpVTH4n64BOIyvWs_s-Wih30e1Bxc0JHs2sonuyGJuzaLi1bQWmdcJCD121kqP-PukxlASWN5ROJ05H34yWENP4Yfo1"/>
+</div>
+<h4 class="font-audiowide text-xl text-white mb-2">MagnoCoins</h4>
+<p class="text-magenta-portal font-mono text-xs mb-6">UNIDAD_ESTABLE</p>
+<button class="px-8 py-2 border border-magenta-portal/40 text-[10px] text-magenta-portal font-bold uppercase tracking-widest hover:bg-magenta-portal hover:text-white transition-all">ADQUIRIR</button>
+</div>
+<!-- Void Blade -->
+<div class="flex flex-col items-center">
+<div class="relative w-64 h-64 mb-8 group cursor-pointer">
+<div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-48 h-8 bg-white/10 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<img class="absolute inset-0 w-full h-full object-contain opacity-30" src="https://lh3.googleusercontent.com/aida/AP1WRLvRDI9DI9ZqodCijrJVCCbhoH7OlN0jLLB1fhdCMka0RN_kBnsqVzGv_i9wd5nyml0G4jMu5g5BxaSJHgsAGHL5ShfiAjzH1_alEuV_GTwqa0hgSWydsDAKacXq-8U5j127emibWLTasH6Zn9B0TJrCElVBu2FKPFd2alpBB7rYnYqll257sgNNtrKSYQLG-EvyVxkHNNBSRTrHUCK9GUyaUj8HPh20wlb8AB1cqLwrtTrbUGVtSKK486Y"/>
+<img class="relative z-10 w-full h-full object-contain group-hover:-translate-y-6 transition-transform duration-700 ease-out brightness-150" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNMht-bjWONBobzK6L9m3dh7MKByvqvD-RDNIyHBIIvXL285UBGvwguNFKIuxN3DHZvo5_aRrLyaePzb-WWnBSYMg-QpU8IEL0H4D6sVrKAW0VczrCf8J2dxaMpSdbdq8iEdSeoDROxB7ircPPq0OGKG7l_6vO6CNtN-6Eo7Ykzsz48h_Am2GfSEu7iGO4oKIrH7h2emRvhg3dRbgT2w4h3b3LkUwSPdkFyLw7yW5YpbVifaTOg1A1MoAQP27YdhlQfLruzLCdzgxK"/>
+</div>
+<h4 class="font-audiowide text-xl text-white mb-2">Void Blade</h4>
+<p class="text-on-surface-variant font-mono text-xs mb-6">3,000 MVS</p>
+<button class="px-8 py-2 border border-white/20 text-[10px] font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-all">RECLAMAR</button>
+</div>
+</div>
+</div>
+</section>
+<!-- BEGIN: Comunidad & Footer -->
+<footer class="bg-void-black border-t border-white/5 pt-32 pb-12 px-6">
+<div class="max-w-7xl mx-auto">
+<div class="flex flex-col md:flex-row justify-between items-start gap-16 mb-24">
+<div class="max-w-sm">
+<h2 class="font-audiowide text-4xl text-white mb-6 tracking-tighter">MAGNOPVS</h2>
+<p class="text-xs text-on-surface-variant leading-relaxed mb-8 uppercase tracking-widest">
+                    El primer nodo de la realidad persistente. El Quantvm Matrix es un sistema en evolución. Conéctate y evoluciona.
+                </p>
+<div class="flex gap-6">
+<a class="w-10 h-10 flex items-center justify-center border border-white/10 rounded-full hover:border-celestial-blue transition-colors" href="#">
+<svg class="w-5 h-5 text-on-surface-variant" fill="currentColor" viewbox="0 0 24 24"><path d="M19.27,5.33C17.94,4.71 16.5,4.26 15,4C14.81,4.33 14.6,4.77 14.45,5.1C12.85,4.86 11.26,4.86 9.7,5.1C9.54,4.77 9.33,4.33 9.14,4C7.64,4.26 6.2,4.71 4.87,5.33C2.18,9.33 1.45,13.23 1.81,17.08C3.6,18.4 5.32,19.2 7,19.75C7.42,19.17 7.79,18.55 8.1,17.9C7.48,17.67 6.89,17.38 6.33,17.04C6.47,16.94 6.61,16.83 6.75,16.72C10.21,18.31 13.93,18.31 17.34,16.72C17.48,16.83 17.62,16.94 17.76,17.04C17.19,17.38 16.6,17.67 15.98,17.9C16.3,18.55 16.66,19.17 17.09,19.75C18.77,19.2 20.49,18.4 22.28,17.08C22.7,12.56 21.56,8.68 19.27,5.33M8.07,14.5C7.05,14.5 6.21,13.56 6.21,12.4C6.21,11.24 7.03,10.3 8.07,10.3C9.11,10.3 9.94,11.24 9.92,12.4C9.92,13.56 9.11,14.5 8.07,14.5M15.93,14.5C14.91,14.5 14.07,13.56 14.07,12.4C14.07,11.24 14.89,10.3 15.93,10.3C16.97,10.3 17.8,11.24 17.78,12.4C17.78,13.56 16.97,14.5 15.93,14.5Z"></path></svg>
+</a>
+<a class="w-10 h-10 flex items-center justify-center border border-white/10 rounded-full hover:border-magenta-portal transition-colors" href="#">
+<svg class="w-5 h-5 text-on-surface-variant" fill="currentColor" viewbox="0 0 24 24"><path d="M22.46,6C21.69,6.35 20.86,6.58 20,6.69C20.88,6.16 21.56,5.32 21.88,4.31C21.05,4.81 20.13,5.16 19.16,5.36C18.37,4.5 17.26,4 16,4C13.59,4 11.64,5.95 11.64,8.35C11.64,8.69 11.67,9.03 11.76,9.36C8.12,9.17 4.91,7.43 2.76,4.79C2.38,5.44 2.17,6.2 2.17,7C2.17,8.5 2.93,9.84 4.08,10.6C3.37,10.58 2.71,10.39 2.13,10.07V10.1C2.13,12.22 3.63,13.97 5.62,14.37C5.25,14.47 4.87,14.53 4.48,14.53C4.2,14.53 3.93,14.5 3.67,14.45C4.23,16.18 5.84,17.44 7.74,17.47C6.25,18.64 4.37,19.34 2.33,19.34C1.98,19.34 1.63,19.32 1.29,19.28C3.22,20.52 5.51,21.24 7.97,21.24C16,21.24 20.39,14.61 20.39,8.85C20.39,8.66 20.39,8.47 20.38,8.28C21.24,7.66 21.99,6.89 22.46,6Z"></path></svg>
+</a>
+</div>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-12 text-[10px] uppercase font-bold tracking-[0.2em] text-on-surface-variant">
+<div class="space-y-4">
+<h5 class="text-white">Explorar</h5>
+<a class="block hover:text-celestial-blue" href="#">Portal</a>
+<a class="block hover:text-celestial-blue" href="#">Wiki</a>
+<a class="block hover:text-celestial-blue" href="#">Crónicas</a>
+</div>
+<div class="space-y-4">
+<h5 class="text-white">Legal</h5>
+<a class="block hover:text-celestial-blue" href="#">Privacidad</a>
+<a class="block hover:text-celestial-blue" href="#">Términos</a>
+</div>
+<div class="space-y-4">
+<h5 class="text-white">Uplink</h5>
+<a class="block hover:text-celestial-blue" href="#">PC App</a>
+<a class="block hover:text-celestial-blue" href="#">Mobile</a>
+</div>
+<div class="space-y-4">
+<h5 class="text-white">Matrix Status</h5>
+<span class="flex items-center gap-2 text-magenta-portal">
+<span class="w-1.5 h-1.5 rounded-full bg-magenta-portal animate-ping"></span>
+                        LATENCY: 0.2ms
+                    </span>
+<span class="block text-celestial-blue">NODE WEIGHT: 1.4TB/s</span>
+</div>
+</div>
+</div>
+<div class="pt-12 border-t border-white/5 text-center text-[9px] text-on-surface-variant/40 font-mono uppercase tracking-[0.5em]">
+            © 2142 MAGNOPVS QUANTVM MATRIX. ALL REALITIES RESERVED.
+        </div>
+</div>
+</footer>
+<!-- Background Shader Logic -->
+<script>
+    const canvas = document.getElementById('canvas-bg');
+    const gl = canvas.getContext('webgl');
+
+    const vertexSource = `
+        attribute vec2 position;
+        varying vec2 v_texCoord;
+        void main() {
+            v_texCoord = position * 0.5 + 0.5;
+            v_texCoord.y = 1.0 - v_texCoord.y;
+            gl_Position = vec4(position, 0.0, 1.0);
+        }
+    `;
+
+    const fragmentSource = `
+        precision highp float;
+        uniform float u_time;
+        uniform vec2 u_resolution;
+        uniform vec2 u_mouse;
+        varying vec2 v_texCoord;
+
+        float hash(vec2 p) {
+            p = fract(p * vec2(123.34, 456.21));
+            p += dot(p, p + 45.32);
+            return fract(p.x * p.y);
+        }
+
+        float noise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            float a = hash(i);
+            float b = hash(i + vec2(1.0, 0.0));
+            float c = hash(i + vec2(0.0, 1.0));
+            float d = hash(i + vec2(1.0, 1.0));
+            vec2 u = f * f * (3.0 - 2.0 * f);
+            return mix(a, b, u.x) + (c - a) * u.y * (1.0 - u.x) + (d - b) * u.x * u.y;
+        }
+
+        void main() {
+            vec2 uv = v_texCoord;
+            vec2 m = u_mouse / u_resolution;
+            
+            vec3 color = vec3(0.01, 0.015, 0.02);
+            
+            float n1 = noise(uv * 3.0 + u_time * 0.05);
+            float n2 = noise(uv * 6.0 - u_time * 0.02);
+            float nebula = pow(n1 * n2, 2.0);
+            
+            vec3 blue = vec3(0.0, 0.8, 1.0); 
+            vec3 violet = vec3(0.5, 0.0, 0.8);
+            
+            color += blue * nebula * 0.2;
+            color += violet * noise(uv * 2.0 + u_time * 0.01) * 0.15;
+            
+            float stars = pow(hash(uv * 120.0), 60.0) * (0.4 + 0.6 * sin(u_time * 1.5 + hash(uv) * 50.0));
+            color += stars * 0.7;
+            
+            float dist = length(uv - m);
+            color += blue * (1.0 - smoothstep(0.0, 0.3, dist)) * 0.1;
+            
+            color *= 1.0 - length(uv - 0.5) * 0.6;
+            
+            gl_FragColor = vec4(color, 1.0);
+        }
+    `;
+
+    function createShader(gl, type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        return shader;
+    }
+
+    const program = gl.createProgram();
+    gl.attachShader(program, createShader(gl, gl.VERTEX_SHADER, vertexSource));
+    gl.attachShader(program, createShader(gl, gl.FRAGMENT_SHADER, fragmentSource));
+    gl.linkProgram(program);
+    gl.useProgram(program);
+
+    const positionBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+
+    const positionLocation = gl.getAttribLocation(program, 'position');
+    gl.enableVertexAttribArray(positionLocation);
+    gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
+
+    const timeLoc = gl.getUniformLocation(program, 'u_time');
+    const resLoc = gl.getUniformLocation(program, 'u_resolution');
+    const mouseLoc = gl.getUniformLocation(program, 'u_mouse');
+
+    let mouseX = 0, mouseY = 0;
+    window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = canvas.height - e.clientY;
+    });
+
+    function render(time) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        gl.viewport(0, 0, canvas.width, canvas.height);
+
+        gl.uniform1f(timeLoc, time * 0.001);
+        gl.uniform2f(resLoc, canvas.width, canvas.height);
+</script></body></html>

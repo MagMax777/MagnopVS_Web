@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS Quantvm Matrix | Uplink Center</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&amp;family=Audiowide&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(19, 19, 19, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(65, 71, 79, 1);
+        }
+        .neon-glow-primary {
+            box-shadow: 0 0 15px rgba(206, 229, 255, 0.2);
+        }
+        .neon-glow-secondary {
+            box-shadow: 0 0 15px rgba(21, 255, 209, 0.2);
+        }
+        .bracket-corner::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            width: 10px;
+            height: 10px;
+            border-top: 2px solid #98cbff;
+            border-left: 2px solid #98cbff;
+        }
+        .bracket-corner::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            right: -1px;
+            width: 10px;
+            height: 10px;
+            border-bottom: 2px solid #98cbff;
+            border-right: 2px solid #98cbff;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+            100% { transform: scale(0.95); opacity: 0.5; }
+        }
+        .animate-ring {
+            animation: pulse-ring 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        body {
+            background-color: #0e0e0e;
+            color: #e5e2e1;
+            overflow-x: hidden;
+        }
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(21, 255, 209, 0.1);
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            animation: scan 8s linear infinite;
+        }
+        @keyframes scan {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed-variant": "#6f2c6b",
+                        "surface": "#131313",
+                        "on-secondary": "#00382c",
+                        "inverse-primary": "#2a6290",
+                        "tertiary": "#ffd7f5",
+                        "on-error-container": "#ffdad6",
+                        "surface-bright": "#393939",
+                        "outline-variant": "#41474f",
+                        "surface-raised": "#2a2a2a",
+                        "surface-container-high": "#2a2a2a",
+                        "on-primary-fixed-variant": "#034a77",
+                        "primary": "#cee5ff",
+                        "primary-fixed-dim": "#98cbff",
+                        "tertiary-container": "#ffabf3",
+                        "primary-container": "#98cbff",
+                        "secondary-fixed": "#17ffd1",
+                        "secondary-container": "#04fcce",
+                        "surface-container-highest": "#353534",
+                        "secondary": "#f3fff9",
+                        "on-primary-fixed": "#001d33",
+                        "on-primary": "#003354",
+                        "secondary-fixed-dim": "#00e0b7",
+                        "aquamarine-neon": "#15ffd1",
+                        "surface-container-lowest": "#0e0e0e",
+                        "on-background": "#e5e2e1",
+                        "on-tertiary-container": "#7d3878",
+                        "background": "#131313",
+                        "surface-container-low": "#1c1b1b",
+                        "on-surface": "#e5e2e1",
+                        "tertiary-fixed": "#ffd7f5",
+                        "surface-container": "#201f1f",
+                        "primary-fixed": "#cfe5ff",
+                        "on-secondary-container": "#00705a",
+                        "outline": "#8b919a",
+                        "tertiary-fixed-dim": "#ffabf3",
+                        "surface-tint": "#98cbff",
+                        "on-secondary-fixed": "#002018",
+                        "on-tertiary-fixed": "#380038",
+                        "magenta-flare": "#ff4dfa",
+                        "pearl-white": "#ffffff",
+                        "on-error": "#690005",
+                        "surface-variant": "#353534",
+                        "celestial-blue": "#98cbff",
+                        "surface-dim": "#131313",
+                        "error-container": "#93000a",
+                        "error": "#ffb4ab",
+                        "inverse-on-surface": "#313030",
+                        "violet-deep": "#8a2be2",
+                        "on-surface-variant": "#c1c7d0",
+                        "on-primary-container": "#1a5683",
+                        "inverse-surface": "#e5e2e1",
+                        "on-tertiary": "#551353",
+                        "surface-deep": "#0e0e0e",
+                        "on-secondary-fixed-variant": "#005140"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "base": "8px",
+                        "container-max": "1440px",
+                        "gutter": "24px",
+                        "margin-desktop": "64px",
+                        "sidebar-width": "256px"
+                    },
+                    "fontFamily": {
+                        "technical-data": ["Orbitron"],
+                        "label-caps": ["Orbitron"],
+                        "display-xl": ["Audiowide"],
+                        "headline-lg-mobile": ["Audiowide"],
+                        "body-md": ["Orbitron"],
+                        "headline-lg": ["Audiowide"]
+                    },
+                    "fontSize": {
+                        "technical-data": ["14px", { "lineHeight": "1.4", "letterSpacing": "0.1em", "fontWeight": "500" }],
+                        "label-caps": ["12px", { "lineHeight": "1", "fontWeight": "700" }],
+                        "display-xl": ["48px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "1.3", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.3", "letterSpacing": "0.02em", "fontWeight": "400" }]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-surface-deep font-body-md text-on-surface selection:bg-primary/30">
+<!-- Sidebar Navigation Shell -->
+<aside class="w-sidebar-width h-full fixed left-0 top-0 bg-surface-deep dark:bg-surface-deep backdrop-blur-xl border-r border-outline-variant flex flex-col h-full py-gutter px-base z-40">
+<div class="mb-gutter">
+<h1 class="font-display-xl text-headline-lg text-primary tracking-tighter leading-none mb-1">QUANTVM</h1>
+<p class="font-technical-data text-[10px] text-secondary-fixed tracking-[0.3em] opacity-80 uppercase">Telemetry Active</p>
+</div>
+<nav class="flex-1 space-y-2">
+<div class="group flex items-center px-4 py-3 gap-4 text-on-surface-variant opacity-70 hover:bg-surface-container-high hover:text-secondary-fixed transition-all cursor-pointer">
+<span class="material-symbols-outlined">folder_managed</span>
+<span class="font-technical-data text-technical-data">Soul Archive</span>
+</div>
+<div class="group flex items-center px-4 py-3 gap-4 text-on-surface-variant opacity-70 hover:bg-surface-container-high hover:text-secondary-fixed transition-all cursor-pointer">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="font-technical-data text-technical-data">Codex Vivo</span>
+</div>
+<div class="group flex items-center px-4 py-3 gap-4 text-on-surface-variant opacity-70 hover:bg-surface-container-high hover:text-secondary-fixed transition-all cursor-pointer">
+<span class="material-symbols-outlined">movie</span>
+<span class="font-technical-data text-technical-data">Resonance Hub</span>
+</div>
+<div class="group flex items-center px-4 py-3 gap-4 text-on-surface-variant opacity-70 hover:bg-surface-container-high hover:text-secondary-fixed transition-all cursor-pointer">
+<span class="material-symbols-outlined">audiotrack</span>
+<span class="font-technical-data text-technical-data">Frequency Stream</span>
+</div>
+<!-- ACTIVE TAB -->
+<div class="group flex items-center px-4 py-3 gap-4 text-primary border-l-2 border-primary bg-primary/10 shadow-[0_0_10px_rgba(21,255,209,0.2)]">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">cloud_download</span>
+<span class="font-technical-data text-technical-data">Uplink Center</span>
+</div>
+</nav>
+<div class="pt-base border-t border-outline-variant/30 mt-auto space-y-1">
+<div class="flex items-center px-4 py-2 gap-4 text-on-surface-variant opacity-70 hover:text-primary transition-all cursor-pointer">
+<span class="material-symbols-outlined text-[18px]">terminal</span>
+<span class="font-technical-data text-[12px]">System Log</span>
+</div>
+<div class="flex items-center px-4 py-2 gap-4 text-on-surface-variant opacity-70 hover:text-primary transition-all cursor-pointer">
+<span class="material-symbols-outlined text-[18px]">dns</span>
+<span class="font-technical-data text-[12px]">Terminal</span>
+</div>
+</div>
+</aside>
+<!-- Main Dashboard Context -->
+<main class="ml-sidebar-width min-h-screen flex flex-col relative overflow-hidden">
+<!-- Top App Bar -->
+<header class="w-full top-0 sticky bg-surface/70 dark:bg-surface/70 backdrop-blur-xl border-b border-outline-variant shadow-[0_0_15px_rgba(152,203,255,0.1)] z-50 flex justify-between items-center px-margin-desktop py-base">
+<div class="flex items-center gap-6">
+<div class="w-10 h-10 overflow-hidden border border-primary/30">
+<img alt="MagnopVS Desktop Core Icon" class="w-full h-full object-cover grayscale brightness-125" src="https://lh3.googleusercontent.com/aida/AP1WRLttt_cktm3y4fNu9pYKL0EOaQ4CdeckzPhCHJpBROSfJX2gU18FSDSW04BGO5wWQd3iddEj6yu6ufe6cjNlI3C5uZ4RkTii9RHUXqze9jIK20zmMbRanpNEzqFCRpF4_2NX8LucDRUDJXSQ75Yrc7v_wAyJry-ajNkrZGyJZ79rT3EA_BBAlbVzBMsJtZhBt0HeFcyyFercz_fM8kkJBJqikwGYkST0mIAbOeId065In1nCBE5tzGsuKRE"/>
+</div>
+<div class="flex flex-col">
+<span class="font-display-xl text-headline-lg text-primary tracking-widest leading-none">MagnopVS</span>
+<span class="font-technical-data text-[10px] text-on-surface-variant uppercase">Quantum Matrix Layer v4.0.2</span>
+</div>
+</div>
+<div class="hidden md:flex items-center gap-base">
+<div class="bg-surface-container-lowest px-4 py-2 border border-outline-variant flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[18px]">search</span>
+<input class="bg-transparent border-none focus:ring-0 font-technical-data text-technical-data text-on-surface-variant p-0 w-48 placeholder:opacity-50" placeholder="QUERY DATABASE..." type="text"/>
+</div>
+<button class="w-10 h-10 flex items-center justify-center text-on-surface-variant hover:text-primary transition-all">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center text-on-surface-variant hover:text-primary transition-all">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+</header>
+<!-- Content Canvas -->
+<div class="flex-1 p-gutter grid grid-cols-12 gap-gutter relative z-10">
+<!-- Center Deployment Terminal (Main Column) -->
+<section class="col-span-12 lg:col-span-8 flex flex-col gap-gutter">
+<!-- Uplink Command Panel -->
+<div class="glass-panel p-gutter relative overflow-hidden flex flex-col items-center justify-center text-center min-h-[400px]">
+<div class="scanline"></div>
+<!-- Circular Uplink Interface -->
+<div class="relative group cursor-pointer">
+<div class="absolute -inset-8 border border-primary/10 rounded-full animate-ring"></div>
+<div class="absolute -inset-4 border border-secondary-fixed/20 rounded-full animate-pulse"></div>
+<!-- Progress Ring SVG -->
+<svg class="w-64 h-64 transform -rotate-90">
+<circle class="text-surface-variant" cx="128" cy="128" fill="transparent" r="110" stroke="currentColor" stroke-width="2"></circle>
+<circle class="text-primary drop-shadow-[0_0_8px_rgba(206,229,255,0.6)]" cx="128" cy="128" fill="transparent" r="110" stroke="currentColor" stroke-dasharray="690" stroke-dashoffset="200" stroke-width="4"></circle>
+</svg>
+<!-- Central Button -->
+<button class="absolute inset-0 m-auto w-40 h-40 bg-primary text-on-primary rounded-full font-display-xl flex flex-col items-center justify-center scale-100 hover:scale-95 active:scale-90 transition-all duration-300 neon-glow-primary">
+<span class="material-symbols-outlined text-4xl mb-1" style="font-variation-settings: 'FILL' 1;">upload_file</span>
+<span class="text-sm tracking-widest font-technical-data font-bold uppercase">Uplink</span>
+</button>
+</div>
+<div class="mt-margin-mobile text-center max-w-md">
+<h2 class="font-display-xl text-headline-lg text-primary mb-2">DEPLOYMENT READY</h2>
+<p class="font-technical-data text-on-surface-variant text-sm">Synchronize local data nodes with the central cloud lattice. Est. bandwidth: 4.2 GB/s.</p>
+</div>
+<div class="w-full mt-12 grid grid-cols-3 gap-gutter border-t border-outline-variant/30 pt-base">
+<div class="flex flex-col">
+<span class="font-technical-data text-[10px] text-on-surface-variant uppercase opacity-60">Status</span>
+<span class="font-technical-data text-secondary-fixed">STABLE</span>
+</div>
+<div class="flex flex-col border-x border-outline-variant/30">
+<span class="font-technical-data text-[10px] text-on-surface-variant uppercase opacity-60">Data Load</span>
+<span class="font-technical-data text-primary">12.4 TB</span>
+</div>
+<div class="flex flex-col">
+<span class="font-technical-data text-[10px] text-on-surface-variant uppercase opacity-60">Nodes Connected</span>
+<span class="font-technical-data text-secondary-fixed">1,024</span>
+</div>
+</div>
+</div>
+<!-- Software Version Control -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<div class="glass-panel p-6 bracket-corner relative">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h3 class="font-technical-data text-primary text-lg">VERSION CONTROL</h3>
+<p class="text-[10px] text-on-surface-variant">ACTIVE BUILD: v4.0.2-ALPHA</p>
+</div>
+<span class="bg-secondary-fixed/10 text-secondary-fixed font-technical-data text-[10px] px-2 py-1 border border-secondary-fixed/30">STABLE CORE</span>
+</div>
+<ul class="space-y-3">
+<li class="flex items-center justify-between font-technical-data text-sm p-2 bg-surface-container-lowest border border-outline-variant/30">
+<span class="text-on-surface/80">Hyper-Thread Patch</span>
+<span class="text-primary">[VERIFIED]</span>
+</li>
+<li class="flex items-center justify-between font-technical-data text-sm p-2 bg-surface-container-lowest border border-outline-variant/30">
+<span class="text-on-surface/80">Neural Mapping Core</span>
+<span class="text-primary">[UPDATE PENDING]</span>
+</li>
+<li class="flex items-center justify-between font-technical-data text-sm p-2 bg-surface-container-lowest border border-outline-variant/30">
+<span class="text-on-surface/80">Quantum Latency Refactor</span>
+<span class="text-primary">[OPTIMIZED]</span>
+</li>
+</ul>
+</div>
+<div class="glass-panel p-6 relative">
+<h3 class="font-technical-data text-primary text-lg mb-4">TECHNICAL REQUIREMENTS</h3>
+<div class="space-y-4">
+<div>
+<div class="flex justify-between mb-1">
+<span class="font-technical-data text-[10px] text-on-surface-variant">CPU ALLOCATION</span>
+<span class="font-technical-data text-[10px] text-secondary-fixed">45%</span>
+</div>
+<div class="h-1 bg-surface-container-highest w-full relative">
+<div class="h-full bg-secondary-fixed w-[45%] neon-glow-secondary shadow-lg"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between mb-1">
+<span class="font-technical-data text-[10px] text-on-surface-variant">V-RAM REQ</span>
+<span class="font-technical-data text-[10px] text-primary">82%</span>
+</div>
+<div class="h-1 bg-surface-container-highest w-full relative">
+<div class="h-full bg-primary w-[82%] neon-glow-primary shadow-lg"></div>
+</div>
+</div>
+<p class="font-technical-data text-[11px] text-on-surface-variant opacity-60 leading-relaxed">
+                                System requires redundant power coupling and Level-3 cooling enabled for full deployment.
+                            </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Right Telemetry Panel -->
+<aside class="col-span-12 lg:col-span-4 flex flex-col gap-gutter">
+<!-- Signal Strength -->
+<div class="glass-panel p-6">
+<div class="flex items-center gap-3 mb-6">
+<span class="material-symbols-outlined text-secondary-fixed animate-pulse">sensors</span>
+<h3 class="font-technical-data text-primary">SIGNAL STRENGTH</h3>
+</div>
+<div class="flex items-end gap-1 h-32 mb-4">
+<div class="w-full bg-secondary-fixed/40 h-[40%] animate-pulse" style="animation-delay: 0.1s"></div>
+<div class="w-full bg-secondary-fixed/40 h-[60%] animate-pulse" style="animation-delay: 0.3s"></div>
+<div class="w-full bg-secondary-fixed/40 h-[80%] animate-pulse" style="animation-delay: 0.2s"></div>
+<div class="w-full bg-secondary-fixed/40 h-[50%] animate-pulse" style="animation-delay: 0.4s"></div>
+<div class="w-full bg-secondary-fixed/40 h-[90%] animate-pulse" style="animation-delay: 0.1s"></div>
+<div class="w-full bg-secondary-fixed/40 h-[30%] animate-pulse" style="animation-delay: 0.5s"></div>
+<div class="w-full bg-primary h-[95%] shadow-[0_0_10px_rgba(21,255,209,0.5)]"></div>
+</div>
+<div class="flex justify-between items-center font-technical-data">
+<span class="text-[12px] text-on-surface-variant">BITRATE</span>
+<span class="text-secondary-fixed">240.1 GB/S</span>
+</div>
+<div class="flex justify-between items-center font-technical-data border-t border-outline-variant/30 mt-2 pt-2">
+<span class="text-[12px] text-on-surface-variant">ENCRYPTION</span>
+<span class="text-primary text-[12px]">AES-4096-Q</span>
+</div>
+</div>
+<!-- Peer-to-Peer Relay -->
+<div class="glass-panel p-6 flex-1">
+<div class="flex items-center gap-3 mb-6">
+<span class="material-symbols-outlined text-primary">hub</span>
+<h3 class="font-technical-data text-primary uppercase">Peer Relay Nodes</h3>
+</div>
+<div class="space-y-4">
+<div class="p-3 border border-outline-variant bg-surface-container-lowest group hover:border-primary transition-all cursor-crosshair">
+<div class="flex justify-between items-center mb-1">
+<span class="font-technical-data text-xs text-on-surface">NODE_OMEGA_09</span>
+<span class="w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span>
+</div>
+<div class="flex justify-between text-[10px] font-technical-data text-on-surface-variant opacity-60">
+<span>BERLIN_IX</span>
+<span>LATENCY: 4ms</span>
+</div>
+</div>
+<div class="p-3 border border-outline-variant bg-surface-container-lowest group hover:border-primary transition-all cursor-crosshair">
+<div class="flex justify-between items-center mb-1">
+<span class="font-technical-data text-xs text-on-surface">NODE_SIGMA_24</span>
+<span class="w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span>
+</div>
+<div class="flex justify-between text-[10px] font-technical-data text-on-surface-variant opacity-60">
+<span>TOKYO_MAIN</span>
+<span>LATENCY: 12ms</span>
+</div>
+</div>
+<div class="p-3 border border-outline-variant bg-surface-container-lowest group hover:border-primary transition-all cursor-crosshair opacity-50 grayscale">
+<div class="flex justify-between items-center mb-1">
+<span class="font-technical-data text-xs text-on-surface">NODE_EPSILON_01</span>
+<span class="w-2 h-2 rounded-full bg-error animate-pulse"></span>
+</div>
+<div class="flex justify-between text-[10px] font-technical-data text-on-surface-variant opacity-60">
+<span>UNKNOWN</span>
+<span>DISCONNECTED</span>
+</div>
+</div>
+</div>
+<button class="w-full mt-6 py-3 border border-primary/40 text-primary font-technical-data text-xs uppercase tracking-widest hover:bg-primary/10 transition-all flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-sm">refresh</span>
+                        RE-MAP NODES
+                    </button>
+</div>
+</aside>
+</div>
+<!-- System Footer Info -->
+<footer class="px-margin-desktop py-4 flex justify-between items-center border-t border-outline-variant/30 text-[10px] font-technical-data text-on-surface-variant uppercase tracking-widest z-10">
+<div>MAGNOPVS QUANTVM MATRIX // BUILT 02-A // STABLE</div>
+<div class="flex gap-gutter">
+<span class="flex items-center gap-2"><span class="w-1 h-1 bg-secondary-fixed rounded-full"></span> CONNECTION: SECURE</span>
+<span class="flex items-center gap-2"><span class="w-1 h-1 bg-primary rounded-full"></span> MEMORY: 64%</span>
+</div>
+</footer>
+<!-- Background Atmospheric Element -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/5 rounded-full blur-[120px] pointer-events-none -z-0"></div>
+</main>
+<script>
+        // Micro-interaction for the Uplink button and ring
+        const uplinkBtn = document.querySelector('button.rounded-full');
+        const progressRing = document.querySelector('circle.text-primary');
+
+        uplinkBtn.addEventListener('mouseenter', () => {
+            progressRing.style.transition = 'stroke-dashoffset 0.5s ease-out';
+            progressRing.setAttribute('stroke-dashoffset', '100');
+        });
+
+        uplinkBtn.addEventListener('mouseleave', () => {
+            progressRing.style.transition = 'stroke-dashoffset 0.5s ease-in';
+            progressRing.setAttribute('stroke-dashoffset', '200');
+        });
+
+        // Simulating data updates
+        setInterval(() => {
+            const cpuLabel = document.querySelector('.text-secondary-fixed:not(.w-2)');
+            if (cpuLabel && cpuLabel.innerText === '45%') {
+                const newVal = Math.floor(Math.random() * (48 - 42) + 42);
+                cpuLabel.innerText = newVal + '%';
+                document.querySelector('.h-full.bg-secondary-fixed').style.width = newVal + '%';
+            }
+        }, 3000);
+    </script>
+</body></html>

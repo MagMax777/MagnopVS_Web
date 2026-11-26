@@ -1118,7 +1118,7 @@ export const SagaMainView: React.FC<SagaMainViewProps> = ({ onClose }) => {
                     <h4 className="font-audiowide text-sm text-white">{pub.title}</h4>
                     <p className="text-xs text-[#a0a5b5] line-clamp-2">{pub.synopsis}</p>
                     <div className="flex items-center justify-between text-xs font-mono pt-1">
-                      <span className="text-[#15ffd1]">{pub.priceMp} MP / ${pub.priceUsd}</span>
+                      <span className="text-[#15ffd1]">{pub.priceMp} MP · Fiat no disponible</span>
                       <button
                         onClick={() => openSagaSession(activeSaga.id, 'marketplace')}
                         className="px-2.5 py-1 rounded bg-amber-500/20 text-amber-200 border border-amber-400/40 cursor-pointer"
@@ -1135,7 +1135,7 @@ export const SagaMainView: React.FC<SagaMainViewProps> = ({ onClose }) => {
                     <h4 className="font-audiowide text-sm text-white">{m.name}</h4>
                     <p className="text-xs text-[#a0a5b5] line-clamp-2">{m.description}</p>
                     <div className="flex items-center justify-between text-xs font-mono pt-1">
-                      <span className="text-[#15ffd1]">{m.priceMp} MP / ${m.priceUsd}</span>
+                      <span className="text-[#15ffd1]">{m.priceMp} MP · Fiat no disponible</span>
                       <button
                         onClick={() => openSagaSession(activeSaga.id, 'marketplace')}
                         className="px-2.5 py-1 rounded bg-[#15ffd1]/20 text-[#15ffd1] border border-[#15ffd1]/40 cursor-pointer"

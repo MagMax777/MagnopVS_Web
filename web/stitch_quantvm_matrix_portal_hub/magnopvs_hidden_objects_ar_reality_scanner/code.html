@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>MagnopVS | AR Scanner Interface</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-highest": "#2f3639",
+                        "tertiary": "#ffc7f4",
+                        "inverse-on-surface": "#2b3135",
+                        "surface-container": "#1a2124",
+                        "outline-variant": "#3c494e",
+                        "on-tertiary-container": "#890089",
+                        "on-secondary-fixed": "#002117",
+                        "on-tertiary-fixed": "#380038",
+                        "tertiary-container": "#ff99f4",
+                        "on-error": "#690005",
+                        "secondary-container": "#00a782",
+                        "on-tertiary-fixed-variant": "#810081",
+                        "on-secondary-fixed-variant": "#00513d",
+                        "on-secondary": "#003829",
+                        "surface-container-lowest": "#090f12",
+                        "on-primary": "#003545",
+                        "background": "#0e1417",
+                        "secondary-fixed-dim": "#5adcb3",
+                        "primary-fixed-dim": "#5ed4ff",
+                        "primary-fixed": "#bbe9ff",
+                        "surface-tint": "#5ed4ff",
+                        "surface-container-high": "#242b2e",
+                        "on-primary-container": "#005369",
+                        "secondary-fixed": "#79f9ce",
+                        "primary-container": "#00ccff",
+                        "on-tertiary": "#5b005b",
+                        "on-primary-fixed-variant": "#004d63",
+                        "surface-container-low": "#161d20",
+                        "on-surface-variant": "#bbc8d0",
+                        "on-primary-fixed": "#001f29",
+                        "inverse-surface": "#dde3e7",
+                        "error-container": "#93000a",
+                        "outline": "#869399",
+                        "surface-bright": "#343a3d",
+                        "on-error-container": "#ffdad6",
+                        "primary": "#9de2ff",
+                        "on-background": "#dde3e7",
+                        "secondary": "#5adcb3",
+                        "inverse-primary": "#006782",
+                        "error": "#ffb4ab",
+                        "tertiary-fixed": "#ffd7f5",
+                        "tertiary-fixed-dim": "#ffabf3",
+                        "surface-variant": "#2f3639",
+                        "surface-dim": "#0e1417",
+                        "on-secondary-container": "#003326",
+                        "on-surface": "#dde3e7",
+                        "surface": "#0e1417"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "lg": "24px",
+                        "gutter-mobile": "16px",
+                        "unit": "4px",
+                        "sm": "8px",
+                        "xs": "4px",
+                        "gutter-desktop": "32px",
+                        "md": "16px",
+                        "xl": "40px",
+                        "safe-area": "20px"
+                    },
+                    "fontFamily": {
+                        "h1-display": ["Audiowide"],
+                        "body-lg": ["Orbitron"],
+                        "h2-headline": ["Audiowide"],
+                        "h1-mobile": ["Audiowide"],
+                        "code-data": ["Orbitron"],
+                        "body-md": ["Orbitron"],
+                        "label-caps": ["Orbitron"]
+                    },
+                    "fontSize": {
+                        "h1-display": ["48px", {"lineHeight": "1.1", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "letterSpacing": "0.08em", "fontWeight": "400"}],
+                        "h2-headline": ["32px", {"lineHeight": "1.3", "fontWeight": "400"}],
+                        "h1-mobile": ["32px", {"lineHeight": "1.2", "letterSpacing": "0.02em", "fontWeight": "400"}],
+                        "code-data": ["12px", {"lineHeight": "1.4", "fontWeight": "500"}],
+                        "body-md": ["14px", {"lineHeight": "1.5", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.15em", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        @keyframes scan-line {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+        @keyframes glitch {
+            0% { clip-path: inset(80% 0 0 0); transform: translate(-2px, 2px); }
+            10% { clip-path: inset(10% 0 85% 0); transform: translate(2px, -2px); }
+            20% { clip-path: inset(40% 0 43% 0); transform: translate(-2px, 2px); }
+            100% { clip-path: inset(80% 0 0 0); transform: translate(-2px, 2px); }
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { opacity: 0.5; }
+            100% { transform: scale(1.2); opacity: 0; }
+        }
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+            70% { opacity: 0.9; }
+            85% { opacity: 0.4; }
+        }
+        .scan-overlay {
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+        .reticle-border {
+            border: 2px solid rgba(157, 226, 255, 0.5);
+            box-shadow: 0 0 15px rgba(157, 226, 255, 0.3), inset 0 0 15px rgba(157, 226, 255, 0.3);
+        }
+        .glitch-text { animation: glitch 4s infinite linear alternate-reverse; }
+        .flicker-ui { animation: flicker 3s infinite; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md selection:bg-primary selection:text-on-primary overflow-hidden h-screen w-screen cursor-crosshair">
+<!-- Camera Feed Background -->
+<div class="fixed inset-0 z-0 bg-cover bg-center" data-alt="A first-person view through a high-tech tactical visor looking into a dark, industrial server room filled with glowing blue lights and dense cabling. A semi-translucent, crystalline artifact is suspended in the air, glowing with an ethereal white and celestial blue energy that distorts the space around it with reality-bending ripples. The lighting is cinematic, high-contrast, with deep obsidian shadows and sharp neon highlights." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCMptpHX_id3Wh2o8W5dRLrfgmubrPFKhXtKtCVtPAfnn0G1cv8OOZK8KpNZwlCzwnHb_8kRlc56OoFTpF2zybwzzA5e7RyFMSplIm53-kDUhjlqLerfqwmFsSTP0F2L6ad79KkFUtE1eCx9wWtAsVNwBYWgfycSzxEnUdbaMPyZwEo3b1m0Ta2iTPqasERxJdvnrsawjQCRCQnPtKvSoQWcDg7TklYXa05lS4YcwyM4v8glDL6BZJwe3SBG7bou32zYeYiiiNNo4C_')"></div>
+<!-- AR Effects Layer -->
+<div class="fixed inset-0 z-10 scan-overlay opacity-30"></div>
+<div class="fixed inset-0 z-10 pointer-events-none overflow-hidden">
+<div class="absolute top-0 left-0 w-full h-px bg-primary/40 shadow-[0_0_10px_#9de2ff] animate-[scan-line_4s_linear_infinite]"></div>
+</div>
+<!-- UI Overlay Navigation (TopAppBar) -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-gutter-mobile h-16 bg-surface/80 backdrop-blur-xl border-b border-primary/20 shadow-[0_0_15px_rgba(107,211,255,0.3)]">
+<div class="flex items-center gap-sm">
+<span class="text-headline-md font-headline-md text-primary tracking-widest uppercase flicker-ui">MagnopVS</span>
+<div class="h-2 w-2 rounded-full bg-error animate-pulse shadow-[0_0_5px_#ffb4ab]"></div>
+</div>
+<nav class="hidden md:flex items-center gap-md">
+<a class="text-secondary font-ui-bold border-b-2 border-secondary px-sm py-xs transition-all" href="#">Quest Log</a>
+<a class="text-on-surface-variant font-body-rg hover:text-primary-fixed hover:bg-surface-variant/30 px-sm py-xs transition-all" href="#">Dungeon Map</a>
+</nav>
+<div class="flex items-center gap-md">
+<button class="material-symbols-outlined text-primary-fixed active:scale-95 duration-100" data-icon="account_balance_wallet">account_balance_wallet</button>
+<button class="material-symbols-outlined text-primary-fixed active:scale-95 duration-100" data-icon="stars">stars</button>
+<button class="material-symbols-outlined text-primary-fixed animate-spin-slow" data-icon="sync" style="animation-duration: 4s;">sync</button>
+</div>
+</header>
+<!-- Side Data Panels (Mobile: Collapsed/Overlays) -->
+<main class="relative z-20 h-full w-full pt-16 pb-20 flex flex-col md:flex-row">
+<!-- Left Sidebar: Lore & Tracker (SideNavBar Logic) -->
+<aside class="hidden md:flex fixed left-0 top-16 h-[calc(100vh-64px)] w-72 z-40 flex flex-col bg-surface-container-high/90 backdrop-blur-lg border-r border-primary/30 shadow-[5px_0_20px_rgba(0,0,0,0.5)]">
+<div class="p-md border-b border-outline-variant">
+<div class="flex items-center gap-sm mb-xs">
+<div class="w-10 h-10 rounded-full bg-primary/20 border border-primary flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A minimalist, glowing blue AI core icon with intricate geometric patterns, representing a sentient OS interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAoaAJXzu0snvUqNl5OD0qsrgtpuyZvGdhJv7KN9SZypAUVX1i0gy5p81xTLSWcNTZ9m57WcgTlqmscwRw6aivIapii7FHB9WrkaMWxXIo0L_9Gmmj6Cir8VEiIpBpUCnf1c0sGdFiq_JPx-4qS6a4BymFAvzFSzx1ANQm6aY7yOzl0MAm5tbuQ90_Z4STtyJOh6O6DaRKlYYqa5mFA_4WJSLeNS_zQ2I2c8-iVCO0gPpk-H0cUlSen_8csPBXCxGL2gpsA1I381VXL"/>
+</div>
+<div>
+<h3 class="text-primary font-headline-md leading-none">CBC Oracle</h3>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Direct Neural Link: Active</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 py-md overflow-y-auto">
+<div class="bg-primary/20 text-primary border-l-4 border-primary px-4 py-3 flex items-center gap-3 active:translate-x-1 duration-200 cursor-pointer">
+<span class="material-symbols-outlined" data-icon="auto_awesome">auto_awesome</span>
+<span class="font-body-md">Lore Hints</span>
+</div>
+<div class="text-on-surface-variant hover:text-on-surface hover:bg-primary/10 px-4 py-3 flex items-center gap-3 transition-colors cursor-pointer">
+<span class="material-symbols-outlined" data-icon="map">map</span>
+<span class="font-body-md">Quest Tracker</span>
+</div>
+<div class="text-on-surface-variant hover:text-on-surface hover:bg-primary/10 px-4 py-3 flex items-center gap-3 transition-colors cursor-pointer">
+<span class="material-symbols-outlined" data-icon="strategy">strategy</span>
+<span class="font-body-md">Tactical Advice</span>
+</div>
+<div class="text-on-surface-variant hover:text-on-surface hover:bg-primary/10 px-4 py-3 flex items-center gap-3 transition-colors cursor-pointer">
+<span class="material-symbols-outlined" data-icon="terminal">terminal</span>
+<span class="font-body-md">Oracle Log</span>
+</div>
+</nav>
+<div class="p-md">
+<button class="w-full py-sm bg-primary text-on-primary font-label-caps tracking-widest hover:brightness-110 active:scale-95 transition-all">
+                    Sync Consciousness
+                </button>
+</div>
+</aside>
+<!-- Main AR Canvas -->
+<div class="flex-1 relative flex items-center justify-center overflow-hidden px-gutter-mobile md:ml-72">
+<!-- Scanning Reticle -->
+<div class="relative w-64 h-64 md:w-80 md:h-80 flex items-center justify-center">
+<!-- Outer decorative rings -->
+<div class="absolute inset-0 border-2 border-primary/20 rounded-full animate-[pulse-ring_3s_infinite]"></div>
+<div class="absolute inset-4 border border-secondary/30 rounded-full animate-[pulse-ring_4s_infinite_reverse]"></div>
+<!-- Main Reticle Frame -->
+<div class="relative w-48 h-48 border-2 border-primary/40 rounded-xl reticle-border flex items-center justify-center backdrop-blur-sm">
+<div class="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-primary"></div>
+<div class="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-primary"></div>
+<div class="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-primary"></div>
+<div class="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-primary"></div>
+<!-- Center Point -->
+<div class="w-1.5 h-1.5 bg-secondary rounded-full shadow-[0_0_10px_#5adcb3]"></div>
+<!-- Status Text Overlay -->
+<div class="absolute -bottom-12 w-full text-center">
+<span class="text-label-caps text-secondary glitch-text block">TARGETING...</span>
+<span class="text-[10px] text-primary/60 font-code-data">SIGNAL GAIN: 84%</span>
+</div>
+</div>
+<!-- Floating Glitch Warnings -->
+<div class="absolute -top-16 -right-12 bg-error/20 border border-error p-xs text-error font-code-data text-[10px] uppercase animate-pulse">
+                    Unauthorized Entity
+                </div>
+</div>
+<!-- Side HUD Panels (Mobile Floating) -->
+<div class="absolute top-md right-md flex flex-col gap-sm w-40">
+<div class="bg-surface-container/60 backdrop-blur-md p-sm border-l-2 border-secondary">
+<div class="text-[10px] text-on-surface-variant font-label-caps mb-xs">Object Integrity</div>
+<div class="h-1 bg-surface-container-highest w-full overflow-hidden">
+<div class="h-full bg-secondary-container w-[72%] shadow-[0_0_8px_#00a782]"></div>
+</div>
+<div class="mt-xs text-[9px] font-code-data text-secondary flex justify-between">
+<span>STABLE</span>
+<span>72.4%</span>
+</div>
+</div>
+<div class="bg-surface-container/60 backdrop-blur-md p-sm border-l-2 border-tertiary">
+<div class="text-[10px] text-on-surface-variant font-label-caps mb-xs">Lore Progress</div>
+<div class="grid grid-cols-5 gap-1">
+<div class="h-2 bg-tertiary shadow-[0_0_5px_#ffc7f4]"></div>
+<div class="h-2 bg-tertiary shadow-[0_0_5px_#ffc7f4]"></div>
+<div class="h-2 bg-tertiary shadow-[0_0_5px_#ffc7f4]"></div>
+<div class="h-2 bg-surface-container-highest"></div>
+<div class="h-2 bg-surface-container-highest"></div>
+</div>
+<div class="mt-xs text-[9px] font-code-data text-tertiary">FRAGMENT 03/05</div>
+</div>
+</div>
+<!-- Bottom Action UI -->
+<div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-md">
+<button class="group relative px-xl py-md bg-transparent overflow-hidden" id="scanBtn">
+<div class="absolute inset-0 bg-primary/10 border border-primary/50 group-hover:bg-primary/20 transition-all"></div>
+<div class="relative z-10 flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary group-active:scale-90" data-icon="sensors">sensors</span>
+<span class="font-label-caps text-primary tracking-widest">Initiate Pulse</span>
+</div>
+<div class="absolute bottom-0 left-0 h-0.5 bg-primary w-0 group-hover:w-full transition-all duration-500"></div>
+</button>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<footer class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-2 h-20 bg-surface-container-lowest/95 backdrop-blur-2xl border-t border-secondary/20 shadow-[0_-10px_30px_rgba(36,255,205,0.15)]">
+<button class="flex flex-col items-center justify-center text-on-surface-variant opacity-70 p-2 hover:opacity-100 hover:text-secondary active:scale-90 transition-transform">
+<span class="material-symbols-outlined" data-icon="language">language</span>
+<span class="text-label-xs font-label-xs mt-1">World Stability</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant opacity-70 p-2 hover:opacity-100 hover:text-secondary active:scale-90 transition-transform">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="text-label-xs font-label-xs mt-1">Telemetry</span>
+</button>
+<button class="flex flex-col items-center justify-center text-secondary-fixed bg-secondary-container/20 rounded-xl p-2 ring-1 ring-secondary/50 active:scale-90 transition-transform">
+<span class="material-symbols-outlined" data-icon="grid_view" style="font-variation-settings: 'FILL' 1;">grid_view</span>
+<span class="text-label-xs font-label-xs mt-1 font-bold">Dungeon</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant opacity-70 p-2 hover:opacity-100 hover:text-secondary active:scale-90 transition-transform">
+<span class="material-symbols-outlined" data-icon="swords">swords</span>
+<span class="text-label-xs font-label-xs mt-1">Combat</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant opacity-70 p-2 hover:opacity-100 hover:text-secondary active:scale-90 transition-transform">
+<span class="material-symbols-outlined" data-icon="sensors">sensors</span>
+<span class="text-label-xs font-label-xs mt-1">Reality Stream</span>
+</button>
+</footer>
+<script>
+        // Micro-interactions for the scanner
+        const scanBtn = document.getElementById('scanBtn');
+        const reticle = document.querySelector('.reticle-border');
+        
+        scanBtn.addEventListener('click', () => {
+            // Flash effect
+            const flash = document.createElement('div');
+            flash.className = 'fixed inset-0 bg-white/30 z-[100] pointer-events-none transition-opacity duration-300';
+            document.body.appendChild(flash);
+            
+            reticle.classList.add('scale-110', 'border-secondary', 'shadow-[0_0_40px_#5adcb3]');
+            
+            setTimeout(() => {
+                flash.style.opacity = '0';
+                reticle.classList.remove('scale-110', 'border-secondary', 'shadow-[0_0_40px_#5adcb3]');
+                setTimeout(() => flash.remove(), 300);
+            }, 100);
+        });
+
+        // Add random glitch intensity
+        setInterval(() => {
+            const warnings = document.querySelectorAll('.glitch-text');
+            warnings.forEach(w => {
+                if(Math.random() > 0.8) {
+                    w.style.opacity = Math.random();
+                    w.style.transform = `translateX(${Math.random() * 10 - 5}px)`;
+                } else {
+                    w.style.opacity = '1';
+                    w.style.transform = 'none';
+                }
+            });
+        }, 150);
+    </script>
+</body></html>

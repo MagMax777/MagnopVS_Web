@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>City Manifestor - World Smithing Suite</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Space+Grotesk:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-error": "#690005",
+                        "secondary-container": "#24ffcd",
+                        "tertiary": "#fec5ff",
+                        "outline": "#889299",
+                        "tertiary-fixed-dim": "#faabff",
+                        "on-secondary-fixed-variant": "#00513f",
+                        "secondary-fixed": "#24ffcd",
+                        "error-container": "#93000a",
+                        "background": "#11131c",
+                        "surface-container-high": "#272a33",
+                        "primary": "#a2e0ff",
+                        "on-surface": "#e1e1ee",
+                        "surface-tint": "#6bd3ff",
+                        "outline-variant": "#3e484e",
+                        "on-primary-fixed-variant": "#004d65",
+                        "inverse-on-surface": "#2e3039",
+                        "on-tertiary": "#570066",
+                        "on-tertiary-fixed-variant": "#7b008f",
+                        "inverse-surface": "#e1e1ee",
+                        "inverse-primary": "#006685",
+                        "surface-dim": "#11131c",
+                        "surface-bright": "#373942",
+                        "on-background": "#e1e1ee",
+                        "secondary-fixed-dim": "#00e0b3",
+                        "surface-container-lowest": "#0b0e16",
+                        "on-secondary-container": "#00725a",
+                        "error": "#ffb4ab",
+                        "tertiary-container": "#f69aff",
+                        "surface-container-highest": "#32343e",
+                        "surface-variant": "#32343e",
+                        "on-primary-fixed": "#001f2a",
+                        "on-secondary": "#00382b",
+                        "primary-container": "#5bc8f5",
+                        "surface": "#11131c",
+                        "tertiary-fixed": "#ffd6fe",
+                        "secondary": "#ffffff",
+                        "on-error-container": "#ffdad6",
+                        "on-surface-variant": "#bdc8cf",
+                        "on-tertiary-container": "#820097",
+                        "surface-container-low": "#191b24",
+                        "on-tertiary-fixed": "#35003f",
+                        "on-primary": "#003546",
+                        "on-primary-container": "#00526b",
+                        "primary-fixed": "#bee9ff",
+                        "primary-fixed-dim": "#6bd3ff",
+                        "surface-container": "#1d1f28",
+                        "on-secondary-fixed": "#002118"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "gutter": "24px",
+                        "margin-safe": "32px",
+                        "node-gap": "16px",
+                        "grid-unit": "8px"
+                    },
+                    fontFamily: {
+                        "display-xl": ["Audiowide"],
+                        "headline-lg": ["Audiowide"],
+                        "technical-md": ["Space Grotesk"],
+                        "body-sm": ["Space Grotesk"],
+                        "headline-lg-mobile": ["Audiowide"],
+                        "data-label": ["Space Mono"]
+                    },
+                    fontSize: {
+                        "display-xl": ["48px", { lineHeight: "1.1", letterSpacing: "0.05em", fontWeight: "400" }],
+                        "headline-lg": ["32px", { lineHeight: "1.2", fontWeight: "400" }],
+                        "technical-md": ["16px", { lineHeight: "1.5", letterSpacing: "0.02em", fontWeight: "500" }],
+                        "body-sm": ["14px", { lineHeight: "1.6", fontWeight: "400" }],
+                        "headline-lg-mobile": ["24px", { lineHeight: "1.2", fontWeight: "400" }],
+                        "data-label": ["12px", { lineHeight: "1.4", letterSpacing: "0.1em", fontWeight: "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        /* Base Grid Overlay */
+        .bg-grid-pattern {
+            background-image: linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 12px;
+            width: 12px;
+            background: theme('colors.secondary-container');
+            cursor: pointer;
+            border-radius: 0;
+            box-shadow: 0 0 10px theme('colors.secondary-container');
+            margin-top: -5px;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 2px;
+            cursor: pointer;
+            background: theme('colors.primary-container');
+            opacity: 0.5;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+        input[type=range]:active::-webkit-slider-runnable-track {
+            background: theme('colors.secondary-container');
+            opacity: 1;
+        }
+        /* Corner Bits */
+        .corner-bit {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background-color: theme('colors.primary');
+            opacity: 0.8;
+        }
+        .tl { top: 2px; left: 2px; }
+        .tr { top: 2px; right: 2px; }
+        .bl { bottom: 2px; left: 2px; }
+        .br { bottom: 2px; right: 2px; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen overflow-hidden flex flex-col font-body-sm relative bg-grid-pattern">
+<!-- TopAppBar -->
+<header class="bg-black/40 backdrop-blur-xl border-b border-primary/15 shadow-[0_0_20px_rgba(91,200,245,0.1)] flex justify-between items-center w-full px-gutter h-16 fixed top-0 left-0 z-50">
+<div class="flex items-center gap-gutter">
+<span class="font-display-xl text-display-xl text-primary tracking-widest leading-none" style="font-size: 24px;">WORLD SMITHING SUITE</span>
+<nav class="hidden md:flex gap-8 ml-8">
+<a class="font-technical-md text-technical-md text-outline hover:text-primary transition-colors hover:bg-primary/10 px-2 py-1 cursor-pointer active:scale-95" href="#">Cartographer</a>
+<a class="font-technical-md text-technical-md text-outline hover:text-primary transition-colors hover:bg-primary/10 px-2 py-1 cursor-pointer active:scale-95" href="#">Scrawler</a>
+<a class="font-technical-md text-technical-md text-secondary-container border-b-2 border-secondary-container pb-1 hover:bg-primary/10 transition-all cursor-pointer active:scale-95" href="#">Manifestor</a>
+<a class="font-technical-md text-technical-md text-outline hover:text-primary transition-colors hover:bg-primary/10 px-2 py-1 cursor-pointer active:scale-95" href="#">Voxel</a>
+</nav>
+</div>
+<div class="flex gap-4 items-center">
+<button class="text-primary hover:bg-primary/10 transition-all p-2 rounded-none cursor-pointer active:scale-95">
+<span class="material-symbols-outlined">sync</span>
+</button>
+<button class="text-primary hover:bg-primary/10 transition-all p-2 rounded-none cursor-pointer active:scale-95">
+<span class="material-symbols-outlined">account_circle</span>
+</button>
+</div>
+</header>
+<div class="flex flex-1 pt-16 h-screen w-full relative">
+<!-- SideNavBar (Codex) -->
+<aside class="bg-black/40 backdrop-blur-xl border-r border-primary/15 shadow-[5px_0_15px_rgba(91,200,245,0.05)] flex flex-col h-full py-grid-unit fixed left-0 w-64 z-40">
+<div class="px-6 mb-8 mt-4">
+<div class="flex items-center gap-4 mb-2">
+<div class="w-10 h-10 bg-surface-container-high border border-primary/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">account_circle</span>
+</div>
+<div>
+<h2 class="font-headline-lg text-headline-lg text-primary text-xl leading-none">CODEX</h2>
+<span class="font-data-label text-data-label text-outline text-[10px]">Active Module: Voxel</span>
+</div>
+</div>
+</div>
+<nav class="flex-1 flex flex-col gap-2 px-2">
+<a class="flex items-center gap-3 px-4 py-3 font-technical-md text-technical-md text-secondary-container bg-secondary-container/10 border-l-2 border-secondary-container transition-all duration-300 ease-in-out" href="#">
+<span class="material-symbols-outlined text-xl">landscape</span>
+                    Terrain
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 font-technical-md text-technical-md text-outline hover:text-on-surface-variant hover:bg-primary/5 transition-all duration-300 ease-in-out" href="#">
+<span class="material-symbols-outlined text-xl">category</span>
+                    Assets
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 font-technical-md text-technical-md text-outline hover:text-on-surface-variant hover:bg-primary/5 transition-all duration-300 ease-in-out" href="#">
+<span class="material-symbols-outlined text-xl">auto_fix_high</span>
+                    Effects
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 font-technical-md text-technical-md text-outline hover:text-on-surface-variant hover:bg-primary/5 transition-all duration-300 ease-in-out" href="#">
+<span class="material-symbols-outlined text-xl">terminal</span>
+                    Logic
+                </a>
+</nav>
+<div class="px-4 mb-4">
+<button class="w-full border border-primary-container text-primary-container font-headline-lg text-sm py-3 hover:bg-primary-container/10 hover:shadow-[inset_0_0_10px_rgba(91,200,245,0.2)] transition-all flex justify-center items-center gap-2 uppercase tracking-widest relative">
+<span class="corner-bit tl"></span><span class="corner-bit tr"></span><span class="corner-bit bl"></span><span class="corner-bit br"></span>
+                    GENERATE
+                </button>
+</div>
+<div class="mt-auto flex flex-col gap-1 px-2 border-t border-primary/10 pt-4 mb-16">
+<a class="flex items-center gap-3 px-4 py-2 font-technical-md text-technical-md text-outline hover:text-on-surface-variant hover:bg-primary/5 transition-all duration-300 ease-in-out" href="#">
+<span class="material-symbols-outlined text-lg">settings</span>
+                    Settings
+                </a>
+<a class="flex items-center gap-3 px-4 py-2 font-technical-md text-technical-md text-outline hover:text-on-surface-variant hover:bg-primary/5 transition-all duration-300 ease-in-out" href="#">
+<span class="material-symbols-outlined text-lg">menu_book</span>
+                    Docs
+                </a>
+</div>
+</aside>
+<!-- Main Workspace -->
+<main class="flex-1 ml-64 p-gutter gap-gutter flex h-[calc(100vh-4rem-36px)] overflow-hidden relative z-10">
+<!-- 2D Canvas Area -->
+<div class="flex-1 relative bg-black/40 backdrop-blur-2xl border border-primary/15 flex flex-col group overflow-hidden">
+<span class="corner-bit tl"></span><span class="corner-bit tr"></span><span class="corner-bit bl"></span><span class="corner-bit br"></span>
+<!-- Header -->
+<div class="h-10 border-b border-primary/15 flex items-center px-4 justify-between bg-surface-container/50">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-sm">map</span>
+<span class="font-data-label text-data-label text-on-surface uppercase tracking-widest">Sector Plan // Alpha</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="font-data-label text-data-label text-outline text-[10px]">ZOOM: 145%</span>
+<span class="w-2 h-2 rounded-full bg-secondary-container shadow-[0_0_5px_#24ffcd] animate-pulse"></span>
+</div>
+</div>
+<!-- Map Content -->
+<div class="flex-1 relative overflow-hidden bg-surface-dim cursor-crosshair">
+<!-- Procedural Map Placeholder -->
+<div class="absolute inset-0 opacity-60 mix-blend-screen bg-cover bg-center" data-alt="A highly complex procedural medieval fantasy city map viewed from directly above, rendered in a striking tactical minimalist aesthetic. The layout features intricate, geometric street networks intersecting organic defensive walls, drawn with crisp, glowing 1px light-grey lines against a deep matte black void canvas. Overlaid onto specific districts are vibrant, high-tech holographic zones in intense magenta and aquamarine, denoting borders and energy flow. The mood is analytical, dark, and cypher-punk inspired, acting as a divine digital blueprint." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB9x2RA-HMDcOdCMbCgyqf80YUX7WUMK3cv347LR3rdo7K8RKa8qxvESCsN7IiKizKs9ilWTUubK_FFwP4DqZX_xFqNFxvO51a8sKE3qHDLNhWlIB-q2e096eevLUEm7zJdizLICkw3jruP4czHRfzefW1SN95VROapm21SWbVadhJrcWMyl2lvx6RCjN-6WJUNGU5vU41v7zIDV6yGWTWn0k7On5jvWBvVpSaG29dRr61dj4RRUhYudw')"></div>
+<!-- SVG Overlays / Target Reticle -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-30">
+<svg height="100%" width="100%" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#5bc8f5" stroke-dasharray="4 4" stroke-width="0.5" x1="50%" x2="50%" y1="0" y2="100%"></line>
+<line stroke="#5bc8f5" stroke-dasharray="4 4" stroke-width="0.5" x1="0" x2="100%" y1="50%" y2="50%"></line>
+<circle cx="50%" cy="50%" fill="none" opacity="0.5" r="100" stroke="#f69aff" stroke-width="1"></circle>
+</svg>
+</div>
+</div>
+</div>
+<!-- Inspector Panel -->
+<div class="w-80 flex flex-col gap-6 bg-black/60 backdrop-blur-xl border border-primary/15 p-6 overflow-y-auto relative shadow-[-10px_0_30px_rgba(0,0,0,0.5)]">
+<span class="corner-bit tl"></span><span class="corner-bit tr"></span><span class="corner-bit bl"></span><span class="corner-bit br"></span>
+<div>
+<h3 class="font-headline-lg text-headline-lg text-primary text-2xl uppercase border-b border-primary/15 pb-2 mb-4">Parameters</h3>
+<!-- Sliders -->
+<div class="space-y-6">
+<div class="flex flex-col gap-2">
+<label class="font-data-label text-data-label text-outline text-[10px] uppercase">Population Density</label>
+<input max="100" min="0" type="range" value="65"/>
+<div class="flex justify-between font-data-label text-outline text-[9px]">
+<span>SPARSE</span>
+<span>HIVE</span>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-data-label text-data-label text-outline text-[10px] uppercase">Social Hierarchy (Rich/Poor ratio)</label>
+<input max="100" min="0" type="range" value="30"/>
+<div class="flex justify-between font-data-label text-outline text-[9px]">
+<span>EGALITARIAN</span>
+<span>STRATIFIED</span>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-data-label text-data-label text-outline text-[10px] uppercase">Architectural Age</label>
+<input max="100" min="0" type="range" value="80"/>
+<div class="flex justify-between font-data-label text-outline text-[9px]">
+<span>NEO</span>
+<span>ANCIENT</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Actions -->
+<div class="mt-auto flex flex-col gap-4">
+<button class="w-full border border-primary-container text-primary-container font-headline-lg text-sm py-4 hover:bg-primary-container/10 transition-all flex justify-center items-center gap-2 uppercase tracking-widest relative group">
+<span class="absolute inset-0 bg-primary-container/5 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+<span class="material-symbols-outlined text-lg">autorenew</span>
+                        MANIFEST SEED
+                    </button>
+<button class="w-full border border-tertiary-container text-tertiary-container font-headline-lg text-sm py-4 hover:bg-tertiary-container/10 transition-all flex justify-center items-center gap-2 uppercase tracking-widest relative group shadow-[0_0_15px_rgba(246,154,255,0.1)]">
+<span class="absolute inset-0 bg-tertiary-container/5 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+<span class="material-symbols-outlined text-lg">login</span>
+                        JUMP TO VOXEL
+                    </button>
+</div>
+</div>
+</main>
+</div>
+<!-- Footer -->
+<footer class="bg-surface-container-lowest border-t border-primary/15 flex justify-between items-center w-full px-gutter py-2 fixed bottom-0 z-50">
+<div class="font-data-label text-data-label text-outline uppercase tracking-widest text-[10px]">
+            Sector 7G-Alpha | Stability: 98.4% | Objects: 12,402
+        </div>
+<div class="flex gap-6 font-data-label text-data-label text-outline uppercase tracking-widest text-[10px]">
+<a class="hover:text-primary transition-colors flex items-center gap-1" href="#"><span class="material-symbols-outlined text-[12px] text-secondary-fixed">cloud_done</span> Cloud Sync Active</a>
+<a class="hover:text-primary transition-colors" href="#">Telemetry Details</a>
+</div>
+</footer>
+</body></html>

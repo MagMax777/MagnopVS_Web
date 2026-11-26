@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS CONTROL | Manifestation Composer</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&amp;family=Space+Grotesk:wght@400;500&amp;family=JetBrains+Mono:wght@500&amp;family=Audiowide&amp;family=Orbitron:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-highest": "#353534",
+                        "primary": "#dbfcff",
+                        "outline": "#849495",
+                        "tertiary-fixed": "#efdbff",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "surface-dim": "#131313",
+                        "on-surface": "#e5e2e1",
+                        "tertiary-container": "#e9d0ff",
+                        "surface-container": "#201f1f",
+                        "on-secondary-container": "#500050",
+                        "on-primary-fixed-variant": "#004f54",
+                        "error-container": "#93000a",
+                        "on-tertiary-fixed-variant": "#6700b5",
+                        "surface-bright": "#3a3939",
+                        "surface": "#131313",
+                        "error": "#ffb4ab",
+                        "outline-variant": "#3b494b",
+                        "on-error-container": "#ffdad6",
+                        "inverse-surface": "#e5e2e1",
+                        "on-secondary-fixed": "#380038",
+                        "secondary": "#ffabf3",
+                        "on-tertiary": "#480081",
+                        "on-secondary-fixed-variant": "#810081",
+                        "inverse-on-surface": "#313030",
+                        "on-primary-container": "#006970",
+                        "secondary-container": "#fe00fe",
+                        "on-tertiary-fixed": "#2c0051",
+                        "inverse-primary": "#006970",
+                        "surface-container-lowest": "#0e0e0e",
+                        "secondary-fixed": "#ffd7f5",
+                        "primary-fixed-dim": "#00dbe9",
+                        "tertiary": "#fdf3ff",
+                        "surface-variant": "#353534",
+                        "primary-container": "#00f0ff",
+                        "on-primary": "#00363a",
+                        "surface-container-low": "#1c1b1b",
+                        "on-tertiary-container": "#8523dd",
+                        "on-error": "#690005",
+                        "tertiary-fixed-dim": "#dcb8ff",
+                        "primary-fixed": "#7df4ff",
+                        "surface-container-high": "#2a2a2a",
+                        "on-secondary": "#5b005b",
+                        "surface-tint": "#00dbe9",
+                        "on-surface-variant": "#b9cacb",
+                        "background": "#131313",
+                        "on-primary-fixed": "#002022",
+                        "on-background": "#e5e2e1"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "node-gap": "4rem",
+                        "safe-margin": "5vw",
+                        "internal-padding": "1.5rem",
+                        "gutter": "2rem"
+                    },
+                    "fontFamily": {
+                        "headline-xl": ["Syne"],
+                        "monumental-display": ["Syne"],
+                        "body-md": ["Space Grotesk"],
+                        "tactical-lg": ["Space Grotesk"],
+                        "label-mono": ["JetBrains Mono"],
+                        "audiowide": ["Audiowide"],
+                        "orbitron": ["Orbitron"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #0e0e0e;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(219, 252, 255, 0.05) 0%, transparent 50%),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+            overflow: hidden;
+            color: #e5e2e1;
+        }
+        .glass-panel {
+            background: rgba(28, 27, 27, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(132, 148, 149, 0.2);
+            box-shadow: inset 0 0 20px rgba(0, 240, 255, 0.03);
+        }
+        .portal-glow {
+            filter: drop-shadow(0 0 15px rgba(0, 219, 233, 0.4));
+        }
+        .meter-fill {
+            background: linear-gradient(to top, #00dbe9, #ffabf3);
+        }
+        .scanline {
+            background: linear-gradient(to bottom, transparent, rgba(219, 252, 255, 0.1), transparent);
+            height: 100px;
+            width: 100%;
+            position: absolute;
+            animation: scan 8s linear infinite;
+        }
+        @keyframes scan {
+            from { top: -100px; }
+            to { top: 100%; }
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col font-body-md selection:bg-primary-container selection:text-on-primary-container">
+<!-- Top Navigation Bar -->
+<header class="flex justify-between items-center w-full px-safe-margin h-16 border-b border-outline-variant bg-surface-dim z-50">
+<div class="flex items-center gap-8">
+<span class="font-monumental-display text-headline-xl text-primary tracking-tighter">MagnopVS CONTROL</span>
+<nav class="hidden md:flex gap-6">
+<a class="font-tactical-lg text-tactical-lg text-primary border-b-2 border-primary pb-1 hover:text-primary transition-colors duration-500" href="#">MONITOR</a>
+<a class="font-tactical-lg text-tactical-lg text-on-surface-variant hover:text-primary transition-colors duration-500" href="#">ANALYTICS</a>
+<a class="font-tactical-lg text-tactical-lg text-on-surface-variant hover:text-primary transition-colors duration-500" href="#">ARCHIVE</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative group">
+<input class="bg-surface-container-low border border-outline-variant rounded-full px-4 py-1 text-label-mono focus:ring-1 focus:ring-primary outline-none w-48 transition-all duration-300 focus:w-64" placeholder="QUERY INTERFACE..." type="text"/>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+</div>
+<button class="text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined">settings</span></button>
+<button class="text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined">power_settings_new</span></button>
+<div class="w-8 h-8 rounded-full border border-primary/30 overflow-hidden bg-surface-bright">
+<img class="w-full h-full object-cover" data-alt="A futuristic operator avatar silhouette with glowing cyan cybernetic eyes and tech-wear aesthetics, set against a dark atmospheric background with faint digital data streams. Cinematic sci-fi style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBPANHSidSOPyqPG0OpSjo2HCppeQwSSXTlS9SEemhHpgYI5oq0MYD-V8ezoMWO7TBfVsn6xYA87n904orpZ3T9X1MEbaX7Dx9D-DCta7ci5_wsBRzHTUhHlK64_7yaBRkbMYxB29gtbd27vwHidv-APsaA0HPAnkm6HPL7ZxD5lco3ngstj8iyhpuA2FAkPBMfSoBzNHf1HeSYZelEpNsIHHWMKZDWtn5JtLulb_sic1xp0BWqJMmTRcMhA23ynFQa203GqtNz1B3x"/>
+</div>
+</div>
+</header>
+<main class="flex-1 flex flex-col p-4 overflow-hidden gap-4">
+<!-- Header Title Section -->
+<div class="flex items-baseline gap-4 px-2">
+<h1 class="font-audiowide text-4xl text-primary tracking-widest uppercase">Manifestation Composer</h1>
+<div class="h-px flex-1 bg-gradient-to-r from-primary/50 to-transparent"></div>
+<div class="font-orbitron text-xs text-secondary animate-pulse">SYSTEM STATUS: OPTIMIZED | FREQUENCY: 432HZ</div>
+</div>
+<!-- Main Workspace: Preview and Program -->
+<div class="flex-1 flex gap-4 min-h-0">
+<!-- Left Side: Preview Node -->
+<div class="w-1/3 flex flex-col gap-2">
+<div class="text-label-mono text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-[12px]">visibility</span> PREVIEW
+                </div>
+<div class="flex-1 glass-panel rounded-xl relative overflow-hidden group cursor-crosshair">
+<div class="absolute inset-0 flex items-center justify-center opacity-40">
+
+</div>
+<div class="absolute inset-0 border-[10px] border-transparent group-hover:border-primary/10 transition-all duration-500"></div>
+<div class="absolute top-4 left-4 font-orbitron text-[10px] text-primary/60">NODE_02_INBOUND</div>
+<div class="absolute bottom-4 right-4 flex gap-2">
+<span class="w-2 h-2 bg-primary rounded-full animate-ping"></span>
+<span class="font-orbitron text-[10px] text-primary">LIVE_FEED</span>
+</div>
+<!-- Frame markers -->
+<div class="absolute top-0 left-1/2 -translate-x-1/2 w-0.5 h-4 bg-primary/20"></div>
+<div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-0.5 h-4 bg-primary/20"></div>
+<div class="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-0.5 bg-primary/20"></div>
+<div class="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-0.5 bg-primary/20"></div>
+</div>
+</div>
+<!-- Central: Program Node -->
+<div class="flex-1 flex flex-col gap-2">
+<div class="text-label-mono text-secondary flex items-center gap-2">
+<span class="material-symbols-outlined text-[12px]">broadcast_on_home</span> PROGRAM
+                </div>
+<div class="flex-1 glass-panel rounded-xl relative overflow-hidden border-2 border-secondary/20 shadow-[0_0_40px_rgba(255,171,243,0.1)]">
+<div class="scanline"></div>
+<div class="absolute inset-0 bg-[#000] z-0">
+<img class="w-full h-full object-cover opacity-80 mix-blend-screen" data-alt="A cinematic cinematic ultra-wide shot of a shimmering quantum portal in deep space. The portal glows with intense celestial cyan and magenta energy, surrounded by rotating geometric rings and tactical HUD overlays displaying complex data and flux measurements. Deep blacks and vibrant light effects define this sci-fi masterpiece." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEfls_4vN67MpSjO0SEtXn4-Ae_TRiwbykD1gcrCEkkkUASPI_Xs9jvkSyauj_0cx2_V3iZS400ZOHUTYoSev0TfOUhUMPSMuAlLa26JN6I7bJEe4CRuY6CG1fTu_mjcAnmNXmjQmYeEaysZ3RTrDt8P-HpMOYWvCnO1UCv4rfurEVRiiMPdVokRSCjH_DABoQKj_FIwN3xbS7y8Y1-N1PFFY7p3PVMg0LGyVoQhpB-M7TuXWM27gYJfFOHu5Wz0eRR6jknqvpdLVb"/>
+</div>
+<!-- HUD Overlays -->
+<div class="absolute inset-0 z-10 pointer-events-none p-6 flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<div class="font-orbitron text-xs text-primary bg-primary/10 p-2 border-l-2 border-primary">
+                                REC 00:42:15:08<br/>
+<span class="text-secondary">DROPPED FRAMES: 0 (0.0%)</span>
+</div>
+<div class="font-orbitron text-xs text-right text-primary">
+                                RES: 3840 x 2160<br/>
+                                FPS: 60.00
+                            </div>
+</div>
+<div class="flex justify-center">
+<div class="w-64 h-64 border border-primary/20 rounded-full flex items-center justify-center opacity-30">
+<div class="w-48 h-48 border border-secondary/20 rounded-full animate-spin-slow"></div>
+</div>
+</div>
+<div class="flex justify-between items-end">
+<div class="w-32 h-1 bg-surface-container-highest overflow-hidden">
+<div class="h-full w-2/3 bg-primary animate-pulse"></div>
+</div>
+<div class="font-orbitron text-[10px] text-primary/40">QUANTUM_PORTAL_STABILITY: 98.4%</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Lower Controls Area -->
+<div class="h-64 grid grid-cols-12 gap-4">
+<!-- Scenes -->
+<div class="col-span-2 glass-panel rounded-xl p-3 flex flex-col gap-2">
+<div class="font-label-mono text-[10px] text-on-surface-variant uppercase tracking-widest border-b border-outline-variant/30 pb-1">Scenes</div>
+<div class="flex-1 overflow-y-auto space-y-1">
+<button class="w-full text-left px-3 py-2 rounded bg-primary/10 text-primary font-orbitron text-xs flex items-center justify-between border-l-2 border-primary">
+                        Quantum Matrix <span class="material-symbols-outlined text-[14px]">play_arrow</span>
+</button>
+<button class="w-full text-left px-3 py-2 rounded hover:bg-surface-bright text-on-surface-variant font-orbitron text-xs transition-colors">Dungeon Alpha</button>
+<button class="w-full text-left px-3 py-2 rounded hover:bg-surface-bright text-on-surface-variant font-orbitron text-xs transition-colors">Intermission</button>
+<button class="w-full text-left px-3 py-2 rounded hover:bg-surface-bright text-on-surface-variant font-orbitron text-xs transition-colors">Outro</button>
+</div>
+<div class="flex gap-1">
+<button class="flex-1 bg-surface-container-high hover:bg-surface-bright transition-colors h-6 flex items-center justify-center rounded"><span class="material-symbols-outlined text-sm">add</span></button>
+<button class="flex-1 bg-surface-container-high hover:bg-surface-bright transition-colors h-6 flex items-center justify-center rounded"><span class="material-symbols-outlined text-sm">remove</span></button>
+</div>
+</div>
+<!-- Sources -->
+<div class="col-span-3 glass-panel rounded-xl p-3 flex flex-col gap-2">
+<div class="font-label-mono text-[10px] text-on-surface-variant uppercase tracking-widest border-b border-outline-variant/30 pb-1">Sources</div>
+<div class="flex-1 overflow-y-auto space-y-1">
+<div class="flex items-center gap-3 px-3 py-2 rounded hover:bg-surface-bright group transition-all">
+<span class="material-symbols-outlined text-[16px] text-primary">videocam</span>
+<span class="flex-1 font-orbitron text-xs">Neural Link (Cam)</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant opacity-0 group-hover:opacity-100">visibility</span>
+</div>
+<div class="flex items-center gap-3 px-3 py-2 rounded hover:bg-surface-bright group transition-all">
+<span class="material-symbols-outlined text-[16px] text-secondary">videogame_asset</span>
+<span class="flex-1 font-orbitron text-xs">Game Stream</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">visibility</span>
+</div>
+<div class="flex items-center gap-3 px-3 py-2 rounded hover:bg-surface-bright group transition-all">
+<span class="material-symbols-outlined text-[16px] text-primary/60">layers</span>
+<span class="flex-1 font-orbitron text-xs">Overlay_v4</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">visibility</span>
+</div>
+<div class="flex items-center gap-3 px-3 py-2 rounded hover:bg-surface-bright group transition-all">
+<span class="material-symbols-outlined text-[16px] text-secondary/60">waves</span>
+<span class="flex-1 font-orbitron text-xs">Ambient Pulse</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">visibility_off</span>
+</div>
+</div>
+<div class="flex gap-1">
+<button class="flex-1 bg-surface-container-high hover:bg-surface-bright transition-colors h-6 flex items-center justify-center rounded"><span class="material-symbols-outlined text-sm">add</span></button>
+<button class="flex-1 bg-surface-container-high hover:bg-surface-bright transition-colors h-6 flex items-center justify-center rounded"><span class="material-symbols-outlined text-sm">settings</span></button>
+</div>
+</div>
+<!-- Mixer -->
+<div class="col-span-4 glass-panel rounded-xl p-3 flex flex-col gap-2">
+<div class="font-label-mono text-[10px] text-on-surface-variant uppercase tracking-widest border-b border-outline-variant/30 pb-1">Audio Mixer</div>
+<div class="flex-1 flex justify-around items-end pb-2 pt-4">
+<!-- Fader 1 -->
+<div class="flex flex-col items-center gap-2 h-full">
+<div class="flex gap-1 h-32 w-4">
+<div class="w-1.5 h-full bg-surface-container-highest rounded-full overflow-hidden relative">
+<div class="absolute bottom-0 w-full bg-primary h-3/4 shadow-[0_0_10px_#dbfcff]"></div>
+</div>
+<div class="w-1.5 h-full bg-surface-container-highest rounded-full overflow-hidden relative">
+<div class="absolute bottom-0 w-full bg-primary h-2/3 shadow-[0_0_10px_#dbfcff]"></div>
+</div>
+</div>
+<span class="font-orbitron text-[8px] uppercase tracking-tighter">Voice Link</span>
+<button class="material-symbols-outlined text-primary text-sm">volume_up</button>
+</div>
+<!-- Fader 2 -->
+<div class="flex flex-col items-center gap-2 h-full">
+<div class="flex gap-1 h-32 w-4">
+<div class="w-1.5 h-full bg-surface-container-highest rounded-full overflow-hidden relative">
+<div class="absolute bottom-0 w-full bg-secondary h-[90%] shadow-[0_0_10px_#ffabf3]"></div>
+</div>
+<div class="w-1.5 h-full bg-surface-container-highest rounded-full overflow-hidden relative">
+<div class="absolute bottom-0 w-full bg-secondary h-[85%] shadow-[0_0_10px_#ffabf3]"></div>
+</div>
+</div>
+<span class="font-orbitron text-[8px] uppercase tracking-tighter">Soul Sync</span>
+<button class="material-symbols-outlined text-secondary text-sm">graphic_eq</button>
+</div>
+<!-- Fader 3 -->
+<div class="flex flex-col items-center gap-2 h-full">
+<div class="flex gap-1 h-32 w-4">
+<div class="w-1.5 h-full bg-surface-container-highest rounded-full overflow-hidden relative">
+<div class="absolute bottom-0 w-full bg-primary/40 h-1/2"></div>
+</div>
+<div class="w-1.5 h-full bg-surface-container-highest rounded-full overflow-hidden relative">
+<div class="absolute bottom-0 w-full bg-primary/40 h-[45%]"></div>
+</div>
+</div>
+<span class="font-orbitron text-[8px] uppercase tracking-tighter">System Audio</span>
+<button class="material-symbols-outlined text-on-surface-variant text-sm">volume_off</button>
+</div>
+</div>
+</div>
+<!-- Transitions & Controls -->
+<div class="col-span-3 flex flex-col gap-4">
+<!-- Transitions -->
+<div class="glass-panel rounded-xl p-3 flex-1 flex flex-col gap-2">
+<div class="font-label-mono text-[10px] text-on-surface-variant uppercase tracking-widest border-b border-outline-variant/30 pb-1">Transitions</div>
+<select class="bg-surface-container-low border border-outline-variant rounded p-1 text-orbitron text-[10px] text-primary outline-none">
+<option>Fade to Void</option>
+<option>Quantum Wipe</option>
+<option>Glitch Cut</option>
+</select>
+<div class="flex gap-2">
+<button class="flex-1 py-2 rounded border border-primary/30 text-[10px] font-orbitron hover:bg-primary hover:text-on-primary transition-all uppercase">Quick Fade
+</button><button class="flex-1 py-2 rounded border border-secondary/30 text-[10px] font-orbitron hover:bg-secondary hover:text-on-secondary transition-all uppercase">Cut</button>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-col gap-2">
+<button class="w-full py-2.5 rounded-lg bg-primary text-on-primary font-orbitron font-bold text-xs shadow-[0_0_20px_rgba(219,252,255,0.3)] hover:scale-[1.02] active:scale-95 transition-all">INITIATE MANIFESTATION</button>
+<div class="grid grid-cols-2 gap-2">
+<button class="py-2 rounded bg-surface-container-high border border-outline-variant text-[10px] font-orbitron hover:bg-surface-bright transition-all">RECORD CHRONOLOGY</button>
+<button class="py-2 rounded bg-surface-container-high border border-outline-variant text-[10px] font-orbitron hover:bg-surface-bright transition-all">VIRTUAL CORE</button>
+</div>
+<button class="w-full py-2 rounded bg-secondary-container text-on-secondary-container font-orbitron text-[10px] hover:brightness-110 transition-all uppercase tracking-widest">Studio Mode</button>
+</div>
+</div>
+</div>
+</main>
+<!-- Side Navigation Shell (from JSON) -->
+<aside class="fixed left-0 top-16 bottom-0 w-16 md:w-64 glass-panel border-r border-outline-variant flex flex-col py- internal-padding transition-all duration-500 z-40">
+<div class="flex flex-col items-center md:items-start px-4 mb-8">
+<span class="hidden md:block font-label-mono text-[10px] text-on-surface-variant uppercase">Operator Node</span>
+<span class="hidden md:block font-headline-xl-mobile text-primary leading-none">SYNCED</span>
+</div>
+<nav class="flex-1 flex flex-col gap-2">
+<div class="flex items-center gap-4 px-4 py-3 bg-primary-container text-on-primary-container rounded-lg mx-2 transition-all cursor-pointer">
+<span class="material-symbols-outlined">hub</span>
+<span class="hidden md:block font-label-mono text-label-mono">Neural Link</span>
+</div>
+<div class="flex items-center gap-4 px-4 py-3 text-on-surface-variant hover:bg-surface-bright hover:text-primary rounded-lg mx-2 transition-all cursor-pointer">
+<span class="material-symbols-outlined">sensors</span>
+<span class="hidden md:block font-label-mono text-label-mono">Data Stream</span>
+</div>
+<div class="flex items-center gap-4 px-4 py-3 text-on-surface-variant hover:bg-surface-bright hover:text-primary rounded-lg mx-2 transition-all cursor-pointer">
+<span class="material-symbols-outlined">layers</span>
+<span class="hidden md:block font-label-mono text-label-mono">Reality Overlay</span>
+</div>
+<div class="flex items-center gap-4 px-4 py-3 text-on-surface-variant hover:bg-surface-bright hover:text-primary rounded-lg mx-2 transition-all cursor-pointer">
+<span class="material-symbols-outlined">grid_view</span>
+<span class="hidden md:block font-label-mono text-label-mono">Quantum Matrix</span>
+</div>
+<div class="flex items-center gap-4 px-4 py-3 text-on-surface-variant hover:bg-surface-bright hover:text-primary rounded-lg mx-2 transition-all cursor-pointer">
+<span class="material-symbols-outlined">security</span>
+<span class="hidden md:block font-label-mono text-label-mono">Battle HUD</span>
+</div>
+</nav>
+<div class="mt-auto border-t border-outline-variant/30 pt-4 px-2">
+<div class="flex items-center gap-4 px-4 py-3 text-on-surface-variant hover:text-primary transition-all cursor-pointer">
+<span class="material-symbols-outlined">graphic_eq</span>
+<span class="hidden md:block font-label-mono text-label-mono">Mixer</span>
+</div>
+<div class="flex items-center gap-4 px-4 py-3 text-on-surface-variant hover:text-primary transition-all cursor-pointer">
+<span class="material-symbols-outlined">terminal</span>
+<span class="hidden md:block font-label-mono text-label-mono">Logs</span>
+</div>
+<div class="p-2 md:p-4 mt-2">
+<button class="w-full bg-primary/20 border border-primary text-primary py-2 rounded font-label-mono text-[10px] hidden md:block hover:bg-primary hover:text-on-primary transition-all">INITIATE BROADCAST</button>
+</div>
+</div>
+</aside>
+<!-- Bottom Nav for Mobile -->
+<nav class="md:hidden fixed bottom-0 w-full flex justify-around items-center h-20 px-4 bg-surface-container-highest border-t border-outline-variant shadow-2xl z-50">
+<div class="flex flex-col items-center justify-center text-on-surface-variant opacity-60">
+<span class="material-symbols-outlined">visibility</span>
+<span class="font-label-mono text-[10px]">PREVIEW</span>
+</div>
+<div class="flex flex-col items-center justify-center text-secondary font-bold scale-110">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">broadcast_on_home</span>
+<span class="font-label-mono text-[10px]">PROGRAM</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant opacity-60">
+<span class="material-symbols-outlined">dashboard_customize</span>
+<span class="font-label-mono text-[10px]">SCENES</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant opacity-60">
+<span class="material-symbols-outlined">list_alt</span>
+<span class="font-label-mono text-[10px]">SOURCES</span>
+</div>
+</nav>
+<!-- Interactive script for meter animations -->
+<script>
+        const meters = document.querySelectorAll('.meter-fill');
+        function animateMeters() {
+            meters.forEach(m => {
+                const height = Math.floor(Math.random() * 60) + 30;
+                m.style.height = `${height}%`;
+            });
+            requestAnimationFrame(animateMeters);
+        }
+        // Small delay to start
+        setTimeout(() => {
+            // Note: In a real app we'd target actual meter divs not the class
+            // Let's just create a pulsing effect on the sliders we have
+            const sliders = document.querySelectorAll('.absolute.bottom-0.w-full');
+            function pulse() {
+                sliders.forEach(s => {
+                   const base = parseInt(s.parentElement.parentElement.classList.contains('bg-primary') ? 60 : 80);
+                   const variation = Math.sin(Date.now() / 200) * 10;
+                   s.style.height = (base + variation) + '%';
+                });
+                requestAnimationFrame(pulse);
+            }
+            pulse();
+        }, 100);
+    </script>
+</body></html>

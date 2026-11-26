@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+
+<html class="h-full bg-black overflow-hidden" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS Studio | Multiversal Playtest Visor</title>
+<!-- Fonts: Orbitron for technical data, Audiowide for branding -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            celestial: '#00f0ff',
+            magenta: '#ff00ff',
+            obsidian: 'rgba(10, 10, 12, 0.85)',
+          },
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            audiowide: ['Audiowide', 'cursive'],
+          },
+        }
+      }
+    }
+  </script>
+<style data-purpose="custom-animations">
+    @keyframes scanline {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(100%); }
+    }
+    .scanline-effect::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent, rgba(0, 240, 255, 0.05), transparent);
+      height: 2px;
+      width: 100%;
+      animation: scanline 4s linear infinite;
+      pointer-events: none;
+    }
+    .glow-border-blue {
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.1);
+    }
+    .glow-border-magenta {
+      border: 1px solid rgba(255, 0, 255, 0.3);
+      box-shadow: 0 0 10px rgba(255, 0, 255, 0.1);
+    }
+    .glass-panel {
+      background: rgba(10, 10, 12, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #00f0ff;
+    }
+  </style>
+</head>
+<body class="h-full text-white font-orbitron selection:bg-celestial selection:text-black">
+<!-- BEGIN: Main Visor Layout -->
+<main class="relative h-full w-full flex flex-col overflow-hidden bg-[#050505]">
+<!-- Central Viewport (Background Game World) -->
+<div class="absolute inset-0 z-0 overflow-hidden">
+<img alt="Tokyo 3000 Game World" class="w-full h-full object-cover opacity-90 scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBuC9QZ0Bij6w8Q-pDDGWsNzwhuv3poG9UNmeMg9sM9nZRpMM6J9oruyDvzHxdGE-sVbb9Q4j20wFFW8-beuGPCT7ZEsMDjf72cxgpiSqBZ6sx503T8mL3jo4WZvREiIMNkj48zScYoq5h-xDX9uXOoE_QW6npxQE15BuWUSeuqjcjgWfQVid78Bm2swPtQ8cmt1eXDc2Tekpo78YCIItBbjnYRAAbzSsqrZLeILZqGM3mZHcAa0Ot5VmTxglIeuKb205Bfad9sTsNs"/>
+<!-- Vignette Overlay -->
+<div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black opacity-60"></div>
+<div class="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black opacity-40"></div>
+<div class="scanline-effect absolute inset-0"></div>
+</div>
+<!-- BEGIN: Top Navigation Bar -->
+<header class="relative z-20 flex items-center justify-between px-8 py-4 glass-panel border-b border-celestial/20">
+<div class="flex items-center space-x-6">
+<h1 class="text-2xl font-audiowide tracking-widest text-celestial drop-shadow-[0_0_8px_rgba(0,240,255,0.8)]">
+          MAGNOPVS <span class="text-xs font-orbitron ml-2 opacity-70 tracking-normal text-white">PLAYTEST VISOR v4.0.2</span>
+</h1>
+<div class="h-6 w-px bg-white/20"></div>
+<div class="flex items-center space-x-3 text-[10px] uppercase tracking-tighter opacity-80">
+<span class="text-magenta">GENIE-PROTOCOL</span>
+<span class="text-white/40">|</span>
+<span>QUANNTVM MATRIX</span>
+<span class="text-white/40">|</span>
+<span class="text-celestial">SYNC: 100%</span>
+</div>
+</div>
+<div class="flex items-center space-x-4">
+<button class="px-4 py-1.5 bg-transparent border border-white/20 hover:border-celestial transition-colors text-[11px] uppercase tracking-wider">
+          Reset Sequence
+        </button>
+<button class="px-4 py-1.5 bg-celestial/10 border border-celestial text-celestial hover:bg-celestial hover:text-black transition-all text-[11px] font-bold uppercase tracking-wider">
+          Capture Shard
+        </button>
+<button class="px-4 py-1.5 bg-magenta/10 border border-magenta text-magenta hover:bg-magenta hover:text-white transition-all text-[11px] font-bold uppercase tracking-wider">
+          Exit Simulation
+        </button>
+</div>
+</header>
+<!-- END: Top Navigation Bar -->
+<!-- BEGIN: Tactical Overlays Container -->
+<div class="relative z-10 flex-grow flex justify-between p-8 pointer-events-none">
+<!-- LEFT HUD: Performance Stats -->
+<section class="w-72 flex flex-col space-y-6 pointer-events-auto" data-purpose="performance-hud">
+<!-- FPS Module -->
+<div class="glass-panel glow-border-blue p-4 rounded-sm">
+<div class="flex justify-between items-end mb-2">
+<span class="text-[10px] text-celestial opacity-80 uppercase tracking-widest">FPS Rate</span>
+<span class="text-2xl font-bold leading-none">120</span>
+</div>
+<canvas class="w-full h-12 bg-black/40" data-purpose="canvas-graph" id="fps-graph"></canvas>
+</div>
+<!-- Latency Module -->
+<div class="glass-panel border-white/10 p-4 rounded-sm">
+<div class="flex justify-between items-end mb-2">
+<span class="text-[10px] text-magenta opacity-80 uppercase tracking-widest">MS Latency</span>
+<span class="text-2xl font-bold leading-none text-magenta">8.4<span class="text-xs ml-1">ms</span></span>
+</div>
+<canvas class="w-full h-12 bg-black/40" data-purpose="canvas-graph" id="latency-graph"></canvas>
+</div>
+<!-- GPU Load Module -->
+<div class="glass-panel glow-border-blue p-4 rounded-sm">
+<div class="flex justify-between items-end mb-2">
+<span class="text-[10px] text-celestial opacity-80 uppercase tracking-widest">GPU Load</span>
+<span class="text-2xl font-bold leading-none">75%</span>
+</div>
+<div class="w-full h-1 bg-white/10 rounded-full overflow-hidden">
+<div class="bg-celestial h-full w-[75%] shadow-[0_0_10px_rgba(0,240,255,1)]"></div>
+</div>
+</div>
+<!-- Additional Tactical Data -->
+<div class="glass-panel p-4 text-[9px] uppercase space-y-2 opacity-70 tracking-widest border-l-2 border-celestial">
+<div class="flex justify-between"><span>V-Sync:</span> <span class="text-celestial">Active</span></div>
+<div class="flex justify-between"><span>Shaders:</span> <span>Loaded (104)</span></div>
+<div class="flex justify-between"><span>Raytracing:</span> <span class="text-magenta">Hybrid-III</span></div>
+<div class="flex justify-between"><span>Entity Count:</span> <span>1,249</span></div>
+</div>
+</section>
+<!-- RIGHT HUD: AI Logic & Console -->
+<section class="w-96 flex flex-col justify-between pointer-events-auto" data-purpose="logic-hud">
+<!-- AI Logic Tree -->
+<div class="glass-panel glow-border-blue p-5 rounded-sm" data-purpose="ai-logic-tree">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-xs font-bold tracking-widest text-celestial">AI DECISION PATHS</h3>
+<div class="w-2 h-2 rounded-full bg-celestial animate-pulse"></div>
+</div>
+<div class="relative py-4">
+<!-- Simplified wireframe tree visualization -->
+<div class="flex flex-col items-center space-y-4">
+<div class="px-3 py-1 border border-celestial/50 bg-celestial/5 text-[10px]">THREAT_DETECTION</div>
+<div class="w-px h-4 bg-celestial/30"></div>
+<div class="flex space-x-4">
+<div class="flex flex-col items-center">
+<div class="px-2 py-1 border border-magenta/50 bg-magenta/5 text-[9px]">PATHFINDING</div>
+<div class="w-px h-3 bg-magenta/30"></div>
+<div class="px-2 py-1 border border-white/20 text-[8px]">LOCAL_MESH</div>
+</div>
+<div class="flex flex-col items-center">
+<div class="px-2 py-1 border border-celestial/50 bg-celestial/5 text-[9px]">COMBAT_MANEUVER</div>
+<div class="w-px h-3 bg-celestial/30"></div>
+<div class="px-2 py-1 border border-white/20 text-[8px]">TARGET_LOCKED</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Debug Console -->
+<div class="glass-panel glow-border-magenta mt-6 flex flex-col h-64 overflow-hidden" data-purpose="debug-console">
+<div class="flex items-center justify-between px-4 py-2 border-b border-white/10 bg-black/40">
+<span class="text-[10px] font-bold tracking-widest text-magenta">DEBUG CONSOLE</span>
+<div class="flex space-x-2">
+<div class="w-2 h-2 rounded-full bg-white/20"></div>
+<div class="w-2 h-2 rounded-full bg-white/20"></div>
+<div class="w-2 h-2 rounded-full bg-white/20"></div>
+</div>
+</div>
+<div class="p-4 flex-grow overflow-y-auto font-mono text-[10px] leading-relaxed" id="debug-log">
+<p class="text-celestial">DEBUG: Loading multiverse assets...</p>
+<p class="text-celestial">DEBUG: Asset handshake verified (ID: 0x442-TK)</p>
+<p class="text-white/60">INFO: Local spatial mapping synchronized.</p>
+<p class="text-magenta">ERROR: Missing collider on sector 7-B. Auto-correcting...</p>
+<p class="text-white/60">INFO: Player 001 connected.</p>
+<p class="text-white/60">INFO: Neural interface established.</p>
+<p class="text-yellow-400">WARN: Memory usage high in Sector 4-A.</p>
+<p class="text-celestial">DEBUG: Frame budget stable at 8.3ms</p>
+<p class="text-white/60">INFO: Ambient neon logic injected.</p>
+<p class="text-magenta font-bold">CRITICAL_EVENT: High density swarm detected in periphery.</p>
+</div>
+</div>
+</section>
+</div>
+<!-- END: Tactical Overlays Container -->
+<!-- BEGIN: Footer Control Bar -->
+<footer class="relative z-20 glass-panel border-t border-magenta/20 p-3 flex items-center justify-between">
+<div class="flex space-x-8 px-4">
+<div class="flex flex-col">
+<span class="text-[8px] opacity-50 uppercase tracking-widest">Active Sector</span>
+<span class="text-[11px] text-celestial">TOKYO_3000_CORE</span>
+</div>
+<div class="flex flex-col">
+<span class="text-[8px] opacity-50 uppercase tracking-widest">Network Status</span>
+<span class="text-[11px] text-green-400">CONNECTED / LOW_LATENCY</span>
+</div>
+<div class="flex flex-col">
+<span class="text-[8px] opacity-50 uppercase tracking-widest">Protocol ID</span>
+<span class="text-[11px] font-mono">X-8801-GENIE</span>
+</div>
+</div>
+<div class="flex items-center space-x-6 px-4">
+<div class="text-[10px] text-white/40 tracking-[0.3em] font-light">SYSTEM_STABILIZED // READY_FOR_INPUT</div>
+<div class="h-8 w-px bg-white/10"></div>
+<div class="flex items-center space-x-2">
+<div class="w-1.5 h-1.5 rounded-full bg-celestial shadow-[0_0_5px_#00f0ff]"></div>
+<span class="text-[11px] tracking-widest">LIVE PLAYTEST</span>
+</div>
+</div>
+</footer>
+<!-- END: Footer Control Bar -->
+<!-- Visor Framing Corners (Aesthetic Elements) -->
+<div class="absolute top-0 left-0 w-24 h-24 border-t-2 border-l-2 border-celestial z-30 pointer-events-none m-4 opacity-50"></div>
+<div class="absolute top-0 right-0 w-24 h-24 border-t-2 border-r-2 border-celestial z-30 pointer-events-none m-4 opacity-50"></div>
+<div class="absolute bottom-0 left-0 w-24 h-24 border-b-2 border-l-2 border-magenta z-30 pointer-events-none m-4 opacity-50"></div>
+<div class="absolute bottom-0 right-0 w-24 h-24 border-b-2 border-r-2 border-magenta z-30 pointer-events-none m-4 opacity-50"></div>
+</main>
+<!-- END: Main Visor Layout -->
+<script data-purpose="canvas-simulations">
+    // Simple script to draw jagged performance-like graphs on the canvases
+    function drawGraph(id, color) {
+      const canvas = document.getElementById(id);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const width = canvas.width;
+      const height = canvas.height;
+      
+      let points = Array.from({length: 40}, () => Math.random() * height);
+
+      function update() {
+        ctx.clearRect(0, 0, width, height);
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        
+        points.shift();
+        points.push(Math.random() * height * 0.8 + (height * 0.1));
+        
+        ctx.moveTo(0, points[0]);
+        for (let i = 1; i < points.length; i++) {
+          const x = (width / (points.length - 1)) * i;
+          ctx.lineTo(x, points[i]);
+        }
+        ctx.stroke();
+        
+        // Add subtle gradient fill
+        ctx.lineTo(width, height);
+        ctx.lineTo(0, height);
+        ctx.fillStyle = color.replace('1)', '0.1)');
+        ctx.fill();
+        
+        setTimeout(() => requestAnimationFrame(update), 100);
+      }
+      update();
+    }
+
+    window.onload = () => {
+      drawGraph('fps-graph', 'rgba(0, 240, 255, 1)');
+      drawGraph('latency-graph', 'rgba(255, 0, 255, 1)');
+      
+      // Auto-scroll debug console
+      const log = document.getElementById('debug-log');
+      setInterval(() => {
+        log.scrollTop = log.scrollHeight;
+      }, 500);
+    };
+  </script>
+</body></html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS - Soul Vote Reward</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<!-- Custom Styles Configuration -->
+<script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'celestial-blue': '#00d2ff',
+                        'celestial-blue-dark': '#0084a3',
+                        'magenta-glow': '#ff00aa',
+                        'matte-dark': '#0a0a0f',
+                        'panel-bg': 'rgba(15, 15, 25, 0.6)',
+                    },
+                    fontFamily: {
+                        'audiowide': ['Audiowide', 'cursive'],
+                        'orbitron': ['Orbitron', 'sans-serif'],
+                    },
+                    backgroundImage: {
+                        'reward-bg': "url('https://lh3.googleusercontent.com/aida-public/AB6AXuD88WK6k3WgeNPXoGMOXlc6huzTh6gsa3ORvyBs676tA2JmmRBzLOgkBQkjSa8iHW9ZfIMZwm8eU-mmF782xcT1WhmzvbbNHQ7iCq-kjUfxfRquSMO9cCRQZ6_yiyCLVd4Gx2eVTzGd3KUTZmoSHZ6AeiGRXowfzKaRrn1r2Ux5pyHzh8H83lJxXQqjWJbxCP38VpqcgvslfHrDGT0giCKA0I316lI7O7IDhf2cOPMpKD9VQoLpusDGug')",
+                    },
+                    boxShadow: {
+                        'neon-blue': '0 0 10px rgba(0, 210, 255, 0.5), 0 0 20px rgba(0, 210, 255, 0.3)',
+                        'neon-magenta': '0 0 10px rgba(255, 0, 170, 0.5), 0 0 20px rgba(255, 0, 170, 0.3)',
+                        'glow-btn': '0 0 15px rgba(0, 210, 255, 0.8), inset 0 0 10px rgba(0, 210, 255, 0.5)',
+                    }
+                }
+            }
+        }
+    </script>
+<style data-purpose="custom-ui">
+        body {
+            background-color: #050508;
+            color: #e0e0e0;
+            overflow: hidden; /* Prevent scrolling for cinematic feel */
+        }
+        
+        .glass-panel {
+            background: rgba(10, 10, 15, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 210, 255, 0.2);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .energy-stroke {
+            position: relative;
+        }
+        .energy-stroke::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #00d2ff, transparent);
+        }
+        .energy-stroke-bottom::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #ff00aa, transparent);
+        }
+
+        .pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 10px rgba(0, 210, 255, 0.5); }
+            50% { box-shadow: 0 0 25px rgba(0, 210, 255, 0.9); }
+            100% { box-shadow: 0 0 10px rgba(0, 210, 255, 0.5); }
+        }
+
+        .crt-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 50;
+        }
+        
+        /* Tactical corners for panels */
+        .tactical-corners {
+            position: relative;
+        }
+        .tactical-corners::before, .tactical-corners::after {
+            content: ''; position: absolute; width: 10px; height: 10px; border-color: #00d2ff; border-style: solid;
+        }
+        .tactical-corners::before { top: 0; left: 0; border-width: 1px 0 0 1px; }
+        .tactical-corners::after { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+        
+        .tactical-corners-trbl::before, .tactical-corners-trbl::after {
+            content: ''; position: absolute; width: 10px; height: 10px; border-color: #00d2ff; border-style: solid;
+        }
+        .tactical-corners-trbl::before { top: 0; right: 0; border-width: 1px 1px 0 0; }
+        .tactical-corners-trbl::after { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+    </style>
+</head>
+<body class="font-orbitron min-h-screen relative bg-cover bg-center bg-no-repeat bg-reward-bg">
+<!-- CRT Scanline Overlay -->
+<div class="crt-overlay"></div>
+<!-- Main Terminal Container -->
+<div class="absolute inset-0 flex flex-col justify-between p-6 bg-black/40 z-10">
+<!-- BEGIN: TopNav -->
+<header class="flex justify-between items-center w-full glass-panel p-4 energy-stroke tactical-corners">
+<!-- Logo -->
+<div class="flex items-center space-x-2">
+<div class="w-8 h-8 border border-celestial-blue flex items-center justify-center bg-celestial-blue/10">
+<div class="w-4 h-4 bg-celestial-blue rounded-full shadow-neon-blue"></div>
+</div>
+<h1 class="font-audiowide text-2xl tracking-widest text-white drop-shadow-[0_0_8px_rgba(0,210,255,0.8)]">MAGNOPVS</h1>
+</div>
+<!-- Navigation Links -->
+<nav class="hidden md:flex space-x-8 text-xs tracking-widest text-gray-300">
+<a class="hover:text-celestial-blue transition-colors duration-300 relative group" href="#">
+                    DENSITY MATRIX
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-celestial-blue transition-all duration-300 group-hover:w-full"></span>
+</a>
+<a class="hover:text-celestial-blue transition-colors duration-300 relative group" href="#">
+                    MAGZINE
+                    <span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-celestial-blue transition-all duration-300 group-hover:w-full"></span>
+</a>
+<a class="text-celestial-blue relative group" href="#">
+                    MAGNOBANK
+                    <span class="absolute -bottom-1 left-0 w-full h-0.5 bg-celestial-blue shadow-neon-blue"></span>
+</a>
+</nav>
+<!-- User Status -->
+<div class="flex items-center space-x-3 text-xs">
+<span class="text-gray-400">SYS.ADMIN_</span>
+<div class="w-2 h-2 bg-green-500 rounded-full animate-pulse shadow-[0_0_5px_#22c55e]"></div>
+</div>
+</header>
+<!-- END: TopNav -->
+<!-- BEGIN: MainContent Area -->
+<main class="flex-grow flex flex-col md:flex-row justify-between items-center w-full my-8 px-4 md:px-12 space-y-8 md:space-y-0">
+<!-- Left Space (Empty to balance UI and show background) -->
+<div class="hidden md:block md:w-1/4"></div>
+<!-- Center: Reward Announcement -->
+<div class="flex flex-col items-center justify-center text-center w-full md:w-1/2 space-y-6">
+<div class="relative inline-block">
+<h2 class="font-audiowide text-4xl md:text-6xl text-white tracking-widest uppercase drop-shadow-[0_0_15px_rgba(255,0,170,0.8)] z-10 relative">
+                        REWARD GRANTED
+                    </h2>
+<!-- Background glitch effect layer -->
+<div class="absolute inset-0 text-4xl md:text-6xl font-audiowide text-magenta-glow opacity-50 translate-x-1 translate-y-0.5 blur-[1px] z-0 pointer-events-none">REWARD GRANTED</div>
+</div>
+<p class="text-celestial-blue text-sm tracking-[0.3em] font-medium uppercase border-t border-b border-celestial-blue/30 py-2 px-8 bg-celestial-blue/5 inline-block">
+                    Soul Vote Sequence Complete
+                </p>
+<!-- Reward Items Display -->
+<div class="flex flex-col sm:flex-row items-center justify-center gap-6 mt-8">
+<!-- Shard Reward -->
+<div class="glass-panel p-4 flex items-center space-x-4 border-l-2 border-magenta-glow w-64">
+<div class="w-12 h-16 bg-gradient-to-b from-purple-500/20 to-blue-500/20 border border-purple-500/50 flex items-center justify-center">
+<!-- Placeholder icon for shard -->
+<svg class="w-8 h-8 text-magenta-glow drop-shadow-[0_0_5px_rgba(255,0,170,0.8)]" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2L2 12l10 10 10-10L12 2zm0 17.5L4.5 12 12 4.5 19.5 12 12 19.5z"></path></svg>
+</div>
+<div class="text-left">
+<div class="text-[10px] text-gray-400 uppercase">Acquired Item</div>
+<div class="text-sm font-bold text-white tracking-wide">Resonance Shard</div>
+<div class="text-[10px] text-celestial-blue">Purity: 99.8%</div>
+</div>
+</div>
+<!-- Coins Reward -->
+<div class="glass-panel p-4 flex items-center space-x-4 border-l-2 border-yellow-500/70 w-64">
+<div class="w-12 h-12 rounded-full border border-yellow-500/50 flex items-center justify-center bg-yellow-500/10 shadow-[0_0_10px_rgba(234,179,8,0.3)]">
+<!-- Placeholder icon for coin -->
+<span class="text-yellow-500 font-bold text-xl">M</span>
+</div>
+<div class="text-left">
+<div class="text-[10px] text-gray-400 uppercase">Currency Deposit</div>
+<div class="text-lg font-bold text-yellow-400 tracking-wider">50,000</div>
+<div class="text-[10px] text-yellow-500/70">MagnoCoins</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Panel: Impact Summary -->
+<aside class="w-full md:w-1/4 glass-panel p-6 flex flex-col space-y-4 tactical-corners tactical-corners-trbl energy-stroke-bottom h-auto self-stretch md:self-auto justify-center">
+<h3 class="text-sm text-celestial-blue tracking-widest border-b border-celestial-blue/30 pb-2 mb-2 uppercase">Impact Summary</h3>
+<div class="space-y-3 text-xs">
+<div class="flex justify-between items-center">
+<span class="text-gray-400">Sector:</span>
+<span class="text-white">Alpha-Centauri Net</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-gray-400">Vote Weight:</span>
+<span class="text-white">Tier 3 (High)</span>
+</div>
+<div class="pt-2">
+<div class="flex justify-between items-center mb-1">
+<span class="text-gray-300">Stability Recalibrated</span>
+<span class="text-green-400 font-bold drop-shadow-[0_0_5px_rgba(74,222,128,0.8)]">+12%</span>
+</div>
+<!-- Progress bar -->
+<div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
+<div class="bg-green-400 h-full w-[85%] relative">
+<div class="absolute inset-0 bg-white/30 w-full animate-[pulse_1s_ease-in-out_infinite]"></div>
+</div>
+</div>
+</div>
+<div class="pt-2">
+<div class="flex justify-between items-center mb-1">
+<span class="text-gray-300">Network Consensus</span>
+<span class="text-celestial-blue">94.2%</span>
+</div>
+<div class="w-full bg-gray-800 h-1.5 rounded-full overflow-hidden">
+<div class="bg-celestial-blue h-full w-[94.2%]"></div>
+</div>
+</div>
+</div>
+<div class="mt-4 pt-4 border-t border-gray-700 text-[10px] text-gray-500 text-center">
+                    NODE SYNC: COMPLETE
+                </div>
+</aside>
+</main>
+<!-- END: MainContent Area -->
+<!-- BEGIN: BottomBar -->
+<footer class="w-full flex flex-col md:flex-row justify-between items-end md:items-center space-y-4 md:space-y-0">
+<!-- Telemetry Data -->
+<div class="glass-panel px-4 py-2 flex space-x-6 text-[10px] tracking-wider text-gray-400 uppercase tactical-corners border-t border-celestial-blue/30">
+<div class="flex items-center">
+<span class="mr-2">Latency:</span>
+<span class="text-celestial-blue font-bold">4ms</span>
+</div>
+<div class="flex items-center">
+<span class="mr-2">Status:</span>
+<span class="text-green-400 font-bold flex items-center">
+<span class="w-1.5 h-1.5 bg-green-400 rounded-full inline-block mr-1"></span> Secure
+                    </span>
+</div>
+<div class="flex items-center hidden sm:flex">
+<span class="mr-2">Uplink:</span>
+<span class="text-white">Active</span>
+</div>
+</div>
+<!-- CTA Button -->
+<button class="relative group bg-celestial-blue/20 hover:bg-celestial-blue/30 text-white font-audiowide text-lg tracking-widest py-4 px-12 border border-celestial-blue transition-all duration-300 overflow-hidden pulse-glow">
+<!-- Hover effect background -->
+<div class="absolute inset-0 bg-gradient-to-r from-celestial-blue/0 via-celestial-blue/40 to-celestial-blue/0 -translate-x-[100%] group-hover:translate-x-[100%] transition-transform duration-500 ease-in-out"></div>
+<span class="relative z-10 drop-shadow-[0_0_5px_rgba(255,255,255,0.8)]">CLAIM ASSETS</span>
+<!-- Decorative corner elements -->
+<div class="absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 border-white"></div>
+<div class="absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 border-white"></div>
+</button>
+<!-- Empty div for flex layout balance -->
+<div class="hidden md:block w-[300px]"></div>
+</footer>
+<!-- END: BottomBar -->
+</div>
+</body></html>

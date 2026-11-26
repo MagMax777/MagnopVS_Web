@@ -284,16 +284,12 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return acc + unitPrice * item.quantity;
   }, 0);
 
-  const rawTotalFiatUsd = cart.reduce((acc, item) => {
-    const unitPrice = item.product.priceFiatUsd + (item.selectedVariant?.priceModifierFiat || 0);
-    return acc + unitPrice * item.quantity;
-  }, 0);
-
   // Apply discount if coupon is active
   const discountMultiplier = appliedCoupon ? (100 - appliedCoupon.discountPercent) / 100 : 1.0;
-  const cartTotalMp = Math.round(rawTotalMp * discountMultiplier);
-  const cartTotalMicroCoins = Math.max(1, Math.round(rawTotalMicroCoins * discountMultiplier));
-  const cartTotalFiatUsd = parseFloat((rawTotalFiatUsd * discountMultiplier).toFixed(2));
+  // Fractional discounted totals remain visible; checkout rejects them without an approved rounding rule.
+  const cartTotalMp = rawTotalMp * discountMultiplier;
+  const cartTotalMicroCoins = rawTotalMicroCoins * discountMultiplier;
+  const cartTotalFiatUsd = 0; // Fiat pricing and checkout are not configured.
 
   // Cart Actions
   const addToCart = (
@@ -399,6 +395,15 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
 
     const { paymentMethod, shippingAddress } = params;
+    if (paymentMethod !== 'MP' && paymentMethod !== 'MICROCOIN') {
+      return { success: false, error: 'Pago fiat no disponible: no hay integración autorizada para confirmar el pago.' };
+    }
+    if (paymentMethod === 'MP' && (!cart.every((item) => Number.isSafeInteger(item.product.priceMp) && item.product.priceMp > 0) || !Number.isSafeInteger(cartTotalMp) || cartTotalMp <= 0)) {
+      return { success: false, error: 'La compra MP requiere precios enteros configurados y un total sin fracciones; no se aplicó redondeo.' };
+    }
+    if (paymentMethod === 'MICROCOIN' && (!cart.every((item) => Number.isSafeInteger(item.product.priceMicroCoins) && item.product.priceMicroCoins > 0) || !Number.isSafeInteger(cartTotalMicroCoins) || cartTotalMicroCoins <= 0)) {
+      return { success: false, error: 'El precio µC no está configurado para todos los productos o el total requiere redondeo.' };
+    }
     const auditId = `aud-tx-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
 
     // 1. Economic Validation & Debiting through WalletService
@@ -440,10 +445,6 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
           error: spendResult.error || `Saldo insuficiente de MicroCoins (${player.microCoins || 0} µC disponibles).`,
         };
       }
-    } else {
-      // FIAT / Simulated External Payment Gateway Adapter
-      // Verifies simulated gateway authorization
-      console.log('[Marketplace Gateway] Authorizing payment via external gateway adapter...');
     }
 
     // 2. Build Audited Order Items
@@ -476,7 +477,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       totalMicroCoins: cartTotalMicroCoins,
       totalFiatUsd: cartTotalFiatUsd,
       discountAppliedMp: rawTotalMp - cartTotalMp,
-      discountAppliedFiat: rawTotalFiatUsd - cartTotalFiatUsd,
+      discountAppliedFiat: 0,
       couponCode: appliedCoupon?.code,
       status: 'COMPLETED',
       shippingAddress,
@@ -586,9 +587,9 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       category: productData.category || 'productos_creadores',
       subcategory: productData.subcategory || 'Creaciones de la Comunidad',
       tags: productData.tags || ['creador', 'comunidad', 'magnopvs'],
-      priceMp: productData.priceMp || 10000,
-      priceMicroCoins: productData.priceMicroCoins || 1,
-      priceFiatUsd: productData.priceFiatUsd || 10.0,
+      priceMp: productData.priceMp || 0,
+      priceMicroCoins: productData.priceMicroCoins || 0,
+      priceFiatUsd: productData.priceFiatUsd || 0,
       format: productData.format || 'DIGITAL',
       stock: productData.stock || 100,
       sellerId: seller.id,

@@ -33,17 +33,9 @@ export const MfsSecurityKycTab: React.FC = () => {
 
     setIsSubmitting(true);
     playSoundEffect('quest');
-
-    setTimeout(() => {
-      submitKycApplication({
-        fullName,
-        documentType,
-        documentNumber,
-        country,
-      });
-      setIsSubmitting(false);
-      setFeedback('¡Solicitud de verificación KYC aprobada y vinculada a tu cuenta!');
-    }, 800);
+    submitKycApplication({ fullName, documentType, documentNumber, country });
+    setIsSubmitting(false);
+    setFeedback('Solicitud guardada localmente. No se envió a un proveedor y no ha sido verificada.');
   };
 
   return (
@@ -53,13 +45,13 @@ export const MfsSecurityKycTab: React.FC = () => {
       <div className="p-4 bg-[#0a0d14] border border-[#1f2430] rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <span className="text-[10px] text-[#00f0ff] font-mono uppercase font-bold tracking-widest block">
-            CUMPLIMIENTO & SEGURIDAD // KYC & AML
+            SOLICITUD LOCAL // SIN VERIFICACIÓN EXTERNA
           </span>
           <h3 className="text-lg font-bold font-audiowide text-white">
             Verificación de Identidad & Seguridad Financiera
           </h3>
           <p className="text-xs text-[#a0a5b5] mt-0.5">
-            Mantenemos un ecosistema libre de fraude y lavado de activos mediante verificación oficial.
+            No hay un servicio externo de verificación conectado. Los datos de esta solicitud permanecen locales.
           </p>
         </div>
 
@@ -69,7 +61,7 @@ export const MfsSecurityKycTab: React.FC = () => {
             : 'bg-[#ffd700]/15 border-[#ffd700] text-[#ffd700]'
         }`}>
           {isVerified ? <ShieldCheck className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
-          <span>ESTADO: {kycProfile.status}</span>
+          <span>ESTADO: {kycProfile.status === 'PENDING' ? 'PENDIENTE LOCAL · NO ENVIADA' : kycProfile.status}</span>
         </div>
       </div>
 
@@ -86,21 +78,21 @@ export const MfsSecurityKycTab: React.FC = () => {
           <span className="text-[10px] text-[#a0a5b5] font-mono block">NIVEL DE CUMPLIMIENTO</span>
           <div className="text-base font-bold font-audiowide text-white flex items-center gap-2">
             <UserCheck className="w-4 h-4 text-[#00f0ff]" />
-            <span>Nivel {kycProfile.verificationLevel} (Estándar)</span>
+            <span>Nivel {kycProfile.verificationLevel} · sin evidencia externa</span>
           </div>
         </div>
 
         <div className="p-4 bg-[#0a0d14] border border-[#1f2430] rounded-2xl space-y-1">
           <span className="text-[10px] text-[#a0a5b5] font-mono block">LÍMITE DIARIO DE RETIRO</span>
           <div className="text-base font-bold font-audiowide text-[#7fffd4] font-mono">
-            ${kycProfile.dailyWithdrawalLimitUsd.toLocaleString()} USD
+            No configurado
           </div>
         </div>
 
         <div className="p-4 bg-[#0a0d14] border border-[#1f2430] rounded-2xl space-y-1">
           <span className="text-[10px] text-[#a0a5b5] font-mono block">LÍMITE MENSUAL DE RETIRO</span>
           <div className="text-base font-bold font-audiowide text-[#7fffd4] font-mono">
-            ${kycProfile.monthlyWithdrawalLimitUsd.toLocaleString()} USD
+            No configurado
           </div>
         </div>
       </div>
@@ -174,7 +166,7 @@ export const MfsSecurityKycTab: React.FC = () => {
               disabled={isSubmitting}
               className="w-full py-2.5 px-4 text-xs font-bold uppercase text-[#05060a] bg-gradient-to-r from-[#00f0ff] to-[#7fffd4] hover:opacity-90 rounded-xl transition-all cursor-pointer shadow-[0_0_15px_rgba(0,240,255,0.4)]"
             >
-              {isSubmitting ? 'Verificando con Proveedor...' : isVerified ? 'Actualizar Datos Verificados' : 'Enviar para Verificación'}
+              {isSubmitting ? 'Guardando...' : isVerified ? 'Verificación externa no disponible' : 'Guardar solicitud local'}
             </button>
           </div>
         </form>
@@ -186,12 +178,12 @@ export const MfsSecurityKycTab: React.FC = () => {
           <Smartphone className="w-5 h-5 text-[#7fffd4]" />
           <div>
             <strong className="text-white block">Autenticación de Dos Factores (2FA)</strong>
-            <span className="text-[10px] text-[#a0a5b5]">Protección criptográfica habilitada para transacciones y retiros.</span>
+            <span className="text-[10px] text-[#a0a5b5]">Esta interfaz no configura ni verifica 2FA.</span>
           </div>
         </div>
 
         <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#7fffd4]/15 border border-[#7fffd4] text-[#7fffd4]">
-          ACTIVADO
+          NO VERIFICADO
         </span>
       </div>
 

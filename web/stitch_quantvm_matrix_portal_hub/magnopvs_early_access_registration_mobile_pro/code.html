@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPVS Quantvm | Identity Synchronization</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-high": "#262b2e",
+                        "surface-container": "#1b2023",
+                        "secondary-container": "#24ffcd",
+                        "secondary-fixed": "#24ffcd",
+                        "surface-container-low": "#171c1f",
+                        "tertiary-container": "#f69aff",
+                        "primary-fixed-dim": "#6bd3ff",
+                        "on-tertiary": "#570066",
+                        "surface-tint": "#6bd3ff",
+                        "tertiary": "#fec5ff",
+                        "secondary-fixed-dim": "#00e0b3",
+                        "surface-bright": "#353a3d",
+                        "on-primary-container": "#00526b",
+                        "on-tertiary-fixed-variant": "#7b008f",
+                        "inverse-primary": "#006685",
+                        "on-tertiary-fixed": "#35003f",
+                        "on-surface-variant": "#bdc8cf",
+                        "outline-variant": "#3e484e",
+                        "outline": "#889299",
+                        "error-container": "#93000a",
+                        "on-secondary-container": "#00725a",
+                        "on-primary-fixed-variant": "#004d65",
+                        "inverse-surface": "#dfe3e7",
+                        "primary-container": "#5bc8f5",
+                        "on-primary-fixed": "#001f2a",
+                        "primary": "#a2e0ff",
+                        "on-secondary-fixed-variant": "#00513f",
+                        "error": "#ffb4ab",
+                        "surface": "#0f1417",
+                        "tertiary-fixed-dim": "#faabff",
+                        "on-error": "#690005",
+                        "on-primary": "#003546",
+                        "surface-container-lowest": "#0a0f11",
+                        "surface-variant": "#303538",
+                        "surface-container-highest": "#303538",
+                        "on-surface": "#dfe3e7",
+                        "on-tertiary-container": "#820097",
+                        "on-secondary-fixed": "#002118",
+                        "on-secondary": "#00382b",
+                        "on-error-container": "#ffdad6",
+                        "secondary": "#ffffff",
+                        "surface-dim": "#0f1417",
+                        "background": "#0f1417",
+                        "on-background": "#dfe3e7",
+                        "tertiary-fixed": "#ffd6fe",
+                        "primary-fixed": "#bee9ff",
+                        "inverse-on-surface": "#2c3134",
+                        "quantum-blue": "#00F5FF",
+                        "portal-magenta": "#FF00FF",
+                        "void-black": "#0B0F1A"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "panel-padding": "20px",
+                        "margin-mobile": "16px",
+                        "margin-desktop": "48px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "technical-sm": ["Orbitron"],
+                        "display-lg": ["Audiowide"],
+                        "label-md": ["Orbitron"],
+                        "display-lg-mobile": ["Audiowide"],
+                        "body-lg": ["Orbitron"],
+                        "headline-md": ["Audiowide"]
+                    },
+                    "fontSize": {
+                        "technical-sm": ["10px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "display-lg": ["48px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                        "label-md": ["12px", {"lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                        "display-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "400"}],
+                        "body-lg": ["16px", {"lineHeight": "1.6", "letterSpacing": "0.02em", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "1.4", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(11, 15, 26, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 245, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        .glass-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00F5FF, transparent);
+            animation: scan-line 4s linear infinite;
+        }
+        @keyframes scan-line {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(1000%); }
+        }
+        .glow-button {
+            transition: all 0.3s ease;
+            box-shadow: 0 0 0px rgba(0, 245, 255, 0);
+        }
+        .glow-button:hover {
+            box-shadow: 0 0 15px rgba(0, 245, 255, 0.6);
+            transform: translateY(-1px);
+        }
+        .hex-bg {
+            background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBXl6j4ZO_KTP5aSAmI4i2Lfjhjl_UHwpxINW0sn-Ok-QTNRK1zok1qObb1PadCGRu4kH6v0IOnV9HfQOqJ2VCrI6VMQKuA5EMAkF3n3m2VSsuJgNtJtP_U0K5DADfOGUih20NH9EtFwt3sGxQJS-2NJ8Sym1My08yaiDzuNHjFXJ2AVDlggTruf8TI48X6EPnKh8F8rIg65Y5wP0FCsMHDqEUWsKW942zdz07wxtt1k9NNpdhDDqBIhEocP_zwbjb8Ex5RpAjIE4Au');
+            background-size: cover;
+            background-position: center;
+        }
+        .clip-corners {
+            clip-path: polygon(10px 0%, 100% 0%, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0% 100%, 0% 10px);
+        }
+        .scanline-overlay {
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="bg-void-black text-on-surface font-body-lg overflow-hidden h-screen flex flex-col">
+<!-- Background Layer -->
+<div class="fixed inset-0 hex-bg opacity-40 z-0"></div>
+<div class="fixed inset-0 scanline-overlay z-10"></div>
+<!-- Top Bar Navigation (Shared Component Integration) -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile h-16 bg-surface-glass border-b border-quantum-blue/30 backdrop-blur-2xl">
+<div class="flex flex-col">
+<span class="font-display-lg-mobile text-display-lg-mobile text-primary-container drop-shadow-[0_0_10px_rgba(0,245,255,0.5)] leading-none">MAGNOPVS</span>
+<span class="font-technical-sm text-technical-sm text-quantum-blue tracking-widest">QUANTVM CORE</span>
+</div>
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-primary-container cursor-pointer active:scale-95 duration-200">hub</span>
+<span class="material-symbols-outlined text-primary-container cursor-pointer active:scale-95 duration-200">monitor_heart</span>
+</div>
+</header>
+<!-- Main Registration Canvas -->
+<main class="flex-1 flex items-center justify-center p-margin-mobile relative z-20 mt-16 mb-16">
+<div class="glass-panel clip-corners w-full max-w-md p-6 flex flex-col gap-6">
+<!-- Header Section -->
+<div class="border-l-4 border-quantum-blue pl-4">
+<h2 class="font-headline-md text-headline-md text-secondary leading-tight uppercase tracking-tight">IDENTITY SYNCHRONIZATION</h2>
+<p class="font-technical-sm text-technical-sm text-quantum-blue/70 mt-1">[ PHASE 01 : INITIAL UPLINK ]</p>
+</div>
+<!-- Registration Form -->
+<form class="flex flex-col gap-5">
+<div class="group">
+<label class="block font-label-md text-label-md text-primary-container/80 mb-2 tracking-widest uppercase">COGNITIVE IDENTIFIER</label>
+<div class="relative">
+<input class="w-full bg-void-black/40 border-b-2 border-outline-variant focus:border-quantum-blue focus:ring-0 text-secondary font-technical-sm placeholder:text-outline/40 py-3 transition-all duration-300" placeholder="USER_REF_OR_EMAIL" type="text"/>
+<div class="absolute right-3 top-3 opacity-20 group-focus-within:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-quantum-blue text-sm">fingerprint</span>
+</div>
+</div>
+</div>
+<div class="group">
+<label class="block font-label-md text-label-md text-primary-container/80 mb-2 tracking-widest uppercase">ACCESS PROTOCOL</label>
+<div class="relative">
+<input class="w-full bg-void-black/40 border-b-2 border-outline-variant focus:border-quantum-blue focus:ring-0 text-secondary font-technical-sm placeholder:text-outline/40 py-3 transition-all duration-300" placeholder="••••••••••••" type="password"/>
+<div class="absolute right-3 top-3 opacity-20 group-focus-within:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-quantum-blue text-sm">lock_open</span>
+</div>
+</div>
+</div>
+<button class="glow-button w-full bg-primary-container text-on-primary font-technical-sm font-bold py-4 rounded-none uppercase tracking-[0.2em] mt-4 clip-corners active:scale-95 transition-transform flex items-center justify-center gap-3" type="submit">
+<span class="material-symbols-outlined text-[20px]">bolt</span>
+                    INITIATE UPLINK
+                </button>
+</form>
+<!-- External Gateway Dividers -->
+<div class="flex items-center gap-4">
+<div class="h-px flex-1 bg-gradient-to-r from-transparent to-outline-variant"></div>
+<span class="font-technical-sm text-technical-sm text-outline uppercase">External Gateways</span>
+<div class="h-px flex-1 bg-gradient-to-l from-transparent to-outline-variant"></div>
+</div>
+<!-- Gateway Buttons -->
+<div class="grid grid-cols-2 gap-3">
+<button class="flex items-center justify-center gap-2 border border-outline-variant py-3 hover:bg-surface-container-high transition-colors font-technical-sm text-on-surface uppercase">
+<span class="material-symbols-outlined text-[18px]">account_circle</span>
+                    GOOGLE
+                </button>
+<button class="flex items-center justify-center gap-2 border border-outline-variant py-3 hover:bg-surface-container-high transition-colors font-technical-sm text-on-surface uppercase">
+<span class="material-symbols-outlined text-[18px]">terminal</span>
+                    FIREBASE
+                </button>
+</div>
+<!-- System ID Footer -->
+<div class="flex justify-between items-center mt-2 opacity-50">
+<span class="font-technical-sm text-technical-sm">UID: SYN-9982-Q</span>
+<span class="font-technical-sm text-technical-sm">NODE: L-MOBILE-01</span>
+</div>
+</div>
+</main>
+<!-- Bottom Telemetry Bar (Mobile Optimized Shared Component) -->
+<footer class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-margin-mobile py-2 bg-surface-glass border-t border-quantum-blue/30 backdrop-blur-2xl h-16">
+<div class="flex flex-col items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">sensors</span>
+<span class="font-technical-sm text-[8px] mt-1">NODES: 124</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant/70">
+<span class="material-symbols-outlined text-[20px]">wifi_tethering</span>
+<span class="font-technical-sm text-[8px] mt-1">UPLINK: 99%</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant/70">
+<span class="material-symbols-outlined text-[20px]">language</span>
+<span class="font-technical-sm text-[8px] mt-1">SECTORS: 04</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant/70">
+<span class="material-symbols-outlined text-[20px]">timer</span>
+<span class="font-technical-sm text-[8px] mt-1">LATENCY: 12ms</span>
+</div>
+</footer>
+<!-- Interactive Layer: Particle/Glow Elements -->
+<div class="fixed top-1/4 right-0 w-32 h-32 bg-primary-container/10 blur-[80px] rounded-full pointer-events-none z-0"></div>
+<div class="fixed bottom-1/4 left-0 w-48 h-48 bg-portal-magenta/5 blur-[100px] rounded-full pointer-events-none z-0"></div>
+<script>
+        // Simulate micro-interactions and telemetry updates
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('focus', () => {
+                    // Flash effect on focus
+                    input.parentElement.parentElement.classList.add('glow-active');
+                });
+            });
+
+            // Periodic telemetry text update
+            const latencyEl = document.querySelector('footer div:last-child span:last-child');
+            setInterval(() => {
+                const randomLatency = Math.floor(Math.random() * 5) + 10;
+                latencyEl.innerText = `LATENCY: ${randomLatency}ms`;
+            }, 3000);
+        });
+    </script>
+</body></html>

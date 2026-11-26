@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Guerra de Conclaves | MagnopVS Command</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Space+Grotesk:wght@400;500;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Orbitron:wght@400;700;900&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..900&amp;family=Sora:wght@100..900&amp;family=Space+Grotesk:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-variant": "#32343e",
+              "outline-variant": "#3e484e",
+              "error": "#ffb4ab",
+              "surface": "#11131c",
+              "on-background": "#e1e1ee",
+              "inverse-on-surface": "#2e3039",
+              "secondary": "#ffffff",
+              "secondary-fixed-dim": "#00e0b3",
+              "on-error": "#690005",
+              "secondary-container": "#24ffcd",
+              "on-secondary-container": "#00725a",
+              "tertiary-container": "#f69aff",
+              "inverse-primary": "#006685",
+              "on-surface-variant": "#bdc8cf",
+              "tertiary-fixed": "#ffd6fe",
+              "tertiary-fixed-dim": "#faabff",
+              "tertiary": "#fec5ff",
+              "surface-container-lowest": "#0b0e16",
+              "outline": "#889299",
+              "surface-dim": "#11131c",
+              "surface-container": "#1d1f28",
+              "on-surface": "#e1e1ee",
+              "on-secondary-fixed-variant": "#00513f",
+              "primary-fixed": "#bee9ff",
+              "on-primary-container": "#00526b",
+              "on-primary": "#003546",
+              "on-tertiary": "#570066",
+              "secondary-fixed": "#24ffcd",
+              "primary-fixed-dim": "#6bd3ff",
+              "on-tertiary-fixed": "#35003f",
+              "surface-tint": "#6bd3ff",
+              "on-tertiary-container": "#820097",
+              "error-container": "#93000a",
+              "on-tertiary-fixed-variant": "#7b008f",
+              "surface-container-highest": "#32343e",
+              "on-secondary-fixed": "#002118",
+              "on-error-container": "#ffdad6",
+              "background": "#11131c",
+              "inverse-surface": "#e1e1ee",
+              "primary": "#a2e0ff",
+              "primary-container": "#5bc8f5",
+              "surface-container-high": "#272a33",
+              "surface-container-low": "#191b24",
+              "on-secondary": "#00382b",
+              "on-primary-fixed-variant": "#004d65",
+              "on-primary-fixed": "#001f2a",
+              "surface-bright": "#373942",
+              "glass-panel": "rgba(6, 8, 16, 0.7)",
+              "glass-border": "rgba(162, 224, 255, 0.2)"
+            },
+            fontFamily: {
+              "headline-md": ["Sora"],
+              "technical-data": ["JetBrains Mono"],
+              "headline-lg": ["Sora"],
+              "body-lg": ["Space Grotesk"],
+              "display-lg": ["Sora"],
+              "body-md": ["Space Grotesk"],
+              "label-caps": ["JetBrains Mono"],
+              "orbitron": ["Orbitron"]
+            },
+            spacing: {
+              "unit": "4px",
+              "gutter-desktop": "64px",
+              "component-gap": "24px"
+            }
+          }
+        }
+      }
+    </script>
+<style>
+      body {
+        background-color: #060810;
+        color: #e1e1ee;
+        overflow: hidden;
+      }
+
+      .hex-grid {
+        background-image: url("data:image/svg+xml,%3Csvg width='40' height='35' viewBox='0 0 40 35' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0l20 11.5v23L20 34.5 0 23V11.5L20 0z' fill='none' stroke='%23a2e0ff' stroke-width='0.5' stroke-opacity='0.05'/%3E%3C/svg%3E");
+        background-size: 40px 35px;
+      }
+
+      .energy-stroke {
+        border: 1px solid;
+        border-image: linear-gradient(to right, transparent, #a2e0ff, transparent) 1;
+      }
+
+      .magenta-stroke {
+        border: 1px solid;
+        border-image: linear-gradient(to bottom, transparent, #fec5ff, transparent) 1;
+      }
+
+      .scanline {
+        background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.2) 50%);
+        background-size: 100% 4px;
+        pointer-events: none;
+      }
+
+      @keyframes pulse-glow {
+        0%, 100% { opacity: 0.3; filter: blur(8px); }
+        50% { opacity: 0.7; filter: blur(12px); }
+      }
+
+      .tactical-marker {
+        animation: pulse-glow 2s infinite ease-in-out;
+      }
+
+      .chamfer {
+        clip-path: polygon(10% 0, 100% 0, 100% 90%, 90% 100%, 0 100%, 0 10%);
+      }
+
+      .glitch-text:hover {
+        text-shadow: 2px 0 #fec5ff, -2px 0 #a2e0ff;
+      }
+    </style>
+</head>
+<body class="font-body-md text-body-md">
+<!-- Background Shader Layer -->
+<div class="fixed inset-0 z-0">
+
+<div class="absolute inset-0 hex-grid opacity-20"></div>
+<div class="absolute inset-0 scanline opacity-10"></div>
+</div>
+<!-- TopNavBar (Shared Component) -->
+<header class="fixed top-0 w-full h-16 bg-glass-panel backdrop-blur-xl border-b border-glass-border flex justify-between items-center px-gutter-desktop z-50 shadow-[0_0_20px_rgba(152,203,255,0.15)]">
+<div class="flex items-center gap-8">
+<h1 class="font-title-lg text-headline-md font-bold tracking-tighter text-primary font-orbitron">MagnopVS</h1>
+<nav class="hidden md:flex gap-6 items-center">
+<a class="font-label-caps text-primary border-b-2 border-primary pb-1" href="#">Matrix</a>
+<a class="font-label-caps text-on-surface-variant hover:text-primary transition-colors" href="#">Nexus</a>
+<a class="font-label-caps text-on-surface-variant hover:text-primary transition-colors" href="#">Archive</a>
+<a class="font-label-caps text-on-surface-variant hover:text-primary transition-colors" href="#">Marketplace</a>
+</nav>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-3 px-4 py-1.5 rounded-full bg-surface-container-high border border-primary/20">
+<span class="font-technical-data text-[10px] text-primary/60 uppercase tracking-widest">Magno_Bank</span>
+<span class="font-orbitron font-bold text-secondary-fixed-dim">94,203.50 ₵</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-technical-data text-[10px] text-error uppercase tracking-widest animate-pulse">War_Status: Active</span>
+<span class="material-symbols-outlined text-primary" data-icon="account_circle">account_circle</span>
+</div>
+</div>
+</header>
+<!-- SideNavBar Left (Contextual Navigation) -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px-32px)] w-20 hover:w-64 bg-glass-panel backdrop-blur-xl border-r border-glass-border transition-all duration-300 z-40 flex flex-col group overflow-hidden">
+<div class="flex flex-col gap-4 py-8 px-4 flex-grow">
+<!-- Active Sieges -->
+<button class="flex items-center gap-4 p-3 rounded-lg text-primary bg-primary-fixed-dim/10 hover:bg-primary/20 transition-all group/item">
+<span class="material-symbols-outlined text-[28px]" data-icon="crisis_edge">crisis_alert</span>
+<span class="font-label-caps opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Active Sieges</span>
+</button>
+<!-- Squad Logistics -->
+<button class="flex items-center gap-4 p-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-all group/item">
+<span class="material-symbols-outlined text-[28px]" data-icon="groups">groups</span>
+<span class="font-label-caps opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Squad Logistics</span>
+</button>
+<!-- Resource Map -->
+<button class="flex items-center gap-4 p-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-all group/item">
+<span class="material-symbols-outlined text-[28px]" data-icon="map">map</span>
+<span class="font-label-caps opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Resource Map</span>
+</button>
+<!-- War Logs -->
+<button class="flex items-center gap-4 p-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-all group/item">
+<span class="material-symbols-outlined text-[28px]" data-icon="history_edu">history_edu</span>
+<span class="font-label-caps opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">War Logs</span>
+</button>
+</div>
+<div class="p-4 border-t border-glass-border">
+<button class="w-full chamfer bg-primary text-on-primary py-3 flex items-center justify-center gap-2 font-orbitron font-bold text-sm tracking-widest hover:brightness-110 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-sm" data-icon="sync">sync</span>
+<span class="opacity-0 group-hover:opacity-100 transition-opacity">SYNC MATRIX</span>
+</button>
+</div>
+</aside>
+<!-- Main Strategic Content Area -->
+<main class="ml-20 mr-80 pt-20 pb-36 px-gutter-desktop min-h-screen relative z-10 grid grid-cols-12 gap-gutter">
+<!-- Tactical Header Info -->
+<div class="col-span-12 flex justify-between items-end mb-8">
+<div>
+<h2 class="font-orbitron text-headline-lg font-black text-secondary tracking-tighter uppercase mb-1">Guerra de Conclaves</h2>
+<div class="flex items-center gap-4">
+<span class="font-technical-data text-primary/80">Sector 7-G: Multiversal Breach Zone</span>
+<span class="h-px w-24 bg-gradient-to-r from-primary to-transparent"></span>
+<span class="font-technical-data text-tertiary">Grid Sync: 99.8%</span>
+</div>
+</div>
+<div class="flex gap-4">
+<div class="text-right">
+<div class="font-label-caps text-outline text-[10px]">TIME TO BREACH</div>
+<div class="font-orbitron font-bold text-headline-md text-primary tracking-widest">00:14:52</div>
+</div>
+</div>
+</div>
+<!-- Central Tactical Map -->
+<div class="col-span-12 relative rounded-xl border border-glass-border bg-glass-panel/50 overflow-hidden h-[600px] shadow-[0_0_40px_rgba(0,0,0,0.5)] backdrop-blur-md">
+<!-- Simulated Map Canvas -->
+<div class="absolute inset-0 hex-grid opacity-40"></div>
+<!-- Map Markers & Heatmaps -->
+<div class="absolute top-1/4 left-1/3 w-64 h-64 bg-error/10 rounded-full blur-[60px] animate-pulse"></div>
+<div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-primary/10 rounded-full blur-[80px] animate-pulse" style="animation-delay: 1s;"></div>
+<!-- Holographic Node: ALPHA-7 -->
+<div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 group cursor-pointer">
+<div class="relative">
+<div class="w-16 h-16 border-2 border-primary rounded-full tactical-marker"></div>
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="w-2 h-2 bg-primary rounded-full shadow-[0_0_10px_#a2e0ff]"></div>
+</div>
+<!-- Label -->
+<div class="absolute top-full mt-4 left-1/2 -translate-x-1/2 bg-surface-container/90 border border-primary/40 p-2 backdrop-blur-sm chamfer min-w-[120px]">
+<div class="font-technical-data text-[10px] text-primary">NODE ALPHA-7</div>
+<div class="h-1 bg-surface-variant w-full my-1 overflow-hidden">
+<div class="h-full bg-error w-1/3"></div>
+</div>
+<div class="font-technical-data text-[8px] text-error flex justify-between">
+<span>SHIELDS</span>
+<span>34%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Holographic Node: EXTRACTION POINT -->
+<div class="absolute bottom-1/4 right-1/3 group cursor-pointer">
+<div class="relative">
+<div class="w-12 h-12 border border-tertiary rounded-sm rotate-45 tactical-marker"></div>
+<div class="absolute inset-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-tertiary text-sm" data-icon="output">output</span>
+</div>
+<div class="absolute top-full mt-4 left-1/2 -translate-x-1/2 bg-surface-container/90 border border-tertiary/40 p-2 backdrop-blur-sm chamfer min-w-[120px]">
+<div class="font-technical-data text-[10px] text-tertiary uppercase">Extraction-Point-B</div>
+<div class="font-technical-data text-[8px] text-on-surface-variant">READY FOR UPLINK</div>
+</div>
+</div>
+</div>
+<!-- Faction Areas Overlays -->
+<div class="absolute top-10 left-10 p-6 border-l-2 border-error/50 bg-error/5 backdrop-blur-sm">
+<div class="font-orbitron text-xs text-error mb-2">CONCLAVE: RED FURY</div>
+<div class="font-technical-data text-[10px] text-on-surface-variant">CONTROL: 42%</div>
+<div class="font-technical-data text-[10px] text-on-surface-variant">ASSETS: 14 NODES</div>
+</div>
+<div class="absolute bottom-10 left-10 p-6 border-l-2 border-tertiary/50 bg-tertiary/5 backdrop-blur-sm">
+<div class="font-orbitron text-xs text-tertiary mb-2">CONCLAVE: VIOLETA</div>
+<div class="font-technical-data text-[10px] text-on-surface-variant">CONTROL: 28%</div>
+<div class="font-technical-data text-[10px] text-on-surface-variant">ASSETS: 9 NODES</div>
+</div>
+<!-- Visual Atmosphere: Volumetric Dust Elements (using CSS) -->
+<div class="absolute inset-0 pointer-events-none">
+<div class="absolute w-2 h-2 bg-white/20 blur-sm rounded-full top-20 left-1/4 animate-ping" style="animation-duration: 5s"></div>
+<div class="absolute w-1 h-1 bg-primary/40 blur-[1px] rounded-full bottom-1/2 right-1/3 animate-pulse" style="animation-duration: 8s"></div>
+</div>
+</div>
+</main>
+<!-- Right Sidebar: Battle Feed & Leaderboard -->
+<aside class="fixed right-0 top-16 h-[calc(100vh-64px-32px)] w-80 bg-glass-panel backdrop-blur-xl border-l border-glass-border z-40 flex flex-col">
+<!-- Battle Feed Section -->
+<div class="flex-1 flex flex-col overflow-hidden border-b border-glass-border">
+<div class="p-4 bg-surface-container-low flex items-center justify-between">
+<span class="font-label-caps text-xs text-primary tracking-widest flex items-center gap-2">
+<span class="w-2 h-2 bg-error rounded-full animate-pulse"></span>
+                    LIVE BATTLE FEED
+                </span>
+<span class="material-symbols-outlined text-on-surface-variant text-sm" data-icon="settings">settings</span>
+</div>
+<div class="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
+<div class="flex gap-3 text-[12px]">
+<span class="font-technical-data text-outline">[14:22:01]</span>
+<span class="font-body-md text-on-surface"><span class="text-primary font-bold">NODE ALPHA-7:</span> Shields failing. Immediate reinforcement requested.</span>
+</div>
+<div class="flex gap-3 text-[12px]">
+<span class="font-technical-data text-outline">[14:21:44]</span>
+<span class="font-body-md text-on-surface"><span class="text-tertiary font-bold">SQUAD UMBRA:</span> Initiating Breach on Sector 9-Beta.</span>
+</div>
+<div class="flex gap-3 text-[12px]">
+<span class="font-technical-data text-outline">[14:20:12]</span>
+<span class="font-body-md text-on-surface-variant italic">System: Resource drop detected in No-Man's Zone.</span>
+</div>
+<div class="flex gap-3 text-[12px]">
+<span class="font-technical-data text-outline">[14:18:59]</span>
+<span class="font-body-md text-on-surface"><span class="text-error font-bold">CONCLAVE RED:</span> Captured Nexus Node-12.</span>
+</div>
+<div class="flex gap-3 text-[12px]">
+<span class="font-technical-data text-outline">[14:15:22]</span>
+<span class="font-body-md text-on-surface"><span class="text-primary font-bold">NODE ALPHA-7:</span> Structural integrity at 68%.</span>
+</div>
+</div>
+</div>
+<!-- Leaderboard Section -->
+<div class="h-1/3 flex flex-col p-4">
+<div class="font-label-caps text-[10px] text-outline-variant tracking-widest mb-4">CONCLAVE LEADERBOARD</div>
+<div class="space-y-4">
+<div class="flex items-center gap-4">
+<div class="font-orbitron text-headline-md italic opacity-50">01</div>
+<div class="flex-grow">
+<div class="flex justify-between text-xs font-bold font-orbitron mb-1">
+<span>BLUE REBELLION</span>
+<span class="text-primary">12.5k XP</span>
+</div>
+<div class="h-1 bg-surface-variant w-full overflow-hidden">
+<div class="h-full bg-primary w-[85%]"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="font-orbitron text-headline-md italic opacity-30">02</div>
+<div class="flex-grow">
+<div class="flex justify-between text-xs font-bold font-orbitron mb-1">
+<span>VIOLETA ORDER</span>
+<span class="text-tertiary">9.8k XP</span>
+</div>
+<div class="h-1 bg-surface-variant w-full overflow-hidden">
+<div class="h-full bg-tertiary w-[60%]"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="font-orbitron text-headline-md italic opacity-20">03</div>
+<div class="flex-grow">
+<div class="flex justify-between text-xs font-bold font-orbitron mb-1">
+<span>RED FURY</span>
+<span class="text-error">4.2k XP</span>
+</div>
+<div class="h-1 bg-surface-variant w-full overflow-hidden">
+<div class="h-full bg-error w-[25%]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Bottom Panel: Telemetry & Strategic Command -->
+<footer class="fixed bottom-8 left-20 right-80 h-32 bg-glass-panel backdrop-blur-2xl mx-10 border border-glass-border flex z-40 rounded-t-lg shadow-[0_-20px_50px_rgba(0,0,0,0.8)]">
+<!-- Squad Telemetry -->
+<div class="w-2/3 flex items-center px-10 gap-16 border-r border-glass-border">
+<div class="flex flex-col gap-2">
+<span class="font-label-caps text-[9px] text-outline tracking-widest">SQUAD_SINC_LEVEL</span>
+<div class="flex items-center gap-2">
+<div class="font-orbitron text-headline-md text-secondary-fixed-dim">98%</div>
+<div class="w-16 h-8 flex gap-0.5 items-end">
+<div class="w-1 h-3 bg-secondary-fixed-dim"></div>
+<div class="w-1 h-5 bg-secondary-fixed-dim"></div>
+<div class="w-1 h-4 bg-secondary-fixed-dim"></div>
+<div class="w-1 h-7 bg-secondary-fixed-dim"></div>
+<div class="w-1 h-6 bg-secondary-fixed-dim"></div>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<span class="font-label-caps text-[9px] text-outline tracking-widest">OPERATOR_BPM</span>
+<div class="flex items-center gap-3">
+<div class="font-orbitron text-headline-md text-error animate-pulse">142</div>
+<div class="w-24 h-6 border-b border-error/30 relative">
+<!-- Heartbeat effect SVG would go here, using CSS animation for now -->
+<div class="absolute bottom-0 left-0 h-1 bg-error w-full origin-left scale-x-0 animate-pulse"></div>
+</div>
+</div>
+</div>
+<div class="flex-grow flex justify-end gap-8">
+<div class="text-center">
+<div class="font-label-caps text-[9px] text-outline mb-1">AMMO</div>
+<div class="font-orbitron font-bold text-headline-md text-primary tracking-tighter">482 <span class="text-xs opacity-50">/ 500</span></div>
+</div>
+<div class="text-center">
+<div class="font-label-caps text-[9px] text-outline mb-1">MANA</div>
+<div class="font-orbitron font-bold text-headline-md text-tertiary-fixed-dim tracking-tighter">84 <span class="text-xs opacity-50">%</span></div>
+</div>
+</div>
+</div>
+<!-- Strategic Command Chat -->
+<div class="w-1/3 p-4 flex flex-col">
+<div class="flex-grow flex flex-col justify-end gap-1 mb-2 overflow-hidden">
+<div class="text-[10px] text-on-surface-variant"><span class="font-bold text-primary">SQUAD_CAPTAIN:</span> Hold Node-7 at all costs. Reinforcements in T-2m.</div>
+<div class="text-[10px] text-on-surface-variant"><span class="font-bold text-secondary-fixed-dim">RECKLESS_V:</span> Understood. Engaging hostile breach.</div>
+</div>
+<div class="relative">
+<input class="w-full bg-surface-container-low/50 border-0 border-b border-primary/40 focus:ring-0 focus:border-primary text-xs font-technical-data placeholder:text-outline-variant py-2" placeholder="COMMAND_INPUT..." type="text"/>
+<span class="absolute right-0 top-1/2 -translate-y-1/2 material-symbols-outlined text-primary text-sm" data-icon="send">send</span>
+</div>
+</div>
+</footer>
+<!-- Global Footer Branding (Shared Component) -->
+<div class="fixed bottom-0 w-full h-8 bg-surface-container-lowest border-t border-glass-border bg-scanline-blue flex justify-between items-center px-gutter-desktop z-50 overflow-hidden">
+<div class="font-label-tiny text-[10px] text-tertiary tracking-widest uppercase">
+            SYSTEM STATUS: NOMINAL | LATENCY: 12ms | NODE: ALPHA-7
+        </div>
+<div class="flex gap-6 items-center">
+<a class="font-label-tiny text-[10px] text-outline hover:text-tertiary transition-opacity uppercase" href="#">Protocol</a>
+<a class="font-label-tiny text-[10px] text-outline hover:text-tertiary transition-opacity uppercase" href="#">Security</a>
+<a class="font-label-tiny text-[10px] text-outline hover:text-tertiary transition-opacity uppercase" href="#">Contact</a>
+<span class="font-label-tiny text-[10px] text-on-surface ml-4">© 2077 MAGNOP_CORP</span>
+</div>
+</div>
+<!-- Micro-interactions Script -->
+<script>
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            // Subtle parallax for background elements could be added here
+        });
+
+        // Simulating live feed updates
+        const feedEntries = [
+            "SCANNER: Multiple signatures detected near Node-7.",
+            "SQUAD UMBRA: EMP deployed. Electronics disabled.",
+            "MAGNO_BANK: Weekly war taxes distributed to Conclave Leaders.",
+            "BREACH: Temporal flux increasing in Sector 7-G."
+        ];
+        
+        const feedContainer = document.querySelector('.custom-scrollbar');
+        setInterval(() => {
+            const entry = feedEntries[Math.floor(Math.random() * feedEntries.length)];
+            const div = document.createElement('div');
+            div.className = 'flex gap-3 text-[12px] animate-pulse';
+            div.innerHTML = `
+                <span class="font-technical-data text-outline">[${new Date().toLocaleTimeString('en-GB', {hour12: false})}]</span>
+                <span class="font-body-md text-on-surface-variant italic">${entry}</span>
+            `;
+            feedContainer.prepend(div);
+            if (feedContainer.children.length > 15) feedContainer.lastElementChild.remove();
+        }, 12000);
+    </script>
+</body></html>

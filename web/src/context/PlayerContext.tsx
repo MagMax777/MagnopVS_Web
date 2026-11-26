@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
-import { auth, db } from '../firebase';
+import { auth } from '../firebase';
 import { 
   PlayerProfile, 
   Quest, 
@@ -25,6 +25,25 @@ export interface NavigationHistoryEntry {
 }
 
 export type SagaSessionSection = 'marketplace' | 'magnoways' | 'social' | 'multiplayer';
+
+async function getPendingWalletSpendKey(intent: {
+  playerId: string; currency: WalletCurrency; amount: number; source: string; description: string; reference?: string;
+}): Promise<{ key: string; storageKey: string }> {
+  const data = new TextEncoder().encode(JSON.stringify(intent));
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  const suffix = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  const storageKey = `magnopvs_wallet_pending_debit_${suffix}`;
+  try {
+    let key = sessionStorage.getItem(storageKey);
+    if (!key) {
+      key = `spend-${crypto.randomUUID()}`;
+      sessionStorage.setItem(storageKey, key);
+    }
+    return { key, storageKey };
+  } catch {
+    throw new Error('wallet_idempotency_storage_unavailable');
+  }
+}
 
 export interface SagaSessionContextData {
   sagaId: string;
@@ -93,8 +112,10 @@ interface PlayerContextType {
   
   // Wallet & Economy
   transactions: WalletTransaction[];
+  walletTransactionHistoryState: 'idle' | 'loading' | 'loaded' | 'error';
   fetchWalletTransactions: (currency?: string, type?: string) => Promise<void>;
   convertMpToMicroCoins: (mpAmount: number) => Promise<{ success: boolean; error?: string; microCoinsAdded?: number }>;
+  convertMpToMagnoCoins: (mpAmount: number) => Promise<{ success: boolean; error?: string; magnoCoinsAdded?: number }>;
   spendCurrency: (currency: WalletCurrency, amount: number, source: string, description: string, reference?: string) => Promise<{ success: boolean; error?: string }>;
   awardReward: (currency: WalletCurrency, amount: number, source: string, description: string, idempotencyKey: string) => Promise<{ success: boolean; error?: string }>;
   
@@ -132,12 +153,15 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     try {
       const saved = localStorage.getItem('magnopvs_player');
       if (saved) {
-        return JSON.parse(saved);
+        const cachedPlayer = JSON.parse(saved);
+        return { ...cachedPlayer, isLoggedIn: false, magnoPoints: 0, magnoCoins: 0, microCoins: 0, microPoints: 0,
+          magnoPointsPending: 0, magnoPointsLocked: 0, totalEarnedMp: 0, totalSpentMp: 0, totalConvertedMp: 0,
+          totalEarnedMicroCoins: 0, totalSpentMicroCoins: 0 };
       }
     } catch (e) {
       console.error('Error loading saved player profile:', e);
     }
-    return INITIAL_PLAYER;
+    return { ...INITIAL_PLAYER, magnoPoints: 0, magnoCoins: 0, microCoins: 0, microPoints: 0 };
   });
 
   const [quests, setQuests] = useState<Quest[]>(() => {
@@ -271,149 +295,139 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     });
   };
 
-  const [transactions, setTransactions] = useState<WalletTransaction[]>(() => {
-    try {
-      const saved = localStorage.getItem('magnopvs_wallet_transactions');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {
-      console.error(e);
-    }
-    return [
-      {
-        id: 'tx-init-reward',
-        transactionType: 'REWARD',
-        currency: 'MP',
-        amount: 25500,
-        balanceBefore: 0,
-        balanceAfter: 25500,
-        source: 'INITIAL_SYNDICATION',
-        description: 'Recompensa de bienvenida en el multiverso MagnopVS',
-        status: 'COMPLETED',
-        createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
-      },
-      {
-        id: 'tx-init-conv-mp',
-        transactionType: 'CONVERSION',
-        currency: 'MP',
-        amount: -20000,
-        balanceBefore: 25500,
-        balanceAfter: 5500,
-        source: 'WALLET_CONVERTER',
-        description: 'Conversión de 20.000 MP a 2 MicroCoins',
-        status: 'COMPLETED',
-        createdAt: new Date(Date.now() - 86400000).toISOString(),
-      },
-      {
-        id: 'tx-init-conv-mc',
-        transactionType: 'CONVERSION',
-        currency: 'MICROCOIN',
-        amount: 2,
-        balanceBefore: 0,
-        balanceAfter: 2,
-        source: 'WALLET_CONVERTER',
-        sourceReference: 'tx-init-conv-mp',
-        description: 'Acreditación de 2 MicroCoins por conversión atómica (10.000 MP = 1 µC)',
-        status: 'COMPLETED',
-        createdAt: new Date(Date.now() - 86400000).toISOString(),
-      }
-    ];
-  });
+  const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
+  const [walletTransactionHistoryState, setWalletTransactionHistoryState] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
+  const [authReady, setAuthReady] = useState(false);
+  const [authSessionVersion, setAuthSessionVersion] = useState(0);
 
   const fetchWalletTransactions = async (currency?: string, type?: string) => {
+    const uid = player.id;
+    if (!auth.currentUser || auth.currentUser.uid !== uid) {
+      setTransactions([]);
+      setWalletTransactionHistoryState('idle');
+      return;
+    }
+    setTransactions([]);
+    setWalletTransactionHistoryState('loading');
     try {
-      const txs = await WalletService.getTransactionHistory(player.id, {
+      const txs = await WalletService.getTransactionHistory(uid, {
         currency: currency as any,
         type: type as any,
       });
-      if (Array.isArray(txs) && txs.length > 0) {
-        setTransactions(txs);
-      }
+      if (auth.currentUser?.uid !== uid) return;
+      setTransactions(txs);
+      setWalletTransactionHistoryState('loaded');
     } catch (e) {
-      console.warn('Could not sync transactions from WalletService, using local:', e);
+      if (auth.currentUser?.uid !== uid) return;
+      setWalletTransactionHistoryState('error');
+      console.warn('Could not sync authenticated wallet transactions:', e);
     }
-  };
-
-  // Sync wallet balance and attach real-time listener
+  };  // Sync wallet balance and attach real-time listener
   useEffect(() => {
     let isMounted = true;
-
+    const uid = player.id;
+    if (!authReady || !auth.currentUser || auth.currentUser.uid !== uid) {
+      return () => {
+        isMounted = false;
+      };
+    }
+    const isCurrentSession = () =>
+      isMounted && auth.currentUser?.uid === uid;
     const syncWallet = async () => {
       try {
-        const balances = await WalletService.getBalances(player.id);
-        if (isMounted) {
-          setPlayer((prev) => ({
-            ...prev,
-            magnoPoints: balances.magnoPoints ?? prev.magnoPoints,
-            microCoins: balances.microCoins ?? (prev.microCoins || 0),
-            totalEarnedMp: balances.totalEarnedMp ?? prev.totalEarnedMp,
-            totalSpentMp: balances.totalSpentMp ?? prev.totalSpentMp,
-            totalConvertedMp: balances.totalConvertedMp ?? prev.totalConvertedMp,
-            totalEarnedMicroCoins: balances.totalEarnedMicroCoins ?? prev.totalEarnedMicroCoins,
-            totalSpentMicroCoins: balances.totalSpentMicroCoins ?? prev.totalSpentMicroCoins,
-          }));
-        }
-      } catch (e) {
-        console.warn('Using offline wallet fallback:', e);
-      }
-    };
-
-    syncWallet();
-    fetchWalletTransactions();
-
-    // Attach real-time snapshot listener from Firestore
-    const unsubscribeSnapshot = WalletService.listenToWalletBalances(player.id, (balances) => {
-      if (isMounted) {
+        const balances = await WalletService.getBalances(uid);
+        if (!isCurrentSession()) return;
         setPlayer((prev) => ({
           ...prev,
           magnoPoints: balances.magnoPoints ?? prev.magnoPoints,
-          microCoins: balances.microCoins ?? prev.microCoins,
+          magnoCoins: balances.magnoCoins ?? prev.magnoCoins,
+          microPoints: balances.microPoints ?? prev.microPoints,
+          microCoins: balances.microCoins ?? (prev.microCoins || 0),
           totalEarnedMp: balances.totalEarnedMp ?? prev.totalEarnedMp,
           totalSpentMp: balances.totalSpentMp ?? prev.totalSpentMp,
           totalConvertedMp: balances.totalConvertedMp ?? prev.totalConvertedMp,
           totalEarnedMicroCoins: balances.totalEarnedMicroCoins ?? prev.totalEarnedMicroCoins,
           totalSpentMicroCoins: balances.totalSpentMicroCoins ?? prev.totalSpentMicroCoins,
         }));
+      } catch (e) {
+        if (isCurrentSession()) {
+          console.warn('Authenticated wallet refresh failed; no local balance fallback is used:', e);
+        }
       }
+    };
+    syncWallet();
+    fetchWalletTransactions();
+    const unsubscribeSnapshot = WalletService.listenToWalletBalances(uid, (balances) => {
+      if (!isCurrentSession()) return;
+      setPlayer((prev) => ({
+        ...prev,
+        magnoPoints: balances.magnoPoints ?? prev.magnoPoints,
+        magnoCoins: balances.magnoCoins ?? prev.magnoCoins,
+        microPoints: balances.microPoints ?? prev.microPoints,
+        microCoins: balances.microCoins ?? prev.microCoins,
+        totalEarnedMp: balances.totalEarnedMp ?? prev.totalEarnedMp,
+        totalSpentMp: balances.totalSpentMp ?? prev.totalSpentMp,
+        totalConvertedMp: balances.totalConvertedMp ?? prev.totalConvertedMp,
+        totalEarnedMicroCoins: balances.totalEarnedMicroCoins ?? prev.totalEarnedMicroCoins,
+        totalSpentMicroCoins: balances.totalSpentMicroCoins ?? prev.totalSpentMicroCoins,
+      }));
     });
-
     return () => {
       isMounted = false;
       unsubscribeSnapshot();
     };
-  }, [player.id]);
-
-  // Sync Firebase Authentication state
+  }, [player.id, authReady, authSessionVersion]);  // Sync Firebase Authentication state
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
-      if (fbUser) {
-        try {
-          const userDoc = await getDoc(doc(db, 'users', fbUser.uid));
-          const userData = userDoc.exists() ? userDoc.data() : null;
-          setPlayer((prev) => ({
-            ...prev,
-            id: fbUser.uid,
-            name: userData?.name || fbUser.displayName || prev.name,
-            avatarUrl: userData?.avatarUrl || fbUser.photoURL || prev.avatarUrl,
-            faction: (userData?.faction as FactionType) || prev.faction,
-            level: userData?.level || prev.level,
-            karma: userData?.karma || prev.karma,
-            title: userData?.title || prev.title,
-            isLoggedIn: true,
-          }));
-        } catch (e) {
-          console.warn('Firebase user profile retrieval warning:', e);
-        }
+    const unsubscribe = onAuthStateChanged(auth, (fbUser) => {
+      setAuthSessionVersion((version) => version + 1);
+      if (!fbUser) {
+        setPlayer((prev) => ({
+          ...prev,
+          isLoggedIn: false,
+          magnoPoints: 0,
+          magnoCoins: 0,
+          microCoins: 0,
+          microPoints: 0,
+          magnoPointsPending: 0,
+          magnoPointsLocked: 0,
+          totalEarnedMp: 0,
+          totalSpentMp: 0,
+          totalConvertedMp: 0,
+          totalEarnedMicroCoins: 0,
+          totalSpentMicroCoins: 0,
+        }));
+        setTransactions([]);
+        setWalletTransactionHistoryState('idle');
+        setHasEnteredQuantvm(false);
+        setActiveTabState('landing');
+        setAuthReady(true);
+        return;
       }
+      setPlayer((prev) => ({
+        ...prev,
+        id: fbUser.uid,
+        name: fbUser.displayName || prev.name,
+        avatarUrl: fbUser.photoURL || prev.avatarUrl,
+        isLoggedIn: true,
+        magnoPoints: 0,
+        magnoCoins: 0,
+        microCoins: 0,
+        microPoints: 0,
+        magnoPointsPending: 0,
+        magnoPointsLocked: 0,
+        totalEarnedMp: 0,
+        totalSpentMp: 0,
+        totalConvertedMp: 0,
+        totalEarnedMicroCoins: 0,
+        totalSpentMicroCoins: 0,
+      }));
+      setHasEnteredQuantvm(true);
+      setActiveTabState('dashboard');
+      setIsAuthModalOpen(false);
+      setAuthReady(true);
     });
-
     return () => unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem('magnopvs_wallet_transactions', JSON.stringify(transactions));
-  }, [transactions]);
-
-  const addCarrot = () => {
+  }, []);const addCarrot = () => {
     setCarrotsCollected(prev => {
       const newCarrots = prev + 1;
       return Math.min(newCarrots, 12);
@@ -667,7 +681,7 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         currentXp: newXp,
         level: newLevel,
         maxXp: newMaxXp,
-        magnoPoints: prev.magnoPoints + mp,
+
         stats: {
           ...prev.stats,
           quantvmEnergy: Math.min(100, prev.stats.quantvmEnergy + Math.floor(xp / 10)),
@@ -678,31 +692,10 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const creditMagnoCoins = (mcAmount: number, reason = 'Recompensa MLH') => {
-    if (!mcAmount || mcAmount <= 0) return;
-    const nextMc = (player.magnoCoins ?? 0) + mcAmount;
-    setPlayer((prev) => ({
-      ...prev,
-      magnoCoins: (prev.magnoCoins ?? 0) + mcAmount,
-      totalEarnedMc: (prev.totalEarnedMc || 0) + mcAmount,
-    }));
-    setTransactions((txs) => [
-      {
-        id: `tx-mc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        userId: player.id,
-        type: 'REWARD',
-        currency: 'MC',
-        amount: mcAmount,
-        balanceAfter: nextMc,
-        source: 'MLH',
-        description: reason,
-        status: 'COMPLETED',
-        createdAt: new Date().toISOString(),
-      },
-      ...txs.slice(0, 49),
-    ]);
+    if (!Number.isSafeInteger(mcAmount) || mcAmount <= 0) return;
+    void WalletService.rewardCurrency(player.id, 'MC', mcAmount, 'MLH', reason, { idempotencyKey: `mc-reward-${crypto.randomUUID()}` });
   };
-
-  // Wallet Operations: Atomic Conversion (10,000 MP = 1 µC)
+  // MP→µC stays disabled until the economic rule is approved.
   const convertMpToMicroCoins = async (mpAmount: number): Promise<{ success: boolean; error?: string; microCoinsAdded?: number }> => {
     const idempotencyKey = `conv-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`;
     const result = await WalletService.convertMpToMicroCoins(player.id, mpAmount, idempotencyKey);
@@ -727,6 +720,10 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return { success: false, error: result.error || 'Error al procesar la conversión atómica.' };
   };
 
+  const convertMpToMagnoCoins = async (mpAmount: number): Promise<{ success: boolean; error?: string; magnoCoinsAdded?: number }> => {
+    void mpAmount;
+    return { success: false, error: 'MP→MC está deshabilitada hasta aprobar tasa, comisión y redondeo.' };
+  };
   // Wallet Operations: Spend
   const spendCurrency = async (
     currency: WalletCurrency,
@@ -735,13 +732,19 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     description: string,
     reference?: string
   ): Promise<{ success: boolean; error?: string }> => {
-    const idempotencyKey = `spend-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`;
+    let spendIntent: { key: string; storageKey: string };
+    try {
+      spendIntent = await getPendingWalletSpendKey({ playerId: player.id, currency, amount, source, description, reference });
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : String(error) };
+    }
     const result = await WalletService.spendCurrency(player.id, currency, amount, source, description, {
       sourceReference: reference,
-      idempotencyKey,
+      idempotencyKey: spendIntent.key,
     });
 
     if (result.success) {
+      try { sessionStorage.removeItem(spendIntent.storageKey); } catch { /* A retained key only causes a safe idempotent replay. */ }
       if (result.newBalance !== undefined) {
         setPlayer((prev) => ({
           ...prev,
@@ -791,26 +794,18 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return { success: false, error: result.error || 'Error al emitir la recompensa.' };
   };
 
-  const claimQuestReward = (questId: string) => {
-    const quest = quests.find((q) => q.id === questId);
-    if (!quest || quest.isClaimed || !quest.isCompleted) return;
-
-    setQuests((prev) =>
-      prev.map((q) => (q.id === questId ? { ...q, isClaimed: true } : q))
-    );
-
-    addXpAndMp(quest.xpReward, quest.mpReward);
-    awardReward('MP', quest.mpReward, 'QUEST_SYSTEM', `Recompensa de misión: ${quest.title}`, `quest-${questId}`);
-    playSoundEffect('quest');
+  const claimQuestReward = (_questId: string) => {
+    // Quest claims remain pending until a trusted backend event can authorize the reward.
   };
 
   const buyStoreItem = async (itemId: string, useCurrency: WalletCurrency = 'MP'): Promise<boolean> => {
     const item = storeItems.find((i) => i.id === itemId);
     if (!item || item.isPurchased) return false;
 
-    const amount = useCurrency === 'MICROCOIN' 
-      ? (item.priceMicroCoins || Math.ceil(item.priceMp / 10000) || 1)
-      : item.priceMp;
+    const amount = useCurrency === 'MICROCOIN' || useCurrency === 'µC'
+      ? item.priceMicroCoins
+      : useCurrency === 'MP' ? item.priceMp : undefined;
+    if (!Number.isSafeInteger(amount) || (amount ?? 0) <= 0) return false;
 
     const result = await spendCurrency(
       useCurrency,
@@ -881,8 +876,11 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const loginUser = (name: string, faction: FactionType) => {
+    const firebaseUser = auth.currentUser;
+    if (!firebaseUser) return;
     setPlayer((prev) => ({
       ...prev,
+      id: firebaseUser.uid,
       name,
       faction,
       isLoggedIn: true,
@@ -892,18 +890,12 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setIsAuthModalOpen(false);
     playSoundEffect('portal');
   };
-
   const logoutUser = () => {
-    setPlayer((prev) => ({
-      ...prev,
-      isLoggedIn: false,
-    }));
-    setHasEnteredQuantvm(false);
-    setActiveTabState('landing');
+    void signOut(auth).catch((error) => {
+      console.error('Firebase sign-out failed:', error);
+    });
     playSoundEffect('click');
-  };
-
-  const unlockEgg = () => {
+  };  const unlockEgg = () => {
     if (player.eggUnlocked) return;
 
     setPlayer((prev) => ({
@@ -1065,6 +1057,7 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         openSagaSession,
         clearSagaSessionContext,
         transactions,
+        walletTransactionHistoryState,
         fetchWalletTransactions,
         convertMpToMicroCoins,
         spendCurrency,
@@ -1097,3 +1090,10 @@ export const usePlayer = () => {
   }
   return context;
 };
+
+
+
+
+
+
+

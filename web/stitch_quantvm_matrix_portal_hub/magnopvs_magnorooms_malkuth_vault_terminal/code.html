@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS // DUNGEON ALPHA</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --neon-blue: #00ccff;
+            --neon-magenta: #ff99f4;
+            --surface-glass: rgba(26, 33, 36, 0.7);
+        }
+        
+        body {
+            background-color: #0e1417;
+            color: #dde3e7;
+            overflow: hidden;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .hex-grid {
+            background-image: 
+                linear-gradient(30deg, #1a2124 12%, transparent 12.5%, transparent 87%, #1a2124 87.5%, #1a2124),
+                linear-gradient(150deg, #1a2124 12%, transparent 12.5%, transparent 87%, #1a2124 87.5%, #1a2124),
+                linear-gradient(30deg, #1a2124 12%, transparent 12.5%, transparent 87%, #1a2124 87.5%, #1a2124),
+                linear-gradient(150deg, #1a2124 12%, transparent 12.5%, transparent 87%, #1a2124 87.5%, #1a2124),
+                linear-gradient(60deg, #1a2124 25%, transparent 25.5%, transparent 75%, #1a2124 75%, #1a2124),
+                linear-gradient(60deg, #1a2124 25%, transparent 25.5%, transparent 75%, #1a2124 75%, #1a2124);
+            background-size: 80px 140px;
+            background-position: 0 0, 0 0, 40px 70px, 40px 70px, 0 0, 40px 70px;
+            opacity: 0.15;
+        }
+
+        .scanning-bar {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+            top: 0;
+            animation: scan 4s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 0; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        .hologram-flicker {
+            animation: flicker 2s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            92% { opacity: 1; }
+            93% { opacity: 0.8; }
+            94% { opacity: 1; }
+            95% { opacity: 0.7; }
+            96% { opacity: 1; }
+        }
+
+        .glow-blue { box-shadow: 0 0 20px rgba(0, 204, 255, 0.3); }
+        .glow-magenta { box-shadow: 0 0 20px rgba(255, 153, 244, 0.3); }
+    </style>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-highest": "#2f3639",
+                    "tertiary": "#ffc7f4",
+                    "inverse-on-surface": "#2b3135",
+                    "surface-container": "#1a2124",
+                    "outline-variant": "#3c494e",
+                    "on-tertiary-container": "#890089",
+                    "on-secondary-fixed": "#002117",
+                    "on-tertiary-fixed": "#380038",
+                    "tertiary-container": "#ff99f4",
+                    "on-error": "#690005",
+                    "secondary-container": "#00a782",
+                    "on-tertiary-fixed-variant": "#810081",
+                    "on-secondary-fixed-variant": "#00513d",
+                    "on-secondary": "#003829",
+                    "surface-container-lowest": "#090f12",
+                    "on-primary": "#003545",
+                    "background": "#0e1417",
+                    "secondary-fixed-dim": "#5adcb3",
+                    "primary-fixed-dim": "#5ed4ff",
+                    "primary-fixed": "#bbe9ff",
+                    "surface-tint": "#5ed4ff",
+                    "surface-container-high": "#242b2e",
+                    "on-primary-container": "#005369",
+                    "secondary-fixed": "#79f9ce",
+                    "primary-container": "#00ccff",
+                    "on-tertiary": "#5b005b",
+                    "on-primary-fixed-variant": "#004d63",
+                    "surface-container-low": "#161d20",
+                    "on-surface-variant": "#bbc8d0",
+                    "on-primary-fixed": "#001f29",
+                    "inverse-surface": "#dde3e7",
+                    "error-container": "#93000a",
+                    "outline": "#869399",
+                    "surface-bright": "#343a3d",
+                    "on-error-container": "#ffdad6",
+                    "primary": "#9de2ff",
+                    "on-background": "#dde3e7",
+                    "secondary": "#5adcb3",
+                    "inverse-primary": "#006782",
+                    "error": "#ffb4ab",
+                    "tertiary-fixed": "#ffd7f5",
+                    "tertiary-fixed-dim": "#ffabf3",
+                    "surface-variant": "#2f3639",
+                    "surface-dim": "#0e1417",
+                    "on-secondary-container": "#003326",
+                    "on-surface": "#dde3e7",
+                    "surface": "#0e1417"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "fontFamily": {
+                    "h1-display": ["Audiowide"],
+                    "body-lg": ["Orbitron"],
+                    "h2-headline": ["Audiowide"],
+                    "code-data": ["Orbitron"],
+                    "body-md": ["Orbitron"],
+                    "label-caps": ["Orbitron"]
+            },
+            "fontSize": {
+                    "h1-display": ["48px", {"lineHeight": "1.1", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "letterSpacing": "0.08em", "fontWeight": "400"}],
+                    "h2-headline": ["32px", {"lineHeight": "1.3", "fontWeight": "400"}],
+                    "code-data": ["12px", {"lineHeight": "1.4", "fontWeight": "500"}],
+                    "body-md": ["14px", {"lineHeight": "1.5", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                    "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.15em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+</head>
+<body class="flex flex-col min-h-screen">
+<!-- Background Layer -->
+<div class="fixed inset-0 z-0 pointer-events-none">
+<div class="absolute inset-0 hex-grid"></div>
+
+</div>
+<!-- Top App Bar -->
+<header class="bg-surface-container/60 backdrop-blur-xl border-b border-primary/30 flex justify-between items-center w-full px-6 h-16 sticky top-0 z-50">
+<div class="flex items-center gap-4">
+<h1 class="font-h1-display text-primary tracking-tighter text-2xl">MAGNOPVS</h1>
+<div class="h-4 w-px bg-primary/30"></div>
+<span class="font-code-data text-on-surface-variant text-[10px] tracking-widest uppercase">Dungeon Alpha // Terminal-01</span>
+</div>
+<nav class="hidden md:flex gap-8 items-center h-full">
+<div class="flex flex-col items-center border-b-2 border-primary px-2">
+<span class="font-label-caps text-primary text-[10px]">SYNC</span>
+<span class="font-code-data text-primary text-xs">98.4%</span>
+</div>
+<div class="flex flex-col items-center px-2 opacity-60">
+<span class="font-label-caps text-on-surface-variant text-[10px]">CORE</span>
+<span class="font-code-data text-on-surface-variant text-xs">42°C</span>
+</div>
+<div class="flex flex-col items-center px-2 opacity-60">
+<span class="font-label-caps text-on-surface-variant text-[10px]">PWR</span>
+<span class="font-code-data text-on-surface-variant text-xs">88%</span>
+</div>
+</nav>
+<div class="flex gap-4 items-center">
+<button class="material-symbols-outlined text-primary hover:bg-primary/10 p-2 transition-colors">notifications_active</button>
+<button class="material-symbols-outlined text-primary hover:bg-primary/10 p-2 transition-colors">settings</button>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden relative">
+<!-- Side Navigation -->
+<aside class="w-64 bg-surface-container-lowest/80 backdrop-blur-xl border-r border-secondary/20 hidden md:flex flex-col py-6">
+<div class="px-6 mb-8">
+<div class="flex items-center gap-4 mb-2">
+<div class="w-10 h-10 rounded-full border border-primary p-0.5">
+<img class="w-full h-full object-cover rounded-full" data-alt="A futuristic, high-tech tactical commander avatar with a visor and glowing facial markings in a deep obsidian and celestial blue color scheme. Digital alchemy aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDUgW0dt_yBggRtoxIjs9VdR84XoO15SsYPOvGHX1N_mmdsz25pci6aSxyLLsDznRl5GT29VC0P0Mezm6062jQTSs3dO_b2AvnVzmoLWSR5_rpi8WqMwXTv-iGf1yC-wXKQX9ZhUt9upYjXCUJdFXIN6xtB82EmJObbVSLGoQ-EHCPWEp1Y_21nA-Yoasx-kOleNyXhk7P_F6nUXxqVqW_ifX-Oe-fK3WGwF6AZt4nT3lsuY9sEXtLExqt71LzcOvzpix_WbXEjW5QI"/>
+</div>
+<div>
+<div class="font-label-caps text-[10px] text-on-surface-variant">COMMANDER</div>
+<div class="font-code-data text-sm text-primary">ALPHA-01</div>
+</div>
+</div>
+<div class="text-[9px] font-code-data text-secondary tracking-widest border border-secondary/30 px-2 py-0.5 inline-block">TACTICAL OVERRIDE ACTIVE</div>
+</div>
+<nav class="space-y-1">
+<a class="flex items-center gap-4 bg-secondary/20 text-secondary border-l-4 border-secondary px-6 py-3 transition-all" href="#">
+<span class="material-symbols-outlined" data-weight="fill">swords</span>
+<span class="font-label-caps text-xs">Arsenals</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant/70 px-6 py-3 hover:bg-secondary/10 hover:text-secondary transition-all" href="#">
+<span class="material-symbols-outlined">magic_button</span>
+<span class="font-label-caps text-xs">Rune Arts</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant/70 px-6 py-3 hover:bg-secondary/10 hover:text-secondary transition-all" href="#">
+<span class="material-symbols-outlined">architecture</span>
+<span class="font-label-caps text-xs">Stance Tuning</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant/70 px-6 py-3 hover:bg-secondary/10 hover:text-secondary transition-all" href="#">
+<span class="material-symbols-outlined">settings_input_antenna</span>
+<span class="font-label-caps text-xs">Squad Comms</span>
+</a>
+</nav>
+<div class="mt-auto px-6">
+<div class="bg-surface-container border border-outline-variant/30 p-4 rounded-lg">
+<div class="text-[10px] text-tertiary mb-2 flex justify-between">
+<span>MALKUTH_VAULT.exe</span>
+<span class="animate-pulse">●</span>
+</div>
+<div class="w-full h-1 bg-surface-container-highest">
+<div class="h-full bg-tertiary w-3/4"></div>
+</div>
+<div class="text-[9px] mt-1 text-on-surface-variant">DECRYPTION: 75%</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 relative p-6 overflow-y-auto custom-scrollbar">
+<div class="grid grid-cols-12 gap-6 h-full">
+<!-- Center: Holographic Wireframe -->
+<div class="col-span-12 lg:col-span-8 flex flex-col gap-6">
+<div class="relative bg-surface-container/30 border border-primary/20 backdrop-blur-md rounded-xl p-6 aspect-video flex items-center justify-center overflow-hidden">
+<div class="absolute top-4 left-4 font-code-data text-xs text-primary/60 border-l border-primary/40 pl-2">
+                            Malkuth Vault // Sector-7G<br/>
+                            Visualizing Neural Node Geometry
+                        </div>
+<div class="absolute bottom-4 right-4 text-right">
+<div class="font-h2-headline text-primary text-4xl" id="quantum-timer">00:14:52</div>
+<div class="font-label-caps text-[10px] text-secondary">QUANTUM TIMER STATUS: NOMINAL</div>
+</div>
+<!-- 3D Hologram Area -->
+<div class="relative w-4/5 h-4/5 hologram-flicker">
+
+<div class="absolute inset-0 pointer-events-none border border-primary/10 rounded-full animate-pulse"></div>
+<div class="absolute inset-0 pointer-events-none border border-primary/5 rounded-full rotate-45 scale-110"></div>
+</div>
+<!-- Scanning effect overlay -->
+<div class="scanning-bar"></div>
+</div>
+<!-- Bottom Stats Bar -->
+<div class="grid grid-cols-3 gap-6">
+<div class="bg-surface-container/50 border border-primary/20 p-4 flex flex-col justify-between">
+<span class="font-label-caps text-[10px] text-on-surface-variant">CHRONO STABILITY</span>
+<div class="flex items-end gap-2">
+<span class="font-h2-headline text-primary text-2xl">74.2</span>
+<span class="font-code-data text-xs text-primary/50 mb-1">%</span>
+</div>
+</div>
+<div class="bg-surface-container/50 border border-tertiary/20 p-4 flex flex-col justify-between group cursor-help">
+<span class="font-label-caps text-[10px] text-tertiary">SECURITY ALERTS</span>
+<div class="flex items-end gap-2">
+<span class="font-h2-headline text-tertiary text-2xl">03</span>
+<span class="material-symbols-outlined text-tertiary text-lg mb-1 animate-ping">warning</span>
+</div>
+</div>
+<div class="bg-surface-container/50 border border-secondary/20 p-4 flex flex-col justify-between">
+<span class="font-label-caps text-[10px] text-secondary">DECRYPT VELOCITY</span>
+<div class="flex items-end gap-2">
+<span class="font-h2-headline text-secondary text-2xl">1.42</span>
+<span class="font-code-data text-xs text-secondary/50 mb-1">GHZ</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Sidebar: Puzzle Info -->
+<div class="col-span-12 lg:col-span-4 flex flex-col gap-6">
+<!-- Active Puzzles -->
+<section class="bg-surface-container/80 border border-outline-variant/30 rounded-xl overflow-hidden">
+<div class="bg-primary/10 border-b border-primary/20 px-4 py-3 flex justify-between items-center">
+<h3 class="font-label-caps text-xs text-primary">Active Puzzles</h3>
+<span class="bg-primary text-background font-code-data text-[10px] px-1">04</span>
+</div>
+<div class="p-4 space-y-4">
+<div class="p-3 bg-surface-container-highest/50 border-l-2 border-primary flex justify-between items-start">
+<div>
+<div class="font-body-md text-xs text-on-surface">Primal Glyph Alignment</div>
+<div class="font-code-data text-[10px] text-on-surface-variant">Complexity: 8.4 // Level 2</div>
+</div>
+<span class="material-symbols-outlined text-primary text-sm">sync_alt</span>
+</div>
+<div class="p-3 bg-surface-container-highest/50 border-l-2 border-secondary flex justify-between items-start">
+<div>
+<div class="font-body-md text-xs text-on-surface">Luminous Gate Bypass</div>
+<div class="font-code-data text-[10px] text-on-surface-variant">Complexity: 4.1 // Level 1</div>
+</div>
+<span class="material-symbols-outlined text-secondary text-sm">lock_open</span>
+</div>
+<div class="p-3 bg-surface-container-highest/50 border-l-2 border-tertiary flex justify-between items-start">
+<div>
+<div class="font-body-md text-xs text-on-surface">Quantum Compass Tuning</div>
+<div class="font-code-data text-[10px] text-on-surface-variant">Complexity: 9.9 // Level 4</div>
+</div>
+<span class="material-symbols-outlined text-tertiary text-sm">error</span>
+</div>
+</div>
+</section>
+<!-- Clues Deciphered -->
+<section class="bg-surface-container/80 border border-outline-variant/30 rounded-xl flex-1 flex flex-col">
+<div class="bg-secondary/10 border-b border-secondary/20 px-4 py-3">
+<h3 class="font-label-caps text-xs text-secondary">Clues Deciphered</h3>
+</div>
+<div class="p-4 overflow-y-auto flex-1 space-y-6">
+<div class="relative pl-6 border-l border-outline-variant/50 pb-4">
+<div class="absolute -left-[5px] top-0 w-2 h-2 rounded-full bg-secondary shadow-[0_0_10px_#5adcb3]"></div>
+<div class="font-code-data text-[10px] text-secondary mb-1">FRAGMENT #042A</div>
+<div class="font-body-md text-sm text-on-surface-variant leading-relaxed">
+                                    "The stars align where the obsidian pillar meets the void. Rotate the third dial to the resonance of 440Hz."
+                                </div>
+</div>
+<div class="relative pl-6 border-l border-outline-variant/50 pb-4">
+<div class="absolute -left-[5px] top-0 w-2 h-2 rounded-full bg-secondary shadow-[0_0_10px_#5adcb3]"></div>
+<div class="font-code-data text-[10px] text-secondary mb-1">NEURAL LOGIC</div>
+<div class="font-body-md text-sm text-on-surface-variant leading-relaxed">
+                                    Input sequence verified: ALPHA-DELTA-VOID. Gate threshold reduced by 15%.
+                                </div>
+</div>
+<!-- Placeholder Clue Card -->
+<div class="bg-surface-container-lowest border border-outline-variant/20 p-2 rounded relative overflow-hidden group">
+<img class="w-full h-32 object-cover opacity-50 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500" data-alt="A highly detailed close-up of an ancient stone tablet engraved with glowing purple runes and technical schematic lines. High-tech archaeology aesthetic, dark background, cinematic lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcDy2O-7vQeI2dZbgiCUHt0sTo33bLPSFMlEkqEuYlckY6zKRhGeqh5J6mQP4WEw_vcmH3jxZZzBQOh1TpYFs2iNL6Dy-Ji-5FdBKja6BA6tr5l-PxXY3qpgtwZ_pjM9z65pC-VWTiDwpkwmd7s6Db-v38EU_V51CzQGyDFi9S1a3Ps1N10kkODDSY8HwQcA1_SiEf2WEqbRFEq8mAuOY72fgDVZ0EnRud-HvbtpBSzfMREOjKJri6-meEgUACKTOVMIrf9iK15R3N"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest to-transparent"></div>
+<div class="absolute bottom-2 left-2 right-2">
+<div class="font-code-data text-[9px] text-on-surface-variant">IMAGE_DECRYPTED.DAT</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+<!-- Footer System Bar -->
+<footer class="bg-surface-container-highest/90 backdrop-blur-md border-t border-error/30 fixed bottom-0 w-full h-8 z-50 flex justify-between items-center px-6">
+<div class="flex gap-4">
+<span class="font-code-data text-error text-[10px] animate-pulse">SYSTEM STATUS: NOMINAL</span>
+<span class="font-code-data text-on-surface-variant opacity-60 text-[10px]">// LATENCY: 14ms</span>
+<span class="font-code-data text-on-surface-variant opacity-60 text-[10px]">// ENCRYPT: AES-VOID</span>
+</div>
+<div class="flex gap-6 h-full items-center">
+<button class="font-label-caps text-on-surface-variant text-[10px] hover:text-error transition-all hover:scale-105">LOGS</button>
+<button class="font-label-caps text-on-surface-variant text-[10px] hover:text-error transition-all hover:scale-105">REBOOT</button>
+<button class="font-label-caps text-error font-bold text-[10px] hover:scale-110 transition-transform">DISCONNECT</button>
+</div>
+</footer>
+<!-- FAB Overlay (Hidden by default, triggered by context) -->
+<div class="fixed bottom-12 right-12 z-[60] flex flex-col items-center" id="fab-action">
+<button class="w-14 h-14 bg-primary text-background rounded-none glow-blue flex items-center justify-center transition-all active:scale-95 group relative">
+<span class="material-symbols-outlined text-3xl">bolt</span>
+<!-- Ghost scanning effect on hover -->
+<div class="absolute inset-0 border border-primary opacity-0 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300"></div>
+</button>
+<span class="mt-2 font-label-caps text-[9px] text-primary tracking-widest bg-background/80 px-2 py-0.5">QUICK ACTION</span>
+</div>
+<script>
+        // Micro-interaction for the timer
+        let secondsLeft = 892;
+        const timerElement = document.getElementById('quantum-timer');
+        
+        function updateTimer() {
+            const h = Math.floor(secondsLeft / 3600).toString().padStart(2, '0');
+            const m = Math.floor((secondsLeft % 3600) / 60).toString().padStart(2, '0');
+            const s = (secondsLeft % 60).toString().padStart(2, '0');
+            timerElement.textContent = `${h}:${m}:${s}`;
+            if (secondsLeft > 0) secondsLeft--;
+        }
+        
+        setInterval(updateTimer, 1000);
+
+        // Hover Glitch Effect simulator
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('mouseenter', () => {
+                btn.style.filter = `hue-rotate(${Math.random() * 20}deg)`;
+            });
+            btn.addEventListener('mouseleave', () => {
+                btn.style.filter = 'none';
+            });
+        });
+    </script>
+</body></html>

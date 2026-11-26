@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>MAGNOP_VS // INVENTORY TERMINAL</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;700;900&amp;family=Space+Mono:ital,wght@0,400;0,700;1,400&amp;family=Sora:wght@400;800&amp;family=Hanken+Grotesk:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --quantum-blue: #00f5ff;
+            --portal-magenta: #ca00ca;
+            --void-black: #050505;
+        }
+
+        body {
+            background-color: var(--void-black);
+            color: #e4e2e2;
+            overflow-x: hidden;
+            font-family: 'Hanken Grotesk', sans-serif;
+        }
+
+        .font-brand-logo { font-family: 'Orbitron', sans-serif; }
+        .font-label-caps { font-family: 'Orbitron', sans-serif; font-weight: 700; letter-spacing: 0.1em; }
+        .font-code-sm { font-family: 'Space Mono', monospace; }
+        .font-audiowide { font-family: 'Audiowide', cursive; }
+
+        .bg-surface-glass {
+            background: rgba(19, 19, 20, 0.7);
+            backdrop-filter: blur(20px);
+        }
+
+        .bg-glow-primary {
+            background: radial-gradient(circle at center, rgba(0, 245, 255, 0.15) 0%, transparent 70%);
+        }
+
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 245, 255, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            pointer-events: none;
+            animation: scan 4s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(-100vh); }
+            100% { transform: translateY(100vh); }
+        }
+
+        .glitch-border {
+            position: relative;
+        }
+        .glitch-border::before, .glitch-border::after {
+            content: "";
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border: 1px solid var(--quantum-blue);
+        }
+        .glitch-border::before { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
+        .glitch-border::after { bottom: -2px; right: -2px; border-left: 0; border-top: 0; }
+
+        .rarity-glow-legendary { box-shadow: inset 0 0 15px rgba(202, 0, 202, 0.4), 0 0 10px rgba(202, 0, 202, 0.2); border: 1px solid rgba(202, 0, 202, 0.5); }
+        .rarity-glow-rare { box-shadow: inset 0 0 15px rgba(0, 245, 255, 0.4), 0 0 10px rgba(0, 245, 255, 0.2); border: 1px solid rgba(0, 245, 255, 0.5); }
+        .rarity-glow-common { box-shadow: inset 0 0 15px rgba(140, 144, 161, 0.4); border: 1px solid rgba(140, 144, 161, 0.3); }
+
+        .bottom-sheet-transition {
+            transition: transform 0.4s cubic-bezier(0.33, 1, 0.68, 1);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "quantum-blue": "#00f5ff",
+                        "celestial-blue": "#b3c5ff",
+                        "portal-magenta": "#ca00ca",
+                        "aquamarine": "#7fffd4",
+                        "void-black": "#050505",
+                        "surface": "#131314",
+                        "on-surface": "#e4e2e2",
+                        "on-surface-variant": "#c2c6d8",
+                        "outline-variant": "#424656",
+                        "secondary-container": "#7701d0",
+                    },
+                    spacing: {
+                        "margin-mobile": "24px",
+                        "node-gap": "24px"
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="dark bg-void-black text-on-surface select-none">
+<div class="scanline"></div>
+<!-- Top App Bar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile h-16 bg-surface-glass border-b border-celestial-blue/15 backdrop-blur-2xl shadow-[0_0_30px_rgba(0,245,255,0.1)]">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-quantum-blue" style="font-variation-settings: 'FILL' 1;">grid_view</span>
+<h1 class="font-brand-logo text-quantum-blue tracking-widest uppercase text-sm md:text-base">MAGNOP_VS // INVENTORY</h1>
+</div>
+<div class="flex flex-col items-end">
+<span class="font-code-sm text-[10px] text-aquamarine animate-pulse">[ SECTOR_7G_ALPHA ]</span>
+<div class="flex items-center gap-2">
+<span class="text-[10px] font-code-sm text-on-surface-variant opacity-70">SYNC_STABLE</span>
+<span class="material-symbols-outlined text-quantum-blue text-sm">settings_input_component</span>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-24 pb-32 px-margin-mobile max-w-[640px] mx-auto min-h-screen">
+<!-- Inventory Filter/Category -->
+<div class="flex justify-between items-center mb-8">
+<h2 class="font-audiowide text-xl text-on-surface uppercase tracking-tighter">Current Assets</h2>
+<div class="flex gap-4 font-code-sm text-[10px] text-on-surface-variant">
+<span class="border-b border-quantum-blue text-quantum-blue pb-1">ALL_NODES</span>
+<span class="opacity-40 hover:opacity-100 transition-opacity">RESOURCES</span>
+<span class="opacity-40 hover:opacity-100 transition-opacity">TECH</span>
+</div>
+</div>
+<!-- Bento Grid / Inventory List -->
+<div class="grid grid-cols-2 gap-6 pb-20">
+<!-- Chronos Shard -->
+<div class="relative glitch-border bg-white/5 backdrop-blur-md p-4 flex flex-col items-center justify-center aspect-square transition-all active:scale-95 group hover:bg-white/10 cursor-pointer rarity-glow-rare" onclick="openItemDetail('CHRONOS_SHARD', 'Rare dimensional fragment that manipulates local temporal flows. Used for overclocking system nodes.', 'Rare', 'rarity-glow-rare', 'image-shard')">
+<div class="absolute top-2 right-2 font-code-sm text-[10px] text-quantum-blue">x14</div>
+<div class="w-16 h-16 mb-4 flex items-center justify-center">
+<img class="w-full h-full object-contain drop-shadow-[0_0_10px_rgba(0,245,255,0.8)]" data-alt="A glowing, crystalline hexagonal shard pulsating with ethereal cyan energy light, floating in a dark, high-tech void with digital scanline textures. Cyber-mystic aesthetic with sharp geometric shapes and atmospheric blue fog." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhl6mE0TE8gFMhVGBybbbRatREPKa5bm7CPrBJqwHj1ozDnUMjy-jtJNdt_nRx4zbuwz0Yc0okwwdJhFxtJXyR7sGUfhB9hc6tc_FF1cryd5vN6nAE9o8j0kmUz6VTNdWbqBaSqH7J-jIa2vzSrI6FoF0Z-yas_76O6lDvCyIqTEkcMub4jAwcIsZk99Nh9AvuBY6X-q_PAoWZwFXsIsMmExQwchU_iEUl8OIVoim3kHTU061FXIiWbH0ONrTJWafQ0kXKrtxRdBn8"/>
+</div>
+<div class="text-center">
+<p class="font-label-caps text-[10px] text-quantum-blue mb-1">CHRONOS_SHARD</p>
+<div class="h-[2px] w-8 bg-quantum-blue mx-auto opacity-50"></div>
+</div>
+</div>
+<!-- Void Engine -->
+<div class="relative glitch-border bg-white/5 backdrop-blur-md p-4 flex flex-col items-center justify-center aspect-square transition-all active:scale-95 group hover:bg-white/10 cursor-pointer rarity-glow-legendary" onclick="openItemDetail('VOID_ENGINE', 'Experimental propulsion core utilizing negative energy compression. High-risk, high-velocity output.', 'Legendary', 'rarity-glow-legendary', 'image-engine')">
+<div class="absolute top-2 right-2 font-code-sm text-[10px] text-portal-magenta">x02</div>
+<div class="w-16 h-16 mb-4 flex items-center justify-center">
+<img class="w-full h-full object-contain drop-shadow-[0_0_15px_rgba(202,0,202,0.8)]" data-alt="A complex mechanical core constructed from dark obsidian metal, housing a swirling vortex of deep purple and magenta plasma energy. Surrounding the core are floating metallic rings and tiny digital readouts, designed in a sleek cyber-retro-futurist style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCGZTKxEpKS57Omo0sobHPjf2jf9QpfVIfO8j-7AmiFwrTd-ngUR8Mw5fQbCzTxrssKUtqOktSq4X2rbBGWVnF7BKwi0Z_Vkq8t2eUn9NsMQxPf-uElcwerCm5Qmv25waBIV128t0yFw5dWL0nSTUxIjUculiu28dJOfBPveMrXO8C23KXmoIUL53NPLvSht8qG-BfWAZ9gsURSGJ18b_NEvZT-W6mkh5y7Y9ByvwbHqrRn29sjL-KXWrcSrcZ63n87-8YfuLHqsHwe"/>
+</div>
+<div class="text-center">
+<p class="font-label-caps text-[10px] text-portal-magenta mb-1">VOID_ENGINE</p>
+<div class="h-[2px] w-8 bg-portal-magenta mx-auto opacity-50"></div>
+</div>
+</div>
+<!-- MagnoEgg Alpha -->
+<div class="relative glitch-border bg-white/5 backdrop-blur-md p-4 flex flex-col items-center justify-center aspect-square transition-all active:scale-95 group hover:bg-white/10 cursor-pointer rarity-glow-common" onclick="openItemDetail('MAGNOEGG_ALPHA', 'Unhatched biometric data construct. Requires high-voltage incubation to manifest as a Sentinel.', 'Common', 'rarity-glow-common', 'image-egg1')">
+<div class="absolute top-2 right-2 font-code-sm text-[10px] text-outline">x42</div>
+<div class="w-16 h-16 mb-4 flex items-center justify-center">
+<img class="w-full h-full object-contain opacity-80" data-alt="A sleek, metallic egg-shaped pod with glowing white seams and a brushed chrome finish. It is surrounded by a faint holographic grid line texture and small digital status brackets, appearing technologically advanced and mysterious." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfemyz7X22HL-T-jIXSFeZBmdr3vWThJ4MJGRzFz0UvoCD3P6dUuIwV4g9YNAcZy1jE0vy2NCW-lVao87FAYbhxDbQL1V9hW8w2L8ahNCZTqBYHe9Fb6CvP7x75Z9gPq_Rv4SewrE9y47KNRfE8nU8_HZQPnzk_DsLItm13Av_2Cy0zAKG1_KsPF2wxhnc93GJ9C7wkPcsR3JnEawCJs-0l4GPCKoC9pIVLw0DpnUnWIq5hOOxcN5XFi2kP7qhqtsKmIPAkQQ1u7_u"/>
+</div>
+<div class="text-center">
+<p class="font-label-caps text-[10px] text-on-surface-variant mb-1">MAGNOEGG_ALPHA</p>
+<div class="h-[2px] w-8 bg-outline mx-auto opacity-30"></div>
+</div>
+</div>
+<!-- Quantum Flux -->
+<div class="relative glitch-border bg-white/5 backdrop-blur-md p-4 flex flex-col items-center justify-center aspect-square transition-all active:scale-95 group hover:bg-white/10 cursor-pointer rarity-glow-rare" onclick="openItemDetail('QUANTUM_FLUX', 'Volatile energy cells used to power heavy tactical modules and long-range scanners.', 'Rare', 'rarity-glow-rare', 'image-flux')">
+<div class="absolute top-2 right-2 font-code-sm text-[10px] text-quantum-blue">x08</div>
+<div class="w-16 h-16 mb-4 flex items-center justify-center">
+<img class="w-full h-full object-contain" data-alt="Transparent glass cylinders filled with glowing cyan liquid energy that bubbles with electric sparks. The containers feature metallic caps with small LED indicators, set against a dark, tech-heavy background with soft light diffusion." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAyD_exNqaJLpEBicqj1CxwdCtmDwoVx4KX0lmI9Ju4HGv9KpY4-wHezL8eqKGAC9s0Why7Wy54eppXkHfQZ9Nw0KIL7_LM5HtHhPq0fjlXKCXj8JCURJECpEZdR3qAA588tN29uUUva_oeOD3ocWBa9V4ajnuUKaPiNSKG8Fd4eRXzB3AeTwZYHXO-otR5ku5C6eAeZEt-S41xEEHhAGUul7ghyj6HLk5f5YDbj6cYSnpQdZeaaeTRATjD8wGUoFRJVxB6rSEnL1Ek"/>
+</div>
+<div class="text-center">
+<p class="font-label-caps text-[10px] text-quantum-blue mb-1">QUANTUM_FLUX</p>
+<div class="h-[2px] w-8 bg-quantum-blue mx-auto opacity-50"></div>
+</div>
+</div>
+<!-- Resonance Plate -->
+<div class="relative glitch-border bg-white/5 backdrop-blur-md p-4 flex flex-col items-center justify-center aspect-square transition-all active:scale-95 group hover:bg-white/10 cursor-pointer rarity-glow-common" onclick="openItemDetail('RESONANCE_PLATE', 'Armor plating reinforced with vibrational dampers. Efficient against kinetic energy attacks.', 'Common', 'rarity-glow-common', 'image-plate')">
+<div class="absolute top-2 right-2 font-code-sm text-[10px] text-outline">x155</div>
+<div class="w-16 h-16 mb-4 flex items-center justify-center">
+<img class="w-full h-full object-contain" data-alt="Heavy geometric armor plates with a matte black finish and subtle recessed cyan lighting strips. The surface has a fine, tech-pattern texture and appears rugged yet futuristic, sitting in a dimly lit hangar environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOLq4nqSvltxrQqKpO4dn9zBdBvMBBmNsFYXPoSe2EEotlHzJtbRjYGOYOfiwHE8vo86w7emc7t2QJv0uVRtfxUeo2caZtwZoY6FZRdM8U53a5v8yZsVcKzPrccr5JT-jAP2SSM6N3T5mIK_XojmpOEnY5u1J0Aju8FefJDuzrATzKlNV3KVd70q1kIU8-sDB3bsX3j1bORmxA9mUxfLDa9NgC4sL6M-N5dmXKOcgZ1ls5AhFSVcXQTKcABu3bQOz04IOoCtc61VRc"/>
+</div>
+<div class="text-center">
+<p class="font-label-caps text-[10px] text-on-surface-variant mb-1">RESONANCE_PLATE</p>
+<div class="h-[2px] w-8 bg-outline mx-auto opacity-30"></div>
+</div>
+</div>
+<!-- MagnoEgg Omega -->
+<div class="relative glitch-border bg-white/5 backdrop-blur-md p-4 flex flex-col items-center justify-center aspect-square transition-all active:scale-95 group hover:bg-white/10 cursor-pointer rarity-glow-legendary" onclick="openItemDetail('MAGNOEGG_OMEGA', 'High-priority bio-construct. Contains tier-3 Pilot AI architecture in its core.', 'Legendary', 'rarity-glow-legendary', 'image-egg2')">
+<div class="absolute top-2 right-2 font-code-sm text-[10px] text-portal-magenta">x01</div>
+<div class="w-16 h-16 mb-4 flex items-center justify-center">
+<img class="w-full h-full object-contain" data-alt="A dark, obsidian egg with intense magenta lightning-like cracks glowing from within. It is held in a futuristic containment field with rotating holographic rings and status badges reading [OMEGA_STABLE] in a mono-spaced font." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDgTZpSCMUNIAUmI09qGE6umyAuZnt3FJzIJcSlhhxyzQXe6Elcpva4TrqfT3ZbwrRoEO-K6GPXqvQo9k4i8DbPWQmKUcmsA8i9CvWEIcn2_CTFnkbz1dBRse3xiLG-w0-aSZ_W9HoaCqBEF5qQZLSvv9OPTmtpCVlqjC7t-H1K6tA20CEaSI5ylx8EjuNPpXR5YUsUruEd1NcEPfDXWv_62e55Qgr7QVjLFxcen5LpCkA8c-aP4DoNuyr5R-daUe-6A0w4Cdo-26Ut"/>
+</div>
+<div class="text-center">
+<p class="font-label-caps text-[10px] text-portal-magenta mb-1">MAGNOEGG_OMEGA</p>
+<div class="h-[2px] w-8 bg-portal-magenta mx-auto opacity-50"></div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Shell -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 pb-safe h-20 bg-surface-glass border-t border-celestial-blue/15 backdrop-blur-2xl shadow-[0_-10px_40px_rgba(0,0,0,0.5)]">
+<a class="flex flex-col items-center justify-center text-outline-variant opacity-60 pt-2 hover:opacity-100 hover:text-aquamarine transition-all" href="#">
+<span class="material-symbols-outlined mb-1">hub</span>
+<span class="font-label-caps text-[10px]">CORE</span>
+</a>
+<a class="flex flex-col items-center justify-center text-quantum-blue border-t-2 border-quantum-blue bg-glow-primary pt-2" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">category</span>
+<span class="font-label-caps text-[10px]">TACTICAL</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline-variant opacity-60 pt-2 hover:opacity-100 hover:text-aquamarine transition-all" href="#">
+<span class="material-symbols-outlined mb-1">terminal</span>
+<span class="font-label-caps text-[10px]">PILOT</span>
+</a>
+</nav>
+<!-- Tactical Bottom Sheet -->
+<div class="fixed inset-x-0 bottom-0 z-[100] transform translate-y-full bottom-sheet-transition flex flex-col pointer-events-none" id="bottom-sheet">
+<div class="mx-auto w-full max-w-[640px] pointer-events-auto">
+<div class="bg-surface-glass border-t border-l border-r border-celestial-blue/30 rounded-t-[2rem] p-8 shadow-[0_-20px_50px_rgba(0,0,0,0.9)] backdrop-blur-3xl relative overflow-hidden">
+<!-- Glitch background pattern -->
+<div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(#00f5ff 1px, transparent 1px); background-size: 20px 20px;"></div>
+<div class="w-12 h-1 bg-white/20 rounded-full mx-auto mb-8 cursor-pointer" onclick="closeItemDetail()"></div>
+<div class="flex items-start gap-6 mb-8">
+<div class="w-24 h-24 p-2 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center" id="sheet-image-container">
+<img class="w-full h-full object-contain" data-alt="High-detail futuristic game item thumbnail placeholder for dynamic terminal interface." id="sheet-item-image" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDCxnUeDuZQPCr0Zp6pkerCz65_9ai37msNs5wXEZ2l33HPgL09OMFznSzyyC_y98qBtJA_TMjKPzRHVkzNv5Wg9OQyGEQPKxs7ZPeyF3jEtMBDa-_6mv8SIPo0rNWKz4IqENl65nIKX3x83j-eIFD67kt4JhAabhRoc2iKYgiYaPTv1JMe40RkUmcE5iyQSjkn1qZcRcGFQh0DhFcr0L6YQLUb0yWJzqVA7V9I_0uv3KDyDsV7vrD4Fn9i08489gS810x8YtAwS9Rq"/>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-audiowide text-2xl text-on-surface uppercase tracking-tight" id="sheet-item-name">ITEM_NAME</h3>
+<span class="font-code-sm text-[10px] px-2 py-1 border border-quantum-blue text-quantum-blue rounded" id="sheet-item-rarity">RARITY</span>
+</div>
+<p class="text-on-surface-variant font-body-md text-sm leading-relaxed" id="sheet-item-desc">
+                            Detailed item parameters and historical data logs retrieved from the central nexus repository...
+                        </p>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<button class="relative py-4 bg-white/5 border border-white/20 font-label-caps text-xs text-on-surface uppercase hover:bg-white/10 active:scale-95 transition-all overflow-hidden group">
+<span class="relative z-10">Sync Data</span>
+<div class="absolute inset-0 bg-gradient-to-t from-portal-magenta/20 to-transparent translate-y-full group-hover:translate-y-0 transition-transform"></div>
+</button>
+<button class="relative py-4 bg-quantum-blue border border-quantum-blue font-label-caps text-xs text-void-black uppercase hover:bg-aquamarine active:scale-95 transition-all shadow-[0_0_20px_rgba(0,245,255,0.4)]">
+                        Equip Node
+                    </button>
+</div>
+<div class="mt-6 flex justify-between font-code-sm text-[9px] text-on-surface-variant opacity-40">
+<span>[ ID: 949-XP2 ]</span>
+<span>[ STATUS: READY_FOR_UPGRADE ]</span>
+</div>
+</div>
+</div>
+<div class="fixed inset-0 -z-10 bg-black/60 backdrop-blur-sm opacity-0 transition-opacity pointer-events-none" id="sheet-overlay" onclick="closeItemDetail()"></div>
+</div>
+<script>
+        const sheet = document.getElementById('bottom-sheet');
+        const overlay = document.getElementById('sheet-overlay');
+        const itemName = document.getElementById('sheet-item-name');
+        const itemDesc = document.getElementById('sheet-item-desc');
+        const itemRarity = document.getElementById('sheet-item-rarity');
+        const imageContainer = document.getElementById('sheet-image-container');
+
+        function openItemDetail(name, desc, rarity, rarityClass, imgKey) {
+            itemName.innerText = name;
+            itemDesc.innerText = desc;
+            itemRarity.innerText = rarity;
+            
+            // Clean up old rarity classes
+            imageContainer.classList.remove('rarity-glow-rare', 'rarity-glow-legendary', 'rarity-glow-common');
+            imageContainer.classList.add(rarityClass);
+            
+            // Change color of rarity badge based on name
+            if(rarity === 'Legendary') {
+                itemRarity.classList.remove('border-quantum-blue', 'text-quantum-blue');
+                itemRarity.classList.add('border-portal-magenta', 'text-portal-magenta');
+            } else if (rarity === 'Common') {
+                itemRarity.classList.remove('border-quantum-blue', 'text-quantum-blue', 'border-portal-magenta', 'text-portal-magenta');
+                itemRarity.classList.add('border-outline', 'text-outline');
+            } else {
+                itemRarity.classList.remove('border-portal-magenta', 'text-portal-magenta', 'border-outline', 'text-outline');
+                itemRarity.classList.add('border-quantum-blue', 'text-quantum-blue');
+            }
+
+            sheet.classList.remove('translate-y-full');
+            sheet.classList.remove('pointer-events-none');
+            overlay.classList.remove('opacity-0');
+            overlay.classList.add('opacity-100');
+            overlay.classList.remove('pointer-events-none');
+            overlay.classList.add('pointer-events-auto');
+        }
+
+        function closeItemDetail() {
+            sheet.classList.add('translate-y-full');
+            sheet.classList.add('pointer-events-none');
+            overlay.classList.remove('opacity-100');
+            overlay.classList.add('opacity-0');
+            overlay.classList.remove('pointer-events-auto');
+            overlay.classList.add('pointer-events-none');
+        }
+
+        // Micro-interaction for all hover elements
+        document.querySelectorAll('.glitch-border').forEach(el => {
+            el.addEventListener('click', () => {
+                el.style.transform = 'translate(2px, -1px)';
+                setTimeout(() => el.style.transform = 'translate(-2px, 2px)', 50);
+                setTimeout(() => el.style.transform = '', 100);
+            });
+        });
+    </script>
+</body></html>

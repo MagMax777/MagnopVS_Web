@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Eleusis Path // Mission Command</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container": "#1a2024",
+                        "outline-variant": "#3d484e",
+                        "on-primary-fixed-variant": "#004d63",
+                        "background": "#0e1417",
+                        "on-error": "#690005",
+                        "on-primary": "#003545",
+                        "primary": "#bbe9ff",
+                        "surface-container-high": "#252b2e",
+                        "secondary": "#ffabf3",
+                        "on-primary-container": "#005a72",
+                        "inverse-primary": "#006782",
+                        "surface-container-low": "#161c20",
+                        "surface-tint": "#5ed4ff",
+                        "tertiary": "#79f9ce",
+                        "tertiary-fixed-dim": "#5adcb3",
+                        "on-tertiary": "#003829",
+                        "error-container": "#93000a",
+                        "on-tertiary-fixed": "#002117",
+                        "on-secondary-fixed-variant": "#810081",
+                        "secondary-fixed": "#ffd7f5",
+                        "surface-dim": "#0e1417",
+                        "secondary-container": "#fe00fe",
+                        "on-error-container": "#ffdad6",
+                        "primary-fixed-dim": "#5ed4ff",
+                        "error": "#ffb4ab",
+                        "surface-variant": "#303639",
+                        "primary-fixed": "#bbe9ff",
+                        "inverse-on-surface": "#2b3135",
+                        "on-surface-variant": "#bdc8cf",
+                        "surface-container-lowest": "#090f12",
+                        "tertiary-fixed": "#79f9ce",
+                        "surface-bright": "#343a3d",
+                        "on-secondary": "#5b005b",
+                        "inverse-surface": "#dee3e7",
+                        "primary-container": "#5ed4ff",
+                        "outline": "#879298",
+                        "on-surface": "#dee3e7",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "surface-container-highest": "#303639",
+                        "on-primary-fixed": "#001f29",
+                        "surface": "#0e1417",
+                        "tertiary-container": "#5adcb3",
+                        "on-tertiary-container": "#005e48",
+                        "on-secondary-container": "#500050",
+                        "on-secondary-fixed": "#380038",
+                        "on-tertiary-fixed-variant": "#00513d",
+                        "on-background": "#dee3e7"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "20px",
+                        "container-max": "1440px",
+                        "unit": "4px",
+                        "margin-desktop": "64px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "code-tactical": ["Orbitron"],
+                        "h1-mobile": ["Audiowide"],
+                        "body-md": ["Orbitron"],
+                        "h2": ["Audiowide"],
+                        "body-lg": ["Orbitron"],
+                        "label-caps": ["Orbitron"],
+                        "h3": ["Audiowide"],
+                        "h1": ["Audiowide"]
+                    },
+                    "fontSize": {
+                        "code-tactical": ["12px", { "lineHeight": "1.4", "fontWeight": "500" }],
+                        "h1-mobile": ["32px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "400" }],
+                        "body-md": ["14px", { "lineHeight": "1.6", "letterSpacing": "0.02em", "fontWeight": "400" }],
+                        "h2": ["32px", { "lineHeight": "1.3", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "letterSpacing": "0.02em", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "1", "letterSpacing": "0.15em", "fontWeight": "700" }],
+                        "h3": ["24px", { "lineHeight": "1.3", "fontWeight": "400" }],
+                        "h1": ["48px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .hex-grid-bg {
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='70' viewBox='0 0 40 70' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0l20 11.5v23L20 46 0 34.5v-23zM0 70l20-11.5v-23L0 24.5v23z' fill='%235ed4ff' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+        .scan-lines {
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(94, 212, 255, 0.05) 50%, rgba(94, 212, 255, 0.05));
+            background-size: 100% 4px;
+        }
+        .glass-panel {
+            background-color: rgba(14, 20, 23, 0.7);
+            backdrop-filter: blur(20px);
+        }
+        .energy-border-cian {
+            border: 1px solid rgba(94, 212, 255, 0.2);
+        }
+        .energy-border-cian-active {
+            border: 1px solid rgba(94, 212, 255, 0.8);
+            box-shadow: 0 0 4px rgba(94, 212, 255, 0.8), inset 0 0 4px rgba(94, 212, 255, 0.2);
+        }
+        .energy-border-magenta {
+            border: 1px solid rgba(254, 0, 254, 0.4);
+        }
+        .energy-border-magenta-active {
+            border: 1px solid rgba(254, 0, 254, 0.8);
+            box-shadow: 0 0 8px rgba(254, 0, 254, 0.6);
+        }
+        
+        /* Bracket Decorations */
+        .bracket-tl::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 12px; height: 12px;
+            border-top: 2px solid rgba(94, 212, 255, 0.8); border-left: 2px solid rgba(94, 212, 255, 0.8);
+        }
+        .bracket-br::after {
+            content: ''; position: absolute; bottom: 0; right: 0; width: 12px; height: 12px;
+            border-bottom: 2px solid rgba(94, 212, 255, 0.8); border-right: 2px solid rgba(94, 212, 255, 0.8);
+        }
+        .bracket-tl-magenta::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 12px; height: 12px;
+            border-top: 2px solid rgba(254, 0, 254, 0.8); border-left: 2px solid rgba(254, 0, 254, 0.8);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(14, 20, 23, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(94, 212, 255, 0.4);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(94, 212, 255, 0.8);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen font-body-md relative overflow-hidden flex flex-col md:flex-row">
+<!-- Ambient Background Effects -->
+<div class="fixed inset-0 hex-grid-bg z-[-2]"></div>
+<div class="fixed inset-0 scan-lines z-[-1] pointer-events-none"></div>
+<!-- SideNavBar (from JSON) - Hidden on Mobile -->
+<nav class="hidden md:flex flex-col z-40 fixed left-0 top-0 h-full w-64 bg-surface-container-lowest/90 backdrop-blur-2xl border-r border-secondary/20 shadow-[4px_0_20px_rgba(255,171,243,0.05)] justify-between">
+<!-- Header -->
+<div class="p-6 border-b border-secondary/10">
+<div class="flex items-center gap-4 mb-4">
+<div class="w-12 h-12 rounded-full border border-secondary p-1">
+<img class="w-full h-full object-cover rounded-full filter grayscale hover:grayscale-0 transition-all duration-300" data-alt="A highly detailed sci-fi portrait of a commanding figure in dark tactical armor with glowing pink energy accents, set against a dark, metallic background. The lighting is harsh and dramatic, emphasizing an authoritative, celestial tactical aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQJ7HFVG7zdKwMV6VglLTdBmjl8r2vlXN8Jzi16C2a0rQUgs-ZRUMSllxPl_LssNHDpP6A2I_80kycXKyHiRkrounSreW7X4A5EvmbuD3dZCWXlJJ7Rum_Cy7JDSEfrmmAAG-wDUIYGpMc7U4n8HYfW3D2rJekM9UcSy7MJH1_jTpl3NQ6A9eOHy3ivBXcmZc4J0NfgkSQq2ETo4aeOykrTAskVYf1QM8LnJhYsMLl-ZnrJjj7S7yPwA"/>
+</div>
+<div>
+<h2 class="font-h3 text-h3 text-secondary truncate">SUBJECT: HADES</h2>
+<p class="font-code-tactical text-code-tactical text-secondary/60">LORD OF THE UNSEEN</p>
+</div>
+</div>
+<button class="w-full py-2 bg-secondary/10 hover:bg-secondary/20 border border-secondary/40 text-secondary font-label-caps text-label-caps transition-all duration-300 hover:shadow-[0_0_10px_rgba(255,171,243,0.3)]">
+                EXECUTE COMMAND
+            </button>
+</div>
+<!-- Main Navigation -->
+<div class="flex-1 overflow-y-auto py-4 space-y-1">
+<!-- Inactive -->
+<a class="flex items-center gap-3 text-on-surface-variant p-4 opacity-70 hover:opacity-100 hover:bg-secondary/5 transition-all font-label-caps text-label-caps group" href="#">
+<span class="material-symbols-outlined group-hover:text-secondary transition-colors">analytics</span>
+                SYST_STATUS
+            </a>
+<a class="flex items-center gap-3 text-on-surface-variant p-4 opacity-70 hover:opacity-100 hover:bg-secondary/5 transition-all font-label-caps text-label-caps group" href="#">
+<span class="material-symbols-outlined group-hover:text-secondary transition-colors">fingerprint</span>
+                BIO_DATA
+            </a>
+<a class="flex items-center gap-3 text-on-surface-variant p-4 opacity-70 hover:opacity-100 hover:bg-secondary/5 transition-all font-label-caps text-label-caps group" href="#">
+<span class="material-symbols-outlined group-hover:text-secondary transition-colors">swords</span>
+                COMBAT_STATS
+            </a>
+<a class="flex items-center gap-3 text-on-surface-variant p-4 opacity-70 hover:opacity-100 hover:bg-secondary/5 transition-all font-label-caps text-label-caps group" href="#">
+<span class="material-symbols-outlined group-hover:text-secondary transition-colors">psychology</span>
+                SOUL_ALIGN
+            </a>
+<!-- Active (Mapped to Quest Log / Tactical view) -->
+<a class="flex items-center gap-3 bg-secondary/10 text-secondary border-l-4 border-secondary p-4 shadow-[inset_4px_0_10px_rgba(255,171,243,0.2)] font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">grid_view</span>
+                QUANTVM_MTRX
+            </a>
+</div>
+<!-- Footer Actions -->
+<div class="p-4 border-t border-secondary/10 space-y-1">
+<a class="flex items-center gap-3 text-on-surface-variant p-3 opacity-70 hover:opacity-100 hover:bg-secondary/5 transition-all font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined text-[18px]">terminal</span>
+                TERMINAL
+            </a>
+<a class="flex items-center gap-3 text-on-surface-variant p-3 opacity-70 hover:opacity-100 hover:bg-secondary/5 transition-all font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined text-[18px]">logout</span>
+                LOGOUT
+            </a>
+</div>
+</nav>
+<!-- TopAppBar (from JSON) - Mobile Only -->
+<header class="md:hidden flex justify-between items-center w-full px-margin-mobile py-4 bg-surface/70 backdrop-blur-xl border-b border-primary/20 bg-surface-container-low/80 shadow-[0_0_15px_rgba(94,212,255,0.1)] sticky top-0 z-50">
+<div class="font-h2 text-h2 text-primary tracking-wider">
+            ELEUSIS PATH // PRO COMMAND
+        </div>
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-primary hover:bg-primary/10 transition-all duration-300 p-2 rounded cursor-pointer">settings</span>
+<span class="material-symbols-outlined text-primary hover:bg-primary/10 transition-all duration-300 p-2 rounded cursor-pointer">power_settings_new</span>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 md:ml-64 p-margin-mobile md:p-margin-desktop h-screen overflow-y-auto flex flex-col xl:flex-row gap-gutter">
+<!-- Left Column: Active Missions List (Bento-ish Stack) -->
+<section class="flex-[2] flex flex-col gap-6">
+<header class="flex justify-between items-end border-b border-primary/20 pb-4">
+<div>
+<p class="font-code-tactical text-code-tactical text-primary/60 mb-1">DATASTREAM ENCRYPTED // TACTICAL OVERVIEW</p>
+<h1 class="font-h1-mobile md:font-h1 text-h1-mobile md:text-h1 text-primary">ACTIVE DIRECTIVES</h1>
+</div>
+<div class="flex gap-2">
+<span class="font-code-tactical text-code-tactical text-outline-variant bg-surface-container-high px-2 py-1 border border-outline-variant">SORT: PRIORITY</span>
+</div>
+</header>
+<div class="flex flex-col gap-4">
+<!-- Mission Card: The Descent (Active/Critical) -->
+<article class="glass-panel energy-border-magenta-active p-6 relative bracket-tl-magenta group cursor-pointer transition-transform duration-300 hover:-translate-y-1">
+<!-- Scanline overlay specific to critical card -->
+<div class="absolute inset-0 scan-lines opacity-50 pointer-events-none"></div>
+<div class="flex flex-col md:flex-row gap-6 relative z-10">
+<!-- Left Data -->
+<div class="flex-1">
+<div class="flex items-center gap-3 mb-2">
+<span class="font-label-caps text-label-caps text-secondary px-2 py-0.5 border border-secondary bg-secondary/10 animate-pulse">CRITICAL</span>
+<span class="font-code-tactical text-code-tactical text-on-surface-variant">ID: 01 // SECTOR_7</span>
+</div>
+<h3 class="font-h3 text-h3 text-on-surface mb-2">The Descent</h3>
+<p class="font-body-md text-body-md text-on-surface-variant/80 mb-6 max-w-lg">
+                                Infiltrate the lower abyssal layers and recover the lost fragment of the Anomaly Core. Enemy presence is high; tactical stealth recommended until engagement is unavoidable.
+                            </p>
+<!-- Progress Bar -->
+<div class="space-y-2">
+<div class="flex justify-between font-code-tactical text-code-tactical">
+<span class="text-secondary">OPERATION PROGRESS</span>
+<span class="text-secondary">73%</span>
+</div>
+<div class="h-1 bg-surface-variant w-full overflow-hidden">
+<div class="h-full bg-secondary w-[73%] shadow-[0_0_8px_rgba(254,0,254,0.8)]"></div>
+</div>
+</div>
+</div>
+<!-- Right Data: Rewards & Status -->
+<div class="md:w-64 border-t md:border-t-0 md:border-l border-secondary/20 pt-4 md:pt-0 md:pl-6 flex flex-col justify-between">
+<div>
+<h4 class="font-label-caps text-label-caps text-on-surface-variant mb-3">REWARDS</h4>
+<ul class="space-y-2 font-code-tactical text-code-tactical">
+<li class="flex items-center gap-2 text-primary">
+<span class="material-symbols-outlined text-[16px]">monetization_on</span>
+                                        50,000 CR
+                                    </li>
+<li class="flex items-center gap-2 text-tertiary">
+<span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+                                        Void Resonance x1
+                                    </li>
+</ul>
+</div>
+<button class="mt-6 w-full py-2 bg-secondary/20 border border-secondary text-secondary font-label-caps text-label-caps hover:bg-secondary/40 transition-colors">
+                                RESUME
+                            </button>
+</div>
+</div>
+</article>
+<!-- Mission Card: Rune Alignment -->
+<article class="glass-panel energy-border-cian p-6 relative bracket-tl group cursor-pointer transition-transform duration-300 hover:-translate-y-1 hover:border-primary/60">
+<div class="flex flex-col md:flex-row gap-6 relative z-10">
+<div class="flex-1">
+<div class="flex items-center gap-3 mb-2">
+<span class="font-label-caps text-label-caps text-primary px-2 py-0.5 border border-primary/40 bg-primary/5">ACTIVE</span>
+<span class="font-code-tactical text-code-tactical text-on-surface-variant">ID: 02 // UPPER_ATRIUM</span>
+</div>
+<h3 class="font-h3 text-h3 text-on-surface mb-2">Rune Alignment</h3>
+<p class="font-body-md text-body-md text-on-surface-variant/80 mb-6 max-w-lg">
+                                Synchronize the celestial nodes scattered across the ruined atrium to restore power to the primary gate mechanism.
+                            </p>
+<!-- Progress Bar -->
+<div class="space-y-2">
+<div class="flex justify-between font-code-tactical text-code-tactical">
+<span class="text-primary">NODES SYNCED</span>
+<span class="text-primary">2 / 5</span>
+</div>
+<div class="h-1 bg-surface-variant w-full flex gap-1">
+<div class="h-full bg-primary flex-1 shadow-[0_0_4px_rgba(94,212,255,0.8)]"></div>
+<div class="h-full bg-primary flex-1 shadow-[0_0_4px_rgba(94,212,255,0.8)]"></div>
+<div class="h-full bg-surface-container-high flex-1 border border-primary/20"></div>
+<div class="h-full bg-surface-container-high flex-1 border border-primary/20"></div>
+<div class="h-full bg-surface-container-high flex-1 border border-primary/20"></div>
+</div>
+</div>
+</div>
+<div class="md:w-64 border-t md:border-t-0 md:border-l border-primary/20 pt-4 md:pt-0 md:pl-6 flex flex-col justify-between">
+<div>
+<h4 class="font-label-caps text-label-caps text-on-surface-variant mb-3">REWARDS</h4>
+<ul class="space-y-2 font-code-tactical text-code-tactical">
+<li class="flex items-center gap-2 text-primary">
+<span class="material-symbols-outlined text-[16px]">monetization_on</span>
+                                        12,500 CR
+                                    </li>
+</ul>
+</div>
+<button class="mt-6 w-full py-2 bg-primary/10 border border-primary/40 text-primary font-label-caps text-label-caps hover:bg-primary/20 transition-colors">
+                                DETAILS
+                            </button>
+</div>
+</div>
+</article>
+<!-- Mission Card: Conclave War -->
+<article class="glass-panel energy-border-cian p-6 relative bracket-tl group cursor-pointer transition-transform duration-300 hover:-translate-y-1 hover:border-primary/60 opacity-70">
+<div class="flex flex-col md:flex-row gap-6 relative z-10">
+<div class="flex-1">
+<div class="flex items-center gap-3 mb-2">
+<span class="font-label-caps text-label-caps text-outline px-2 py-0.5 border border-outline bg-outline/5">PENDING</span>
+<span class="font-code-tactical text-code-tactical text-on-surface-variant">ID: 03 // NULL_ZONE</span>
+</div>
+<h3 class="font-h3 text-h3 text-on-surface mb-2">Conclave War</h3>
+<p class="font-body-md text-body-md text-on-surface-variant/80 mb-4 max-w-lg">
+                                Participate in the skirmish against the rebellious factions. High threat level. Requires heavy ordnance.
+                            </p>
+</div>
+<div class="md:w-64 border-t md:border-t-0 md:border-l border-primary/20 pt-4 md:pt-0 md:pl-6 flex items-center justify-center">
+<span class="font-code-tactical text-code-tactical text-outline-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+                                 PRE-REQUISITES NOT MET
+                             </span>
+</div>
+</div>
+</article>
+</div>
+</section>
+<!-- Right Column: Sidebar (Lore & Stats) -->
+<aside class="flex-1 xl:max-w-md flex flex-col gap-6">
+<!-- Lore Fragments Module -->
+<div class="glass-panel energy-border-cian p-6 relative bracket-br flex-1 flex flex-col">
+<header class="flex justify-between items-center mb-6 border-b border-primary/20 pb-2">
+<h2 class="font-h3 text-h3 text-primary">LORE FRAGMENTS</h2>
+<span class="font-code-tactical text-code-tactical text-primary bg-primary/10 px-2 py-1">ARCHIVE: 42%</span>
+</header>
+<div class="flex-1 overflow-y-auto pr-2 space-y-4">
+<div class="border-l-2 border-primary/40 pl-4 py-1 hover:border-primary transition-colors cursor-default">
+<p class="font-code-tactical text-code-tactical text-primary/60 mb-1">ENTRY.0881 // RECOVERED</p>
+<h4 class="font-label-caps text-label-caps text-on-surface mb-2">The Fall of Eleusis</h4>
+<p class="font-body-md text-body-md text-on-surface-variant/70 text-sm">
+                            "They thought the energy was infinite. But the void demands equilibrium. When the central pillar cracked, it wasn't light that spilled out..."
+                        </p>
+</div>
+<div class="border-l-2 border-primary/40 pl-4 py-1 hover:border-primary transition-colors cursor-default">
+<p class="font-code-tactical text-code-tactical text-primary/60 mb-1">ENTRY.0912 // DECRYPTED</p>
+<h4 class="font-label-caps text-label-caps text-on-surface mb-2">Architect's Log: Day 40</h4>
+<p class="font-body-md text-body-md text-on-surface-variant/70 text-sm">
+                            "The geometry is shifting. I designed these halls to be Euclidian, but the measurements from Sector 7 return negative values. It is adapting to us."
+                        </p>
+</div>
+<div class="border-l-2 border-surface-variant pl-4 py-1 opacity-50 cursor-not-allowed">
+<p class="font-code-tactical text-code-tactical text-outline-variant mb-1">ENTRY.???? // CORRUPTED</p>
+<h4 class="font-label-caps text-label-caps text-outline-variant mb-2">DATA FRAGMENT MISSING</h4>
+<div class="h-4 w-3/4 bg-surface-variant/50 animate-pulse mt-2"></div>
+<div class="h-4 w-1/2 bg-surface-variant/50 animate-pulse mt-1"></div>
+</div>
+</div>
+</div>
+<!-- Mini Map / Radar Placeholder -->
+<div class="glass-panel energy-border-cian p-1 relative h-64 overflow-hidden group">
+<div class="absolute inset-0 bg-primary/5 z-10 pointer-events-none group-hover:bg-primary/10 transition-colors"></div>
+<!-- Radar sweep animation simulation via CSS -->
+<div class="absolute top-1/2 left-1/2 w-[150%] h-[150%] -translate-x-1/2 -translate-y-1/2 bg-[conic-gradient(from_0deg,transparent_0deg,transparent_270deg,rgba(94,212,255,0.4)_360deg)] rounded-full animate-[spin_4s_linear_infinite] z-10 pointer-events-none border border-primary/20"></div>
+<div class="bg-cover bg-center w-full h-full opacity-60" data-alt="A highly detailed, top-down tactical map interface showing glowing blue wireframe geometry of a complex futuristic dungeon structure against a pitch black background. Minimalist cyan and magenta UI markers indicate points of interest. Diegetic HUD aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDOaSfRAfUScMMxAQg1rZaSp52PqmrOuKVb3UQy9UVRe4weo7p20XDRqCMs4NIWNkgRqh8l5WVHGAHHvLGAt4aXqExNKuWoCKvHo4qaL3A55qqthoqm7KcceMdD3pBkkl2B_JTJFGKkRqCOQeMqumuMmuZ3u7qOsroBTe9FNkYJml8Txiug4x3wXD3yt_2F277oXb5j3opLRsE-2w2bYSQv9JJl6RUSNf2m9-OFYIQx9DOmHXHarcrgPQ')"></div>
+<div class="absolute bottom-2 left-2 z-20 font-code-tactical text-code-tactical text-primary bg-background/80 px-2 py-1">
+                     SCAN: SECTOR_7_LOCAL
+                 </div>
+</div>
+</aside>
+</main>
+<!-- Footer (from JSON) -->
+<footer class="fixed bottom-0 w-full flex justify-between px-margin-desktop py-2 z-50 bg-surface-container-lowest/80 backdrop-blur-md border-t border-tertiary/10">
+<div class="font-code-tactical text-code-tactical text-on-surface-variant/40">
+            © 2024 QUANTVM MATRIX TERMINAL - ELEUSIS PATH PROTOCOL
+        </div>
+<div class="flex gap-4 font-code-tactical text-code-tactical text-on-surface-variant/40">
+<a class="hover:text-tertiary transition-colors" href="#">ENCRYPTION</a>
+<a class="hover:text-tertiary transition-colors" href="#">SUPPORT</a>
+<span class="text-tertiary font-bold">DB_VERSION 2.4.0</span>
+</div>
+</footer>
+</body></html>

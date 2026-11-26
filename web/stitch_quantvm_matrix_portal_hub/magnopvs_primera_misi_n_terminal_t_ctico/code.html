@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPVS Quantvm - Mission Control</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&amp;family=Space+Grotesk:wght@400;500&amp;family=Space+Mono:wght@400;700&amp;family=Audiowide&amp;family=Orbitron:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "inverse-primary": "#00696e",
+                    "primary-container": "#00f5ff",
+                    "inverse-surface": "#e6defc",
+                    "background": "#141025",
+                    "surface-dim": "#141025",
+                    "inverse-on-surface": "#322d44",
+                    "on-surface-variant": "#b9caca",
+                    "glitch-white": "#F9F9F9",
+                    "on-primary-fixed": "#002021",
+                    "on-secondary-fixed": "#2c0051",
+                    "tertiary-container": "#ffcff5",
+                    "glow-primary": "rgba(0, 245, 255, 0.3)",
+                    "surface-container": "#211d32",
+                    "outline-variant": "#3a494a",
+                    "surface-container-lowest": "#0f0b20",
+                    "surface-bright": "#3b364d",
+                    "on-primary-fixed-variant": "#004f53",
+                    "tertiary-fixed-dim": "#ffabf3",
+                    "on-secondary-container": "#dcb7ff",
+                    "on-tertiary-fixed": "#380038",
+                    "on-surface": "#e6defc",
+                    "secondary-fixed-dim": "#dcb8ff",
+                    "on-primary-container": "#006c71",
+                    "secondary-fixed": "#efdbff",
+                    "surface-tint": "#00dce5",
+                    "surface-container-low": "#1d192e",
+                    "surface-glass": "rgba(14, 10, 31, 0.6)",
+                    "on-tertiary-container": "#ad00ad",
+                    "on-tertiary": "#5b005b",
+                    "void-black": "#0E0A1F",
+                    "surface-container-high": "#2b273d",
+                    "primary": "#e9feff",
+                    "portal-magenta": "#FF00FF",
+                    "surface": "#141025",
+                    "quantum-blue": "#00F5FF",
+                    "outline": "#849495",
+                    "on-primary": "#003739",
+                    "tertiary": "#fff8f9",
+                    "on-secondary-fixed-variant": "#6700b5",
+                    "surface-variant": "#363249",
+                    "surface-container-highest": "#363249",
+                    "primary-fixed-dim": "#00dce5",
+                    "on-error": "#690005",
+                    "primary-fixed": "#63f7ff",
+                    "error-container": "#93000a",
+                    "on-secondary": "#480081",
+                    "violet-plasma": "#8A2BE2",
+                    "secondary-container": "#7701d0",
+                    "on-background": "#e6defc",
+                    "on-tertiary-fixed-variant": "#810081",
+                    "on-error-container": "#ffdad6",
+                    "secondary": "#dcb8ff",
+                    "tertiary-fixed": "#ffd7f5",
+                    "error": "#ffb4ab"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "margin-mobile": "16px",
+                    "margin-desktop": "64px",
+                    "gutter": "24px",
+                    "unit": "8px",
+                    "container-max": "1280px"
+            },
+            "fontFamily": {
+                    "headline-sm": ["Sora"],
+                    "display-lg": ["Sora"],
+                    "body-lg": ["Space Grotesk"],
+                    "label-caps": ["Space Mono"],
+                    "display-lg-mobile": ["Sora"],
+                    "body-md": ["Space Grotesk"],
+                    "headline-md": ["Sora"],
+                    "code-sm": ["Space Mono"],
+                    "audiowide": ["Audiowide"],
+                    "orbitron": ["Orbitron"]
+            },
+            "fontSize": {
+                    "headline-sm": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.15em", "fontWeight": "700"}],
+                    "display-lg-mobile": ["36px", {"lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md": ["32px", {"lineHeight": "40px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                    "code-sm": ["13px", {"lineHeight": "20px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #0E0A1F;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(0, 245, 255, 0.05) 0%, transparent 50%),
+                linear-gradient(rgba(0, 245, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 245, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+            overflow-x: hidden;
+            color: #e6defc;
+        }
+
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, #00F5FF, transparent);
+            opacity: 0.1;
+            position: fixed;
+            top: 0;
+            z-index: 100;
+            animation: scan 8s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: -10%; }
+            100% { top: 110%; }
+        }
+
+        .neon-border-flow {
+            position: relative;
+        }
+        .neon-border-flow::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            background: conic-gradient(from 0deg, transparent 70%, #00F5FF, #FF00FF, transparent);
+            z-index: -1;
+            animation: rotate 4s linear infinite;
+            border-radius: inherit;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .glass-panel {
+            background: rgba(14, 10, 31, 0.6);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 245, 255, 0.15);
+        }
+
+        .typewriter::after {
+            content: '_';
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            from, to { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .hex-bg {
+            mask-image: radial-gradient(circle at center, black, transparent 80%);
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='104' viewBox='0 0 60 104' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l30 17.32v34.64L30 69.28 0 51.96V17.32L30 0z' fill-rule='evenodd' fill='none' stroke='%2300F5FF' stroke-opacity='0.05'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md selection:bg-quantum-blue/30">
+<div class="scanline"></div>
+<div class="fixed inset-0 hex-bg pointer-events-none opacity-40"></div>
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-20 bg-surface-glass backdrop-blur-2xl border-b border-quantum-blue/30 shadow-[0_0_30px_rgba(0,245,255,0.1)]">
+<div class="flex items-center gap-8">
+<span class="font-display-lg text-display-lg-mobile md:text-display-lg text-quantum-blue tracking-tighter">MAGNOPVS Quantvm</span>
+<nav class="hidden lg:flex gap-6">
+<a class="font-headline-sm text-headline-sm text-quantum-blue border-b-2 border-quantum-blue pb-1 cursor-pointer active:scale-95 transition-all" href="#">Portals</a>
+<a class="font-headline-sm text-headline-sm text-on-surface-variant hover:text-quantum-blue transition-colors cursor-pointer active:scale-95" href="#">Nexus</a>
+<a class="font-headline-sm text-headline-sm text-on-surface-variant hover:text-quantum-blue transition-colors cursor-pointer active:scale-95" href="#">Data-Streams</a>
+<a class="font-headline-sm text-headline-sm text-on-surface-variant hover:text-quantum-blue transition-colors cursor-pointer active:scale-95" href="#">Archive</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden md:flex items-center gap-3 mr-4">
+<span class="material-symbols-outlined text-quantum-blue/50" data-icon="account_tree">account_tree</span>
+<span class="material-symbols-outlined text-quantum-blue/50" data-icon="notifications_active">notifications_active</span>
+<span class="material-symbols-outlined text-quantum-blue/50" data-icon="settings">settings</span>
+</div>
+<button class="bg-primary-container text-on-primary-container px-6 py-2 font-label-caps text-label-caps hover:bg-quantum-blue/10 hover:text-quantum-blue border border-quantum-blue transition-all duration-300 active:scale-95">
+                Execute
+            </button>
+</div>
+</header>
+<!-- SideNavBar (Contextual) -->
+<aside class="fixed left-0 top-20 bottom-0 hidden md:flex flex-col py-gutter w-64 bg-surface-container-low/80 backdrop-blur-xl border-r border-quantum-blue/15 z-40">
+<div class="px-6 mb-8">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-10 h-10 border border-quantum-blue/30 rounded-sm overflow-hidden p-1">
+<img alt="User Ghost Identity" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYm_b2rLFXtsbiRxKLSYz9czN1wlHcg9DWxYhaDGDzQj68jsidmseszbBzs1uRoAcuG_dpmq2oyC9QEwvgedaor0lkWpaOEcYknt5NaJaNB66NkwkzSmWcaa0Km5xbQXNuXJqa7wS6IQpsqizwR4q1LhSHC8atA3PRYjFCxK3yq6pQMnvbKRvs9W2rrgO2mixzIhsVKzzjbnJ__avpm0Lpp1U63qzA-Mtyk0eptBX1yaRcbSpi_N8GETk6r5Zd60sofROivmyTCjzD"/>
+</div>
+<div>
+<p class="font-code-sm text-code-sm text-quantum-blue uppercase">OPERATOR_01</p>
+<p class="text-[10px] text-on-surface-variant opacity-60">Terminal: Alpha-9</p>
+</div>
+</div>
+</div>
+<nav class="flex-1">
+<ul class="space-y-1">
+<li><a class="flex items-center gap-4 px-6 py-3 text-quantum-blue font-bold bg-quantum-blue/5 border-l-4 border-quantum-blue transition-all" href="#"><span class="material-symbols-outlined text-xl" data-icon="inventory_2">inventory_2</span> <span class="font-label-caps text-label-caps">Loadout</span></a></li>
+<li><a class="flex items-center gap-4 px-6 py-3 text-on-surface-variant opacity-70 hover:opacity-100 hover:translate-x-1 transition-all" href="#"><span class="material-symbols-outlined text-xl" data-icon="vital_signs">vital_signs</span> <span class="font-label-caps text-label-caps">Bio-Metrics</span></a></li>
+<li><a class="flex items-center gap-4 px-6 py-3 text-on-surface-variant opacity-70 hover:opacity-100 hover:translate-x-1 transition-all" href="#"><span class="material-symbols-outlined text-xl" data-icon="extension">extension</span> <span class="font-label-caps text-label-caps">Augments</span></a></li>
+<li><a class="flex items-center gap-4 px-6 py-3 text-on-surface-variant opacity-70 hover:opacity-100 hover:translate-x-1 transition-all" href="#"><span class="material-symbols-outlined text-xl" data-icon="terminal">terminal</span> <span class="font-label-caps text-label-caps">Comms</span></a></li>
+<li><a class="flex items-center gap-4 px-6 py-3 text-on-surface-variant opacity-70 hover:opacity-100 hover:translate-x-1 transition-all" href="#"><span class="material-symbols-outlined text-xl" data-icon="enhanced_encryption">enhanced_encryption</span> <span class="font-label-caps text-label-caps">Encryption</span></a></li>
+</ul>
+</nav>
+<div class="px-6 mt-auto">
+<button class="w-full py-3 border border-portal-magenta/40 text-portal-magenta font-label-caps text-label-caps hover:bg-portal-magenta/10 transition-colors uppercase tracking-widest active:scale-95">
+                Initialize Scan
+            </button>
+</div>
+</aside>
+<!-- Main Content Portal -->
+<main class="md:ml-64 pt-20 pb-10 min-h-screen px-margin-mobile md:px-margin-desktop flex flex-col items-center">
+<div class="max-w-container-max w-full pt-12 space-y-12">
+<!-- Mission Header -->
+<section class="text-center space-y-4">
+<h1 class="font-audiowide text-4xl md:text-6xl text-glitch-white tracking-widest drop-shadow-[0_0_15px_rgba(0,245,255,0.5)]">
+                    MISIÓN 01: SINCRONIZACIÓN CUÁNTICA
+                </h1>
+<p class="font-orbitron text-quantum-blue text-lg md:text-xl tracking-wider typewriter opacity-80">
+                    Sector Omega-4 detectado. Iniciando protocolos de enlace.
+                </p>
+</section>
+<!-- Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- Center Map Area -->
+<div class="lg:col-span-8 flex flex-col gap-6">
+<div class="glass-panel relative rounded-sm p-2 group overflow-hidden h-[500px]">
+<div class="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(circle_at_center,_var(--tw-gradient-from)_0%,_transparent_70%)] from-quantum-blue"></div>
+<img class="w-full h-full object-cover rounded-sm border border-quantum-blue/10 grayscale-[0.5] group-hover:grayscale-0 transition-all duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB-97i2n8BSXYd0ZscHalI5PRcpABxILuoOd_UlaxvlJu8ESS9D27PAfMD7DxwqZ2TmugYtaQWwU0htv_3mpvdTKRPSjCvA2PrN6Dp4hSWsBgZnCYUIgRAnvssjYei3iu-s8gVmR1jZQ0uFxDm6tsJOc56wlj4SWsotUhcN3jfl9PID9GmU2GtqoO34KNy-Ma7FiHNKXwegytZaLrjkUIhJIXB4yVIdNGzHcuQ0xU0sCeRDz_9RzFTtWmpBznHlT8cLfOw_ulR9_7PI"/>
+<!-- HUD Elements Over Map -->
+<div class="absolute top-6 left-6 p-4 glass-panel border-quantum-blue/40 text-quantum-blue">
+<p class="font-label-caps text-label-caps mb-1">SCANNING_PROTOCOL</p>
+<div class="h-1 w-32 bg-quantum-blue/10 overflow-hidden">
+<div class="h-full bg-quantum-blue animate-[progress_3s_ease-in-out_infinite]" style="width: 64%;"></div>
+</div>
+</div>
+<div class="absolute bottom-6 right-6 flex flex-col items-end gap-2">
+<span class="bg-void-black/80 px-3 py-1 border border-quantum-blue/40 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-quantum-blue animate-ping"></span>
+<span class="font-code-sm text-code-sm text-quantum-blue">LIVE_SYNC</span>
+</span>
+</div>
+</div>
+<!-- Mission Briefing Panel -->
+<div class="glass-panel p-8 space-y-6">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-portal-magenta" data-icon="assignment">assignment</span>
+<h3 class="font-orbitron text-xl text-glitch-white">OBJETIVOS DE LA MISIÓN</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div class="p-4 border border-quantum-blue/20 bg-quantum-blue/5 hover:border-quantum-blue/50 transition-colors group">
+<span class="font-code-sm text-quantum-blue opacity-50 block mb-2">01.</span>
+<p class="font-body-md text-on-surface group-hover:text-quantum-blue transition-colors">Estabilizar flujo de energía</p>
+</div>
+<div class="p-4 border border-violet-plasma/20 bg-violet-plasma/5 hover:border-violet-plasma/50 transition-colors group">
+<span class="font-code-sm text-violet-plasma opacity-50 block mb-2">02.</span>
+<p class="font-body-md text-on-surface group-hover:text-violet-plasma transition-colors">Decodificar llave multiversal</p>
+</div>
+<div class="p-4 border border-portal-magenta/20 bg-portal-magenta/5 hover:border-portal-magenta/50 transition-colors group">
+<span class="font-code-sm text-portal-magenta opacity-50 block mb-2">03.</span>
+<p class="font-body-md text-on-surface group-hover:text-portal-magenta transition-colors">Abrir Portal de Acceso</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Information Column -->
+<div class="lg:col-span-4 flex flex-col gap-8">
+<!-- Quest Item Display -->
+<div class="glass-panel p-6 flex flex-col items-center text-center space-y-4">
+<h4 class="font-label-caps text-label-caps text-on-surface-variant">ACTIVE_RELIC</h4>
+<div class="relative w-full aspect-square flex items-center justify-center p-4">
+<div class="absolute inset-0 border border-dashed border-quantum-blue/20 animate-[spin_20s_linear_infinite]"></div>
+<img class="w-full h-full object-contain drop-shadow-[0_0_20px_rgba(138,43,226,0.6)]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBTwKUE0xWnvmZiec3rcW6-GcGncRJMzvnv8D362_UmpBigSZPcT5LY--y-zSa3HGbY3SZYLBPBuusm1uIHCY-3QaycKuXHdCqHv1P6eVJVrH_xBk8nHDBE12xw3EcvOD9FHazsw6b13tjEb7i5tytTW55R-GfZiZWgPTia5NkFjv3D2SctQ-YD8WQAwi9CeKVZOt_c53WubWVKBUg7AwvzP1xMwNK-VSBEsj-2PxH8hCMQNPs5XGyTT-TOODO1iEhsIFUXRHj30N3G"/>
+</div>
+<div>
+<p class="font-orbitron text-lg text-violet-plasma">QUANTUM COMPASS</p>
+<p class="font-code-sm text-code-sm text-on-surface-variant opacity-60">Multiversal Key Acquired</p>
+</div>
+</div>
+<!-- System Status Readouts -->
+<div class="glass-panel p-6 space-y-6">
+<h4 class="font-label-caps text-label-caps text-on-surface-variant border-b border-white/10 pb-2">SYSTEM_METRICS</h4>
+<div class="space-y-4">
+<div class="flex justify-between items-center">
+<span class="font-code-sm text-on-surface-variant">Latencia:</span>
+<span class="font-code-sm text-quantum-blue">0.04ms</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="font-code-sm text-on-surface-variant">Sincronización:</span>
+<div class="flex items-center gap-3">
+<div class="w-24 h-1 bg-white/10 rounded-full overflow-hidden">
+<div class="h-full bg-portal-magenta" style="width: 64%;"></div>
+</div>
+<span class="font-code-sm text-portal-magenta">64%</span>
+</div>
+</div>
+<div class="flex justify-between items-center">
+<span class="font-code-sm text-on-surface-variant">Integridad:</span>
+<span class="px-2 py-0.5 border border-quantum-blue/40 text-[10px] text-quantum-blue bg-quantum-blue/10">ESTABLE</span>
+</div>
+</div>
+</div>
+<!-- Primary Action -->
+<button class="relative group overflow-hidden p-6 bg-void-black border-2 border-portal-magenta/50 hover:border-portal-magenta transition-all duration-300">
+<div class="absolute inset-0 bg-portal-magenta opacity-5 group-hover:opacity-20 transition-opacity"></div>
+<div class="relative flex flex-col items-center gap-2">
+<span class="font-orbitron text-2xl text-portal-magenta tracking-[0.2em] font-bold drop-shadow-[0_0_8px_rgba(255,0,255,0.6)]">INICIAR PROTOCOLO</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant opacity-50">AUTHORIZATION REQUIRED // LVL 4</span>
+</div>
+<div class="absolute -bottom-1 -right-1 w-8 h-8 border-r-2 border-b-2 border-portal-magenta"></div>
+<div class="absolute -top-1 -left-1 w-8 h-8 border-l-2 border-t-2 border-portal-magenta"></div>
+</button>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="fixed bottom-0 w-full z-40 flex justify-between items-center px-margin-mobile h-10 bg-void-black/90 backdrop-blur-md border-t border-outline-variant/30 font-code-sm text-code-sm text-on-surface-variant">
+<div class="flex items-center gap-6">
+<span class="font-label-caps text-label-caps text-portal-magenta animate-pulse-slow">© 2142 MAGNOPVS_NET // QUANTVM_CORE</span>
+<div class="hidden md:flex gap-4 opacity-60">
+<span class="hover:text-tertiary-fixed cursor-pointer transition-colors">Latency: 0.04ms</span>
+<span class="hover:text-tertiary-fixed cursor-pointer transition-colors">Buffer: 98%</span>
+<span class="hover:text-tertiary-fixed cursor-pointer transition-colors">Node-77-X</span>
+</div>
+</div>
+<div class="flex items-center gap-2 text-quantum-blue">
+<span class="w-1.5 h-1.5 rounded-full bg-quantum-blue animate-ping"></span>
+            CONNECTED_LIVE
+        </div>
+</footer>
+<script>
+        // Micro-interactions and atmospheric logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const originalScale = btn.style.transform;
+                    btn.style.transform = 'scale(0.95)';
+                    setTimeout(() => btn.style.transform = originalScale, 100);
+                });
+            });
+
+            // Random flickering effect for system status labels
+            const labels = document.querySelectorAll('.font-label-caps');
+            setInterval(() => {
+                const randomLabel = labels[Math.floor(Math.random() * labels.length)];
+                randomLabel.style.opacity = '0.5';
+                setTimeout(() => randomLabel.style.opacity = '1', 50);
+            }, 3000);
+        });
+    </script>
+</body></html>

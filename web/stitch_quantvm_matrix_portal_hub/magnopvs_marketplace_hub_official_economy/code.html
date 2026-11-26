@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS | Marketplace Hub</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;700&amp;family=Sora:wght@400;600;800&amp;family=Hanken+Grotesk:wght@400;500&amp;family=Space+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --primary-blue: #0066ff;
+            --secondary-purple: #dcb8ff;
+            --magenta-energy: #ffabf3;
+            --void-black: #050505;
+        }
+
+        body {
+            background-color: var(--void-black);
+            color: #e4e2e2;
+            overflow-x: hidden;
+            font-family: 'Hanken Grotesk', sans-serif;
+        }
+
+        .font-audiowide { font-family: 'Audiowide', cursive; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        
+        /* Scanline Overlay */
+        .scanlines::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.03;
+        }
+
+        .glitch-effect:active {
+            animation: glitch 0.1s linear infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        .glass-node {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 102, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 102, 255, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-node:hover {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 30px rgba(0, 102, 255, 0.2);
+            background: rgba(0, 102, 255, 0.05);
+        }
+
+        .gradient-border-magenta {
+            position: relative;
+            border: 1px solid transparent;
+            background: linear-gradient(var(--void-black), var(--void-black)) padding-box,
+                        linear-gradient(to right, #ffabf3, #7701d0) border-box;
+        }
+
+        .energy-pulse {
+            animation: pulse-glow 2s infinite alternate;
+        }
+
+        @keyframes pulse-glow {
+            from { filter: drop-shadow(0 0 2px rgba(0, 102, 255, 0.5)); }
+            to { filter: drop-shadow(0 0 8px rgba(0, 102, 255, 0.8)); }
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 102, 255, 0.3); border-radius: 10px; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "tertiary-container": "#ca00ca",
+                        "inverse-on-surface": "#303030",
+                        "on-primary-container": "#f8f7ff",
+                        "inverse-primary": "#0054d6",
+                        "background": "#131314",
+                        "error": "#ffb4ab",
+                        "on-primary": "#002b75",
+                        "on-tertiary-container": "#fff6f9",
+                        "surface-container-highest": "#343535",
+                        "error-container": "#93000a",
+                        "surface-bright": "#393939",
+                        "outline-variant": "#424656",
+                        "secondary": "#dcb8ff",
+                        "on-background": "#e4e2e2",
+                        "on-secondary-container": "#dcb7ff",
+                        "on-error": "#690005",
+                        "secondary-container": "#7701d0",
+                        "surface-container": "#1f2020",
+                        "surface": "#131314",
+                        "primary-container": "#0066ff",
+                        "tertiary": "#ffabf3",
+                        "on-surface": "#e4e2e2",
+                        "on-tertiary": "#5b005b",
+                        "primary": "#b3c5ff",
+                        "outline": "#8c90a1"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    fontFamily: {
+                        "code-sm": ["Space Mono"],
+                        "display-xl": ["Sora"],
+                        "headline-lg": ["Sora"],
+                        "body-md": ["Hanken Grotesk"]
+                    },
+                    fontSize: {
+                        "code-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "400"}],
+                        "display-xl": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                        "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "letterSpacing": "0.01em", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="scanlines bg-background text-on-surface">
+<!-- Predicted SideNavBar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-background/90 backdrop-blur-xl border-r border-outline-variant/30 shadow-[0_0_20px_rgba(0,102,255,0.15)] flex flex-col py-4 px-4 z-40">
+<div class="mb-12">
+<h1 class="font-display-xl text-[24px] text-primary tracking-tighter font-audiowide">MAGNOP_VS</h1>
+<p class="font-code-sm text-code-sm text-primary/60">[ STATUS_ONLINE ]</p>
+</div>
+<nav class="flex-grow space-y-2">
+<a class="flex items-center gap-3 p-3 transition-all duration-200 hover:bg-surface-container-high/50 text-on-surface-variant hover:text-on-surface" href="#">
+<span class="material-symbols-outlined">fort</span>
+<span class="font-body-md text-body-md">Portals</span>
+</a>
+<a class="flex items-center gap-3 p-3 transition-all duration-200 hover:bg-surface-container-high/50 text-on-surface-variant hover:text-on-surface" href="#">
+<span class="material-symbols-outlined">hub</span>
+<span class="font-body-md text-body-md">Nexus</span>
+</a>
+<!-- Marketplace active -->
+<a class="flex items-center gap-3 p-3 text-primary font-bold border-r-2 border-primary bg-primary-container/10" href="#">
+<span class="material-symbols-outlined">shopping_cart</span>
+<span class="font-body-md text-body-md">Marketplace</span>
+</a>
+<a class="flex items-center gap-3 p-3 transition-all duration-200 hover:bg-surface-container-high/50 text-on-surface-variant hover:text-on-surface" href="#">
+<span class="material-symbols-outlined">auto_awesome</span>
+<span class="font-body-md text-body-md">Creator Hub</span>
+</a>
+</nav>
+<div class="mt-auto pt-6 border-t border-outline-variant/20 space-y-2">
+<button class="w-full py-3 mb-4 font-orbitron text-xs tracking-widest bg-primary-container text-white rounded shadow-lg shadow-primary-container/20 hover:scale-[1.02] active:scale-95 transition-transform">
+                OPEN WALLET
+            </button>
+<a class="flex items-center gap-3 p-3 text-on-surface-variant hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-body-md text-body-md">Inventory</span>
+</a>
+<a class="flex items-center gap-3 p-3 text-on-surface-variant hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-body-md text-body-md">Settings</span>
+</a>
+</div>
+</aside>
+<!-- Predicted TopAppBar -->
+<header class="fixed top-0 right-0 w-[calc(100%-16rem)] h-16 bg-background/80 backdrop-blur-md border-b border-outline-variant/20 flex items-center justify-between px-8 z-30 ml-64">
+<div class="flex items-center gap-4">
+<h2 class="font-headline-lg text-headline-lg text-secondary uppercase italic font-audiowide">MARKET_HUB</h2>
+</div>
+<div class="flex items-center gap-6">
+<div class="relative group">
+<input class="bg-surface-container-low border-none border-b border-outline focus:ring-0 focus:border-tertiary transition-all text-xs font-code-sm px-4 py-2 w-64 rounded" placeholder="SCAN_NETWORK..." type="text"/>
+<span class="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline text-sm">search</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:text-tertiary active:translate-y-0.5 transition-all">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-tertiary active:translate-y-0.5 transition-all">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+</button>
+<div class="h-8 w-8 rounded-full border border-primary/40 overflow-hidden">
+<img alt="Operator Avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCt10dewpwzKxt9pgOFKXic4Eu8Dq755hlNYNsNmHvjW8uo5h2kV_Ga2E_XjGvfweb6nrlaLRQ2AFb3jxvijW5F7PGrVJnMki7Bjy9J5puJ2wPjmANrCk6I9UTAxDIa09e_j270_QhEYRtdesnjMw4mX3c6scjQZ8qI0puUbc-ZEUiEC_jXuTeLXFs2mUNEJYSxBlc8aLUubPLZIwW5zS78lmzaFugpVdbj55fwBke3VKFOmUXgbSacofG9bQP6JWX-BWxERIZcB7wR"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="ml-64 pt-16 min-h-screen">
+<!-- Hero Cinematic Banner -->
+<section class="relative h-[400px] w-full overflow-hidden">
+<img alt="Celestial Hub Banner" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdyLLKlbEr3dex0x92vgbonMBWO_XitlI1o6ZWbQRCQI8XVkyxqr62rUqgGlzCcfAp4dVfoWHXoGa8BHOW4pcNlGBfF6Z7OCcHxmGSlEbVlKM6ybWHWq14QjD6PnYTrxe1j1ALxSqfK6owAEKPx4cLIYODPBCvxMS7BmT2Il3gUYW9W7chA2e5qDkklkjV95_JT4VD5Vw3btLljZFC41_VfNkEA0xV2d9kdUDsirnsqFHco770U0uckH3aOwcFpgHlPhIwmpx9zpJu"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent"></div>
+<div class="absolute inset-0 bg-gradient-to-r from-background/80 via-transparent to-transparent"></div>
+<div class="absolute bottom-8 left-12 max-w-2xl">
+<div class="flex items-center gap-3 mb-2">
+<span class="px-2 py-1 bg-primary-container/20 border border-primary text-primary font-code-sm text-[10px] tracking-[0.2em]">[ EVENT_ACTIVE ]</span>
+</div>
+<h3 class="font-audiowide text-4xl text-white tracking-wide mb-4 drop-shadow-2xl">
+                    MAGNOPVS MULTIVERSE
+                </h3>
+<p class="font-body-md text-on-surface-variant text-lg leading-relaxed max-w-xl">
+                    The bridge between realities is open. Trade artifacts, manifest currency, and expand your cosmic empire across the dimensional grid.
+                </p>
+</div>
+</section>
+<div class="px-12 py-12 flex gap-8">
+<!-- Grid Content (Left/Center) -->
+<div class="flex-grow">
+<div class="flex items-center justify-between mb-8">
+<div class="flex gap-4">
+<button class="px-6 py-2 glass-node font-orbitron text-xs text-primary bg-primary-container/10 border-primary">ALL ASSETS</button>
+<button class="px-6 py-2 glass-node font-orbitron text-xs text-on-surface-variant">CURRENCIES</button>
+<button class="px-6 py-2 glass-node font-orbitron text-xs text-on-surface-variant">BOOSTERS</button>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-code-sm text-[10px]">
+<span class="material-symbols-outlined text-sm">sort</span>
+                        FILTER BY RARITY
+                    </div>
+</div>
+<!-- Product Cards Grid -->
+<div class="grid grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3 gap-8">
+<!-- Card 1: MagnoCoin -->
+<div class="glass-node group overflow-hidden flex flex-col">
+<div class="aspect-square w-full relative overflow-hidden bg-surface-container-lowest flex items-center justify-center">
+<img alt="MagnoCoin" class="w-full h-full object-cover opacity-80 group-hover:scale-110 group-hover:opacity-100 transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuByk_cuy5WheGcqErAkuluH33DIM2B_VygOZchFH3aJ-lkmPG4eGcaeL4N8Hb56xbv66R_z2E1njHgC25PYX5uCn7-l3FmALkoe3teWdlBLnpjo7ML2RpC0FgANPwzbLBwR06V9HnMgC6FqNJpBScDxL_Cm6ClEmDcz9Jbuumxt5Uv6ifEAynqrKvM5mpb9BcrjyJckbCAKtRAEl65RTajRURq_xddG7jgjW6SnmHTu79DQTQJI_1VDmrMZioPfekmzU5MtOGJ1i7_2" style="clip-path: inset(0 50% 50% 0);"/>
+<div class="absolute top-4 right-4 font-orbitron text-[10px] text-tertiary bg-tertiary-container/10 px-2 py-1 border border-tertiary/30">
+                                [ LEGENDARY ]
+                            </div>
+</div>
+<div class="p-6">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h4 class="font-orbitron font-bold text-lg text-white mb-1">MAGNO_CORE_COIN</h4>
+<p class="font-code-sm text-[10px] text-on-surface-variant">ID: 0092-XQ-COIN</p>
+</div>
+<div class="text-right">
+<p class="font-code-sm text-[10px] text-primary mb-1">PRICE</p>
+<p class="font-orbitron text-secondary">2,500 MVS</p>
+</div>
+</div>
+<button class="w-full py-3 border border-primary/40 font-orbitron text-xs tracking-widest text-primary hover:bg-primary-container hover:text-white transition-all glitch-effect">
+                                INITIATE TRADE
+                            </button>
+</div>
+</div>
+<!-- Card 2: Booster Pack -->
+<div class="glass-node group overflow-hidden flex flex-col">
+<div class="aspect-square w-full relative overflow-hidden bg-surface-container-lowest flex items-center justify-center">
+<img alt="Booster Pack" class="w-full h-full object-cover opacity-80 group-hover:scale-110 group-hover:opacity-100 transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuByk_cuy5WheGcqErAkuluH33DIM2B_VygOZchFH3aJ-lkmPG4eGcaeL4N8Hb56xbv66R_z2E1njHgC25PYX5uCn7-l3FmALkoe3teWdlBLnpjo7ML2RpC0FgANPwzbLBwR06V9HnMgC6FqNJpBScDxL_Cm6ClEmDcz9Jbuumxt5Uv6ifEAynqrKvM5mpb9BcrjyJckbCAKtRAEl65RTajRURq_xddG7jgjW6SnmHTu79DQTQJI_1VDmrMZioPfekmzU5MtOGJ1i7_2" style="clip-path: inset(0 0 50% 50%);"/>
+<div class="absolute top-4 right-4 font-orbitron text-[10px] text-primary bg-primary-container/10 px-2 py-1 border border-primary/30">
+                                [ MYTHIC ]
+                            </div>
+</div>
+<div class="p-6">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h4 class="font-orbitron font-bold text-lg text-white mb-1">QUANTUM_PACK</h4>
+<p class="font-code-sm text-[10px] text-on-surface-variant">ID: PK-L-771</p>
+</div>
+<div class="text-right">
+<p class="font-code-sm text-[10px] text-primary mb-1">PRICE</p>
+<p class="font-orbitron text-secondary">850 MVS</p>
+</div>
+</div>
+<button class="w-full py-3 border border-primary/40 font-orbitron text-xs tracking-widest text-primary hover:bg-primary-container hover:text-white transition-all glitch-effect">
+                                INITIATE TRADE
+                            </button>
+</div>
+</div>
+<!-- Card 3: Elite Pass -->
+<div class="glass-node group overflow-hidden flex flex-col">
+<div class="aspect-square w-full relative overflow-hidden bg-surface-container-lowest flex items-center justify-center">
+<img alt="Elite Pass" class="w-full h-full object-cover opacity-80 group-hover:scale-110 group-hover:opacity-100 transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuByk_cuy5WheGcqErAkuluH33DIM2B_VygOZchFH3aJ-lkmPG4eGcaeL4N8Hb56xbv66R_z2E1njHgC25PYX5uCn7-l3FmALkoe3teWdlBLnpjo7ML2RpC0FgANPwzbLBwR06V9HnMgC6FqNJpBScDxL_Cm6ClEmDcz9Jbuumxt5Uv6ifEAynqrKvM5mpb9BcrjyJckbCAKtRAEl65RTajRURq_xddG7jgjW6SnmHTu79DQTQJI_1VDmrMZioPfekmzU5MtOGJ1i7_2" style="clip-path: inset(50% 0 0 50%);"/>
+<div class="absolute top-4 right-4 font-orbitron text-[10px] text-secondary bg-secondary-container/10 px-2 py-1 border border-secondary/30">
+                                [ SPECIAL_EDITION ]
+                            </div>
+</div>
+<div class="p-6">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h4 class="font-orbitron font-bold text-lg text-white mb-1">NEXUS_PASS_VIP</h4>
+<p class="font-code-sm text-[10px] text-on-surface-variant">ID: VIP-999-PASS</p>
+</div>
+<div class="text-right">
+<p class="font-code-sm text-[10px] text-primary mb-1">PRICE</p>
+<p class="font-orbitron text-secondary">5,000 MVS</p>
+</div>
+</div>
+<button class="w-full py-3 border border-primary/40 font-orbitron text-xs tracking-widest text-primary hover:bg-primary-container hover:text-white transition-all glitch-effect">
+                                INITIATE TRADE
+                            </button>
+</div>
+</div>
+<!-- Card 4: Energy Core -->
+<div class="glass-node group overflow-hidden flex flex-col">
+<div class="aspect-square w-full relative overflow-hidden bg-surface-container-lowest flex items-center justify-center">
+<img alt="Energy Core" class="w-full h-full object-cover opacity-80 group-hover:scale-110 group-hover:opacity-100 transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuByk_cuy5WheGcqErAkuluH33DIM2B_VygOZchFH3aJ-lkmPG4eGcaeL4N8Hb56xbv66R_z2E1njHgC25PYX5uCn7-l3FmALkoe3teWdlBLnpjo7ML2RpC0FgANPwzbLBwR06V9HnMgC6FqNJpBScDxL_Cm6ClEmDcz9Jbuumxt5Uv6ifEAynqrKvM5mpb9BcrjyJckbCAKtRAEl65RTajRURq_xddG7jgjW6SnmHTu79DQTQJI_1VDmrMZioPfekmzU5MtOGJ1i7_2" style="clip-path: inset(50% 50% 0 0);"/>
+<div class="absolute top-4 right-4 font-orbitron text-[10px] text-magenta-energy bg-tertiary-container/10 px-2 py-1 border border-magenta-energy/30">
+                                [ RARE ]
+                            </div>
+</div>
+<div class="p-6">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h4 class="font-orbitron font-bold text-lg text-white mb-1">VIOLET_PULSE_CORE</h4>
+<p class="font-code-sm text-[10px] text-on-surface-variant">ID: CORE-M-002</p>
+</div>
+<div class="text-right">
+<p class="font-code-sm text-[10px] text-primary mb-1">PRICE</p>
+<p class="font-orbitron text-secondary">1,200 MVS</p>
+</div>
+</div>
+<button class="w-full py-3 border border-primary/40 font-orbitron text-xs tracking-widest text-primary hover:bg-primary-container hover:text-white transition-all glitch-effect">
+                                INITIATE TRADE
+                            </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Side Panel: Operator Info (Right) -->
+<aside class="w-80 space-y-8">
+<!-- Wallet Module -->
+<section class="glass-node p-6 border-l-4 border-l-primary">
+<div class="flex justify-between items-center mb-6">
+<h5 class="font-orbitron text-xs tracking-widest text-primary">OPERATOR_WALLET</h5>
+<span class="material-symbols-outlined text-sm text-primary energy-pulse">account_balance_wallet</span>
+</div>
+<div class="space-y-4">
+<div>
+<p class="font-code-sm text-[10px] text-on-surface-variant mb-1">MAGNO_COINS (MVS)</p>
+<div class="flex items-end justify-between">
+<span class="font-orbitron text-3xl text-white">42,500</span>
+<span class="font-code-sm text-[10px] text-tertiary">+12.4%</span>
+</div>
+</div>
+<div class="h-px bg-outline-variant/20"></div>
+<div>
+<p class="font-code-sm text-[10px] text-on-surface-variant mb-1">QUANTUM_CREDITS</p>
+<div class="flex items-end justify-between">
+<span class="font-orbitron text-xl text-secondary">8,124</span>
+<span class="material-symbols-outlined text-sm text-secondary">diamond</span>
+</div>
+</div>
+</div>
+<button class="w-full mt-6 py-2 border border-secondary/30 text-secondary font-code-sm text-[10px] tracking-widest hover:bg-secondary/10 transition-colors uppercase">
+                        Add Liquidity
+                    </button>
+</section>
+<!-- Collection Status -->
+<section class="glass-node p-6 relative overflow-hidden">
+<div class="absolute -right-4 -top-4 w-24 h-24 bg-primary/5 rounded-full blur-2xl"></div>
+<h5 class="font-orbitron text-xs tracking-widest text-on-surface mb-6">COLLECTION_SYNC</h5>
+<div class="space-y-6">
+<div class="relative">
+<div class="flex justify-between text-[10px] font-code-sm mb-2">
+<span>TOTAL_ASSETS</span>
+<span>124 / 500</span>
+</div>
+<div class="h-1 bg-surface-container-highest w-full rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 25%;"></div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div class="p-3 bg-surface-container-low border border-outline-variant/10 rounded">
+<p class="font-code-sm text-[9px] text-on-surface-variant mb-1">LEGENDARY</p>
+<p class="font-orbitron text-sm text-tertiary">03</p>
+</div>
+<div class="p-3 bg-surface-container-low border border-outline-variant/10 rounded">
+<p class="font-code-sm text-[9px] text-on-surface-variant mb-1">MYTHIC</p>
+<p class="font-orbitron text-sm text-primary">12</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Recent Activity Feed -->
+<section class="space-y-4">
+<h5 class="font-orbitron text-xs tracking-widest text-on-surface-variant flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-magenta-energy animate-pulse"></span>
+                        LIVE_NETWORK_FEED
+                    </h5>
+<div class="space-y-3 custom-scrollbar max-h-[300px] overflow-y-auto pr-2">
+<div class="text-[10px] font-code-sm border-l border-primary/40 pl-3 py-1">
+<p class="text-on-surface-variant"><span class="text-primary">@user_z9</span> TRADED [ MAGNO_CORE ]</p>
+<p class="text-[8px] opacity-40">2 MINUTES AGO</p>
+</div>
+<div class="text-[10px] font-code-sm border-l border-tertiary/40 pl-3 py-1">
+<p class="text-on-surface-variant"><span class="text-tertiary">@apex_link</span> OPENED [ QUANTUM_PACK ]</p>
+<p class="text-[8px] opacity-40">5 MINUTES AGO</p>
+</div>
+<div class="text-[10px] font-code-sm border-l border-secondary/40 pl-3 py-1">
+<p class="text-on-surface-variant"><span class="text-secondary">@magnop_vs</span> NETWORK UPDATE v1.0.4</p>
+<p class="text-[8px] opacity-40">14 MINUTES AGO</p>
+</div>
+</div>
+</section>
+</aside>
+</div>
+</main>
+<!-- Floating HUD Overlay -->
+<div class="fixed bottom-8 right-8 z-50">
+<button class="h-14 w-14 rounded-full bg-primary-container text-white shadow-[0_0_30px_rgba(0,102,255,0.4)] flex items-center justify-center hover:scale-110 active:scale-95 transition-all group overflow-hidden">
+<span class="material-symbols-outlined group-hover:rotate-90 transition-transform">bolt</span>
+<div class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+</button>
+</div>
+<script>
+        // Micro-interactions and atmospheric effects
+        document.querySelectorAll('.glass-node').forEach(node => {
+            node.addEventListener('mousemove', (e) => {
+                const rect = node.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                node.style.setProperty('--mouse-x', `${x}px`);
+                node.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+
+        // Simulating network updates
+        setInterval(() => {
+            const status = document.querySelector('.font-code-sm.text-primary\\/60');
+            if (status) {
+                status.innerText = Math.random() > 0.9 ? '[ SYNC_ERROR ]' : '[ STATUS_ONLINE ]';
+                status.style.color = status.innerText.includes('ERROR') ? '#ffb4ab' : '#b3c5ff';
+                setTimeout(() => {
+                    status.innerText = '[ STATUS_ONLINE ]';
+                    status.style.color = '#b3c5ff';
+                }, 1000);
+            }
+        }, 8000);
+    </script>
+</body></html>

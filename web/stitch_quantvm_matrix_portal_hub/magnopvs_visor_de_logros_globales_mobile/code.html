@@ -1,0 +1,443 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
+<title>MAGNOP VS | Global Achievements Viewer</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;600;700;800;900&amp;family=Space+Mono&amp;family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Sora:wght@300;400;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              colors: {
+                "surface-dim": "#131313",
+                "surface-container-low": "#1c1b1b",
+                "on-tertiary-fixed": "#002117",
+                "tertiary-container": "#4ed2aa",
+                "secondary-fixed": "#ffd7f5",
+                "on-primary-fixed": "#001f29",
+                "on-secondary-container": "#500050",
+                "primary-fixed-dim": "#5ed4ff",
+                "on-primary-fixed-variant": "#004d63",
+                "inverse-on-surface": "#313030",
+                "on-tertiary-fixed-variant": "#00513d",
+                "background": "#131313",
+                "violet-plasma": "#8A2BE2",
+                "secondary-container": "#fe00fe",
+                "on-secondary": "#5b005b",
+                "on-primary-container": "#005369",
+                "on-tertiary-container": "#005742",
+                "surface-tint": "#5ed4ff",
+                "outline-muted": "#808080",
+                "secondary-fixed-dim": "#ffabf3",
+                "on-tertiary": "#003829",
+                "inverse-primary": "#006782",
+                "surface-container": "#201f1f",
+                "on-secondary-fixed": "#380038",
+                "inverse-surface": "#e5e2e1",
+                "void-black": "#0A0A0B",
+                "pearl-white": "rgba(255, 255, 255, 0.8)",
+                "primary-container": "#00ccff",
+                "tertiary-fixed-dim": "#5adcb3",
+                "surface": "#131313",
+                "tertiary-fixed": "#79f9ce",
+                "surface-container-lowest": "#0e0e0e",
+                "on-surface-variant": "#bbc8d0",
+                "on-surface": "#e5e2e1",
+                "surface-container-high": "#2a2a2a",
+                "surface-variant": "#353534",
+                "on-primary": "#003545",
+                "on-error": "#690005",
+                "outline": "#869399",
+                "on-error-container": "#ffdad6",
+                "error": "#ffb4ab",
+                "on-background": "#e5e2e1",
+                "aquamarine": "#7FFFD4",
+                "error-container": "#93000a",
+                "surface-bright": "#393939",
+                "primary-fixed": "#bbe9ff",
+                "glass-surface": "rgba(18, 18, 18, 0.8)",
+                "tertiary": "#6eefc5",
+                "celestial-blue": "#00CCFF",
+                "outline-variant": "#3c494e",
+                "on-secondary-fixed-variant": "#810081",
+                "magenta-portal": "#FF00FF",
+                "primary": "#9de2ff",
+                "surface-container-highest": "#353534",
+                "secondary": "#ffabf3",
+                "black-mate": "#1A1A1D"
+              },
+              borderRadius: {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+              },
+              spacing: {
+                "unit": "8px",
+                "gutter": "24px",
+                "container-max": "1280px",
+                "margin-mobile": "16px",
+                "margin-desktop": "64px"
+              },
+              fontFamily: {
+                "label-micro": ["Space Mono"],
+                "headline-display-mobile": ["Audiowide"],
+                "label-mono": ["Orbitron"],
+                "headline-sm": ["Audiowide"],
+                "headline-display": ["Audiowide"],
+                "body-md": ["Orbitron"],
+                "brand": ["Audiowide"],
+                "tech": ["Orbitron"]
+              },
+              fontSize: {
+                "label-micro": ["9px", { "lineHeight": "1", "letterSpacing": "0px", "fontWeight": "400" }],
+                "headline-display-mobile": ["24px", { "lineHeight": "1.2", "letterSpacing": "0.2em", "fontWeight": "700" }],
+                "label-mono": ["10px", { "lineHeight": "1.2", "letterSpacing": "0.15em", "fontWeight": "400" }],
+                "headline-sm": ["20px", { "lineHeight": "1.4", "fontWeight": "600" }],
+                "headline-display": ["36px", { "lineHeight": "1.2", "letterSpacing": "0.25em", "fontWeight": "700" }],
+                "body-md": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        .scanline-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, rgba(0, 204, 255, 0.05), transparent);
+            animation: scanline 8s linear infinite;
+            pointer-events: none;
+            z-index: 100;
+        }
+        .portal-glass {
+            background: rgba(10, 10, 11, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 204, 255, 0.15);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .portal-glass:hover {
+            border-color: #00CCFF;
+            box-shadow: 0 0 40px rgba(0, 204, 255, 0.1);
+        }
+        .glow-text-blue { text-shadow: 0 0 10px rgba(0, 204, 255, 0.8); }
+        .glow-text-magenta { text-shadow: 0 0 10px rgba(255, 0, 255, 0.8); }
+        .radial-core {
+            background: radial-gradient(circle, rgba(0, 204, 255, 0.1) 0%, transparent 70%);
+        }
+        .hex-grid {
+            background-image: linear-gradient(30deg, #131313 12%, transparent 12.5%, transparent 87%, #131313 87.5%, #131313),
+            linear-gradient(150deg, #131313 12%, transparent 12.5%, transparent 87%, #131313 87.5%, #131313),
+            linear-gradient(30deg, #131313 12%, transparent 12.5%, transparent 87%, #131313 87.5%, #131313),
+            linear-gradient(150deg, #131313 12%, transparent 12.5%, transparent 87%, #131313 87.5%, #131313),
+            linear-gradient(60deg, #1c1b1b 25%, transparent 25.5%, transparent 75%, #1c1b1b 75%, #1c1b1b),
+            linear-gradient(60deg, #1c1b1b 25%, transparent 25.5%, transparent 75%, #1c1b1b 75%, #1c1b1b);
+            background-size: 80px 140px;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 200, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #0A0A0B;
+            color: #e5e2e1;
+        }
+        .scroll-hide::-webkit-scrollbar { display: none; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body-md text-body-md overflow-x-hidden selection:bg-celestial-blue/30">
+<div class="scanline-overlay"></div>
+<!-- Background Layer -->
+<div class="fixed inset-0 z-[-1] hex-grid opacity-20"></div>
+<div class="fixed inset-0 z-[-2] radial-core"></div>
+<!-- Header / Navigation -->
+<header class="fixed top-0 w-full bg-glass-surface/80 backdrop-blur-xl border-b border-primary/20 z-50 h-16 flex items-center px-4 justify-between">
+<div class="flex items-center gap-3">
+<h1 class="font-brand text-headline-display-mobile tracking-tighter text-celestial-blue glow-text-blue">MAGNOP VS</h1>
+</div>
+<div class="flex items-center gap-2">
+<button class="w-10 h-10 flex items-center justify-center text-outline-muted active:scale-95 transition-all">
+<span class="material-symbols-outlined">hub</span>
+</button>
+<div class="w-10 h-10 rounded-full border border-celestial-blue/50 overflow-hidden bg-void-black">
+<img alt="Operator Profile" class="w-full h-full object-cover" data-alt="A high-tech digital portrait of a futuristic cyber-operator wearing a glowing holographic visor. The lighting is dominated by deep blues and neon purples, creating a moody, high-stakes atmosphere. The operator has sharp, determined features reflecting the intense, experimental nature of the Quantvm Matrix environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuALPQyA8x3HltIfm0wep47pSWod4lRDEdH6jiFUw660RkxwPb36VkGUzxA4lmXbDVIDssD9aupxe1Q4zXhJypMa4CUqtL8oum9_-uWeE3K6kokDXLZTldJ1PCnokn6NO9N8cUos0pqfSXn6EmFIxhiKCM6UAP896NuVP67CbOaKIp1OLp4UWxZKdV3AU0T2lW4w6FG6o1Vwy5NP_vfwlpV2sdtYDElkiushWtEptdHjg3JBo74ju1x90mVhS_YEtEDsqF_6Vj2-M2yp">
+</div>
+</div>
+</header>
+<main class="pt-20 pb-28 px-4 max-w-lg mx-auto space-y-8">
+<!-- Operator Stats Header -->
+<section class="portal-glass rounded-xl p-5 relative overflow-hidden group">
+<div class="absolute -right-4 -top-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-[120px] text-celestial-blue">security</span>
+</div>
+<div class="flex justify-between items-start mb-4 relative z-10">
+<div>
+<h2 class="font-tech text-label-mono text-celestial-blue/70">OPERATOR_STATUS</h2>
+<p class="font-brand text-headline-sm text-pearl-white">RANK: LEGENDARY</p>
+</div>
+<div class="bg-celestial-blue/10 border border-celestial-blue/30 px-3 py-1 rounded-full flex items-center gap-2">
+<span class="w-2 h-2 bg-aquamarine rounded-full animate-pulse shadow-[0_0_8px_#7FFFD4]"></span>
+<span class="font-label-micro text-aquamarine">GP_SYNCED</span>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4 relative z-10">
+<div class="space-y-1">
+<span class="font-label-micro text-outline-muted">CURRENT_LEVEL</span>
+<p class="font-tech text-headline-sm text-celestial-blue">LVL 42</p>
+</div>
+<div class="space-y-1 text-right">
+<span class="font-label-micro text-outline-muted">CUMULATIVE_XP</span>
+<p class="font-tech text-headline-sm text-magenta-portal glow-text-magenta">4.25M</p>
+</div>
+</div>
+<div class="mt-4 h-1 w-full bg-white/5 rounded-full overflow-hidden">
+<div class="h-full bg-celestial-blue w-[84%] shadow-[0_0_10px_#00CCFF]"></div>
+</div>
+</section>
+<!-- Achievement Statistics Section -->
+<section class="space-y-4">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-celestial-blue">query_stats</span>
+<h3 class="font-tech text-label-mono tracking-widest text-outline-muted">ACHIEVEMENT_CORE_DATA</h3>
+</div>
+<div class="grid grid-cols-12 gap-4 items-center">
+<div class="col-span-5 flex flex-col items-center justify-center portal-glass rounded-xl aspect-square relative p-4">
+<svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+<circle class="text-white/5" cx="50" cy="50" fill="transparent" r="40" stroke="currentColor" stroke-width="8"></circle>
+<circle class="text-celestial-blue" cx="50" cy="50" fill="transparent" r="40" stroke="currentColor" stroke-dasharray="251.2" stroke-dashoffset="62.8" stroke-width="8" style="filter: drop-shadow(0 0 5px #00CCFF);"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-brand text-headline-sm text-pearl-white">75%</span>
+<span class="font-label-micro text-outline-muted">SYNCED</span>
+</div>
+</div>
+<div class="col-span-7 grid grid-cols-1 gap-2">
+<div class="portal-glass p-3 rounded-lg flex justify-between items-center">
+<span class="font-label-micro text-outline-muted">UNLOCKED</span>
+<span class="font-tech text-pearl-white">142</span>
+</div>
+<div class="portal-glass p-3 rounded-lg flex justify-between items-center border-white/5">
+<span class="font-label-micro text-outline-muted">REMAINING</span>
+<span class="font-tech text-celestial-blue">38</span>
+</div>
+<div class="flex justify-between gap-2">
+<div class="flex-1 bg-void-black/80 border border-primary-container/20 rounded p-2 flex flex-col items-center">
+<span class="material-symbols-outlined text-celestial-blue text-sm">workspace_premium</span>
+<span class="font-tech text-[10px] text-pearl-white">12 PL</span>
+</div>
+<div class="flex-1 bg-void-black/80 border border-tertiary/20 rounded p-2 flex flex-col items-center">
+<span class="material-symbols-outlined text-tertiary text-sm">stars</span>
+<span class="font-tech text-[10px] text-pearl-white">28 GD</span>
+</div>
+<div class="flex-1 bg-void-black/80 border border-outline-muted/20 rounded p-2 flex flex-col items-center">
+<span class="material-symbols-outlined text-outline-muted text-sm">military_tech</span>
+<span class="font-tech text-[10px] text-pearl-white">102 SV</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Tactical Achievements List -->
+<section class="space-y-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-magenta-portal">security</span>
+<h3 class="font-tech text-label-mono tracking-widest text-outline-muted">ACTIVE_MODES</h3>
+</div>
+<button class="font-label-micro text-celestial-blue flex items-center gap-1 active:opacity-50">
+                    FILTER <span class="material-symbols-outlined text-[14px]">tune</span>
+</button>
+</div>
+<div class="space-y-4">
+<!-- Card 1 -->
+<div class="portal-glass rounded-xl p-4 flex gap-4 group cursor-pointer active:scale-[0.98]">
+<div class="w-16 h-16 flex-shrink-0 bg-void-black/50 rounded-lg overflow-hidden border border-celestial-blue/30 relative">
+<img alt="Quantum Pioneer" class="w-full h-full object-cover" data-alt="A detailed 3D holographic achievement icon representing a Quantum Pioneer. It features a glowing blue hexagonal cage with a rotating central geometric star made of pure celestial blue energy. The icon floats above a dark metallic base with subtle electrical discharge particles in magenta and aquamarine colors." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAyQbsZBGerILNbj4K1ipMR8OSivnDBZ8J73FkmYbfqWdKovbDbvau19anagDoZqtD0fiArHRCttALlepygQzxfTSHkdrrUTfsFpOxVuF2GL4BHMHU55MueYMS-j6rkO7X26W-hd6gT7JdVdSvc2jNrhlPgFt8w87Zt_MtKRfrb0dNctccKmAB-nzgeG5LLXiHm2m5h3_Mv2HZocK8nEurH-dAb7vXGSJGrnnJwDUYe88TZh4g4GZbUB1HXzsSCUEp8vvaDMBuXGQ9j">
+<div class="absolute inset-0 bg-gradient-to-t from-void-black/80 to-transparent"></div>
+</div>
+<div class="flex-1 flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<div>
+<h4 class="font-tech text-body-md text-pearl-white leading-tight">QUANTUM PIONEER</h4>
+<span class="font-label-micro text-celestial-blue">+50,000 XP</span>
+</div>
+<span class="material-symbols-outlined text-aquamarine text-sm" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="mt-2 space-y-1">
+<div class="flex justify-between text-[8px] font-label-micro text-outline-muted">
+<span>PROGRESS</span>
+<span>100%</span>
+</div>
+<div class="h-1 bg-white/5 rounded-full">
+<div class="h-full bg-aquamarine w-full"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="portal-glass rounded-xl p-4 flex gap-4 group cursor-pointer active:scale-[0.98]">
+<div class="w-16 h-16 flex-shrink-0 bg-void-black/50 rounded-lg overflow-hidden border border-magenta-portal/30 relative">
+<img alt="Void Master" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all" data-alt="A specialized achievement icon depicting the Void Master title. A swirling vortex of dark violet plasma and magenta energy is contained within a futuristic containment field. The visual style is aggressive and high-tech, using glowing neon accents against a deep matte black background to suggest intense power." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxtFLD4_9rsAi2cf-aUlP4aXfkMtXhtbgnCue8iZ2GrNAKrjPnF5xHdCTYLZS-EUt-cnkBRyrgJEz8SBhtpO831pZYt5pS6_zNiGns3QKdF-wXmEEp_pU87D7Q7h-sQqq8ToH5CwR_yZ-8dtzcgs1gzba0_KhVkTsczcPdidjcklL4GbK5KhQ3_RESbEUGLUP2-Q1to9uIGoe0Wtv3Iw93gRpmSTSw22JEOru2kIqx8GNwnfX9ncLqw99RLGZEKYOjlxZA3YbMU7YA">
+<div class="absolute inset-0 bg-gradient-to-t from-void-black/80 to-transparent"></div>
+</div>
+<div class="flex-1 flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<div>
+<h4 class="font-tech text-body-md text-pearl-white/60 group-hover:text-pearl-white leading-tight">VOID MASTER</h4>
+<span class="font-label-micro text-magenta-portal">+120,000 XP</span>
+</div>
+<span class="material-symbols-outlined text-outline-muted text-sm">lock</span>
+</div>
+<div class="mt-2 space-y-1">
+<div class="flex justify-between text-[8px] font-label-micro text-outline-muted">
+<span>COLLIMATION</span>
+<span>42%</span>
+</div>
+<div class="h-1 bg-white/5 rounded-full">
+<div class="h-full bg-magenta-portal w-[42%]"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="portal-glass rounded-xl p-4 flex gap-4 group cursor-pointer active:scale-[0.98]">
+<div class="w-16 h-16 flex-shrink-0 bg-void-black/50 rounded-lg overflow-hidden border border-violet-plasma/30 relative">
+<img alt="Multiversal Legend" class="w-full h-full object-cover opacity-50 group-hover:opacity-100 transition-all" data-alt="A legendary achievement icon titled Multiversal Legend. It displays a majestic glowing crown composed of interconnected fiber-optic strands of light in shades of electric blue and royal purple. The design is complex and intricate, set within a deep space nebula background with sparkling holographic dust." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBGxuQGdIVcIQECdXeCAxRQ4rN-IRvD9Ou8Z13z_DVAYFadmmkTEZNRExE1ksvKeQ-_w7k-V_mlk8PI5LajvGLkK_4ihU0nSAWC8N-I1qzYHRwbaxwP7pk5rgV5MYYkAfWr_Q-ydpVtiPmtuYgVszvwL51B-rZYqcE5thXf2zK8JUUfIEN_x8vQWMs79JjJYcp3m1RUIXS6UBRytp5lTnMI2ukJGdY_VX4ZRGwET7gRqLAK9USveA-0k3zMmWVVWJsZdtZ7PHqcP8ag">
+<div class="absolute inset-0 bg-gradient-to-t from-void-black/80 to-transparent"></div>
+</div>
+<div class="flex-1 flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<div>
+<h4 class="font-tech text-body-md text-pearl-white/60 leading-tight">SOURCE ARCHITECT</h4>
+<span class="font-label-micro text-violet-plasma">+250,000 XP</span>
+</div>
+<span class="material-symbols-outlined text-outline-muted text-sm">pending</span>
+</div>
+<div class="mt-2 space-y-1">
+<div class="flex justify-between text-[8px] font-label-micro text-outline-muted">
+<span>STABILIZATION</span>
+<span>8%</span>
+</div>
+<div class="h-1 bg-white/5 rounded-full">
+<div class="h-full bg-violet-plasma w-[8%]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Global Leaderboard Module -->
+<section class="portal-glass rounded-xl p-5 border-aquamarine/20 relative">
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 bg-aquamarine/10 rounded-full flex items-center justify-center border border-aquamarine/30">
+<span class="material-symbols-outlined text-aquamarine">leaderboard</span>
+</div>
+<div>
+<h3 class="font-tech text-label-mono text-outline-muted">GLOBAL_RANK</h3>
+<p class="font-brand text-headline-sm text-pearl-white">#1,402</p>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-micro text-aquamarine">TOP 0.5%</span>
+<p class="font-tech text-[10px] text-outline-muted">WORLDWIDE</p>
+</div>
+</div>
+<button class="w-full mt-4 bg-aquamarine/10 hover:bg-aquamarine/20 border border-aquamarine/30 py-2 rounded font-label-mono text-[10px] text-aquamarine tracking-widest transition-all">
+                UPLINK SYSTEM LEADERBOARD
+            </button>
+</section>
+<!-- Recently Calibrated -->
+<section class="space-y-3">
+<h3 class="font-tech text-label-mono text-outline-muted tracking-widest ml-1">RECENTLY_CALIBRATED</h3>
+<div class="flex gap-4 overflow-x-auto scroll-hide pb-2">
+<div class="flex-shrink-0 bg-white/5 border border-white/10 rounded-lg p-3 w-40">
+<span class="font-label-micro text-celestial-blue">2m AGO</span>
+<p class="font-tech text-label-mono text-pearl-white mt-1 truncate">NODE_UNLOCKED</p>
+<div class="flex items-center gap-1 mt-2">
+<span class="material-symbols-outlined text-xs text-aquamarine">bolt</span>
+<span class="text-[8px] font-label-micro text-outline-muted">+1,200 XP</span>
+</div>
+</div>
+<div class="flex-shrink-0 bg-white/5 border border-white/10 rounded-lg p-3 w-40">
+<span class="font-label-micro text-celestial-blue">14m AGO</span>
+<p class="font-tech text-label-mono text-pearl-white mt-1 truncate">VOID_ECHO_STIL</p>
+<div class="flex items-center gap-1 mt-2">
+<span class="material-symbols-outlined text-xs text-aquamarine">bolt</span>
+<span class="text-[8px] font-label-micro text-outline-muted">+850 XP</span>
+</div>
+</div>
+<div class="flex-shrink-0 bg-white/5 border border-white/10 rounded-lg p-3 w-40">
+<span class="font-label-micro text-celestial-blue">1h AGO</span>
+<p class="font-tech text-label-mono text-pearl-white mt-1 truncate">SYNC_COMPLETE</p>
+<div class="flex items-center gap-1 mt-2">
+<span class="material-symbols-outlined text-xs text-aquamarine">bolt</span>
+<span class="text-[8px] font-label-micro text-outline-muted">+5,000 XP</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 bg-void-black/95 backdrop-blur-lg border-t border-primary/20 flex justify-around items-center h-20 pb-safe">
+<a class="flex flex-col items-center justify-center text-celestial-blue drop-shadow-[0_0_10px_#00CCFF] scale-110" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">emoji_events</span>
+<span class="font-label-micro text-label-micro mt-1">Heroes</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline-muted opacity-70 hover:opacity-100 transition-opacity" href="#">
+<span class="material-symbols-outlined">monitoring</span>
+<span class="font-label-micro text-label-micro mt-1">Stats</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline-muted opacity-70 hover:opacity-100 transition-opacity" href="#">
+<span class="material-symbols-outlined">emergency_home</span>
+<span class="font-label-micro text-label-micro mt-1">Sync</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline-muted opacity-70 hover:opacity-100 transition-opacity" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-micro text-label-micro mt-1">Profile</span>
+</a>
+</nav>
+<script>
+        // Micro-interactions for glass cards
+        document.querySelectorAll('.portal-glass').forEach(card => {
+            card.addEventListener('mousedown', () => {
+                card.style.transform = 'scale(0.98)';
+                card.style.borderColor = 'rgba(0, 204, 255, 0.4)';
+            });
+            card.addEventListener('mouseup', () => {
+                card.style.transform = 'scale(1)';
+                card.style.borderColor = 'rgba(0, 204, 255, 0.15)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'scale(1)';
+                card.style.borderColor = 'rgba(0, 204, 255, 0.15)';
+            });
+        });
+
+        // Simulating achievement loading
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log("MagnopVS Achievment Viewer Initialized");
+            // Add slight random pulse to some elements
+            setInterval(() => {
+                const elements = document.querySelectorAll('.glow-text-blue');
+                elements.forEach(el => {
+                    el.style.opacity = 0.8 + Math.random() * 0.2;
+                });
+            }, 100);
+        });
+    </script>
+</body></html>

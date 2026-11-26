@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS // Community Terminal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Space+Grotesk:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Audiowide&amp;family=Orbitron:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --celestial-blue: #a2e0ff;
+            --magenta-portal: #faabff;
+            --deep-matte: #0b0e16;
+        }
+
+        body {
+            background-color: var(--deep-matte);
+            color: #e1e1ee;
+            overflow-x: hidden;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .hex-grid {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cpath d='M1 10.5L14 3L27 10.5V25.5L14 33L1 25.5V10.5ZM1 35.5L14 28L27 35.5V50.5L14 58L1 50.5V35.5Z' fill='none' stroke='%23a2e0ff' stroke-width='0.5' stroke-opacity='0.05'/%3E%3C/svg%3E");
+        }
+
+        .energy-stroke {
+            border: 1px solid transparent;
+            border-image: linear-gradient(90deg, transparent, var(--celestial-blue), transparent) 1;
+        }
+
+        .energy-stroke-vertical {
+            border-left: 1px solid transparent;
+            border-image: linear-gradient(180deg, transparent, var(--celestial-blue), transparent) 1;
+        }
+
+        .glass-panel {
+            background: rgba(17, 19, 28, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(162, 224, 255, 0.1);
+        }
+
+        .chamfer {
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(162, 224, 255, 0.1);
+            position: absolute;
+            animation: scan 4s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        .audiowide { font-family: 'Audiowide', cursive; }
+        .orbitron { font-family: 'Orbitron', sans-serif; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-bright": "#373942",
+                        "error": "#ffb4ab",
+                        "surface-tint": "#6bd3ff",
+                        "primary-fixed": "#bee9ff",
+                        "outline-variant": "#3e484e",
+                        "on-tertiary-container": "#820097",
+                        "tertiary-fixed": "#ffd6fe",
+                        "on-secondary-fixed-variant": "#00513f",
+                        "surface-container-low": "#191b24",
+                        "on-surface": "#e1e1ee",
+                        "on-surface-variant": "#bdc8cf",
+                        "on-primary-container": "#00526b",
+                        "surface-variant": "#32343e",
+                        "on-secondary-container": "#00725a",
+                        "on-tertiary-fixed-variant": "#7b008f",
+                        "secondary-fixed": "#24ffcd",
+                        "on-primary-fixed-variant": "#004d65",
+                        "tertiary-container": "#f69aff",
+                        "secondary-container": "#24ffcd",
+                        "primary-container": "#5bc8f5",
+                        "outline": "#889299",
+                        "on-error-container": "#ffdad6",
+                        "on-error": "#690005",
+                        "tertiary": "#fec5ff",
+                        "on-secondary-fixed": "#002118",
+                        "surface-dim": "#11131c",
+                        "surface": "#11131c",
+                        "inverse-primary": "#006685",
+                        "surface-container-high": "#272a33",
+                        "surface-container": "#1d1f28",
+                        "surface-container-highest": "#32343e",
+                        "on-background": "#e1e1ee",
+                        "surface-container-lowest": "#0b0e16",
+                        "inverse-surface": "#e1e1ee",
+                        "inverse-on-surface": "#2e3039",
+                        "primary-fixed-dim": "#6bd3ff",
+                        "primary": "#a2e0ff",
+                        "on-tertiary-fixed": "#35003f",
+                        "on-primary": "#003546",
+                        "secondary-fixed-dim": "#00e0b3",
+                        "error-container": "#93000a",
+                        "on-tertiary": "#570066",
+                        "tertiary-fixed-dim": "#faabff",
+                        "secondary": "#ffffff",
+                        "on-primary-fixed": "#001f2a",
+                        "on-secondary": "#00382b",
+                        "background": "#11131c",
+                        "glass-panel": "rgba(11, 14, 22, 0.8)",
+                        "glass-border": "rgba(162, 224, 255, 0.2)"
+                    },
+                    spacing: {
+                        "gutter-desktop": "64px",
+                        "component-gap": "32px"
+                    },
+                    fontFamily: {
+                        "title-lg": ["Audiowide", "cursive"],
+                        "label-nav": ["Orbitron", "sans-serif"],
+                        "body-md": ["Space Grotesk", "sans-serif"],
+                        "technical-data": ["JetBrains Mono", "monospace"]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="hex-grid selection:bg-primary-container selection:text-on-primary-container">
+<!-- TOP NAVIGATION BAR -->
+<header class="fixed top-0 w-full h-16 bg-glass-panel backdrop-blur-xl border-b border-glass-border flex justify-between items-center px-gutter-desktop z-50 shadow-[0_0_20px_rgba(152,203,255,0.15)]">
+<div class="flex items-center gap-6">
+<span class="font-title-lg text-[20px] font-bold tracking-tighter text-primary">MagnopVS</span>
+<nav class="hidden md:flex gap-8">
+<a class="font-label-nav text-[12px] text-primary border-b-2 border-primary pb-1 transition-colors duration-300" href="#">Nexus</a>
+<a class="font-label-nav text-[12px] text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Matrix</a>
+<a class="font-label-nav text-[12px] text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Archive</a>
+<a class="font-label-nav text-[12px] text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Marketplace</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative flex items-center bg-surface-container rounded-sm px-3 py-1 border border-glass-border">
+<span class="material-symbols-outlined text-[18px] text-outline mr-2">search</span>
+<input class="bg-transparent border-none outline-none text-technical-data text-[12px] w-48 text-primary placeholder:text-outline/50" placeholder="QUERY PROTOCOLS..." type="text"/>
+</div>
+<button class="material-symbols-outlined text-primary hover:scale-110 transition-transform">account_circle</button>
+</div>
+</header>
+<!-- SIDE NAVIGATION (HUD RECRUITMENT) -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-20 hover:w-64 transition-all duration-300 bg-glass-panel backdrop-blur-xl border-r border-glass-border flex flex-col items-center py-component-gap z-40 group shadow-[0_0_20px_rgba(152,203,255,0.1)] overflow-hidden">
+<div class="flex flex-col items-center gap-8 w-full">
+<div class="flex flex-col items-center group-hover:items-start group-hover:px-6 w-full transition-all">
+<div class="w-10 h-10 rounded-sm border border-primary overflow-hidden mb-2">
+<img class="w-full h-full object-cover" data-alt="A stylized digital avatar of a high-tech game operator, wearing an glowing visor with internal HUD reflections. The character has a sharp, futuristic aesthetic with neon blue highlights and a dark, armored suit. The background is a blurred digital schematic of a starship bridge, creating a sense of being inside a tactical command center." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA0B_ZSRIgmA2SM0zCZ-xXvcL6G8xolQJ4lt9BG7NpZyidDV6DSEt4HvoymI-Q7Ktpr69h4wiQzjIqaoyVLpg-Df__Yd7g5G4BiAk3TqLupQEtDpyCgBBbcpaKqp8P3QInCxBTBfvJht154A2wMC9BVTZxsHlof1Q05VEDWZvQfQr6pXinfpC8c95sZRKjZuhFhJTkcGnmGJZleRtc8xhEuUypfhvmcp0iMQkUMx-WFlJ4tJPHMKxlLDGRDQFMjuGvsZ6faNYMR5Qov"/>
+</div>
+<div class="hidden group-hover:block transition-opacity opacity-0 group-hover:opacity-100">
+<p class="font-title-lg text-[14px] text-primary whitespace-nowrap">OPERATOR: V1</p>
+<p class="font-technical-data text-[10px] text-secondary-fixed-dim">SESSION: ACTIVE</p>
+</div>
+</div>
+<nav class="flex flex-col w-full gap-2">
+<a class="flex items-center gap-4 px-6 py-3 text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-label-nav text-[12px] opacity-0 group-hover:opacity-100 transition-opacity">Telemetry</span>
+</a>
+<a class="flex items-center gap-4 px-6 py-3 text-primary bg-primary-fixed-dim/10 transition-all border-r-2 border-primary" href="#">
+<span class="material-symbols-outlined">hub</span>
+<span class="font-label-nav text-[12px] opacity-0 group-hover:opacity-100 transition-opacity">Nodes</span>
+</a>
+<a class="flex items-center gap-4 px-6 py-3 text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">explore</span>
+<span class="font-label-nav text-[12px] opacity-0 group-hover:opacity-100 transition-opacity">Mission</span>
+</a>
+<a class="flex items-center gap-4 px-6 py-3 text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">account_box</span>
+<span class="font-label-nav text-[12px] opacity-0 group-hover:opacity-100 transition-opacity">Operator</span>
+</a>
+</nav>
+</div>
+<div class="mt-auto w-full px-4 group-hover:opacity-100 transition-opacity">
+<button class="chamfer bg-primary text-on-primary w-full py-2 font-label-nav text-[10px] hover:bg-primary-container transition-colors hidden group-hover:block">SYNC MATRIX</button>
+</div>
+</aside>
+<!-- MAIN CONTENT CANVAS -->
+<main class="ml-20 pt-20 pb-12 px-gutter-desktop min-h-screen">
+<!-- HERO / HEADER -->
+<div class="flex justify-between items-end mb-12 border-l-4 border-primary pl-6">
+<div>
+<h1 class="font-title-lg text-[42px] text-primary uppercase tracking-widest mb-2">Terminal: Community</h1>
+<p class="font-technical-data text-on-surface-variant max-w-2xl uppercase">Recruit Squadmates, Decipher Lore, and Protocol Updates. Quality engagement earns MagnoPoints [MP].</p>
+</div>
+<div class="text-right">
+<span class="orbitron text-magenta-portal text-[12px] block mb-1">TOTAL REWARD POOL</span>
+<span class="audiowide text-primary text-[28px] glow-text">1.42M MP</span>
+</div>
+</div>
+<div class="grid grid-cols-12 gap-8">
+<!-- LEFT: PINNED CHRONOLOGIES & RECRUITMENT -->
+<div class="col-span-12 lg:col-span-4 space-y-8">
+<!-- PINNED SECTION -->
+<section class="glass-panel chamfer p-6 relative overflow-hidden">
+<div class="scanline"></div>
+<div class="flex items-center gap-2 mb-6">
+<span class="material-symbols-outlined text-magenta-portal">push_pin</span>
+<h2 class="orbitron text-magenta-portal text-[14px] uppercase tracking-tighter">Pinned Chronologies</h2>
+</div>
+<div class="space-y-4">
+<div class="group cursor-pointer">
+<p class="font-technical-data text-[11px] text-outline">ENTRY #284-A</p>
+<h3 class="font-body-md font-bold text-on-surface group-hover:text-primary transition-colors">The Collapse of Nexus Core: Final Transmissions</h3>
+<div class="w-full bg-surface-container h-[2px] mt-3 group-hover:bg-primary transition-all duration-500"></div>
+</div>
+<div class="group cursor-pointer">
+<p class="font-technical-data text-[11px] text-outline">ENTRY #291-C</p>
+<h3 class="font-body-md font-bold text-on-surface group-hover:text-primary transition-colors">Protocol 7: Why the AI failed the recruitment test</h3>
+<div class="w-full bg-surface-container h-[2px] mt-3 group-hover:bg-primary transition-all duration-500"></div>
+</div>
+</div>
+</section>
+<!-- RECRUITMENT HUB -->
+<section class="border border-glass-border p-6 bg-surface-container-lowest relative">
+<div class="flex justify-between items-center mb-6">
+<h2 class="orbitron text-primary text-[14px] uppercase">Active Recruitment</h2>
+<span class="material-symbols-outlined text-primary text-[18px]">group_add</span>
+</div>
+<div class="space-y-4">
+<div class="p-4 border-l-2 border-secondary-fixed-dim bg-surface-container-high/40 hover:bg-surface-container-high transition-colors">
+<div class="flex justify-between mb-2">
+<span class="font-technical-data text-[12px] text-secondary-fixed-dim">STRIKE-TEAM ALPHA</span>
+<span class="font-technical-data text-[12px] text-on-surface-variant">2/4</span>
+</div>
+<p class="text-[14px] text-on-surface mb-3 italic">"Need two veteran operators for the Void Breach event."</p>
+<button class="text-[11px] font-label-nav bg-secondary-fixed-dim text-on-secondary px-3 py-1 uppercase chamfer">Apply</button>
+</div>
+<div class="p-4 border-l-2 border-primary bg-surface-container-high/40 hover:bg-surface-container-high transition-colors">
+<div class="flex justify-between mb-2">
+<span class="font-technical-data text-[12px] text-primary">CHRONO-DIGGERS</span>
+<span class="font-technical-data text-[12px] text-on-surface-variant">8/12</span>
+</div>
+<p class="text-[14px] text-on-surface mb-3 italic">"Lore theorists only. Deciphering the Delta encryption."</p>
+<button class="text-[11px] font-label-nav bg-primary text-on-primary px-3 py-1 uppercase chamfer">Join Hub</button>
+</div>
+</div>
+</section>
+<!-- MP REWARD CARD -->
+<section class="bg-gradient-to-br from-magenta-portal/10 to-primary/10 border border-glass-border p-6 rounded-sm">
+<h2 class="font-title-lg text-[18px] text-on-surface mb-4">MAGNOPOINTS [MP]</h2>
+<p class="font-body-md text-on-surface-variant text-[14px] mb-4">Current distribution cycle ends in <span class="text-primary font-technical-data">04:12:45</span>. Contribute high-fidelity feedback to earn your share.</p>
+<div class="flex items-center gap-4">
+<div class="flex -space-x-2">
+<div class="w-8 h-8 rounded-full border border-primary bg-surface overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Close-up of a digital currency token glowing with electric blue circuits on a dark metallic surface. The coin is intricately designed with a central 'M' logo, representing MagnoPoints, and is surrounded by floating data particles and soft lens flares in a futuristic gaming aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBIuSpPyKsgDdGZzFqlO-YcUd-3oALkzTiJiTqKveFkoqTv3Ou8uQO3vXE1is7bFaBBFLBIwCFU1GNTrkSNl8oY9Mr8egQII4e1clZK6dU3XV9TyDPZtZms6fP-76qkH15rz0iYg8z782yKsFI8ERntJkUjMUjVxjmdh83_dWNwINXCjUu0O8urQfoofhdT3gb6sBTVt0kTNi9-KRAM7-1bvB7VdTWDSbS--NwoAxypt2ldO6ySTZb_b2OCIUGxBjQtN9ywy-YrpOch"/>
+</div>
+<div class="w-8 h-8 rounded-full border border-primary bg-surface overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A macro shot of a different digital achievement token, this one with magenta accents and a star-shaped icon in the center. The surface is polished obsidian-like material with laser-etched circuitry. The lighting is dramatic and cinematic, highlighting the technical craftsmanship of the reward item." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA3Lbw3SlLkFO8rQrtX5XSxpYLk5Nr0D26O8AQ7S7un8tvL4kcLnP7S48EjOyQE63iJHHav7OnnsMEg7u757sgra4E92QRFEm8tC4PsXCNxYKX_E6dEh6ZiHm78QHc2wXmuC564eWSH0n0z4FJajjSjjipp-f2qlk8Ub1mdrMoyVvyNRxFmbCrK5oRwmgPoWPPLYR5VkIJEBO_OS7ll4mepMimpotfkmpVyPqNXVMYUC-kQsgXQ7-M6szsN26cKHl1UvP9eGNJhy2o2"/>
+</div>
+</div>
+<span class="font-technical-data text-[11px] text-primary">Top 10 Contributors this hour</span>
+</div>
+</section>
+</div>
+<!-- RIGHT: THREADED DISCUSSIONS -->
+<div class="col-span-12 lg:col-span-8 space-y-6">
+<div class="flex items-center justify-between bg-surface-container-high p-4 border border-glass-border">
+<div class="flex gap-4">
+<button class="font-label-nav text-[12px] text-primary underline underline-offset-4">LATEST</button>
+<button class="font-label-nav text-[12px] text-on-surface-variant hover:text-primary transition-colors">TOP</button>
+<button class="font-label-nav text-[12px] text-on-surface-variant hover:text-primary transition-colors">THEORIES</button>
+</div>
+<button class="chamfer bg-primary text-on-primary px-6 py-2 font-label-nav text-[12px] flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">add_box</span>
+                        NEW PROTOCOL
+                    </button>
+</div>
+<!-- DISCUSSION THREAD 1 -->
+<article class="glass-panel p-6 border-l-4 border-primary">
+<div class="flex gap-4 mb-4">
+<div class="w-12 h-12 flex-shrink-0 border border-primary p-[2px]">
+<img class="w-full h-full object-cover" data-alt="A portrait of a futuristic gamer profile avatar, featuring a woman with short glowing magenta hair and a high-tech tactical headset. Her expression is focused, and her eyes have a subtle cyan HUD overlay. The lighting is a mix of cool blue and warm magenta, perfectly matching the MagnopVS color palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBAtg0-FTkLJFxNriT1SwHsnsEpxxt1dsbj0_jfy0KZ8GkBxElsHqdh2U1WaLQtyFmgYGNwigGaF9n3eWRAy8RP-JyfGhSa4fXy-VLMfKXM79U4wPa_vyTvUStU6C-Mij-Nh1jYrVvHivtVJkbDylDTcQhlPlMTqWBGAQFk7YyU1Wydf62HqdVwdD8vX9Thpv4py8tPk3c33kZlJNTGrhYTQo9gN57yVc1kkeoOo-bvvXTYOJGnZ96mD3jOlivEC5BYk-0wvcyvvngr"/>
+</div>
+<div class="flex-1">
+<div class="flex items-center gap-3 mb-1">
+<span class="font-technical-data text-primary text-[14px]">X_VOID_OPERATOR</span>
+<span class="material-symbols-outlined text-[16px] text-magenta-portal" style="font-variation-settings: 'FILL' 1;" title="Rare Achievement: Core Breaker">workspace_premium</span>
+<span class="font-technical-data text-[10px] text-outline ml-auto">42M AGO</span>
+</div>
+<h2 class="font-headline-md text-on-surface mb-2">Theory: The "Blue-Shift" during Warp isn't a glitch</h2>
+<p class="font-body-md text-on-surface-variant text-[15px] leading-relaxed">I've been analyzing the frame-by-frame data from the last Nexus breach. The blue-shift occurs exactly 3ms before the server syncs. This suggests it's a lore-based gatekeeper mechanism rather than a rendering error. Thoughts?</p>
+</div>
+</div>
+<div class="flex gap-6 pl-16 border-t border-glass-border pt-4">
+<button class="flex items-center gap-1 text-[12px] font-technical-data text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]">expand_less</span> 1.2k
+                        </button>
+<button class="flex items-center gap-1 text-[12px] font-technical-data text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]">chat_bubble_outline</span> 142
+                        </button>
+<button class="flex items-center gap-1 text-[12px] font-technical-data text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]">share</span> EXPORT
+                        </button>
+<div class="ml-auto bg-primary-fixed-dim/10 px-2 py-1 flex items-center gap-2">
+<span class="font-technical-data text-[11px] text-primary">+12 MP</span>
+</div>
+</div>
+</article>
+<!-- DISCUSSION THREAD 2 -->
+<article class="glass-panel p-6 border-l-4 border-magenta-portal">
+<div class="flex gap-4 mb-4">
+<div class="w-12 h-12 flex-shrink-0 border border-magenta-portal p-[2px]">
+<img class="w-full h-full object-cover" data-alt="A portrait of a male cyberpunk character avatar, with mechanical augmentations around his jaw and a glowing orange optic eye. He is wearing a dark, textured tech-wear hoodie. The background shows a rain-slicked futuristic street at night with neon signs reflecting in puddles, creating a moody AAA gaming atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDLfQE2rZnx9HIgZ5xxVOi1vE4oRu0iuzhzK3eCXKKpuM_kGFg_aJq3zKUWUHWIguys3gc6MPqSXMaHcLd5FLCbU9zDR1WxnH4aLZtsaEjM9UxoOYzAXeg_GdxSc0TtIX1BOXnhe14hWaOq2gKxQIk1S732cCHaj0Ou6iysRElvcVbt7TyRdyxz2uLWidGraAEemcuAeV1-JrOw2HSw399ZcS8O1Gs8w4zHSiNk7NhMLBxsI-FZQWLzR1kHiyJHMeOH8zVcnFS9Y0V1"/>
+</div>
+<div class="flex-1">
+<div class="flex items-center gap-3 mb-1">
+<span class="font-technical-data text-magenta-portal text-[14px]">SYNTH_SOUL</span>
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;" title="Top Recruiter Badge">military_tech</span>
+<span class="font-technical-data text-[10px] text-outline ml-auto">2H AGO</span>
+</div>
+<h2 class="font-headline-md text-on-surface mb-2">Technical Feedback: Operator HUD Refresh Rates</h2>
+<p class="font-body-md text-on-surface-variant text-[15px] leading-relaxed">The 144Hz lock is causing micro-stutter on ultra-wide setups. We need a dev to look at the sync-buffer for the Pro Terminal UI. It's affecting competitive ladder matches.</p>
+</div>
+</div>
+<div class="flex gap-6 pl-16 border-t border-glass-border pt-4">
+<button class="flex items-center gap-1 text-[12px] font-technical-data text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]">expand_less</span> 842
+                        </button>
+<button class="flex items-center gap-1 text-[12px] font-technical-data text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]">chat_bubble_outline</span> 89
+                        </button>
+<button class="flex items-center gap-1 text-[12px] font-technical-data text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]">share</span> EXPORT
+                        </button>
+<div class="ml-auto bg-magenta-portal/10 px-2 py-1 flex items-center gap-2">
+<span class="font-technical-data text-[11px] text-magenta-portal">+5 MP</span>
+</div>
+</div>
+</article>
+<!-- MORE DISCUSSIONS BTN -->
+<button class="w-full py-4 border border-glass-border hover:bg-surface-container-high transition-all text-technical-data text-[12px] text-primary tracking-widest">
+                    FETCH MORE PROTOCOLS...
+                </button>
+</div>
+</div>
+</main>
+<!-- FOOTER (SYSTEM STATUS) -->
+<footer class="fixed bottom-0 w-full h-8 bg-surface-container-lowest border-t border-glass-border flex justify-between items-center px-gutter-desktop z-50 overflow-hidden">
+<div class="flex items-center gap-6">
+<span class="font-technical-data text-[10px] text-outline tracking-widest uppercase">SYSTEM STATUS: <span class="text-secondary-fixed-dim">NOMINAL</span></span>
+<span class="font-technical-data text-[10px] text-outline tracking-widest uppercase">LATENCY: 12ms</span>
+<span class="font-technical-data text-[10px] text-outline tracking-widest uppercase">NODE: ALPHA-7</span>
+</div>
+<div class="flex gap-4">
+<a class="font-technical-data text-[10px] text-outline hover:text-tertiary transition-opacity" href="#">Protocol</a>
+<a class="font-technical-data text-[10px] text-outline hover:text-tertiary transition-opacity" href="#">Security</a>
+<a class="font-technical-data text-[10px] text-outline hover:text-tertiary transition-opacity" href="#">Contact</a>
+</div>
+<div class="absolute inset-0 bg-scanline-blue opacity-5 pointer-events-none"></div>
+</footer>
+<!-- ATMOSPHERIC OVERLAYS -->
+<div class="fixed top-0 left-0 w-full h-full pointer-events-none z-0 opacity-20">
+
+</div>
+<script>
+        // Micro-interactions for HUD feel
+        document.querySelectorAll('.glass-panel').forEach(panel => {
+            panel.addEventListener('mousemove', (e) => {
+                const rect = panel.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                panel.style.setProperty('--mouse-x', `${x}px`);
+                panel.style.setProperty('--mouse-y', `${y}px`);
+                panel.style.boxShadow = `0 0 40px rgba(162, 224, 255, 0.05)`;
+            });
+            panel.addEventListener('mouseleave', () => {
+                panel.style.boxShadow = 'none';
+            });
+        });
+
+        // Typing effect for search placeholder
+        const searchInput = document.querySelector('input[type="text"]');
+        const phrases = ["QUERY PROTOCOLS...", "SCANNING DATABASE...", "SEEKING SQUADMATES...", "ACCESSING ARCHIVES..."];
+        let i = 0;
+        setInterval(() => {
+            searchInput.placeholder = phrases[i % phrases.length];
+            i++;
+        }, 3000);
+    </script>
+</body></html>

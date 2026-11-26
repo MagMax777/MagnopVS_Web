@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPVS SCANNER | BOSS BESTIARY</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Orbitron:wght@400;500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide:wght@100..900&family=Orbitron:wght@100..900&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-container": "#ff99f4",
+                        "surface-container-high": "#252b2e",
+                        "on-primary-fixed-variant": "#004d63",
+                        "on-tertiary-container": "#890089",
+                        "outline": "#869399",
+                        "surface-glass": "rgba(26, 34, 38, 0.6)",
+                        "inverse-on-surface": "#2b3135",
+                        "on-secondary": "#003829",
+                        "surface-variant": "#303639",
+                        "on-secondary-fixed": "#002117",
+                        "on-primary-fixed": "#001f29",
+                        "primary": "#9de2ff",
+                        "on-tertiary": "#5b005b",
+                        "secondary-fixed-dim": "#5adcb3",
+                        "on-primary-container": "#005369",
+                        "on-primary": "#003545",
+                        "surface-container-low": "#161c20",
+                        "background": "#0e1417",
+                        "tertiary-fixed-dim": "#ffabf3",
+                        "surface-tint": "#5ed4ff",
+                        "error": "#ffb4ab",
+                        "failed-node": "#ffb4ab",
+                        "on-secondary-fixed-variant": "#00513d",
+                        "on-tertiary-fixed-variant": "#810081",
+                        "on-background": "#dee3e7",
+                        "glow-magenta": "rgba(255, 0, 255, 0.6)",
+                        "error-container": "#93000a",
+                        "inverse-surface": "#dee3e7",
+                        "tertiary": "#ffc7f4",
+                        "tertiary-fixed": "#ffd7f5",
+                        "primary-container": "#00ccff",
+                        "on-tertiary-fixed": "#380038",
+                        "secondary-container": "#00a782",
+                        "surface-container": "#1a2024",
+                        "outline-variant": "#3c494e",
+                        "border-primary": "rgba(0, 204, 255, 0.2)",
+                        "inverse-primary": "#006782",
+                        "on-error-container": "#ffdad6",
+                        "secondary": "#5adcb3",
+                        "glow-cyan": "rgba(0, 204, 255, 0.6)",
+                        "secondary-fixed": "#79f9ce",
+                        "on-surface-variant": "#bbc8d0",
+                        "surface-container-highest": "#303639",
+                        "primary-fixed": "#bbe9ff",
+                        "surface-dim": "#0e1417",
+                        "surface-container-lowest": "#090f12",
+                        "on-error": "#690005",
+                        "surface-bright": "#343a3d",
+                        "on-surface": "#dee3e7",
+                        "surface": "#0e1417",
+                        "primary-fixed-dim": "#5ed4ff",
+                        "on-secondary-container": "#003326",
+                        "quantum-blue": "#00f5ff",
+                        "portal-magenta": "#ff00ff"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Orbitron"],
+                        "label-sm": ["Orbitron"],
+                        "display-lg": ["Audiowide"],
+                        "mono-data": ["Orbitron"],
+                        "display-xl": ["Audiowide"],
+                        "body-lg": ["Orbitron"],
+                        "headline-md-mobile": ["Audiowide"],
+                        "headline-md": ["Audiowide"]
+                    },
+                    "fontSize": {
+                        "body-md": ["14px", {"lineHeight": "150%", "fontWeight": "400"}],
+                        "label-sm": ["10px", {"lineHeight": "12px", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                        "display-lg": ["32px", {"lineHeight": "120%", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                        "mono-data": ["12px", {"lineHeight": "14px", "fontWeight": "400"}],
+                        "display-xl": ["48px", {"lineHeight": "120%", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                        "body-lg": ["18px", {"lineHeight": "150%", "fontWeight": "500"}],
+                        "headline-md-mobile": ["20px", {"lineHeight": "110%", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "110%", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        @keyframes pulse-magenta {
+            0%, 100% { opacity: 1; text-shadow: 0 0 10px #ff00ff; }
+            50% { opacity: 0.6; text-shadow: 0 0 20px #ff00ff, 0 0 30px #ff00ff; }
+        }
+        @keyframes rotate-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .scanline-overlay {
+            background: linear-gradient(to bottom, transparent, rgba(0, 245, 255, 0.05) 50%, transparent);
+            animation: scanline 8s linear infinite;
+        }
+        .tactical-grid {
+            background-size: 40px 40px;
+            background-image: radial-gradient(circle, rgba(134, 147, 153, 0.1) 1px, transparent 1px);
+        }
+        .glass-panel {
+            background: rgba(26, 34, 38, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 245, 255, 0.2);
+        }
+        .magenta-glow-border {
+            border-left: 4px solid #ff00ff;
+            box-shadow: -5px 0 15px rgba(255, 0, 255, 0.2);
+        }
+        .cyan-glow-border {
+            border-left: 4px solid #00f5ff;
+            box-shadow: -5px 0 15px rgba(0, 245, 255, 0.2);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 200, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md selection:bg-primary-container/30 overflow-hidden">
+<!-- Background Technical Layer -->
+<div class="fixed inset-0 tactical-grid pointer-events-none z-0"></div>
+<div class="fixed inset-0 scanline-overlay pointer-events-none z-10"></div>
+<!-- Header Navigation Shell (TopAppBar Mapping) -->
+<header class="fixed top-0 left-0 right-0 h-20 z-50 bg-background/80 backdrop-blur-xl border-b border-quantum-blue/20 shadow-[0_4px_30px_rgba(0,245,255,0.1)]">
+<div class="flex justify-between items-center w-full px-8 max-w-[1440px] mx-auto h-full">
+<div class="flex items-center gap-6">
+<h1 class="font-headline-md text-headline-md tracking-tighter text-quantum-blue drop-shadow-[0_0_8px_#00f5ff]">MAGNOPVS SCANNER</h1>
+<nav class="hidden md:flex gap-8 items-center">
+<a class="font-body-md text-quantum-blue border-b-2 border-quantum-blue pb-1" href="#">Sectors</a>
+<a class="font-body-md text-on-surface-variant hover:text-quantum-blue transition-colors" href="#">Personnel</a>
+<a class="font-body-md text-on-surface-variant hover:text-quantum-blue transition-colors" href="#">Tactical Map</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-quantum-blue cursor-pointer transition-all">settings</span>
+</div>
+<div class="relative group">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-quantum-blue cursor-pointer transition-all">notifications_active</span>
+<span class="absolute -top-1 -right-1 w-2 h-2 bg-portal-magenta rounded-full animate-pulse"></span>
+</div>
+<div class="w-10 h-10 rounded-full border border-quantum-blue/30 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A high-tech digital portrait of a futuristic security officer wearing a sleek dark visor and tactical armor. The background is a dimly lit command center with flickering blue holographic interfaces. The lighting is sharp, with cyan and magenta neon highlights reflecting off the metallic surfaces of the armor, conveying a professional and authoritative military aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAJglsXBKipyNACQIL16cJYHOk5sqXjCnnTlpcWbTtY0YiWpFSdtwZlVYD83-4ebiX4yLQO47EmGmALhhZOFrQkJipKcFPVwbr9m3Mom9uHQcwbFtKC_cVbSyZnnHBdJME4-6eqExRYa2gC64XR6nw0KWvuTq_qWoRDPgHgTpNwTKe0fnEu_zBe8G644qN2gqY9uNGJvIRCRmXS4z0C1m6qJGQxAAy4NZUvJfanJq-lFWZdhvPQfBoHoKrS0k9-GQvzE1JN_qpfuglL"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Side Navigation Shell (SideNavBar Mapping) -->
+<aside class="fixed left-0 top-20 bottom-0 w-72 z-40 bg-surface-container-lowest/60 backdrop-blur-2xl border-r border-portal-magenta/20 flex flex-col shadow-[10px_0_30px_rgba(255,0,255,0.05)]">
+<div class="p-6 border-b border-portal-magenta/10">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-2 h-2 rounded-full bg-secondary animate-pulse shadow-[0_0_8px_#5adcb3]"></div>
+<h2 class="font-headline-md text-[18px] text-portal-magenta tracking-wide">SECTOR OMEGA-4</h2>
+</div>
+<p class="font-mono-data text-label-sm text-on-surface-variant opacity-70">Stability: 99.9% | Link: ACTIVE</p>
+</div>
+<nav class="flex-1 py-4">
+<a class="flex items-center space-x-3 bg-portal-magenta/10 text-portal-magenta border-l-4 border-portal-magenta px-4 py-3 shadow-[0_0_15px_rgba(255,0,255,0.2)] font-label-status text-label-status" href="#">
+<span class="material-symbols-outlined">qr_code_scanner</span>
+<span>Operator View</span>
+</a>
+<a class="flex items-center space-x-3 text-on-surface-variant px-4 py-3 hover:bg-surface-container-high/50 hover:text-portal-magenta hover:translate-x-1 transition-all duration-300 font-label-status text-label-status" href="#">
+<span class="material-symbols-outlined">query_stats</span>
+<span>Sector Status</span>
+</a>
+<a class="flex items-center space-x-3 text-on-surface-variant px-4 py-3 hover:bg-surface-container-high/50 hover:text-portal-magenta hover:translate-x-1 transition-all duration-300 font-label-status text-label-status" href="#">
+<span class="material-symbols-outlined">history_edu</span>
+<span>Log Archive</span>
+</a>
+<a class="flex items-center space-x-3 text-on-surface-variant px-4 py-3 hover:bg-surface-container-high/50 hover:text-portal-magenta hover:translate-x-1 transition-all duration-300 font-label-status text-label-status" href="#">
+<span class="material-symbols-outlined">sync_alt</span>
+<span>Sync Tuning</span>
+</a>
+<a class="flex items-center space-x-3 text-on-surface-variant px-4 py-3 hover:bg-surface-container-high/50 hover:text-portal-magenta hover:translate-x-1 transition-all duration-300 font-label-status text-label-status" href="#">
+<span class="material-symbols-outlined">admin_panel_settings</span>
+<span>Access Control</span>
+</a>
+</nav>
+<div class="p-4 border-t border-portal-magenta/10">
+<button class="w-full py-3 border border-portal-magenta text-portal-magenta font-label-sm uppercase tracking-[0.2em] hover:bg-portal-magenta/10 transition-all duration-300 hover:shadow-[0_0_20px_rgba(255,0,255,0.3)]">
+                MANUAL OVERRIDE
+            </button>
+</div>
+<footer class="p-4 bg-surface-container-lowest/40 space-y-2">
+<a class="flex items-center gap-2 text-on-surface-variant hover:text-portal-magenta transition-colors text-label-sm" href="#">
+<span class="material-symbols-outlined text-[18px]">biotech</span> Diagnostics
+            </a>
+<a class="flex items-center gap-2 text-on-surface-variant hover:text-portal-magenta transition-colors text-label-sm" href="#">
+<span class="material-symbols-outlined text-[18px]">help_outline</span> Help
+            </a>
+</footer>
+</aside>
+<!-- Main Tactical Canvas -->
+<main class="ml-72 mt-20 p-8 h-[calc(100vh-80px)] relative overflow-hidden flex flex-col">
+<!-- Page Title -->
+<header class="mb-6 flex justify-between items-end">
+<div>
+<h2 class="font-display-lg text-display-lg text-on-background tracking-wider">BOSS BESTIARY - <span class="text-quantum-blue">DUNGEON ALPHA</span></h2>
+<div class="h-1 w-48 bg-gradient-to-r from-quantum-blue to-transparent mt-2"></div>
+</div>
+<div class="text-right">
+<div class="text-error font-mono-data text-label-sm uppercase tracking-widest animate-[pulse-magenta_2s_infinite]">Threat Level: CRITICAL</div>
+<div class="text-on-surface-variant/50 text-[10px] font-mono-data">SIGNAL SOURCE: UNKNOWN_ENTITY_07</div>
+</div>
+</header>
+<!-- Tactical Viewport -->
+<div class="flex-1 grid grid-cols-12 gap-8 items-stretch relative">
+<!-- LEFT: Intelligence Modules -->
+<div class="col-span-3 flex flex-col gap-6">
+<!-- Weakness Analysis -->
+<div class="glass-panel cyan-glow-border p-5 flex-1 relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-30 transition-opacity">
+<span class="material-symbols-outlined text-4xl">analytics</span>
+</div>
+<h3 class="font-headline-md text-body-lg text-quantum-blue mb-6 border-b border-quantum-blue/10 pb-2">WEAKNESS ANALYSIS</h3>
+<div class="space-y-6">
+<div class="flex items-center justify-between p-3 border border-white/5 rounded hover:bg-white/5 transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-portal-magenta">flare</span>
+<span class="text-label-sm">VOID ESSENCE</span>
+</div>
+<span class="text-portal-magenta font-mono-data">HIGH VULN</span>
+</div>
+<div class="flex items-center justify-between p-3 border border-white/5 rounded hover:bg-white/5 transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary">wb_sunny</span>
+<span class="text-label-sm">LIGHT DISRUPTION</span>
+</div>
+<span class="text-secondary font-mono-data">STABLE</span>
+</div>
+<div class="flex items-center justify-between p-3 border border-white/5 rounded hover:bg-white/5 transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-quantum-blue">electric_bolt</span>
+<span class="text-label-sm">KINETIC PULSE</span>
+</div>
+<span class="text-quantum-blue font-mono-data">MODERATE</span>
+</div>
+</div>
+<div class="mt-auto pt-6 border-t border-white/5">
+<p class="text-on-surface-variant text-[11px] leading-relaxed font-mono-data opacity-60">
+                            TARGET SHOWS VOLATILE RESONANCE WHEN EXPOSED TO MAGENTA-SHIFTED VACUUM FIELDS. RECOMMEND PHOTONIC BARRAGE TO DESTABILIZE CORE SHELL.
+                        </p>
+</div>
+</div>
+</div>
+<!-- CENTER: Main Projection -->
+<div class="col-span-6 relative flex items-center justify-center">
+<!-- Decorative Hologram Base -->
+<div class="absolute bottom-4 left-1/2 -translate-x-1/2 w-80 h-10 bg-quantum-blue/10 blur-xl rounded-full"></div>
+<div class="absolute bottom-8 left-1/2 -translate-x-1/2 w-64 h-1 border-b-2 border-quantum-blue/30"></div>
+<!-- Main Subject Container -->
+<div class="relative w-full h-full flex items-center justify-center group cursor-crosshair">
+<!-- Rotating HUD Elements -->
+<div class="absolute w-[450px] h-[450px] border border-quantum-blue/10 rounded-full animate-[rotate-slow_20s_linear_infinite]"></div>
+<div class="absolute w-[400px] h-[400px] border-dashed border border-portal-magenta/20 rounded-full animate-[rotate-slow_15s_linear_infinite_reverse]"></div>
+<!-- Projection Placeholder -->
+<div class="relative z-20 transition-transform duration-700 group-hover:scale-105">
+<img alt="Void Archon" class="max-h-[60vh] object-contain drop-shadow-[0_0_30px_rgba(255,0,255,0.4)]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAbCxmXVMPNLPDXWH3v21G2ZofV-CFi2MZXtOzG_VoNKqU19ogaAW2n_ukp3J-0o1Tzj8Hv7V4cTXYNq_8YzHlv-ssyvi2-yFA7wjbtsaNzqhe4UmJD1zqeIbCVh71ipxU64VYv1VQamuEYaWR-qWrhyDbgyK9BekXoSti6L6Slv4vkdNItosTo-rxUqSdlw3gqa2c2JNg11-DKTVweNDCMCz9BVLAaHG2XAmp0Sdtqgo4sm0kY5nGOtLS1PlEDF7cAFT-CSmnEObpQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent pointer-events-none"></div>
+</div>
+<!-- Target Reticle Overlay -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20 group-hover:opacity-60 transition-opacity">
+<div class="w-64 h-64 border-2 border-quantum-blue rounded-lg border-opacity-20 flex items-center justify-center">
+<div class="w-4 h-4 border border-portal-magenta animate-ping"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT: Combat Data -->
+<div class="col-span-3 flex flex-col gap-6">
+<!-- Attack Patterns -->
+<div class="glass-panel magenta-glow-border p-5 flex-1 group">
+<h3 class="font-headline-md text-body-lg text-portal-magenta mb-6 border-b border-portal-magenta/10 pb-2">ATTACK PATTERNS</h3>
+<div class="space-y-6">
+<div>
+<div class="flex justify-between mb-2">
+<span class="text-label-sm">SINGULARITY BURST</span>
+<span class="text-portal-magenta font-mono-data">92% LETHAL</span>
+</div>
+<div class="h-1 bg-surface-variant w-full overflow-hidden">
+<div class="h-full bg-portal-magenta shadow-[0_0_8px_#ff00ff]" style="width: 92%"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between mb-2">
+<span class="text-label-sm">PHASE SHIFT CLAW</span>
+<span class="text-quantum-blue font-mono-data">FREQ: 0.4Hz</span>
+</div>
+<div class="h-1 bg-surface-variant w-full overflow-hidden">
+<div class="h-full bg-quantum-blue shadow-[0_0_8px_#00f5ff]" style="width: 45%"></div>
+</div>
+</div>
+<!-- Visual Frequency Waves Simulation -->
+<div class="h-20 w-full bg-surface-container-high/30 rounded flex items-end gap-1 px-2 py-1 overflow-hidden">
+<div class="flex-1 bg-portal-magenta/40 animate-pulse" style="height: 40%"></div>
+<div class="flex-1 bg-portal-magenta/40 animate-pulse" style="height: 70%; animation-delay: 0.1s"></div>
+<div class="flex-1 bg-portal-magenta/60 animate-pulse" style="height: 100%; animation-delay: 0.2s"></div>
+<div class="flex-1 bg-portal-magenta/40 animate-pulse" style="height: 60%; animation-delay: 0.3s"></div>
+<div class="flex-1 bg-portal-magenta/40 animate-pulse" style="height: 85%; animation-delay: 0.4s"></div>
+</div>
+</div>
+</div>
+<!-- Loot Tables -->
+<div class="glass-panel cyan-glow-border p-5 flex-1">
+<h3 class="font-headline-md text-body-lg text-quantum-blue mb-4 border-b border-quantum-blue/10 pb-2">LOOT TABLES</h3>
+<div class="space-y-4">
+<div class="flex items-center gap-3 p-2 hover:bg-white/5 transition-all cursor-pointer group">
+<div class="w-10 h-10 bg-portal-magenta/10 border border-portal-magenta/30 flex items-center justify-center group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-portal-magenta">diamond</span>
+</div>
+<div>
+<div class="text-[12px] font-bold text-on-surface">VOID CRYSTAL SHARD</div>
+<div class="text-[9px] text-portal-magenta tracking-tighter">ULTRA RARE / TIER 9</div>
+</div>
+</div>
+<div class="flex items-center gap-3 p-2 hover:bg-white/5 transition-all cursor-pointer group">
+<div class="w-10 h-10 bg-quantum-blue/10 border border-quantum-blue/30 flex items-center justify-center group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-quantum-blue">pan_tool</span>
+</div>
+<div>
+<div class="text-[12px] font-bold text-on-surface">ARCHON'S GAUNTLET</div>
+<div class="text-[9px] text-quantum-blue tracking-tighter">LEGENDARY / TIER 8</div>
+</div>
+</div>
+<div class="flex items-center gap-3 p-2 hover:bg-white/5 transition-all cursor-pointer group">
+<div class="w-10 h-10 bg-secondary/10 border border-secondary/30 flex items-center justify-center group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-secondary">architecture</span>
+</div>
+<div>
+<div class="text-[12px] font-bold text-on-surface">ETHEREAL BLUEPRINT</div>
+<div class="text-[9px] text-secondary tracking-tighter">MISSION ITEM</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Navigation: Boss Quicklinks -->
+<footer class="mt-8 pt-4 border-t border-white/5 flex items-center justify-center gap-12 z-20">
+<div class="text-on-surface-variant font-mono-data text-label-sm uppercase opacity-40">Navigation Terminal // Select Boss Profile:</div>
+<div class="flex gap-4">
+<button class="glass-panel px-6 py-2 border-portal-magenta shadow-[0_0_15px_rgba(255,0,255,0.3)] flex items-center gap-3 transition-all">
+<div class="w-8 h-8 rounded border border-portal-magenta/40 overflow-hidden">
+<div class="w-full h-full bg-cover bg-center" data-alt="A detailed digital icon showing a spectral void archon entity, composed of glowing magenta energy and floating crystalline shards. The design is framed within a sharp technical HUD border, featuring clean lines and intricate data-link symbols. The style is hyper-futuristic with high-contrast neon glows against a deep dark matte background." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA-_7CBGiDrqYlLMa0g45lpqCDd7LSltGF4Snq-COJsfUAuPw1jWDdiu06TWTOfurTF6rUSL1bsDYLEKxPn1AcqXNrq5rCn9aw1Fhr9Jg2E1vIBbeFdwaf0nUFHqb5YbUlar8rr7dAIdP1FsgWjjRARU0YGg9V1N7IUs8o9c5d0Cgtl7jUrN0zlia3MoT_c1nPN5X5K9vp_o8HquYneFxhvAn727oLWdNlgPnXQY8dUywb5KYvc0iiiFM7Mbc8FCPXA3p1nbdALFlIH')"></div>
+</div>
+<span class="font-label-sm text-portal-magenta">VOID ARCHON</span>
+</button>
+<button class="glass-panel px-6 py-2 border-white/10 opacity-60 hover:opacity-100 hover:border-quantum-blue transition-all flex items-center gap-3">
+<div class="w-8 h-8 rounded border border-white/10 overflow-hidden">
+<div class="w-full h-full bg-cover bg-center" data-alt="A tactical combat icon of a robotic mechanical beast known as the Matrix Behemoth. The creature features glowing cyan internal circuitry and heavy plate armor with neon energy conduits. It is depicted in a stylized tech-noir aesthetic with subtle motion blur and digital glitch effects, set against a dark industrial command-center backdrop." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCCjvcyGw095kSlTAPk_rAaT47fSHVuvNVd4swkCJYamCxZ-R9lZifhq31sbXajP8QgP96Pkvhpxi9jhDngTRyiemHTJsZETJl6hbLQ5j-zsch__PYpfRFx-NDNtYfkjnC8ebQQ23OGZj263-wxPF5Tz-6WH4XVcTjX2XbMjamuyAKXVyZVIibcQaG8U8qHI6RA_hJIYenor84a-TfIGx2W_yX9jSezdOJolO4GMGLYfTTK4lE95afqTRn_S0WpZiOPiTpTbSl12CqS')"></div>
+</div>
+<span class="font-label-sm text-on-surface-variant">MATRIX BEHEMOTH</span>
+</button>
+<button class="glass-panel px-6 py-2 border-white/10 opacity-60 hover:opacity-100 hover:border-quantum-blue transition-all flex items-center gap-3">
+<div class="w-8 h-8 rounded border border-white/10 overflow-hidden">
+<div class="w-full h-full bg-cover bg-center" data-alt="An ethereal digital artwork of a singularity weaver, a hooded shadowy figure draped in cosmic nebulas and swirling light trails. The figure is surrounded by orbiting stellar rings and gravity wells, rendered in a sophisticated pearl white and celestial blue color palette. The visual style is cyber-mystic, conveying deep mystery and immense power through intricate fractal patterns." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAywsmWNdFDGRtBhGTGXtObDVf3Q3rI9R-NrGiSThQB5I88-5L0X--u1wrQDGF72UvvuelesAgz1mXJbw6qGh163Wr2heYn0-MZBP4NdzDnvCtEZvs9Rr2T_Ibn4f5VgGG9ifGWAHSvLUWIh4jEQ_yiQQEHa-mlnmv1v4-3ll1-pu0QIcEGrCOcfV1PmJhkXSUWhZDQ2-Ll_-OnxiMVo7zbuG09UmP4f2AZ8gMgcAPuomp6a165w-YBAdj0PiFugBhaqOA55T4QMZNH')"></div>
+</div>
+<span class="font-label-sm text-on-surface-variant">SINGULARITY WEAVER</span>
+</button>
+</div>
+</footer>
+</main>
+<!-- Floating UI Decoration -->
+<div class="fixed bottom-4 right-8 z-50">
+<div class="flex items-center gap-4 bg-surface-container-low/80 backdrop-blur-md border border-white/10 px-4 py-2 rounded-full shadow-2xl">
+<span class="material-symbols-outlined text-secondary text-[16px] animate-pulse">sensors</span>
+<span class="font-mono-data text-[10px] text-on-surface-variant tracking-widest">ENCRYPTED DATA STREAM: 44.91.22.0</span>
+</div>
+</div>
+<script>
+        // Simple micro-interaction for tactical grid movement
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            const grid = document.querySelector('.tactical-grid');
+            grid.style.transform = `translate(${x * 5}px, ${y * 5}px)`;
+            
+            // Apply slight tilt to central panels
+            const panels = document.querySelectorAll('.glass-panel');
+            panels.forEach(panel => {
+                const rect = panel.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const rotateX = (e.clientY - centerY) / 40;
+                const rotateY = (centerX - e.clientX) / 40;
+                panel.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+        });
+    </script>
+</body></html>

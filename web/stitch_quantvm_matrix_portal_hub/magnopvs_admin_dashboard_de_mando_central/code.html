@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS // ADMIN DASHBOARD</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Space+Grotesk:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --celestial-blue: #a2e0ff;
+            --magenta-portal: #fec5ff;
+            --aquamarine: #24ffcd;
+        }
+
+        body {
+            background-color: #0b0e16;
+            color: #e1e1ee;
+            overflow-x: hidden;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .bg-glass-panel {
+            background: rgba(6, 8, 16, 0.7);
+        }
+
+        .energy-stroke {
+            border: 1px solid transparent;
+            border-image: linear-gradient(to right, transparent, var(--celestial-blue), transparent) 1;
+        }
+
+        .energy-stroke-magenta {
+            border: 1px solid transparent;
+            border-image: linear-gradient(to bottom, transparent, var(--magenta-portal), transparent) 1;
+        }
+
+        .hex-grid {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cpath d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.9l10.99-6.35L25 17.9v12.7L13.99 37 3 30.6V17.9z' fill='%23a2e0ff' fill-opacity='0.03'/%3E%3C/svg%3E");
+        }
+
+        .scanline {
+            background: linear-gradient(to bottom, rgba(162, 224, 255, 0.05) 50%, rgba(0, 0, 0, 0) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+
+        .glow-celestial { filter: drop-shadow(0 0 10px rgba(162, 224, 255, 0.4)); }
+        .glow-magenta { filter: drop-shadow(0 0 10px rgba(254, 197, 255, 0.4)); }
+
+        @keyframes pulse-border {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .animate-pulse-slow {
+            animation: pulse-border 3s infinite ease-in-out;
+        }
+
+        .chamfer {
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+    </style>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "on-primary": "#003546",
+                "on-tertiary-fixed": "#35003f",
+                "on-tertiary-container": "#820097",
+                "inverse-surface": "#e1e1ee",
+                "primary-container": "#5bc8f5",
+                "surface-bright": "#373942",
+                "surface-tint": "#6bd3ff",
+                "surface-container-high": "#272a33",
+                "background": "#11131c",
+                "inverse-primary": "#006685",
+                "on-secondary-container": "#00725a",
+                "secondary-container": "#24ffcd",
+                "inverse-on-surface": "#2e3039",
+                "on-tertiary-fixed-variant": "#7b008f",
+                "on-error": "#690005",
+                "secondary": "#ffffff",
+                "tertiary-fixed-dim": "#faabff",
+                "on-tertiary": "#570066",
+                "on-primary-fixed-variant": "#004d65",
+                "on-primary-fixed": "#001f2a",
+                "secondary-fixed": "#24ffcd",
+                "surface-container-low": "#191b24",
+                "on-background": "#e1e1ee",
+                "on-surface-variant": "#bdc8cf",
+                "primary": "#a2e0ff",
+                "on-primary-container": "#00526b",
+                "surface-container": "#1d1f28",
+                "on-secondary-fixed": "#002118",
+                "error": "#ffb4ab",
+                "primary-fixed-dim": "#6bd3ff",
+                "on-error-container": "#ffdad6",
+                "tertiary-container": "#f69aff",
+                "secondary-fixed-dim": "#00e0b3",
+                "surface-dim": "#11131c",
+                "primary-fixed": "#bee9ff",
+                "on-surface": "#e1e1ee",
+                "tertiary": "#fec5ff",
+                "outline-variant": "#3e484e",
+                "error-container": "#93000a",
+                "surface-variant": "#32343e",
+                "on-secondary-fixed-variant": "#00513f",
+                "tertiary-fixed": "#ffd6fe",
+                "surface-container-lowest": "#0b0e16",
+                "surface-container-highest": "#32343e",
+                "surface": "#11131c",
+                "outline": "#889299",
+                "on-secondary": "#00382b"
+            },
+            "fontFamily": {
+                "label-caps": ["JetBrains Mono"],
+                "body-md": ["Space Grotesk"],
+                "display-lg": ["Sora"],
+                "body-lg": ["Space Grotesk"],
+                "technical-data": ["JetBrains Mono"],
+                "headline-md": ["Sora"],
+                "headline-lg": ["Sora"]
+            }
+          }
+        }
+      }
+    </script>
+</head>
+<body class="bg-surface-dim selection:bg-primary selection:text-on-primary antialiased hex-grid">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full h-16 bg-glass-panel backdrop-blur-xl border-b border-outline-variant/30 shadow-[0_0_20px_rgba(152,203,255,0.15)] flex justify-between items-center px-6 md:px-16 z-50">
+<div class="flex items-center gap-8">
+<div class="font-title-lg text-headline-md font-bold tracking-tighter text-primary">MagnopVS</div>
+<nav class="hidden md:flex gap-6 items-center">
+<a class="font-label-caps text-label-caps text-primary border-b-2 border-primary pb-1 hover:text-primary transition-colors duration-300" href="#">Matrix</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Nexus</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Archive</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Marketplace</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative group">
+<span class="material-symbols-outlined text-primary cursor-pointer active:scale-95 transition-transform">account_circle</span>
+</div>
+</div>
+</header>
+<!-- SideNavBar (Operator Shell) -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-20 hover:w-64 transition-all duration-300 bg-glass-panel backdrop-blur-xl border-r border-outline-variant/30 flex flex-col items-center py-6 z-40 group overflow-hidden">
+<div class="flex flex-col items-center w-full gap-8">
+<div class="flex flex-col items-center group-hover:items-start px-4 w-full">
+<div class="w-10 h-10 rounded-full border border-primary overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A stylized portrait of a futuristic system operator wearing high-tech neural link eyewear. The operator has a focused expression, bathed in the soft glow of blue and magenta holographic displays reflecting on their skin. The background is a dark, tech-filled server room with subtle bokeh lights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmDFHj8BnakI-VEkoHz2SopCHehTR8fDEflYwK7u8GiJMHoiUDa_2PbZcEvxAyFIEBxZKi6_ufu5fLU8ClquDjY2hPsa98mQ_ZzEeyCMlN0bV2suIiDP7rM6hb101RIlJ49jU2xQGcrwKgIsDY2rWy7WRAtRBmml4fgVS2zvjsardiKtcuqnC2dpQxrIaY0p6qwTG1dF2xd3ybn0jQPPZJ7UZpOnKoQMSgZ6I7c4RC8XdxTScsO-aqiyC-Chz1mJHPNGDZG6TQdLd9"/>
+</div>
+<div class="hidden group-hover:block mt-3 opacity-0 group-hover:opacity-100 transition-opacity">
+<div class="font-headline-md text-sm font-bold text-primary">OP-V1</div>
+<div class="font-technical-data text-[10px] text-primary/70">ACTIVE SESSION</div>
+</div>
+</div>
+<nav class="w-full px-2 space-y-4">
+<div class="flex items-center gap-4 p-3 rounded text-primary bg-primary-fixed-dim/10 cursor-pointer">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">analytics</span>
+<span class="hidden group-hover:block font-label-caps text-sm tracking-widest">Telemetry</span>
+</div>
+<div class="flex items-center gap-4 p-3 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-primary cursor-pointer transition-all">
+<span class="material-symbols-outlined">hub</span>
+<span class="hidden group-hover:block font-label-caps text-sm tracking-widest">Nodes</span>
+</div>
+<div class="flex items-center gap-4 p-3 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-primary cursor-pointer transition-all">
+<span class="material-symbols-outlined">explore</span>
+<span class="hidden group-hover:block font-label-caps text-sm tracking-widest">Mission</span>
+</div>
+<div class="flex items-center gap-4 p-3 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-primary cursor-pointer transition-all">
+<span class="material-symbols-outlined">account_box</span>
+<span class="hidden group-hover:block font-label-caps text-sm tracking-widest">Operator</span>
+</div>
+</nav>
+</div>
+<div class="mt-auto w-full px-4 space-y-4">
+<button class="hidden group-hover:block w-full py-2 bg-secondary-container text-on-secondary-container font-label-caps text-xs tracking-tighter chamfer hover:brightness-110 active:scale-95 transition-all">
+                SYNC MATRIX
+            </button>
+<div class="flex flex-col gap-4">
+<div class="flex items-center gap-4 p-3 text-outline hover:text-primary cursor-pointer">
+<span class="material-symbols-outlined">settings</span>
+<span class="hidden group-hover:block font-label-caps text-sm">Settings</span>
+</div>
+<div class="flex items-center gap-4 p-3 text-outline hover:text-primary cursor-pointer">
+<span class="material-symbols-outlined">help</span>
+<span class="hidden group-hover:block font-label-caps text-sm">Support</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-20 pt-20 px-8 pb-12 min-h-screen">
+<div class="max-w-[1600px] mx-auto space-y-8">
+<!-- Dashboard Header Section -->
+<div class="flex flex-col md:flex-row justify-between items-end gap-4 border-l-2 border-primary pl-6">
+<div>
+<h1 class="font-display-lg text-display-lg text-primary uppercase tracking-tight">Quantvm Matrix</h1>
+<p class="font-technical-data text-on-surface-variant uppercase">Global Administrative Terminal // Node Alpha-7 // Status: Optimized</p>
+</div>
+<div class="flex gap-4">
+<div class="bg-surface-container px-4 py-2 chamfer border border-outline-variant/50">
+<div class="text-[10px] font-technical-data text-outline">UPTIME</div>
+<div class="text-secondary font-technical-data">742:12:09:44</div>
+</div>
+<div class="bg-surface-container px-4 py-2 chamfer border border-outline-variant/50">
+<div class="text-[10px] font-technical-data text-outline">LATENCY</div>
+<div class="text-aquamarine font-technical-data">12ms</div>
+</div>
+</div>
+</div>
+<!-- Central Visualization & Metrics Grid -->
+<div class="grid grid-cols-12 gap-6">
+<!-- Central Sphere Hero -->
+<div class="col-span-12 lg:col-span-8 relative min-h-[500px] bg-surface-container-low border border-outline-variant/30 chamfer overflow-hidden group">
+<div class="absolute inset-0 scanline z-10 opacity-30"></div>
+<div class="absolute top-4 left-4 z-20">
+<div class="bg-primary/20 backdrop-blur-md px-3 py-1 border border-primary/40 flex items-center gap-2">
+<span class="w-2 h-2 bg-primary rounded-full animate-pulse"></span>
+<span class="font-technical-data text-xs text-primary uppercase">Stability Projection: 98.4%</span>
+</div>
+</div>
+<!-- 3D Holographic Sphere Placeholder -->
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="relative w-80 h-80">
+
+<!-- Visual Accents for HUD feel -->
+<div class="absolute -inset-10 border border-primary/10 rounded-full animate-[spin_20s_linear_infinite]"></div>
+<div class="absolute -inset-20 border-t border-b border-magenta-portal/20 rounded-full animate-[spin_15s_linear_infinite_reverse]"></div>
+<div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+<div class="font-display-lg text-5xl text-white/90 drop-shadow-lg">98.4</div>
+<div class="font-technical-data text-xs text-primary/60">MULTIVERSE STABILITY INDEX</div>
+</div>
+</div>
+</div>
+<!-- Bottom HUD Stats Overlay -->
+<div class="absolute bottom-6 left-6 right-6 flex justify-between items-center z-20">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="font-technical-data text-[10px] text-outline">ANCHOR NODES</span>
+<div class="h-1 w-24 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[88%]"></div>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-technical-data text-[10px] text-outline">TEMPORAL DRIFT</span>
+<div class="h-1 w-24 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-magenta-portal w-[12%]"></div>
+</div>
+</div>
+</div>
+<div class="text-right">
+<div class="font-technical-data text-[10px] text-outline uppercase">Spatial Variance</div>
+<div class="font-headline-md text-primary tracking-widest">Σ 0.0034</div>
+</div>
+</div>
+</div>
+<!-- Vertical Real-time Metrics -->
+<div class="col-span-12 lg:col-span-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
+<!-- Active Operators -->
+<div class="bg-surface-container-high/50 border-r border-primary/40 p-4 relative group overflow-hidden">
+<div class="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-30 transition-opacity">
+<span class="material-symbols-outlined text-4xl">groups</span>
+</div>
+<div class="font-technical-data text-[11px] text-outline uppercase tracking-widest mb-1">Active Operators</div>
+<div class="text-4xl font-headline-lg text-primary">12,842</div>
+<div class="mt-2 text-[10px] font-technical-data text-aquamarine flex items-center gap-1">
+<span class="material-symbols-outlined text-xs">trending_up</span>
+                            +4.2% SINCE CYCLE START
+                        </div>
+</div>
+<!-- Server Load -->
+<div class="bg-surface-container-high/50 border-r border-primary/40 p-4 relative group overflow-hidden">
+<div class="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-30 transition-opacity">
+<span class="material-symbols-outlined text-4xl">memory</span>
+</div>
+<div class="font-technical-data text-[11px] text-outline uppercase tracking-widest mb-1">Server Load</div>
+<div class="text-4xl font-headline-lg text-white">42.8<span class="text-xl text-outline">%</span></div>
+<div class="w-full bg-surface-variant h-1 mt-3">
+<div class="bg-primary h-full shadow-[0_0_8px_var(--celestial-blue)]" style="width: 42.8%"></div>
+</div>
+</div>
+<!-- Currency Circulation -->
+<div class="bg-surface-container-high/50 border-r border-magenta-portal/40 p-4 relative group overflow-hidden">
+<div class="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-30 transition-opacity">
+<span class="material-symbols-outlined text-4xl">payments</span>
+</div>
+<div class="font-technical-data text-[11px] text-outline uppercase tracking-widest mb-1">Currency (MVS)</div>
+<div class="text-4xl font-headline-lg text-magenta-portal">4.218M</div>
+<div class="mt-2 text-[10px] font-technical-data text-outline">LAST SWEEP: 2 MIN AGO</div>
+</div>
+<!-- Open Portals -->
+<div class="bg-surface-container-high/50 border-r border-aquamarine/40 p-4 relative group overflow-hidden">
+<div class="absolute top-0 right-0 p-2 opacity-10 group-hover:opacity-30 transition-opacity">
+<span class="material-symbols-outlined text-4xl">door_open</span>
+</div>
+<div class="font-technical-data text-[11px] text-outline uppercase tracking-widest mb-1">Open Portals</div>
+<div class="text-4xl font-headline-lg text-secondary-container">847</div>
+<div class="mt-2 text-[10px] font-technical-data text-error uppercase">3 Anomalies detected</div>
+</div>
+</div>
+</div>
+<!-- System Integrity Log & Urgent Alerts -->
+<div class="grid grid-cols-12 gap-6">
+<!-- Integrity Log -->
+<div class="col-span-12 lg:col-span-8 bg-surface-container-lowest border border-outline-variant/30 chamfer p-6 flex flex-col h-[400px]">
+<div class="flex justify-between items-center mb-4 border-b border-outline-variant/30 pb-2">
+<h3 class="font-headline-md text-sm text-primary uppercase tracking-widest flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">terminal</span>
+                            System Integrity Log
+                        </h3>
+<div class="font-technical-data text-[10px] text-outline uppercase">LIVE STREAM: NODE-07</div>
+</div>
+<div class="flex-1 overflow-y-auto space-y-2 pr-2 font-technical-data text-sm custom-scrollbar">
+<div class="flex gap-4 py-1 border-b border-white/5 opacity-80">
+<span class="text-outline shrink-0">[14:22:01]</span>
+<span class="text-primary shrink-0">INFO:</span>
+<span class="text-on-surface-variant">Handshake successful with Multiverse Node Alpha-2.</span>
+</div>
+<div class="flex gap-4 py-1 border-b border-white/5 opacity-80">
+<span class="text-outline shrink-0">[14:22:15]</span>
+<span class="text-aquamarine shrink-0">SYNC:</span>
+<span class="text-on-surface-variant">Asset distribution complete for 'Operator X-9'. MVS Balance updated.</span>
+</div>
+<div class="flex gap-4 py-1 border-b border-white/5">
+<span class="text-outline shrink-0">[14:23:44]</span>
+<span class="text-tertiary-container shrink-0">WARN:</span>
+<span class="text-on-surface-variant">Sub-sector 4 experiencing micro-temporal jitter. Auto-correcting...</span>
+</div>
+<div class="flex gap-4 py-1 border-b border-white/5 text-error">
+<span class="text-outline shrink-0">[14:24:12]</span>
+<span class="text-error shrink-0 font-bold">ALRT:</span>
+<span class="text-error">Unauthorized portal attempt detected in Void Sector G-12.</span>
+</div>
+<div class="flex gap-4 py-1 border-b border-white/5 opacity-80">
+<span class="text-outline shrink-0">[14:25:05]</span>
+<span class="text-primary shrink-0">INFO:</span>
+<span class="text-on-surface-variant">Batch integrity sweep 98% complete. No major corruptions found.</span>
+</div>
+<div class="flex gap-4 py-1 border-b border-white/5 opacity-80">
+<span class="text-outline shrink-0">[14:26:30]</span>
+<span class="text-aquamarine shrink-0">SYNC:</span>
+<span class="text-on-surface-variant">Global Nexus shard reallocation confirmed.</span>
+</div>
+<div class="flex gap-4 py-1 border-b border-white/5 opacity-80">
+<span class="text-outline shrink-0">[14:27:12]</span>
+<span class="text-primary shrink-0">INFO:</span>
+<span class="text-on-surface-variant">Matrix cooldown sequence initialized for maintenance.</span>
+</div>
+</div>
+</div>
+<!-- Urgent Alerts Block -->
+<div class="col-span-12 lg:col-span-4 space-y-4">
+<div class="bg-error-container/20 border border-error/50 p-6 chamfer relative overflow-hidden animate-pulse">
+<div class="absolute -right-4 -top-4 opacity-10">
+<span class="material-symbols-outlined text-8xl">warning</span>
+</div>
+<div class="flex items-center gap-3 text-error mb-2">
+<span class="material-symbols-outlined">security</span>
+<h4 class="font-headline-md text-xs uppercase font-bold tracking-widest">Critical Breach</h4>
+</div>
+<p class="text-sm font-body-md text-on-error-container">Unidentified packet detected at Perimeter Node IV. Quantum encryption layer compromised.</p>
+<button class="mt-4 w-full py-2 bg-error text-on-error font-label-caps text-xs chamfer hover:brightness-110">PURGE SECTOR</button>
+</div>
+<div class="bg-tertiary-container/10 border border-tertiary/40 p-6 chamfer relative overflow-hidden">
+<div class="flex items-center gap-3 text-tertiary mb-2">
+<span class="material-symbols-outlined">waves</span>
+<h4 class="font-headline-md text-xs uppercase font-bold tracking-widest">Causality Drift</h4>
+</div>
+<p class="text-sm font-body-md text-on-surface-variant">Timeline variance in 'District 9' has exceeded safe threshold (+0.04s). Eventual collapse imminent without recalibration.</p>
+<button class="mt-4 w-full py-2 border border-tertiary/40 text-tertiary font-label-caps text-xs chamfer hover:bg-tertiary/10">STABILIZE FLOW</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer Status Bar -->
+<footer class="fixed bottom-0 w-full h-8 bg-surface-container-lowest border-t border-glass-border flex justify-between items-center px-6 md:px-16 z-50 overflow-hidden font-label-caps text-[9px] tracking-widest uppercase text-outline">
+<div class="flex items-center gap-6">
+<span class="text-on-surface">SYSTEM STATUS: <span class="text-aquamarine">NOMINAL</span></span>
+<span class="hidden md:inline">LATENCY: <span class="text-primary">12ms</span></span>
+<span class="hidden md:inline">NODE: <span class="text-primary">ALPHA-7</span></span>
+</div>
+<div class="flex gap-6 items-center">
+<a class="hover:text-tertiary transition-opacity" href="#">Protocol</a>
+<a class="hover:text-tertiary transition-opacity" href="#">Security</a>
+<a class="hover:text-tertiary transition-opacity" href="#">Contact</a>
+<span class="text-[10px] text-tertiary-fixed-dim">© MAGNOPVS_MATRIX_V4.0</span>
+</div>
+</footer>
+<!-- Micro-interaction Scripts -->
+<script>
+        // Log scrolling effect simulation
+        const logContainerElement = document.querySelector('.custom-scrollbar');
+        if (logContainerElement) {
+            setInterval(() => {
+                const newLog = document.createElement('div');
+                newLog.className = 'flex gap-4 py-1 border-b border-white/5 opacity-0 transition-opacity duration-500';
+                const time = new Date().toLocaleTimeString('en-GB', { hour12: false });
+                newLog.innerHTML = `
+                    <span class="text-outline shrink-0">[${time}]</span>
+                    <span class="text-primary shrink-0">INFO:</span>
+                    <span class="text-on-surface-variant">Heartbeat confirmed from shard ${Math.floor(Math.random()*100)}.</span>
+                `;
+                logContainerElement.appendChild(newLog);
+                setTimeout(() => newLog.classList.remove('opacity-0'), 100);
+                logContainerElement.scrollTop = logContainerElement.scrollHeight;
+                
+                if (logContainerElement.children.length > 50) {
+                    logContainerElement.removeChild(logContainerElement.children[0]);
+                }
+            }, 5000);
+        }
+
+        // Simulate hover interactivity on hero shader
+        const heroSection = document.querySelector('.lg\\:col-span-8');
+        heroSection.addEventListener('mousemove', (e) => {
+            const rect = heroSection.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            // Interaction logic for potential shader inputs could go here
+        });
+    </script>
+</body></html>

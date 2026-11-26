@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+
+<html class="bg-black text-white overflow-hidden" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS AR Recon Drone - Tactical HUD</title>
+<!-- Google Fonts: Orbitron for technical data, Audiowide for titles -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'neon-magenta': '#ff00ff',
+            'celestial-blue': '#00d4ff',
+            'tactical-glass': 'rgba(15, 23, 42, 0.6)',
+          },
+          fontFamily: {
+            'audiowide': ['Audiowide', 'cursive'],
+            'orbitron': ['Orbitron', 'sans-serif'],
+          },
+          animation: {
+            'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'glitch': 'glitch 2s infinite',
+            'scanline': 'scanline 10s linear infinite',
+          },
+          keyframes: {
+            glitch: {
+              '0%, 100%': { transform: 'translate(0)' },
+              '10%': { transform: 'translate(-2px, 1px)', filter: 'hue-rotate(90deg)' },
+              '20%': { transform: 'translate(2px, -1px)', filter: 'hue-rotate(0deg)' },
+            },
+            scanline: {
+              '0%': { transform: 'translateY(-100%)' },
+              '100%': { transform: 'translateY(100%)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="hud-effects">
+    /* Glassmorphism utility */
+    .glass {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(0, 212, 255, 0.2);
+    }
+
+    /* Chromatic Aberration Simulation */
+    .chromatic-aberration {
+      text-shadow: 2px 0 #ff00ff, -2px 0 #00d4ff;
+    }
+
+    /* Scanline Overlay */
+    .scanlines::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: linear-gradient(
+        to bottom,
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.15) 50%
+      );
+      background-size: 100% 4px;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    /* 1px Energy Stroke */
+    .energy-border {
+      box-shadow: 0 0 5px rgba(0, 212, 255, 0.5), inset 0 0 2px rgba(0, 212, 255, 0.5);
+    }
+
+    /* 3D Map Rotation */
+    .map-container {
+      perspective: 1000px;
+    }
+    .map-wireframe {
+      transform: rotateX(45deg) rotateZ(0deg);
+      animation: rotateMap 20s linear infinite;
+    }
+    @keyframes rotateMap {
+      from { transform: rotateX(45deg) rotateZ(0deg); }
+      to { transform: rotateX(45deg) rotateZ(360deg); }
+    }
+
+    /* Target Reticle Cursor */
+    #crosshair {
+      pointer-events: none;
+      transition: transform 0.1s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-black h-screen w-screen relative overflow-hidden font-orbitron select-none">
+<!-- BEGIN: Background Layer -->
+<!-- The drone's main view using the provided environment image -->
+<div class="absolute inset-0 z-0" data-purpose="drone-feed">
+<img alt="Neo-Tokyo City View" class="w-full h-full object-cover opacity-80" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7EoRxDcBURq595uhOXmO8q5s3Fs5hChEWzO72qZy1X9TH5zyMp7uRMBCjHsm76alpBYaZ3cthqXyh3mCsmrvZuu-4ijiD2Uu7pXO_wXXUHbsx8SeftGETLqygk9lBwJsXm5wc_Hoskqez4l6IB0KvIIA42t-yzYnHPXL3RGdTSoCcf_RW2aXmQtCdFKMKcjsL2hpTUTOfOzMQHTlMU_TPIxet4dtMPvqvYa-LaFFb_5rKvbmnJ7JQcYqiv9BMSW-HCFpm5BvxWbAC"/>
+<!-- Visual noise / Screen effects -->
+<div class="absolute inset-0 scanlines opacity-30"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black opacity-60"></div>
+</div>
+<!-- END: Background Layer -->
+<!-- BEGIN: HUD Interface -->
+<main class="relative z-10 w-full h-full flex flex-col p-6 pointer-events-none">
+<!-- BEGIN: Top Bar -->
+<header class="w-full flex justify-between items-start pointer-events-auto" data-purpose="status-header">
+<div class="glass energy-border px-4 py-2 flex items-center gap-6">
+<div class="flex flex-col">
+<span class="text-[10px] text-celestial-blue uppercase tracking-tighter">System Link</span>
+<span class="text-xs font-bold animate-pulse">CONNECTED</span>
+</div>
+<div class="h-8 w-[1px] bg-celestial-blue opacity-30"></div>
+<div class="flex flex-col">
+<span class="text-[10px] text-celestial-blue uppercase tracking-tighter">Encryption</span>
+<span class="text-xs font-bold">MAG-LEVEL 5</span>
+</div>
+</div>
+<div class="glass energy-border px-8 py-2 flex flex-col items-center">
+<h1 class="font-audiowide text-lg tracking-widest text-celestial-blue italic">MAGNOPVS</h1>
+<span class="text-[8px] tracking-[0.3em] text-white/70">AR RECON DRONE v4.02</span>
+</div>
+<div class="glass energy-border px-4 py-2 flex items-center gap-6">
+<div class="flex flex-col items-end">
+<span class="text-[10px] text-neon-magenta uppercase tracking-tighter">Battery</span>
+<span class="text-xs font-bold">88%</span>
+</div>
+<div class="flex flex-col items-end">
+<span class="text-[10px] text-celestial-blue uppercase tracking-tighter">Signal</span>
+<div class="flex gap-1 mt-1">
+<div class="w-1 h-3 bg-celestial-blue"></div>
+<div class="w-1 h-3 bg-celestial-blue"></div>
+<div class="w-1 h-3 bg-celestial-blue"></div>
+<div class="w-1 h-3 bg-celestial-blue/30"></div>
+</div>
+</div>
+</div>
+</header>
+<!-- END: Top Bar -->
+<!-- BEGIN: Middle Section -->
+<div class="flex-grow flex justify-between items-center my-4">
+<!-- Left: Telemetry -->
+<aside class="space-y-4 pointer-events-auto" data-purpose="telemetry-panel">
+<div class="glass energy-border p-4 w-48 border-l-4 border-l-celestial-blue">
+<div class="text-[10px] text-celestial-blue mb-1">ALTITUDE</div>
+<div class="text-2xl font-bold flex items-baseline">
+            124<span class="text-xs ml-1 text-white/50">M</span>
+</div>
+<div class="w-full bg-white/10 h-1 mt-2">
+<div class="bg-celestial-blue h-full w-[65%]"></div>
+</div>
+</div>
+<div class="glass energy-border p-4 w-48 border-l-4 border-l-celestial-blue">
+<div class="text-[10px] text-celestial-blue mb-1">VELOCITY</div>
+<div class="text-2xl font-bold flex items-baseline">
+            54<span class="text-xs ml-1 text-white/50">KPH</span>
+</div>
+</div>
+<div class="glass energy-border p-4 w-48 border-l-4 border-l-neon-magenta">
+<div class="text-[10px] text-neon-magenta mb-1">LATENCY</div>
+<div class="text-2xl font-bold flex items-baseline">
+            12<span class="text-xs ml-1 text-white/50">MS</span>
+</div>
+<div class="flex gap-1 mt-2">
+<div class="w-2 h-1 bg-neon-magenta/20"></div>
+<div class="w-2 h-1 bg-neon-magenta/20"></div>
+<div class="w-2 h-1 bg-neon-magenta"></div>
+</div>
+</div>
+</aside>
+<!-- Center: Tactical Overlay (Interactive via JS) -->
+<div class="relative flex-grow h-full flex items-center justify-center overflow-visible" id="crosshair-container">
+<!-- Static Target Markers (Simulated targets over city image) -->
+<div class="absolute top-[60%] left-[45%] group">
+<div class="w-12 h-20 border border-neon-magenta energy-border animate-pulse-fast relative">
+<div class="absolute -top-10 left-1/2 -translate-x-1/2 glass border-neon-magenta px-2 py-1 text-[8px] whitespace-nowrap">
+                ID: HOSTILE_01<br/>
+                TEMP: 38.5°C
+             </div>
+</div>
+</div>
+<div class="absolute top-[50%] left-[65%] group">
+<div class="w-10 h-16 border border-celestial-blue energy-border relative">
+<div class="absolute -top-10 left-1/2 -translate-x-1/2 glass border-celestial-blue px-2 py-1 text-[8px] whitespace-nowrap">
+                ID: CIVILIAN_04<br/>
+                TEMP: 37.0°C
+             </div>
+</div>
+</div>
+<!-- Mouse Following Crosshair -->
+<div class="absolute w-64 h-64 border-2 border-celestial-blue/20 rounded-full flex items-center justify-center" id="crosshair">
+<div class="w-4 h-4 border-2 border-celestial-blue rounded-full relative">
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-[1px] bg-celestial-blue/30"></div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-48 w-[1px] bg-celestial-blue/30"></div>
+</div>
+<!-- Corner brackets -->
+<div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-celestial-blue"></div>
+<div class="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-celestial-blue"></div>
+<div class="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-celestial-blue"></div>
+<div class="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-celestial-blue"></div>
+</div>
+</div>
+<!-- Right: Tactical Map -->
+<aside class="pointer-events-auto" data-purpose="tactical-map">
+<div class="glass energy-border p-4 w-64">
+<h2 class="font-audiowide text-xs text-celestial-blue mb-4 border-b border-celestial-blue/30 pb-2">SECTOR 04: NEO-TOKYO</h2>
+<div class="map-container w-full h-48 flex items-center justify-center">
+<!-- Simulated 3D Map -->
+<div class="map-wireframe w-32 h-32 relative border border-celestial-blue/40">
+<div class="absolute inset-2 border border-celestial-blue/20"></div>
+<div class="absolute inset-0 flex flex-wrap gap-1 opacity-50">
+<!-- Grid dots -->
+<div class="w-2 h-2 bg-celestial-blue rounded-full"></div>
+<div class="w-2 h-2 bg-neon-magenta rounded-full animate-pulse"></div>
+<div class="w-2 h-2 bg-celestial-blue rounded-full"></div>
+<div class="w-2 h-2 bg-celestial-blue rounded-full"></div>
+</div>
+<div class="absolute inset-0 grid grid-cols-4 grid-rows-4 border border-celestial-blue/10"></div>
+</div>
+</div>
+<div class="mt-4 space-y-2">
+<div class="flex justify-between text-[9px]">
+<span class="text-white/60">SCAN COVERAGE:</span>
+<span class="text-celestial-blue font-bold">92.4%</span>
+</div>
+<div class="flex justify-between text-[9px]">
+<span class="text-white/60">ENTITIES TAGGED:</span>
+<span class="text-neon-magenta font-bold">14</span>
+</div>
+</div>
+</div>
+</aside>
+</div>
+<!-- END: Middle Section -->
+<!-- BEGIN: Bottom Section -->
+<footer class="w-full flex gap-4 h-32 pointer-events-auto" data-purpose="hud-footer">
+<!-- Mission Brief -->
+<div class="glass energy-border flex-grow p-3 relative overflow-hidden">
+<div class="absolute top-0 right-0 p-1 text-[8px] text-white/20">CONFIDENTIAL</div>
+<h3 class="text-xs font-audiowide text-neon-magenta mb-2">OBJECTIVE: OPERATION NIGHTFALL</h3>
+<p class="text-[10px] leading-relaxed text-white/80 max-w-lg">
+          Proceed to sector 04. Identify high-value heat signatures near the corporate plaza. 
+          Maintain stealth protocol. Avoid urban detection systems.
+        </p>
+</div>
+<!-- Comm Log -->
+<div class="glass energy-border w-1/3 p-3 font-mono">
+<div class="text-[10px] text-celestial-blue uppercase mb-2">Encrypted Comm Log</div>
+<div class="text-[9px] space-y-1 h-16 overflow-y-auto custom-scrollbar" id="comm-log">
+<div class="text-white/50">[12:04:12] Uplink Established.</div>
+<div class="text-white/50">[12:04:15] Neural Sync: 100%.</div>
+<div class="text-neon-magenta">[12:05:01] WARNING: Thermal anomaly detected.</div>
+<div class="text-celestial-blue">[12:05:22] HQ: Status report, Recon 1?</div>
+</div>
+</div>
+</footer>
+<!-- END: Bottom Section -->
+</main>
+<!-- END: HUD Interface -->
+<!-- BEGIN: UI Frame Overlays -->
+<div class="fixed inset-0 pointer-events-none ring-[40px] ring-black ring-inset opacity-90" data-purpose="vignette"></div>
+<div class="fixed inset-0 pointer-events-none" data-purpose="corners">
+<div class="absolute top-0 left-0 w-24 h-24 border-t-8 border-l-8 border-black"></div>
+<div class="absolute top-0 right-0 w-24 h-24 border-t-8 border-r-8 border-black"></div>
+<div class="absolute bottom-0 left-0 w-24 h-24 border-b-8 border-l-8 border-black"></div>
+<div class="absolute bottom-0 right-0 w-24 h-24 border-b-8 border-r-8 border-black"></div>
+</div>
+<!-- END: UI Frame Overlays -->
+<!-- BEGIN: Scripts -->
+<script data-purpose="interactive-hud">
+    // Logic for the crosshair to follow mouse
+    const crosshair = document.getElementById('crosshair');
+    const container = document.getElementById('crosshair-container');
+
+    window.addEventListener('mousemove', (e) => {
+      // Calculate mouse position relative to center of screen for smoother movement
+      const x = e.clientX;
+      const y = e.clientY;
+      
+      // Update crosshair position (centered on mouse)
+      crosshair.style.left = `${x - crosshair.offsetWidth / 2}px`;
+      crosshair.style.top = `${y - crosshair.offsetHeight / 2}px`;
+      crosshair.style.position = 'fixed';
+    });
+
+    // Simulated Comm Log scrolling
+    const logs = [
+      "Scanning perimeter...",
+      "No hostile activity detected in Sector 04.",
+      "Syncing map coordinates...",
+      "Battery level stabilizing.",
+      "New objective updated: Head East.",
+      "Weather update: Light acid rain expected."
+    ];
+    const logContainer = document.getElementById('comm-log');
+
+    setInterval(() => {
+      const time = new Date().toLocaleTimeString('en-GB', { hour12: false });
+      const msg = logs[Math.floor(Math.random() * logs.length)];
+      const div = document.createElement('div');
+      div.className = "text-white/50 animate-pulse";
+      div.innerHTML = `[${time}] ${msg}`;
+      logContainer.appendChild(div);
+      logContainer.scrollTop = logContainer.scrollHeight;
+      if (logContainer.children.length > 8) logContainer.removeChild(logContainer.children[0]);
+    }, 4000);
+  </script>
+<!-- END: Scripts -->
+</body></html>

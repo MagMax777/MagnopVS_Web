@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS - Real-Time Siege Visor</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "tertiary-fixed": "#ffd7f5",
+                        "primary-container": "#9de2ff",
+                        "secondary-fixed-dim": "#5adcb3",
+                        "background": "#101416",
+                        "on-surface-variant": "#bfc8cd",
+                        "surface-dim": "#101416",
+                        "tertiary": "#fff1f8",
+                        "surface-variant": "#323537",
+                        "surface-tint": "#8bd0ec",
+                        "primary": "#e8f7ff",
+                        "on-primary-fixed-variant": "#004d62",
+                        "surface": "#101416",
+                        "secondary": "#5adcb3",
+                        "surface-container": "#1d2022",
+                        "tertiary-container": "#ffc7f4",
+                        "on-error-container": "#ffdad6",
+                        "surface-container-low": "#191c1e",
+                        "on-tertiary-fixed-variant": "#6f2c6b",
+                        "on-secondary-container": "#003326",
+                        "inverse-on-surface": "#2d3133",
+                        "surface-container-lowest": "#0b0f10",
+                        "tertiary-fixed-dim": "#ffabf3",
+                        "inverse-primary": "#13667f",
+                        "secondary-container": "#00a782",
+                        "error-container": "#93000a",
+                        "error": "#ffb4ab",
+                        "primary-fixed": "#baeaff",
+                        "on-tertiary": "#551353",
+                        "on-error": "#690005",
+                        "on-background": "#e0e3e5",
+                        "on-tertiary-fixed": "#380038",
+                        "outline-variant": "#3f484c",
+                        "on-primary-container": "#12667f",
+                        "on-tertiary-container": "#8a4484",
+                        "on-primary-fixed": "#001f29",
+                        "surface-bright": "#363a3b",
+                        "on-primary": "#003545",
+                        "on-secondary-fixed": "#002117",
+                        "secondary-fixed": "#79f9ce",
+                        "on-secondary-fixed-variant": "#00513d",
+                        "primary-fixed-dim": "#8bd0ec",
+                        "outline": "#899297",
+                        "surface-container-highest": "#323537",
+                        "on-secondary": "#003829",
+                        "on-surface": "#e0e3e5",
+                        "surface-container-high": "#272a2c",
+                        "inverse-surface": "#e0e3e5"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "gutter": "16px",
+                        "grid-unit": "4px",
+                        "margin-mobile": "16px",
+                        "hex-size": "64px",
+                        "margin-desktop": "32px"
+                    },
+                    fontFamily: {
+                        "label-xs": ["Orbitron"],
+                        "display-hero": ["Audiowide"],
+                        "body-md": ["Orbitron"],
+                        "headline-lg": ["Audiowide"],
+                        "tactical-header": ["Orbitron"],
+                        "headline-lg-mobile": ["Audiowide"]
+                    },
+                    fontSize: {
+                        "label-xs": ["10px", { "lineHeight": "1.2", "letterSpacing": "0.15em", "fontWeight": "600" }],
+                        "display-hero": ["48px", { "lineHeight": "1.1", "letterSpacing": "0.05em", "fontWeight": "400" }],
+                        "body-md": ["14px", { "lineHeight": "1.6", "letterSpacing": "0.05em", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "0.02em", "fontWeight": "400" }],
+                        "tactical-header": ["18px", { "lineHeight": "1.4", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        /* Cosmic Sacred Science Fiction Utilities */
+        body {
+            background-color: #0b0f10; /* surface-container-lowest */
+            color: #e0e3e5; /* on-surface */
+            overflow: hidden; /* Prevent scrolling for a fixed HUD feel */
+        }
+        
+        /* Level 0: The Void (Hexagonal Background) */
+        .void-bg {
+            background-image: 
+                linear-gradient(rgba(139, 208, 236, 0.05) 1px, transparent 1px), /* primary-fixed-dim */
+                linear-gradient(90deg, rgba(139, 208, 236, 0.05) 1px, transparent 1px);
+            background-size: 64px 64px; /* hex-size */
+            background-position: center;
+            animation: pulse-void 10s infinite alternate;
+        }
+
+        @keyframes pulse-void {
+            0% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+
+        /* Level 1: Glass Containers */
+        .glass-panel {
+            background-color: rgba(255, 255, 255, 0.02); /* Extremely subtle pearl fill */
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(139, 208, 236, 0.15); /* primary-fixed-dim stroke */
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Tactical Button */
+        .tactical-btn {
+            background: linear-gradient(135deg, rgba(139, 208, 236, 0.05) 0%, transparent 100%);
+            border: 1px solid rgba(139, 208, 236, 0.3);
+            transition: all 0.2s ease-in-out;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tactical-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Scanline Effect for Comms */
+        .scanline {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(to bottom, transparent, rgba(90, 220, 179, 0.2), transparent); /* secondary */
+            animation: scan 4s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            0% { top: -10%; }
+            100% { top: 110%; }
+        }
+
+        /* Sacred Gauge Animation */
+        .gauge-fill {
+            transition: width 0.5s ease-out;
+            box-shadow: 0 0 10px currentColor; /* Outer glow based on text color */
+        }
+
+        /* Threat Pulse */
+        .threat-pulse {
+            animation: pulse-magenta 2s infinite;
+        }
+
+        @keyframes pulse-magenta {
+            0% { box-shadow: 0 0 0 0 rgba(255, 0, 255, 0.4); border-color: rgba(255, 0, 255, 0.8); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 0, 255, 0); border-color: rgba(255, 0, 255, 0.2); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 0, 255, 0); border-color: rgba(139, 208, 236, 0.15); }
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body-md text-body-md h-screen w-screen relative flex flex-col justify-between void-bg px-margin-mobile py-margin-mobile">
+<!-- Top AppBar (Generated from JSON) -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile h-16 bg-surface-container-low/80 backdrop-blur-xl border-b border-outline-variant/30 shadow-[0_0_15px_rgba(139,208,236,0.1)]">
+<div class="font-display-hero text-headline-lg-mobile text-primary tracking-widest uppercase">
+            MAGNOPVS CMD
+        </div>
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-primary cursor-crosshair hover:text-secondary hover:bg-surface-variant/50 transition-all duration-300 p-1 rounded">notifications_active</span>
+<span class="material-symbols-outlined text-primary cursor-crosshair hover:text-secondary hover:bg-surface-variant/50 transition-all duration-300 p-1 rounded">settings_input_antenna</span>
+<span class="material-symbols-outlined text-primary cursor-crosshair hover:text-secondary hover:bg-surface-variant/50 transition-all duration-300 p-1 rounded">account_tree</span>
+</div>
+</header>
+<!-- Main Content Canvas (Starts below Top AppBar) -->
+<main class="relative z-10 flex flex-col gap-gutter mt-16 h-[calc(100vh-64px-40px-32px)]">
+<!-- Top Section: Vitals & Threat (Glass Chips) -->
+<div class="flex justify-between items-start pt-2">
+<!-- Vitals (HP) -->
+<div class="glass-panel rounded-lg p-3 flex flex-col gap-1 w-[48%]">
+<div class="flex justify-between items-center text-primary-fixed-dim">
+<span class="font-label-xs text-label-xs uppercase">Integrity</span>
+<span class="font-tactical-header text-tactical-header">87%</span>
+</div>
+<div class="h-1 bg-surface-variant rounded-full w-full overflow-hidden">
+<div class="h-full bg-secondary gauge-fill w-[87%]"></div>
+</div>
+</div>
+<!-- Resonance (MP) -->
+<div class="glass-panel rounded-lg p-3 flex flex-col gap-1 w-[48%]">
+<div class="flex justify-between items-center text-tertiary-fixed-dim">
+<span class="font-label-xs text-label-xs uppercase">Resonance</span>
+<span class="font-tactical-header text-tactical-header">64%</span>
+</div>
+<div class="h-1 bg-surface-variant rounded-full w-full overflow-hidden">
+<div class="h-full bg-tertiary-fixed-dim gauge-fill w-[64%]"></div>
+</div>
+</div>
+</div>
+<!-- Middle Section: Tactical Mini-Map (Siege Card Style) -->
+<div class="glass-panel rounded-xl flex-grow relative overflow-hidden flex flex-col threat-pulse border-[1px] border-[#ff00ff]">
+<!-- Header -->
+<div class="flex justify-between items-center px-4 py-2 border-b border-outline-variant/30 bg-surface-container/50">
+<span class="font-tactical-header text-tactical-header text-error flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">warning</span>
+                    CRITICAL INCURSION
+                </span>
+<span class="font-label-xs text-label-xs text-on-surface-variant">SECTOR 7G</span>
+</div>
+<!-- Map Area -->
+<div class="flex-grow relative bg-surface-dim">
+<div class="absolute inset-0 bg-cover bg-center opacity-40 mix-blend-screen" data-alt="A top-down, highly stylized dark mode map visualization of a sci-fi city sector. Rendered in a 'Cosmic Sacred Science Fiction' aesthetic with faint glowing blue hexagonal grids over deep black terrain. Critical threat zones are highlighted with pulsating magenta energy signatures and hard-edged tactical overlays. 8k resolution, precise UI style." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDk23_rEFV22vIpGI0kTyaYEY0fxioYJf8NDC4kPNFIko20P_BT4sSF4mngLPm3NGIWtOpxD_RVwerpe0A19rpcrLvBMKlWfbLGt-aMQNO2IbiAUkt6MeroVgDBCrNFXBkyKrfepwtxIU31Mj8U6wSvyoc0Yw5xLYeHoS28S08egxQXflbBRP-HfaDFR0wrls8DOydQqzIxPtVMpmxDvPeOcMHnwCb8m2oR3RLvnQUye8STwyI6Su3lwQ')"></div>
+<!-- Map Markers (CSS drawn) -->
+<div class="absolute top-1/4 left-1/3 w-3 h-3 bg-error rounded-full shadow-[0_0_10px_#ffb4ab] animate-ping"></div>
+<div class="absolute top-1/2 left-1/2 w-4 h-4 border-2 border-secondary rounded-full flex items-center justify-center transform -translate-x-1/2 -translate-y-1/2">
+<div class="w-1 h-1 bg-secondary rounded-full"></div>
+</div>
+</div>
+</div>
+<!-- Field Comms Overlay -->
+<div class="glass-panel rounded-lg p-3 relative overflow-hidden h-24">
+<div class="scanline"></div>
+<span class="font-label-xs text-label-xs text-secondary-fixed-dim uppercase border-b border-outline-variant/30 block mb-2 pb-1">Conclave Comms</span>
+<ul class="flex flex-col gap-1 overflow-y-hidden text-[12px] font-body-md text-on-surface">
+<li class="flex items-start gap-2 opacity-100">
+<span class="text-secondary mt-[2px] text-[10px]">&gt;&gt;</span>
+<span>Hold the line at Alpha point. Reinforcements en route.</span>
+</li>
+<li class="flex items-start gap-2 opacity-50">
+<span class="text-secondary mt-[2px] text-[10px]">&gt;&gt;</span>
+<span>Shield harmonics destabilizing in Sector 4.</span>
+</li>
+</ul>
+</div>
+<!-- Bottom Section: Ritual Arts Buttons -->
+<div class="grid grid-cols-3 gap-grid-unit mb-2">
+<button class="tactical-btn rounded-lg p-4 flex flex-col items-center justify-center gap-2 group">
+<span class="material-symbols-outlined text-primary-fixed-dim group-hover:text-primary transition-colors text-3xl" style="font-variation-settings: 'FILL' 1;">shield_with_heart</span>
+<span class="font-label-xs text-label-xs text-primary-fixed-dim group-hover:text-primary uppercase text-center">Aegis Protocol</span>
+</button>
+<button class="tactical-btn rounded-lg p-4 flex flex-col items-center justify-center gap-2 group border-secondary/50">
+<span class="material-symbols-outlined text-secondary group-hover:text-secondary-fixed transition-colors text-3xl" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span class="font-label-xs text-label-xs text-secondary group-hover:text-secondary-fixed uppercase text-center">Plasma Surge</span>
+</button>
+<button class="tactical-btn rounded-lg p-4 flex flex-col items-center justify-center gap-2 group">
+<span class="material-symbols-outlined text-tertiary-fixed-dim group-hover:text-tertiary-fixed transition-colors text-3xl" style="font-variation-settings: 'FILL' 1;">blur_on</span>
+<span class="font-label-xs text-label-xs text-tertiary-fixed-dim group-hover:text-tertiary-fixed uppercase text-center">Phase Shift</span>
+</button>
+</div>
+</main>
+<!-- Footer (Generated from JSON) -->
+<footer class="fixed bottom-0 left-0 w-full h-10 flex justify-between items-center px-margin-mobile z-50 bg-surface-container-highest/95 border-t border-secondary/40 shadow-[0_-2px_10px_rgba(90,220,179,0.1)]">
+<span class="font-label-xs text-label-xs uppercase tracking-[0.2em] text-secondary-fixed cursor-default">
+            MAGNOPVS QUANTUM SYNC ACTIVE
+        </span>
+</footer>
+</body></html>

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOP VS | TICKET TERMINAL</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Space+Grotesk:wght@300;400;600&amp;family=Sora:wght@300;400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-container": "#ffcff5",
+                        "surface-dark": "#0f1419",
+                        "surface-container-lowest": "#081010",
+                        "surface-dim": "#0d1515",
+                        "secondary": "#c6c6c7",
+                        "secondary-fixed-dim": "#c6c6c7",
+                        "on-error-container": "#ffdad6",
+                        "surface-container-low": "#151d1d",
+                        "outline": "#849495",
+                        "surface-container-highest": "#2e3637",
+                        "primary-container": "#00f5ff",
+                        "primary": "#e9feff",
+                        "surface-container-high": "#232b2c",
+                        "on-surface-variant": "#b9caca",
+                        "primary-fixed-dim": "#00dce5",
+                        "on-tertiary-container": "#ad00ad",
+                        "sync-green": "#15ffd1",
+                        "on-secondary-container": "#b4b5b5",
+                        "on-secondary-fixed-variant": "#454747",
+                        "surface-container": "#192121",
+                        "portal-magenta": "#ff00ff",
+                        "inverse-primary": "#00696e",
+                        "error": "#ffb4ab",
+                        "on-primary-fixed-variant": "#004f53",
+                        "void-black": "#050505",
+                        "on-primary": "#003739",
+                        "inverse-surface": "#dce4e4",
+                        "on-primary-container": "#006c71",
+                        "quantum-blue": "#00f5ff",
+                        "on-primary-fixed": "#002021",
+                        "error-container": "#93000a",
+                        "surface": "#0d1515",
+                        "on-tertiary-fixed-variant": "#810081",
+                        "inverse-on-surface": "#2a3232",
+                        "surface-tint": "#00dce5",
+                        "tertiary-fixed": "#ffd7f5",
+                        "surface-bright": "#323b3b",
+                        "outline-variant": "#3a494a",
+                        "background": "#0d1515",
+                        "secondary-container": "#454747",
+                        "on-error": "#690005",
+                        "surface-variant": "#2e3637",
+                        "secondary-fixed": "#e2e2e2",
+                        "on-tertiary": "#5b005b",
+                        "tertiary-fixed-dim": "#ffabf3",
+                        "on-background": "#dce4e4",
+                        "primary-fixed": "#63f7ff",
+                        "on-surface": "#dce4e4",
+                        "on-secondary-fixed": "#1a1c1c",
+                        "on-tertiary-fixed": "#380038",
+                        "tertiary": "#fff8f9",
+                        "on-secondary": "#2f3131"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "container-max": "1440px",
+                        "unit": "4px",
+                        "margin-desktop": "64px",
+                        "gutter": "24px",
+                        "margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Audiowide"],
+                        "headline-lg": ["Audiowide"],
+                        "label-status": ["Space Grotesk"],
+                        "body-sm": ["Sora"],
+                        "code-sm": ["Space Grotesk"],
+                        "body-md": ["Sora"],
+                        "headline-md": ["Audiowide"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "400"}],
+                        "headline-lg": ["48px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "400"}],
+                        "label-status": ["12px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                        "body-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "300"}],
+                        "code-sm": ["10px", {"lineHeight": "1", "letterSpacing": "0.2em", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "headline-md": ["22px", {"lineHeight": "1.4", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #050505;
+            color: #dce4e4;
+            overflow-x: hidden;
+        }
+        
+        .scanline-overlay {
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            z-index: 99;
+        }
+
+        .glass-panel {
+            background: rgba(15, 20, 25, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 245, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(0, 245, 255, 0.3);
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.05);
+        }
+
+        .energy-border-cyan {
+            box-shadow: inset 0 0 10px rgba(0, 245, 255, 0.2), 0 0 15px rgba(0, 245, 255, 0.1);
+            border: 1px solid #00f5ff;
+        }
+
+        .energy-border-magenta {
+            box-shadow: inset 0 0 10px rgba(255, 0, 255, 0.2), 0 0 15px rgba(255, 0, 255, 0.1);
+            border: 1px solid #ff00ff;
+        }
+
+        .item-card-active {
+            transform: scale(1.02);
+            border-color: #00f5ff;
+            background: rgba(0, 245, 255, 0.05);
+        }
+
+        .glow-text-cyan {
+            text-shadow: 0 0 10px #00f5ff;
+        }
+
+        .glow-text-magenta {
+            text-shadow: 0 0 10px #ff00ff;
+        }
+
+        @keyframes pulse-energy {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        .pulse-glow {
+            animation: pulse-energy 2s infinite ease-in-out;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #00f5ff;
+            border-radius: 10px;
+        }
+
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md selection:bg-quantum-blue/30">
+<div class="scanline-overlay"></div>
+<!-- Background Layer -->
+<div class="fixed inset-0 z-[-1] opacity-40">
+<img alt="MagnopVS Tactical Background" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYA7UvNeJiy9sz8RJPCNO3KDDaJcJ4Gvc7XxkHKYIv5L9wBvSp-62lvenMrKhK2srWxsixi7vgtb8r_xKnMvOR7kVsjqGuYXAPfNJe0r4MNyh295KNG6hfpDYdEj-SmB79gwm1OfFFwAP0M1F2-HvtNaioIQ4PLHMFvBBhegP1XCXDMvb4AdOaW22wii3rGRxNwbO-hOdisOX03ofaiOFIdabU4K2ClhXU8skriu831K6yiyXngzIdkD8fhLJiY41vmGCXhIMs9aHd"/>
+</div>
+<!-- Global Top Bar -->
+<nav class="bg-surface/40 backdrop-blur-xl fixed top-0 w-full h-20 border-b border-white/10 z-[60] flex justify-between items-center px-margin-desktop max-w-container-max left-1/2 -translate-x-1/2">
+<div class="flex items-center gap-8">
+<span class="font-headline-md text-headline-md tracking-tighter text-quantum-blue drop-shadow-[0_0_10px_#00f5ff]">MAGNOP VS</span>
+<div class="hidden md:flex gap-6 items-center">
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-status text-label-status" href="#">Nexus Hub</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-status text-label-status" href="#">Marketplace</a>
+<a class="text-primary border-b-2 border-primary-container pb-1 font-label-status text-label-status" href="#">Terminal</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden lg:flex flex-col items-end mr-4">
+<span class="font-code-sm text-code-sm text-on-surface-variant">OPERATOR-01</span>
+<span class="font-label-status text-label-status text-sync-green">14,200.50 MVS</span>
+</div>
+<button class="material-symbols-outlined text-on-surface-variant hover:bg-primary-container/10 p-2 rounded-lg transition-all">notifications_active</button>
+<button class="bg-primary-container/10 text-quantum-blue border border-quantum-blue/50 px-6 py-2 rounded-lg font-label-status text-label-status hover:shadow-[0_0_15px_#00f5ff] transition-all active:scale-95">SYNC WALLET</button>
+</div>
+</nav>
+<!-- Sidebar Navigation -->
+<aside class="hidden lg:flex flex-col fixed left-0 top-20 h-[calc(100vh-80px)] w-64 bg-void-black/80 backdrop-blur-2xl border-r border-primary-container/20 z-50">
+<div class="p-6">
+<div class="space-y-2">
+<div class="flex items-center gap-3 text-on-surface-variant p-4 hover:bg-surface-container-high transition-all rounded-lg cursor-pointer group">
+<span class="material-symbols-outlined group-hover:text-quantum-blue">language</span>
+<span class="font-code-sm text-code-sm">Multiverse</span>
+</div>
+<div class="flex items-center gap-3 text-on-surface-variant p-4 hover:bg-surface-container-high transition-all rounded-lg cursor-pointer group">
+<span class="material-symbols-outlined group-hover:text-quantum-blue">confirmation_number</span>
+<span class="font-code-sm text-code-sm">Events</span>
+</div>
+<div class="flex items-center gap-3 bg-primary-container/10 text-primary border-l-4 border-primary-container p-4 transition-all cursor-pointer">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-code-sm text-code-sm">Inventory</span>
+</div>
+<div class="flex items-center gap-3 text-on-surface-variant p-4 hover:bg-surface-container-high transition-all rounded-lg cursor-pointer group">
+<span class="material-symbols-outlined group-hover:text-quantum-blue">history_edu</span>
+<span class="font-code-sm text-code-sm">Archive</span>
+</div>
+<div class="flex items-center gap-3 text-on-surface-variant p-4 hover:bg-surface-container-high transition-all rounded-lg cursor-pointer group">
+<span class="material-symbols-outlined group-hover:text-quantum-blue">settings_input_component</span>
+<span class="font-code-sm text-code-sm">Settings</span>
+</div>
+</div>
+</div>
+<div class="mt-auto p-6 border-t border-primary-container/10">
+<div class="bg-primary-container/5 p-4 rounded-xl border border-primary-container/20">
+<p class="font-code-sm text-code-sm text-quantum-blue mb-2">NETWORK STATUS</p>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-sync-green animate-pulse"></div>
+<span class="text-[10px] uppercase tracking-widest text-on-surface-variant">Synchronized</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="lg:ml-64 pt-28 pb-20 px-4 md:px-margin-desktop max-w-container-max mx-auto">
+<!-- Page Header -->
+<header class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div>
+<span class="font-code-sm text-code-sm text-quantum-blue tracking-[0.4em] uppercase block mb-2">Terminal Access</span>
+<h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg glow-text-cyan">VENDER PASES</h1>
+</div>
+<div class="glass-panel px-6 py-4 rounded-xl flex items-center gap-4">
+<span class="material-symbols-outlined text-portal-magenta">bolt</span>
+<div>
+<p class="font-code-sm text-code-sm text-on-surface-variant">OPERATOR RATING</p>
+<p class="font-headline-md text-headline-md text-primary">S-RANK [99.8%]</p>
+</div>
+</div>
+</header>
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+<!-- Inventory Selection Area -->
+<section class="xl:col-span-8 space-y-8">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-md text-headline-md flex items-center gap-3">
+<span class="material-symbols-outlined text-quantum-blue">package_2</span>
+                        SELECCIONAR ACTIVO
+                    </h2>
+<span class="font-label-status text-label-status text-on-surface-variant">4 ACTIVOS DISPONIBLES</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Item 1: Nexus Pass -->
+<div class="glass-panel p-6 rounded-2xl flex items-center gap-6 cursor-pointer item-card-active" id="item-nexus">
+<div class="w-24 h-24 flex-shrink-0 energy-border-cyan rounded-xl overflow-hidden bg-void-black">
+<img class="w-full h-full object-cover mix-blend-screen" data-alt="A glowing holographic energy spiral in brilliant celestial blue, swirling within a dark tactical interface frame. The background has subtle digital artifacts and a technical grid pattern. High-fidelity sci-fi aesthetic with sharp energy edges and vibrant neon lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD5JEHXfaAPnpYCoxGe_yJqQ9G19cTLi5emJ-8N7O63cniz7CKbcRebdH2f646LLQg3DngvdhO79LJL5ZEJOVx2gUmpoFAtc6mFd-fIxe3m1YwB_8kHhJ9NvG9rt97X2wGyO_cv1InpPHjUpQzb05cSCuG71DnBlIBeU3b9jkGErUlIGKIJw1Ol_-yb1Vx4cJ8Z-U0En9xyfDlj2w3GcdwfFvsynNCiLOZUuZO2-8IZ_zuHkAE8rpR7lty-Szl9ouNKy2X5rSsdk-JX"/>
+</div>
+<div class="flex-grow">
+<h3 class="font-headline-md text-headline-md text-quantum-blue">NEXUS PASS</h3>
+<p class="font-code-sm text-code-sm text-on-surface-variant mt-1">ID: #NV-8842-X</p>
+<div class="mt-4 flex gap-2">
+<span class="bg-primary-container/10 text-quantum-blue px-2 py-1 rounded text-[10px] font-bold border border-primary-container/20">LEGENDARY</span>
+<span class="bg-surface-container-high text-on-surface-variant px-2 py-1 rounded text-[10px] font-bold">TRADEABLE</span>
+</div>
+</div>
+</div>
+<!-- Item 2: Chaos Ticket -->
+<div class="glass-panel p-6 rounded-2xl flex items-center gap-6 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 cursor-pointer" id="item-chaos">
+<div class="w-24 h-24 flex-shrink-0 border border-portal-magenta/30 rounded-xl overflow-hidden bg-void-black">
+<img class="w-full h-full object-cover mix-blend-screen" data-alt="A chaotic swirling vortex of magenta energy and purple light, pulsing with deep electrical sparks. The asset is contained within a minimalist digital frame with tactical HUD elements on the periphery. The mood is intense and high-energy with a dark, cinematic cyberpunk feel." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB1TeByntPWWUeexVocHxtzo9LEAPXfYtiQAe1a4bF5zCT_JwI_fieMHxl_8ZVEKCQo1_7IrEEULqHndCT-iLW1W1vOxMSfzgpHONV6AIn0TSmercJbfCgUQ__Yzzij9HK1NXYQJXVrfQOuZCY1fYgA6qOx8V9ubKOTMIJNcZora_ZWa_EKZ7DBAo6rplxipZnMF5uyv_bnPTIWc-6mzSitB_nXxeXfjNN2K0vvy62JjcHS6wt1UKmR8te1okogALgCWZqVkW7eqOwg"/>
+</div>
+<div class="flex-grow">
+<h3 class="font-headline-md text-headline-md text-portal-magenta">CHAOS TICKET</h3>
+<p class="font-code-sm text-code-sm text-on-surface-variant mt-1">ID: #CH-1109-M</p>
+<div class="mt-4 flex gap-2">
+<span class="bg-portal-magenta/10 text-portal-magenta px-2 py-1 rounded text-[10px] font-bold border border-portal-magenta/20">EPIC</span>
+</div>
+</div>
+</div>
+<!-- Item 3: Source Key -->
+<div class="glass-panel p-6 rounded-2xl flex items-center gap-6 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 cursor-pointer" id="item-source">
+<div class="w-24 h-24 flex-shrink-0 border border-white/20 rounded-xl overflow-hidden bg-void-black">
+<img class="w-full h-full object-cover mix-blend-screen" data-alt="A brilliant white multi-pointed star emitting sharp rays of light, appearing like a high-tech crystal or digital key. The background is a void black with subtle hexagonal data streams. The lighting is harsh and crystalline, suggesting high purity and technical power." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDH4FJ760lWfW5ns_NJT2ZjveFohDpKBvlfdi1Nzczp2OagIUhY_D-Umx77HcuXzAoLnHqDtAbgEm9CGTzkRitMmKVUYbb88EGJ3boCkhGNVJdNqh8za2l-6FKfDzC2B2y4R1b24Zw5IU9_J8PqokIuWVJIUCRF4ADOwNqcR5XlFiI9LYqFhHATpAb7-VDwKS6FBFA212Kup8gseSHj2jRc2VHe8CTDI2VS12HFsBYWhvWdq2rx9R3esgRgY6BqdTOYAKSXVm4YpJWf"/>
+</div>
+<div class="flex-grow">
+<h3 class="font-headline-md text-headline-md text-primary">SOURCE KEY</h3>
+<p class="font-code-sm text-code-sm text-on-surface-variant mt-1">ID: #SK-4490-S</p>
+<div class="mt-4 flex gap-2">
+<span class="bg-surface-container-highest text-primary px-2 py-1 rounded text-[10px] font-bold">ARTIFACT</span>
+</div>
+</div>
+</div>
+<!-- Item 4: Elite Permit -->
+<div class="glass-panel p-6 rounded-2xl flex items-center gap-6 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 cursor-pointer" id="item-permit">
+<div class="w-24 h-24 flex-shrink-0 border border-sync-green/30 rounded-xl overflow-hidden bg-void-black">
+<img class="w-full h-full object-cover mix-blend-screen" data-alt="A golden mechanical eagle emblem fused with gear symbols, glowing with an internal amber light. The icon is rendered in a 3D isometric perspective with intricate mechanical details and metallic textures. It exudes authority and elite status within a futuristic military or corporate setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAwps7KWLV9aoIrimgywNac4xZjHh_TmHQJ22CehZXrDqkBBjA7vZDdPn6zrjdQ5fz-PZ6wJLTqmkOybYNhdiTkVQ9RxEeEd7kCAPeh9Ow1av6I7mMf8D5ZnqYLD16_KIJFKYz73RKS6hpIMa7jwC9IQDGnwz-LFy3tlwQmpDU5xxp-au4Y6Pf6T2t3L7E_J8NFYkW1_faFoq5phdL7YEunBz8zQtOq8t_qBP1Ry0Ir3vE-ZWyG2rXieW9ph1N8BfHUtlGJd9jp-3RO"/>
+</div>
+<div class="flex-grow">
+<h3 class="font-headline-md text-headline-md text-sync-green">OPERATOR PERMIT</h3>
+<p class="font-code-sm text-code-sm text-on-surface-variant mt-1">ID: #EP-0021-Z</p>
+<div class="mt-4 flex gap-2">
+<span class="bg-sync-green/10 text-sync-green px-2 py-1 rounded text-[10px] font-bold border border-sync-green/20">ELITE</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Listing Config Panel -->
+<div class="glass-panel p-8 rounded-3xl border-t-2 border-quantum-blue/20">
+<h2 class="font-headline-md text-headline-md mb-8 flex items-center gap-3">
+<span class="material-symbols-outlined text-quantum-blue">tune</span>
+                        CONFIGURACIÓN DE LISTADO
+                    </h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+<div class="space-y-6">
+<div>
+<label class="font-code-sm text-code-sm text-on-surface-variant block mb-3 uppercase tracking-widest">Precio (MVS CREDITS)</label>
+<div class="relative">
+<input class="w-full bg-void-black/50 border border-primary-container/30 rounded-xl px-4 py-4 font-headline-md text-headline-md text-primary focus:outline-none focus:border-quantum-blue transition-all" placeholder="0.00" type="number" value="1250.00"/>
+<span class="absolute right-4 top-1/2 -translate-y-1/2 font-label-status text-label-status text-quantum-blue">MVS</span>
+</div>
+</div>
+<div>
+<label class="font-code-sm text-code-sm text-on-surface-variant block mb-3 uppercase tracking-widest">Duración del Listado</label>
+<select class="w-full bg-void-black/50 border border-primary-container/30 rounded-xl px-4 py-4 font-body-md text-body-md text-primary focus:outline-none focus:border-quantum-blue transition-all appearance-none cursor-pointer">
+<option>24 HORAS</option>
+<option selected="">3 DÍAS</option>
+<option>7 DÍAS</option>
+<option>30 DÍAS</option>
+</select>
+</div>
+</div>
+<div class="space-y-6">
+<div>
+<label class="font-code-sm text-code-sm text-on-surface-variant block mb-3 uppercase tracking-widest">Privacidad</label>
+<div class="grid grid-cols-2 gap-2">
+<button class="p-4 rounded-xl border border-quantum-blue bg-primary-container/10 text-quantum-blue font-label-status text-label-status">PÚBLICO</button>
+<button class="p-4 rounded-xl border border-white/10 hover:border-quantum-blue/50 text-on-surface-variant font-label-status text-label-status transition-all">FACCIÓN</button>
+</div>
+</div>
+<div class="bg-surface-container-low p-4 rounded-xl space-y-2 border border-white/5">
+<div class="flex justify-between items-center">
+<span class="font-code-sm text-code-sm text-on-surface-variant">Listing Fee:</span>
+<span class="font-label-status text-label-status text-primary">0.00 MVS</span>
+</div>
+<div class="flex justify-between items-center">
+<span class="font-code-sm text-code-sm text-on-surface-variant">Protocol Fee (2%):</span>
+<span class="font-label-status text-label-status text-primary">25.00 MVS</span>
+</div>
+<hr class="border-white/5 my-2"/>
+<div class="flex justify-between items-center">
+<span class="font-code-sm text-code-sm text-quantum-blue">You Receive:</span>
+<span class="font-headline-md text-headline-md text-quantum-blue glow-text-cyan">1,225.00 MVS</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Sidebar / Preview Card -->
+<aside class="xl:col-span-4 space-y-6">
+<div class="sticky top-28">
+<div class="glass-panel p-1 rounded-3xl overflow-hidden energy-border-cyan group">
+<div class="relative bg-void-black p-6 rounded-[22px] overflow-hidden">
+<!-- Tactical Card Preview Content -->
+<div class="flex justify-between items-start mb-6">
+<div class="bg-quantum-blue/20 p-2 rounded-lg">
+<span class="material-symbols-outlined text-quantum-blue text-3xl">token</span>
+</div>
+<span class="font-code-sm text-code-sm text-quantum-blue border border-quantum-blue/30 px-3 py-1 rounded-full uppercase tracking-tighter">PREVISUALIZACIÓN</span>
+</div>
+<div class="aspect-square rounded-2xl overflow-hidden mb-6 relative">
+<img class="w-full h-full object-cover transform transition-transform duration-700 group-hover:scale-110" data-alt="A highly detailed close-up of a digital multiverse pass. It features multiple translucent glass layers with glowing cyan circuitry paths and holographic data flowing across the surface. The background is a dense starfield nebula in deep blues and blacks, creating a high-contrast and technologically sophisticated centerpiece." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcurGABp7SN4tL8WXAGl1Rgqw-BM2FgDjIVAG6AlndSF4X7qrYJLJSHApFwPvEtXPbA8dVC4bLKzGPa1dM5EbarSB-7PhlMus9ZMffnPBW-1sfInXm_cTSkcGm0x3mCvMkbEYBb4waeSCZqEsczjHdBdBrSk4EtA3AeTtzzhqLaf-fRZr8-XI4MC_oFuR9NhmO4QuPiCTvkNpW6iqdoCt4I3pKae-eQrfHGMnCY7tS7oO5UUumi_FEkWoSvGiREy0WtRg5I50AIup3"/>
+<div class="absolute inset-0 bg-gradient-to-t from-void-black to-transparent opacity-60"></div>
+<div class="absolute bottom-4 left-4">
+<h4 class="font-headline-md text-headline-md text-primary">NEXUS PASS</h4>
+<span class="font-code-sm text-code-sm text-on-surface-variant">SERIES: MVS-ALPHA-X</span>
+</div>
+</div>
+<div class="space-y-4">
+<div class="flex justify-between">
+<span class="font-code-sm text-code-sm text-on-surface-variant">MARKET PRICE</span>
+<span class="font-label-status text-label-status text-primary">1,250.00 MVS</span>
+</div>
+<div class="flex justify-between">
+<span class="font-code-sm text-code-sm text-on-surface-variant">OPERATOR</span>
+<span class="font-label-status text-label-status text-quantum-blue">@OPERATOR-01</span>
+</div>
+<div class="pt-4 border-t border-white/10">
+<div class="flex items-center gap-2 mb-2">
+<div class="w-1 h-4 bg-quantum-blue"></div>
+<span class="font-code-sm text-code-sm text-on-surface-variant">TEMPORAL STABILITY</span>
+</div>
+<div class="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-quantum-blue shadow-[0_0_10px_#00f5ff] w-[92%]"></div>
+</div>
+<div class="flex justify-between mt-1">
+<span class="text-[8px] font-bold text-quantum-blue">92.4%</span>
+<span class="text-[8px] font-bold text-on-surface-variant">FLUX: LOW</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-8">
+<button class="w-full py-6 rounded-2xl bg-quantum-blue text-on-primary font-headline-md text-headline-md tracking-wider relative overflow-hidden group hover:shadow-[0_0_30px_#00f5ff] transition-all active:scale-95 duration-200">
+<span class="relative z-10">INICIALIZAR LISTADO</span>
+<div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
+</button>
+<p class="font-code-sm text-code-sm text-center mt-4 text-on-surface-variant uppercase tracking-widest opacity-60">Firma criptográfica requerida al confirmar</p>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<!-- Mobile Bottom Nav -->
+<nav class="fixed bottom-0 w-full z-50 flex justify-around items-center px-4 py-2 lg:hidden bg-surface-container-lowest/90 backdrop-blur-lg border-t border-primary-container/30 shadow-[0_-8px_32px_rgba(0,220,229,0.15)]">
+<div class="flex flex-col items-center justify-center text-on-surface-variant p-2">
+<span class="material-symbols-outlined">grid_view</span>
+<span class="font-label-status text-label-status">Hub</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant p-2">
+<span class="material-symbols-outlined">shopping_cart</span>
+<span class="font-label-status text-label-status">Market</span>
+</div>
+<div class="flex flex-col items-center justify-center bg-primary-container/20 text-primary-container rounded-xl p-2 px-6">
+<span class="material-symbols-outlined">account_balance</span>
+<span class="font-label-status text-label-status">Assets</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant p-2">
+<span class="material-symbols-outlined">psychology</span>
+<span class="font-label-status text-label-status">Ops</span>
+</div>
+</nav>
+<script>
+        // Simple Interaction logic for item selection
+        const cards = ['item-nexus', 'item-chaos', 'item-source', 'item-permit'];
+        
+        cards.forEach(cardId => {
+            document.getElementById(cardId).addEventListener('click', function() {
+                cards.forEach(id => {
+                    const el = document.getElementById(id);
+                    el.classList.remove('item-card-active', 'energy-border-cyan');
+                    el.classList.add('opacity-60', 'grayscale');
+                });
+                this.classList.add('item-card-active');
+                this.classList.remove('opacity-60', 'grayscale');
+            });
+        });
+
+        // Add 3D Hover Effect to glass panels
+        document.querySelectorAll('.glass-panel').forEach(panel => {
+            panel.addEventListener('mousemove', (e) => {
+                const rect = panel.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = (y - centerY) / 20;
+                const rotateY = (centerX - x) / 20;
+                
+                panel.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+            
+            panel.addEventListener('mouseleave', () => {
+                panel.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+            });
+        });
+    </script>
+</body></html>

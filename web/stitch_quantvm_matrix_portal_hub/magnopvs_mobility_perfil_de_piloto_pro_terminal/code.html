@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS Mobility - Pilot Profile</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;family=Orbitron:wght@400;500;600;700;800;900&amp;family=Audiowide&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-container": "#500050",
+            "primary-fixed": "#7df4ff",
+            "error-container": "#93000a",
+            "on-error": "#690005",
+            "surface-container": "#201f20",
+            "on-error-container": "#ffdad6",
+            "on-tertiary": "#313030",
+            "on-secondary-fixed-variant": "#810081",
+            "secondary-fixed": "#ffd7f5",
+            "surface-container-low": "#1c1b1c",
+            "on-tertiary-fixed-variant": "#474746",
+            "surface-tint": "#00dbe9",
+            "secondary": "#ffabf3",
+            "on-tertiary-fixed": "#1c1b1b",
+            "surface-variant": "#353436",
+            "tertiary-container": "#dcd9d8",
+            "inverse-on-surface": "#313031",
+            "secondary-fixed-dim": "#ffabf3",
+            "secondary-container": "#fe00fe",
+            "error": "#ffb4ab",
+            "tertiary-fixed": "#e5e2e1",
+            "on-primary-fixed-variant": "#004f54",
+            "on-primary-fixed": "#002022",
+            "background": "#131314",
+            "tertiary": "#f8f5f5",
+            "on-surface": "#e5e2e3",
+            "outline-variant": "#3b494b",
+            "surface-container-lowest": "#0e0e0f",
+            "surface-bright": "#3a393a",
+            "primary": "#dbfcff",
+            "on-primary": "#00363a",
+            "on-primary-container": "#006970",
+            "surface-container-high": "#2a2a2b",
+            "inverse-surface": "#e5e2e3",
+            "outline": "#849495",
+            "primary-fixed-dim": "#00dbe9",
+            "tertiary-fixed-dim": "#c8c6c5",
+            "surface": "#131314",
+            "on-tertiary-container": "#5f5e5e",
+            "surface-container-highest": "#353436",
+            "inverse-primary": "#006970",
+            "on-secondary": "#5b005b",
+            "on-background": "#e5e2e3",
+            "surface-dim": "#131314",
+            "primary-container": "#00f0ff",
+            "on-surface-variant": "#b9cacb",
+            "on-secondary-fixed": "#380038"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "unit": "4px",
+            "margin-mobile": "20px",
+            "margin-desktop": "64px",
+            "gutter": "16px"
+          },
+          "fontFamily": {
+            "label-mono": ["Space Mono"],
+            "headline-md": ["Space Grotesk"],
+            "display-lg": ["Space Grotesk"],
+            "body-reg": ["Geist"],
+            "display-lg-mobile": ["Space Grotesk"],
+            "data-primary": ["Orbitron"],
+            "audiowide": ["Audiowide"]
+          },
+          "fontSize": {
+            "label-mono": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "400"}],
+            "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+            "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+            "body-reg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+            "display-lg-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+            "data-primary": ["18px", {"lineHeight": "24px", "letterSpacing": "0.05em", "fontWeight": "500"}]
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #131314;
+      color: #e5e2e3;
+      overflow-x: hidden;
+    }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(132, 148, 149, 0.2);
+    }
+
+    .energy-stroke-primary {
+      border: 1px solid #00dbe9;
+      box-shadow: 0 0 8px rgba(0, 219, 233, 0.3);
+    }
+
+    .energy-stroke-secondary {
+      border: 1px solid #fe00fe;
+      box-shadow: 0 0 8px rgba(254, 0, 254, 0.3);
+    }
+
+    .scanning-reticle {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border: 1px solid #00dbe9;
+    }
+
+    .corner-tl { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
+    .corner-tr { top: -2px; right: -2px; border-left: 0; border-bottom: 0; }
+    .corner-bl { bottom: -2px; left: -2px; border-right: 0; border-top: 0; }
+    .corner-br { bottom: -2px; right: -2px; border-left: 0; border-top: 0; }
+
+    .glow-text-primary {
+      text-shadow: 0 0 10px rgba(0, 219, 233, 0.8);
+    }
+
+    .data-flicker {
+      animation: flicker 4s infinite;
+    }
+
+    @keyframes flicker {
+      0%, 95%, 100% { opacity: 1; }
+      96% { opacity: 0.7; }
+      97% { opacity: 0.9; }
+      98% { opacity: 0.5; }
+      99% { opacity: 0.8; }
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="font-body-reg selection:bg-primary/30">
+<!-- Top AppBar -->
+<header class="w-full top-0 sticky z-[60] bg-background/80 backdrop-blur-xl border-b border-outline-variant flex justify-between items-center px-gutter py-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings: 'FILL' 1;">cyclone</span>
+<h1 class="font-display-lg text-display-lg-mobile tracking-tighter text-primary">MagnopVS Mobility</h1>
+</div>
+<div class="hidden md:flex gap-8">
+<a class="font-label-mono text-label-mono text-on-surface-variant hover:text-primary transition-colors" href="#">PORTAL</a>
+<a class="font-label-mono text-label-mono text-on-surface-variant hover:text-primary transition-colors" href="#">MISSIONS</a>
+<a class="font-label-mono text-label-mono text-primary border-b border-primary pb-1" href="#">CONCLAVE</a>
+</div>
+<div class="px-4 py-1.5 border border-primary/30 rounded-full bg-primary/5">
+<span class="font-label-mono text-label-mono text-primary">12.4k QNTM</span>
+</div>
+</header>
+<main class="max-w-container-max mx-auto px-4 md:px-margin-desktop py-8 pb-32">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- Profile Header Column -->
+<section class="lg:col-span-4 flex flex-col gap-6">
+<!-- Biometric Portrait -->
+<div class="relative aspect-[3/4] rounded-lg overflow-hidden energy-stroke-primary group">
+<img alt="Pilot Kaelen-7 biometric ID" class="w-full h-full object-cover grayscale-[0.2] group-hover:grayscale-0 transition-all duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDuTQ3UdGZyVMFpPOdbsIJr0Zx2ibIJlIaJOaNT9tEy_PwS0rraB6LHDUpaSdDCnZ5jt-HZByTpOL5WUNxKHsDyFS3SYDelvWw7Z5-PxrJRdrAqA9KPQt0HvUfSDJdax6q0Q6RYMktqISeCeDVjnNDb52Ra68l32iM9mTA4gqIO9i5wLwkpXIKYP2yNjqRIKAJQdULTnALdVjoaL7nw_J8NVxfjJ4zqgW7oP9w79CwDWUfRE0Pk-Vses6hpMCaRvbHC8FFkS7ux6i__"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent"></div>
+<!-- Scanning HUD overlays -->
+<div class="absolute top-4 left-4 font-label-mono text-[10px] text-primary/70 uppercase tracking-widest bg-black/40 px-2 py-1 backdrop-blur-md border border-primary/20">
+            Scanning biometric signature...
+          </div>
+<div class="absolute bottom-6 left-6 right-6">
+<h2 class="font-audiowide text-3xl text-primary glow-text-primary">PILOT KAELEN-7</h2>
+<div class="flex items-center gap-3 mt-1">
+<span class="font-label-mono text-label-mono text-secondary px-2 py-0.5 border border-secondary/50 rounded-sm bg-secondary/10">VORTEX ACE (Tier 1)</span>
+<div class="flex items-center gap-1.5">
+<div class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_#22c55e]"></div>
+<span class="font-label-mono text-[10px] text-on-surface-variant">STATUS: SYNCED</span>
+</div>
+</div>
+</div>
+<!-- Corners -->
+<div class="scanning-reticle corner-tl"></div>
+<div class="scanning-reticle corner-tr"></div>
+<div class="scanning-reticle corner-bl"></div>
+<div class="scanning-reticle corner-br"></div>
+</div>
+<!-- Call to Action -->
+<button class="w-full py-4 glass-panel border-primary/50 text-primary font-audiowide tracking-widest hover:bg-primary hover:text-on-primary transition-all group relative overflow-hidden">
+<span class="relative z-10">INITIATE WARP SEQUENCE</span>
+<div class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+</button>
+</section>
+<!-- Main Content Column -->
+<section class="lg:col-span-8 flex flex-col gap-6">
+<!-- Stats Grid -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<div class="glass-panel p-4 flex flex-col items-center justify-center border-t-2 border-t-primary/40">
+<span class="font-label-mono text-[10px] text-on-surface-variant/60 uppercase mb-2">Total Jumps</span>
+<div class="font-data-primary text-2xl text-primary data-flicker">1,242</div>
+</div>
+<div class="glass-panel p-4 flex flex-col items-center justify-center border-t-2 border-t-primary/40">
+<span class="font-label-mono text-[10px] text-on-surface-variant/60 uppercase mb-2">Stability Rating</span>
+<div class="font-data-primary text-2xl text-primary data-flicker">99.8%</div>
+</div>
+<div class="glass-panel p-4 flex flex-col items-center justify-center border-t-2 border-t-secondary/40">
+<span class="font-label-mono text-[10px] text-on-surface-variant/60 uppercase mb-2">Total QNTM</span>
+<div class="font-data-primary text-2xl text-secondary data-flicker">84.5k</div>
+</div>
+<div class="glass-panel p-4 flex flex-col items-center justify-center border-t-2 border-t-primary/40">
+<span class="font-label-mono text-[10px] text-on-surface-variant/60 uppercase mb-2">Fastest Warp</span>
+<div class="font-data-primary text-2xl text-primary data-flicker">182s</div>
+<span class="text-[10px] font-label-mono text-on-surface-variant/40">4.2 LY DIST</span>
+</div>
+</div>
+<!-- Prestige Badges -->
+<div class="glass-panel p-6 relative overflow-hidden">
+<div class="flex items-center justify-between mb-6">
+<h3 class="font-audiowide text-xl text-primary tracking-wider">PRESTIGE LICENSES</h3>
+<span class="material-symbols-outlined text-primary/30">verified_user</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+<div class="relative aspect-square max-w-[320px] mx-auto energy-stroke-secondary p-4 bg-black/40">
+<img alt="Grid of pilot licenses showing achievements" class="w-full h-full object-contain mix-blend-screen" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDeiIsVZyXSmI5JQwv_9kCDebwInrZtVJNkJWBey5CEyFVn9QO1Nwv8XWg9wB0NObvy6IlaLttSEiLaqyc1rhixV3WOidgFUWWOjMkrdNDE_G72UIEyfNchXI9UG6VoqVSnhkWZ1FIjGfnPG0ZNqNPYxbypifmyHlXYgbpT6UNDFkPS1ulNXn7uaTL_F9FV4uMUyeJIRBASGtoLDVb68FNdeJ4Nz-CnY8NpU3TGfKaeG7yx5NmUIwwNx8HSusdsC-sx360cize3PbAD"/>
+<!-- Overlay grid labels -->
+<div class="absolute inset-0 grid grid-cols-2 grid-rows-2 p-2 pointer-events-none">
+<div class="flex items-end justify-center pb-2">
+<span class="text-[9px] font-label-mono text-primary/80 bg-black/60 px-1">VORTEX ACE</span>
+</div>
+<div class="flex items-end justify-center pb-2">
+<span class="text-[9px] font-label-mono text-primary/80 bg-black/60 px-1">QUANTUM NAV</span>
+</div>
+<div class="flex items-end justify-center pb-2">
+<span class="text-[9px] font-label-mono text-primary/80 bg-black/60 px-1">WARP SPEC</span>
+</div>
+<div class="flex items-end justify-center pb-2">
+<span class="text-[9px] font-label-mono text-primary/80 bg-black/60 px-1">CONCLAVE DRVR</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-4">
+<div class="p-3 border-l-2 border-primary bg-primary/5">
+<p class="font-label-mono text-[10px] text-primary/60 uppercase">Active Endorsement</p>
+<p class="font-audiowide text-on-surface mt-1">Interdimensional Ace</p>
+<p class="font-body-reg text-sm text-on-surface-variant mt-1 leading-relaxed">Certified for high-flux vortex navigation within the Magna-Core clusters.</p>
+</div>
+<div class="flex flex-wrap gap-2">
+<span class="px-2 py-1 text-[10px] font-label-mono border border-outline-variant bg-surface-container rounded uppercase">Void Certified</span>
+<span class="px-2 py-1 text-[10px] font-label-mono border border-outline-variant bg-surface-container rounded uppercase">Nebula Class-A</span>
+<span class="px-2 py-1 text-[10px] font-label-mono border border-outline-variant bg-surface-container rounded uppercase">Mercenary-L1</span>
+</div>
+</div>
+</div>
+</div>
+<!-- History Feed -->
+<div class="glass-panel p-6">
+<div class="flex items-center justify-between mb-6">
+<h3 class="font-audiowide text-xl text-primary tracking-wider uppercase">Jump History</h3>
+<button class="text-primary hover:underline font-label-mono text-[10px] tracking-widest uppercase">Archive Data</button>
+</div>
+<div class="space-y-4">
+<!-- Jump Item 1 -->
+<div class="group flex items-center justify-between p-4 bg-white/5 border border-white/5 hover:border-primary/40 transition-colors">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full flex items-center justify-center bg-primary/10 border border-primary/20 text-primary">
+<span class="material-symbols-outlined text-lg">explore</span>
+</div>
+<div>
+<h4 class="font-audiowide text-sm text-on-surface uppercase tracking-tight">Sector 4 <span class="text-primary/50 mx-1">→</span> Sector 7</h4>
+<p class="font-label-mono text-[10px] text-on-surface-variant mt-0.5">TERRAFORM GATEWAY • STABLE FLOW</p>
+</div>
+</div>
+<div class="text-right">
+<div class="font-data-primary text-primary text-sm">+2,450 QNTM</div>
+<div class="font-label-mono text-[10px] text-on-surface-variant/40 mt-0.5">8.2 LY • 405s</div>
+</div>
+</div>
+<!-- Jump Item 2 -->
+<div class="group flex items-center justify-between p-4 bg-white/5 border border-white/5 hover:border-primary/40 transition-colors">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full flex items-center justify-center bg-secondary/10 border border-secondary/20 text-secondary">
+<span class="material-symbols-outlined text-lg">cyclone</span>
+</div>
+<div>
+<h4 class="font-audiowide text-sm text-on-surface uppercase tracking-tight">Void Rift <span class="text-primary/50 mx-1">→</span> Core Cluster</h4>
+<p class="font-label-mono text-[10px] text-on-surface-variant mt-0.5">TEMPORAL ANOMALY • HIGH RISK</p>
+</div>
+</div>
+<div class="text-right">
+<div class="font-data-primary text-secondary text-sm">+5,800 QNTM</div>
+<div class="font-label-mono text-[10px] text-on-surface-variant/40 mt-0.5">14.1 LY • 722s</div>
+</div>
+</div>
+<!-- Jump Item 3 -->
+<div class="group flex items-center justify-between p-4 bg-white/5 border border-white/5 hover:border-primary/40 transition-colors">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full flex items-center justify-center bg-primary/10 border border-primary/20 text-primary">
+<span class="material-symbols-outlined text-lg">hub</span>
+</div>
+<div>
+<h4 class="font-audiowide text-sm text-on-surface uppercase tracking-tight">Magnop Base <span class="text-primary/50 mx-1">→</span> Station Alpha</h4>
+<p class="font-label-mono text-[10px] text-on-surface-variant mt-0.5">CONVOY ESCORT • SECURE</p>
+</div>
+</div>
+<div class="text-right">
+<div class="font-data-primary text-primary text-sm">+1,120 QNTM</div>
+<div class="font-label-mono text-[10px] text-on-surface-variant/40 mt-0.5">3.5 LY • 190s</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Bottom Navigation Shell (Mobile Only UI) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-3 pb-safe bg-surface-container-lowest/90 backdrop-blur-2xl border-t border-primary/30 shadow-[0_-4px_20px_rgba(0,219,233,0.1)]">
+<a class="flex flex-col items-center justify-center text-on-surface-variant/70 px-4 py-2 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined mb-1">explore</span>
+<span class="font-label-mono text-[10px]">Portal</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/70 px-4 py-2 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined mb-1">history_edu</span>
+<span class="font-label-mono text-[10px]">Missions</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container/20 text-primary rounded-xl px-6 py-2 border border-primary/50 shadow-[0_0_8px_rgba(0,219,233,0.4)]" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">groups</span>
+<span class="font-label-mono text-[10px]">Conclave</span>
+</a>
+</nav>
+<!-- Atmospheric Background Elements -->
+<div class="fixed inset-0 pointer-events-none z-[-1] overflow-hidden opacity-30">
+<div class="absolute top-1/4 -right-20 w-96 h-96 bg-primary/10 blur-[120px] rounded-full"></div>
+<div class="absolute bottom-1/4 -left-20 w-96 h-96 bg-secondary/10 blur-[120px] rounded-full"></div>
+<!-- Subtle Grid Overlay -->
+<div class="absolute inset-0" style="background-image: linear-gradient(rgba(219, 252, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(219, 252, 255, 0.03) 1px, transparent 1px); background-size: 40px 40px;"></div>
+</div>
+<script>
+    // Micro-interaction for scanning effect
+    document.addEventListener('mousemove', (e) => {
+      const portrait = document.querySelector('.group');
+      if (portrait) {
+        const rect = portrait.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        if (x > 0 && x < rect.width && y > 0 && y < rect.height) {
+          // Inside the portrait area, we could add a tracking dot or light effect
+        }
+      }
+    });
+
+    // Randomizing data flicker slightly more naturally
+    const counters = document.querySelectorAll('.data-flicker');
+    setInterval(() => {
+      counters.forEach(counter => {
+        if (Math.random() > 0.98) {
+          counter.style.opacity = '0.4';
+          setTimeout(() => counter.style.opacity = '1', 50);
+        }
+      });
+    }, 100);
+  </script>
+</body></html>

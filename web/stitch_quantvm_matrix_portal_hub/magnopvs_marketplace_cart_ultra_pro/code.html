@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS | Manifestation Hub</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Space+Grotesk:wght@400;500&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "on-secondary-fixed-variant": "#00513f",
+                "on-primary-fixed-variant": "#004d65",
+                "surface-variant": "#32343e",
+                "outline-variant": "#3e484e",
+                "on-primary-container": "#00526b",
+                "tertiary-fixed-dim": "#faabff",
+                "surface-bright": "#373942",
+                "surface-container-lowest": "#0b0e16",
+                "inverse-surface": "#e1e1ee",
+                "on-primary-fixed": "#001f2a",
+                "primary": "#a2e0ff",
+                "secondary-fixed": "#24ffcd",
+                "on-background": "#e1e1ee",
+                "primary-fixed-dim": "#6bd3ff",
+                "tertiary-container": "#f69aff",
+                "inverse-primary": "#006685",
+                "secondary": "#ffffff",
+                "tertiary": "#fec5ff",
+                "inverse-on-surface": "#2e3039",
+                "on-secondary": "#00382b",
+                "primary-container": "#5bc8f5",
+                "on-tertiary-fixed": "#35003f",
+                "on-surface-variant": "#bdc8cf",
+                "on-primary": "#003546",
+                "outline": "#889299",
+                "error": "#ffb4ab",
+                "error-container": "#93000a",
+                "tertiary-fixed": "#ffd6fe",
+                "surface": "#11131c",
+                "on-tertiary": "#570066",
+                "on-secondary-fixed": "#002118",
+                "surface-dim": "#11131c",
+                "surface-container-high": "#272a33",
+                "primary-fixed": "#bee9ff",
+                "background": "#11131c",
+                "surface-tint": "#6bd3ff",
+                "secondary-container": "#24ffcd",
+                "secondary-fixed-dim": "#00e0b3",
+                "on-tertiary-container": "#820097",
+                "on-secondary-container": "#00725a",
+                "on-error": "#690005",
+                "surface-container-highest": "#32343e",
+                "on-tertiary-fixed-variant": "#7b008f",
+                "on-surface": "#e1e1ee",
+                "on-error-container": "#ffdad6",
+                "surface-container": "#1d1f28",
+                "surface-container-low": "#191b24"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            "spacing": {
+                "unit": "4px",
+                "container-max": "1440px",
+                "gutter": "24px",
+                "margin-mobile": "16px",
+                "margin-desktop": "64px"
+            },
+            "fontFamily": {
+                "body-md": ["Space Grotesk"],
+                "headline-lg": ["Sora"],
+                "headline-md": ["Sora"],
+                "body-lg": ["Space Grotesk"],
+                "label-caps": ["JetBrains Mono"],
+                "technical-data": ["JetBrains Mono"],
+                "display-lg": ["Sora"]
+            },
+            "fontSize": {
+                "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                "label-caps": ["12px", {"lineHeight": "1", "fontWeight": "700"}],
+                "technical-data": ["14px", {"lineHeight": "1.5", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+        .hex-grid {
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0l17.32 10v20L20 40 2.68 30V10z' fill='none' stroke='%23a2e0ff' stroke-width='0.5' stroke-opacity='0.05'/%3E%3C/svg%3E");
+        }
+        .glass-panel {
+            background: rgba(6, 8, 16, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(162, 224, 255, 0.1);
+        }
+        .energy-stroke {
+            border-image: linear-gradient(to right, transparent, #a2e0ff, transparent) 1;
+        }
+        .chamfer-clip {
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+        .scanline-overlay::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(transparent 50%, rgba(162, 224, 255, 0.05) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+        .active-glow {
+            box-shadow: 0 0 20px rgba(162, 224, 255, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen overflow-x-hidden selection:bg-primary selection:text-on-primary">
+<!-- Background Layer -->
+<div class="fixed inset-0 z-[-1] hex-grid bg-surface-container-lowest"></div>
+<div class="fixed inset-0 z-[-1] bg-gradient-to-tr from-surface-container-lowest via-transparent to-primary/5"></div>
+<!-- TopNavBar (JSON Managed) -->
+<header class="flex justify-between items-center w-full px-margin-desktop h-20 fixed z-50 bg-surface/70 dark:bg-surface/70 backdrop-blur-xl border-b border-primary/20 shadow-[0_0_20px_rgba(0,102,133,0.3)]">
+<div class="flex items-center gap-8">
+<span class="font-display-lg text-display-lg font-extrabold text-primary drop-shadow-[0_0_10px_rgba(107,211,255,0.5)]">MagnopVS</span>
+<nav class="hidden md:flex gap-6 items-center">
+<a class="text-on-surface-variant hover:text-primary transition-colors font-technical-data text-technical-data uppercase" href="#">Store</a>
+<a class="text-secondary-fixed border-b-2 border-secondary-fixed pb-1 font-technical-data text-technical-data uppercase" href="#">Cart</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-technical-data text-technical-data uppercase" href="#">Orders</a>
+</nav>
+</div>
+<div class="flex items-center gap-6">
+<div class="relative group hidden lg:block">
+<input class="bg-surface-container/50 border-none border-b border-outline-variant focus:ring-0 focus:border-primary text-technical-data font-technical-data px-4 py-2 w-64 transition-all chamfer-clip" placeholder="Quantvm Search" type="text"/>
+<span class="material-symbols-outlined absolute right-2 top-2 text-primary/50">search</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-primary-fixed-dim hover:bg-primary/10 p-2 rounded-full transition-all" data-icon="account_balance_wallet"></button>
+<button class="material-symbols-outlined text-primary-fixed-dim hover:bg-primary/10 p-2 rounded-full transition-all" data-icon="grid_view"></button>
+<div class="flex items-center gap-3 border-l border-outline-variant pl-4">
+<span class="text-technical-data font-technical-data text-primary hidden sm:block">Kael-Umbra</span>
+<img class="w-10 h-10 rounded-full border border-primary/40 p-0.5" data-alt="Cybernetic pilot identity portrait with glowing cyan visor and tactical headset against a dark tech background, high-fidelity gaming aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuATpLc24JN6QnNFpQfZkHs_xB8Rq65RSSCIvZNoflfo3pNIXuwhE39XGi3qat4_inSigxhOyz0l5SR-1WruVQD90UCKjNqRT2UCqkPsha9g6VA7jMYo_mqz0ShCkFHPtO68viHHdnThAhtXVitajEDpZ0z4DLlxqkT__P7w1qM8_N_HnujxqvMYxUWvTR0hMjVTc2_w-AUxAMZCReYhWrEyHaskwT6GmJCkWvQOa7wYpkEcZAYeMyEm9EJruwvdWXoEQkP2P7VUhfE3"/>
+</div>
+</div>
+</div>
+</header>
+<!-- SideNavBar (JSON Managed) -->
+<aside class="fixed left-0 top-20 bottom-0 flex flex-col z-40 bg-surface-container-low/80 dark:bg-surface-container-low/80 backdrop-blur-lg border-r border-outline-variant shadow-2xl w-64 hidden xl:flex">
+<div class="p-6 space-y-1">
+<div class="mb-8">
+<div class="text-label-caps font-label-caps text-tertiary">MARKET_CORE</div>
+<div class="text-technical-data font-technical-data text-on-surface-variant text-[10px]">Signal Strength: Optimal</div>
+</div>
+<div class="space-y-2">
+<div class="text-on-surface-variant p-4 flex items-center gap-3 hover:bg-white/5 transition-all cursor-pointer group">
+<span class="material-symbols-outlined text-primary-fixed-dim group-hover:scale-110 transition-transform" data-icon="diamond"></span>
+<span class="font-technical-data text-technical-data uppercase">Relics</span>
+</div>
+<div class="text-on-surface-variant p-4 flex items-center gap-3 hover:bg-white/5 transition-all cursor-pointer group">
+<span class="material-symbols-outlined text-primary-fixed-dim group-hover:scale-110 transition-transform" data-icon="architecture"></span>
+<span class="font-technical-data text-technical-data uppercase">Blueprints</span>
+</div>
+<div class="text-on-surface-variant p-4 flex items-center gap-3 hover:bg-white/5 transition-all cursor-pointer group">
+<span class="material-symbols-outlined text-primary-fixed-dim group-hover:scale-110 transition-transform" data-icon="fragment_64"></span>
+<span class="font-technical-data text-technical-data uppercase">Shards</span>
+</div>
+<div class="text-on-surface-variant p-4 flex items-center gap-3 hover:bg-white/5 transition-all cursor-pointer group">
+<span class="material-symbols-outlined text-primary-fixed-dim group-hover:scale-110 transition-transform" data-icon="support_agent"></span>
+<span class="font-technical-data text-technical-data uppercase">Services</span>
+</div>
+</div>
+</div>
+<div class="mt-auto border-t border-outline-variant p-6 space-y-4">
+<div class="flex items-center gap-3 text-on-surface-variant hover:text-error transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-xs" data-icon="analytics"></span>
+<span class="font-technical-data text-technical-data">System Status</span>
+</div>
+<div class="flex items-center gap-3 text-on-surface-variant hover:text-primary transition-colors cursor-pointer group">
+<span class="material-symbols-outlined text-xs" data-icon="settings"></span>
+<span class="font-technical-data text-technical-data">Settings</span>
+</div>
+</div>
+</aside>
+<!-- Main Content: Manifestation Hub -->
+<main class="pt-28 pb-20 px-margin-mobile md:px-margin-desktop xl:ml-64 transition-all duration-500">
+<div class="max-w-7xl mx-auto">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
+<div>
+<h1 class="font-display-lg text-display-lg uppercase tracking-tight text-white mb-2">Manifestation <span class="text-tertiary">Hub</span></h1>
+<div class="flex items-center gap-3">
+<span class="h-[1px] w-12 bg-primary"></span>
+<p class="font-technical-data text-technical-data text-on-surface-variant">Reviewing synchronized data streams for acquisition.</p>
+</div>
+</div>
+<div class="glass-panel p-4 chamfer-clip border-l-4 border-l-secondary-fixed flex items-center gap-6">
+<div class="flex flex-col">
+<span class="text-label-caps font-label-caps text-on-surface-variant opacity-50 uppercase text-[10px]">Vault Balance</span>
+<span class="text-headline-md font-headline-md text-secondary-fixed">8,240 <span class="text-body-md">MVS</span></span>
+</div>
+<div class="h-10 w-[1px] bg-outline-variant"></div>
+<div class="flex flex-col">
+<span class="text-label-caps font-label-caps text-on-surface-variant opacity-50 uppercase text-[10px]">Gems</span>
+<span class="text-headline-md font-headline-md text-tertiary">42 <span class="text-body-md">MGC</span></span>
+</div>
+</div>
+</div>
+<!-- Dashboard Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- Left: Item List -->
+<div class="lg:col-span-8 space-y-6">
+<!-- Progress Tracker -->
+<div class="w-full h-8 flex items-center gap-2 mb-8 overflow-hidden">
+<div class="h-full px-6 flex items-center bg-secondary-fixed text-on-secondary-container font-label-caps text-[10px] uppercase chamfer-clip">Selection Verified</div>
+<div class="flex-grow h-[1px] bg-secondary-fixed/30 relative">
+<div class="absolute left-0 top-1/2 -translate-y-1/2 w-2 h-2 bg-secondary-fixed rotate-45"></div>
+</div>
+<div class="h-full px-6 flex items-center bg-surface-container border border-primary/20 text-primary/50 font-label-caps text-[10px] uppercase chamfer-clip opacity-50 italic">Link Establishing...</div>
+</div>
+<!-- Cart Item 1 -->
+<div class="glass-panel p-6 group relative overflow-hidden transition-all hover:border-primary/40 active-glow">
+<div class="absolute top-0 right-0 p-2 opacity-30 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-primary cursor-pointer hover:text-error" data-icon="close"></span>
+</div>
+<div class="flex flex-col md:flex-row gap-6">
+<div class="w-full md:w-32 h-32 flex-shrink-0 bg-surface-container-highest chamfer-clip relative scanline-overlay overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Close-up of a holographic Hyper-Core artifact glowing with intense magenta and cyan energy pulses, complex circuitry visible through translucent surfaces, high-tech sci-fi gaming icon style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmQLJnRXUB0RGRBZcL9XWvHXV8qlGbOERdvdmD9C6W7efvCCxo-2S90gt4WEMO1I5_SOqoDzKxRz-GqdjyXIH04wkhfvO_KhXGEB9-dEj8TDUesnomcd6cqT-JlaiqSPDTzzHfoccCGG_eMv9SQOoJOTZaVb1QX0UPXWx4UFmDJgSA-d7sPyUwBkHSvTSy7iBcKvCippyOsesYfgp0X_kx_2lqkoUF_veQZrbzgvOinpbTbcbC3BfV7avliqeus6-VhdpWefVv9sW6"/>
+<div class="absolute bottom-1 left-1 font-technical-data text-[8px] text-primary/50">#HC-4022</div>
+</div>
+<div class="flex-grow">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-headline-md text-headline-md text-white uppercase group-hover:text-primary transition-colors">Hyper-Core MK.IV</h3>
+<span class="text-headline-md font-headline-md text-primary">1,250 MVS</span>
+</div>
+<p class="text-body-md text-on-surface-variant max-w-lg mb-4">Advanced synchronization module for high-latency tactical operations. Grants +15% reaction optimization in competitive zones.</p>
+<div class="flex flex-wrap items-center gap-4">
+<div class="flex items-center gap-2 border border-outline-variant px-3 py-1 chamfer-clip bg-white/5">
+<button class="material-symbols-outlined text-sm text-on-surface-variant hover:text-white" data-icon="remove"></button>
+<span class="font-technical-data text-white w-8 text-center">01</span>
+<button class="material-symbols-outlined text-sm text-on-surface-variant hover:text-white" data-icon="add"></button>
+</div>
+<span class="text-label-caps font-label-caps text-[10px] text-tertiary-fixed-dim bg-tertiary/10 px-2 py-0.5 rounded border border-tertiary/20">RARE ENTITY</span>
+<span class="text-label-caps font-label-caps text-[10px] text-primary bg-primary/10 px-2 py-0.5 rounded border border-primary/20">TRADEABLE</span>
+</div>
+</div>
+</div>
+<div class="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-transparent via-tertiary/30 to-transparent w-full opacity-0 group-hover:opacity-100 transition-opacity animate-pulse"></div>
+</div>
+<!-- Cart Item 2 -->
+<div class="glass-panel p-6 group relative overflow-hidden transition-all hover:border-primary/40 active-glow">
+<div class="absolute top-0 right-0 p-2 opacity-30 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-primary cursor-pointer hover:text-error" data-icon="close"></span>
+</div>
+<div class="flex flex-col md:flex-row gap-6">
+<div class="w-full md:w-32 h-32 flex-shrink-0 bg-surface-container-highest chamfer-clip relative scanline-overlay overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A stylized digital credit chip with gold and silver etched circuits, floating in a dark void with floating data particles, glowing with soft amber lighting, AAA game interface quality." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7Rmga4xnqUKXoSKV9T7uMIT5XrDGTs5f2RAwhQuylE-ZEzqPonvPdKzRKpHdgmp_gseQfX_l5pAGUq6mCOZKCQMFYYL7O-Nsxd91eet2TgKiU98JlMt97D0UJT2dL6CoGw6c8_y5b_0bi2ZtI7L93TJ2qvyyp_cD_o-UtHa_IlCt8DuHicRBR6lWcwwiyJ1j0OYRucZQHm_mvfOtMdKaK4lZCkZABrZ6wsFA9czMnO_Bk51Xo4oheV6BuMtqJyRbCR_QHqE-f2MB2"/>
+<div class="absolute bottom-1 left-1 font-technical-data text-[8px] text-primary/50">#XP-9981</div>
+</div>
+<div class="flex-grow">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-headline-md text-headline-md text-white uppercase group-hover:text-primary transition-colors">Season Access: Prime</h3>
+<span class="text-headline-md font-headline-md text-tertiary">20 MGC</span>
+</div>
+<p class="text-body-md text-on-surface-variant max-w-lg mb-4">Unlocks the complete reward path for the current solar cycle, including exclusive character manifests and relic shards.</p>
+<div class="flex flex-wrap items-center gap-4">
+<div class="flex items-center gap-2 border border-outline-variant px-3 py-1 chamfer-clip bg-white/5 opacity-50 cursor-not-allowed">
+<span class="font-technical-data text-white w-8 text-center">01</span>
+</div>
+<span class="text-label-caps font-label-caps text-[10px] text-secondary-fixed bg-secondary-fixed/10 px-2 py-0.5 rounded border border-secondary-fixed/20">PREMIUM PASS</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Cart Item 3 -->
+<div class="glass-panel p-6 group relative overflow-hidden transition-all hover:border-primary/40 active-glow">
+<div class="absolute top-0 right-0 p-2 opacity-30 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-primary cursor-pointer hover:text-error" data-icon="close"></span>
+</div>
+<div class="flex flex-col md:flex-row gap-6">
+<div class="w-full md:w-32 h-32 flex-shrink-0 bg-surface-container-highest chamfer-clip relative scanline-overlay overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Abstract representation of a digital service token, a translucent card with animated data streams inside, vibrant cyan and electric violet color palette, futuristic tactical interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCx1G4FYI3QCfiCVCsDQhaBJmKFGv6BRBCI2cOdtE1Nn-ehXEi69W3-pIPDntzTfaHA2lfSBzShC5psh71kFXCmVLcwWBRDGJqOeAbYSvF1xh66F2wD46HxP8NSH0tZQrCQTujzWZoHOCR7knUprTRE1phd7_305-SB-dig-8bolPpMARx2CCYQUg5dKk1BcQq70PGfcKC8SY_pGgfTGTUJTUtOXA90rKV3PuQNyrjvFME5tkAeB0aadLTZUav4a_4LCrSqi-GHFxlf"/>
+<div class="absolute bottom-1 left-1 font-technical-data text-[8px] text-primary/50">#SV-1102</div>
+</div>
+<div class="flex-grow">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-headline-md text-headline-md text-white uppercase group-hover:text-primary transition-colors">Server Relay Burst</h3>
+<span class="text-headline-md font-headline-md text-primary">350 MVS</span>
+</div>
+<p class="text-body-md text-on-surface-variant max-w-lg mb-4">One-time priority bandwidth allocation for global tournaments. Reduces localized signal interference to &lt; 2ms.</p>
+<div class="flex flex-wrap items-center gap-4">
+<div class="flex items-center gap-2 border border-outline-variant px-3 py-1 chamfer-clip bg-white/5">
+<button class="material-symbols-outlined text-sm text-on-surface-variant hover:text-white" data-icon="remove"></button>
+<span class="font-technical-data text-white w-8 text-center">03</span>
+<button class="material-symbols-outlined text-sm text-on-surface-variant hover:text-white" data-icon="add"></button>
+</div>
+<span class="text-label-caps font-label-caps text-[10px] text-outline bg-outline/10 px-2 py-0.5 rounded border border-outline/20">CONSUMABLE</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right: Tactical Summary Panel -->
+<div class="lg:col-span-4 sticky top-28 space-y-6">
+<div class="glass-panel p-8 chamfer-clip border-t-2 border-t-primary shadow-2xl relative overflow-hidden">
+<!-- Background Glow Element -->
+<div class="absolute -top-10 -right-10 w-40 h-40 bg-primary/20 blur-[80px] pointer-events-none"></div>
+<h2 class="font-headline-md text-headline-md uppercase text-white mb-6 flex items-center justify-between">
+                            Order Summary
+                            <span class="material-symbols-outlined text-primary animate-pulse" data-icon="security"></span>
+</h2>
+<div class="space-y-4 mb-8">
+<div class="flex justify-between text-body-md">
+<span class="text-on-surface-variant">Base Manifestation</span>
+<span class="text-white">1,600 MVS</span>
+</div>
+<div class="flex justify-between text-body-md">
+<span class="text-on-surface-variant">System Gems</span>
+<span class="text-white">20 MGC</span>
+</div>
+<div class="flex justify-between text-body-md">
+<span class="text-on-surface-variant">Sync Fee (0.2%)</span>
+<span class="text-primary">+ 3.2 MVS</span>
+</div>
+<div class="h-[1px] w-full bg-outline-variant/30 my-4"></div>
+<div class="flex justify-between items-end">
+<div class="flex flex-col">
+<span class="text-label-caps font-label-caps text-on-surface-variant text-[10px] uppercase">Final Tally</span>
+<span class="text-display-lg text-headline-lg text-primary">1,603.2 <span class="text-body-md">MVS</span></span>
+</div>
+</div>
+<div class="text-right">
+<span class="text-headline-md font-headline-md text-tertiary">20 <span class="text-body-md">MGC</span></span>
+</div>
+</div>
+<!-- Comparison Gauges -->
+<div class="bg-surface-container/50 p-4 rounded mb-8 border-l-2 border-primary/40">
+<h4 class="font-label-caps text-label-caps text-[10px] text-on-surface-variant uppercase mb-4 tracking-widest">Bank Authorization Status</h4>
+<div class="space-y-4">
+<div>
+<div class="flex justify-between text-xs font-technical-data mb-1">
+<span class="text-on-surface-variant">MVS LIQUIDITY</span>
+<span class="text-secondary-fixed">AUTHORIZED</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-secondary-fixed w-[19%]" style="box-shadow: 0 0 10px rgba(36, 255, 205, 0.5);"></div>
+</div>
+<div class="text-[9px] font-technical-data text-on-surface-variant mt-1 text-right italic">1,603.2 of 8,240.0 used</div>
+</div>
+<div>
+<div class="flex justify-between text-xs font-technical-data mb-1">
+<span class="text-on-surface-variant">GEMS RESERVE</span>
+<span class="text-tertiary">NEAR DEPLETION</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-tertiary w-[47%]" style="box-shadow: 0 0 10px rgba(254, 197, 255, 0.5);"></div>
+</div>
+<div class="text-[9px] font-technical-data text-on-surface-variant mt-1 text-right italic">20 of 42 used</div>
+</div>
+</div>
+</div>
+<!-- Checkout CTA -->
+<button class="w-full group bg-primary text-on-primary py-4 chamfer-clip font-headline-md text-headline-md uppercase transition-all hover:shadow-[0_0_30px_rgba(162,224,255,0.4)] hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-3 relative overflow-hidden">
+<span class="relative z-10">Execute Manifestation</span>
+<span class="material-symbols-outlined relative z-10 transition-transform group-hover:translate-x-2" data-icon="bolt"></span>
+<div class="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 ease-in-out"></div>
+</button>
+<p class="mt-4 text-center text-technical-data text-[10px] text-on-surface-variant opacity-60 uppercase">Transaction ID: SIG-{{Math.floor(Math.random() * 1000000)}}</p>
+</div>
+<!-- Tactical Banner -->
+<div class="glass-panel p-4 chamfer-clip bg-gradient-to-r from-tertiary/10 to-transparent border-l-2 border-tertiary group cursor-pointer hover:bg-tertiary/20 transition-all">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-tertiary" data-icon="info"></span>
+<div>
+<h5 class="text-label-caps font-label-caps text-tertiary uppercase">Manifestation Bonus</h5>
+<p class="text-xs text-on-surface-variant">Add 3 more Relics to unlock 'Grand Synchronicity' perk.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer (JSON Managed) -->
+<footer class="flex justify-between items-center w-full px-margin-desktop h-12 fixed bottom-0 z-50 bg-surface-container-lowest dark:bg-surface-container-lowest bg-opacity-90 border-t border-primary/10">
+<div class="flex items-center gap-6">
+<span class="font-label-caps text-label-caps text-outline uppercase">© 2142 MagnopVS Multi-Verse.</span>
+<div class="hidden sm:flex gap-4">
+<span class="font-technical-data text-technical-data text-on-surface-variant">Latency: 4ms</span>
+<span class="font-technical-data text-technical-data text-on-surface-variant">Uptime: 99.9%</span>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<span class="font-technical-data text-technical-data text-secondary uppercase flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span>
+                Signal: AES-256
+            </span>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-error transition-colors" data-icon="help_outline"></button>
+</div>
+</footer>
+<!-- Animated WebGL Shader Background Example (Using provided custom tag logic) -->
+<div class="fixed inset-0 z-[-2] pointer-events-none opacity-20">
+<!-- Assuming ANIMATION_2 is a technical data particle flow -->
+
+</div>
+<script>
+        // Micro-interactions and atmospheric effects
+        document.addEventListener('mousemove', (e) => {
+            const panels = document.querySelectorAll('.glass-panel');
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            panels.forEach(panel => {
+                const rect = panel.getBoundingClientRect();
+                const dx = e.clientX - (rect.left + rect.width / 2);
+                const dy = e.clientY - (rect.top + rect.height / 2);
+                const distance = Math.sqrt(dx*dx + dy*dy);
+                
+                if(distance < 500) {
+                    panel.style.transform = `perspective(1000px) rotateX(${-dy/100}deg) rotateY(${dx/100}deg)`;
+                } else {
+                    panel.style.transform = 'none';
+                }
+            });
+        });
+
+        // Toggle state simulations for quantity
+        const quantityDisplays = document.querySelectorAll('.font-technical-data.w-8');
+        quantityDisplays.forEach(display => {
+            const container = display.parentElement;
+            const plus = container.querySelector('[data-icon="add"]');
+            const minus = container.querySelector('[data-icon="remove"]');
+            
+            if(plus) {
+                plus.addEventListener('click', () => {
+                    let val = parseInt(display.textContent);
+                    display.textContent = (val + 1).toString().padStart(2, '0');
+                });
+            }
+            if(minus) {
+                minus.addEventListener('click', () => {
+                    let val = parseInt(display.textContent);
+                    if(val > 1) display.textContent = (val - 1).toString().padStart(2, '0');
+                });
+            }
+        });
+    </script>
+</body></html>

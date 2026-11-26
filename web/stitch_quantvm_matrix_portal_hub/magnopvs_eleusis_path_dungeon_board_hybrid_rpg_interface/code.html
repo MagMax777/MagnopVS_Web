@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html class="dark" lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>MagnopVS - Eleusis Path: Dungeon Board</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#9de2ff",
+                        "secondary": "#5adcb3",
+                        "tertiary": "#ffabf3",
+                        "background": "#0e1417",
+                        "surface": "#161c20",
+                        "demetrios": "#FFD600",
+                        "prognostics": "#7C4DFF",
+                        "glass": "rgba(22, 28, 32, 0.7)",
+                        "energy": "rgba(0, 245, 255, 0.4)"
+                    },
+                    fontFamily: {
+                        "audiowide": ["Audiowide", "sans-serif"],
+                        "orbitron": ["Orbitron", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0e1417;
+            color: #dee3e7;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        .board-container {
+            perspective: 1500px;
+        }
+        
+        .hex-grid {
+            transform: rotateX(25deg) rotateZ(0deg);
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .hex-tile {
+            clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .hex-tile::before {
+            content: '';
+            position: absolute;
+            inset: 1px;
+            clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+            background: rgba(22, 28, 32, 0.9);
+            z-index: -1;
+        }
+
+        .hex-demetrios {
+            border: 1px solid rgba(255, 214, 0, 0.3);
+            background: radial-gradient(circle, rgba(255, 214, 0, 0.1) 0%, transparent 70%);
+        }
+
+        .hex-prognostics {
+            border: 1px solid rgba(124, 77, 255, 0.3);
+            background: radial-gradient(circle, rgba(124, 77, 255, 0.1) 0%, transparent 70%);
+        }
+        
+        .hex-active {
+            transform: translateZ(10px);
+            filter: brightness(1.5);
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.5);
+            border: 2px solid #9de2ff;
+        }
+
+        .hologram-unit {
+            transform: rotateX(-25deg);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotateX(-25deg); }
+            50% { transform: translateY(-10px) rotateX(-25deg); }
+        }
+
+        .scanline {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(157, 226, 255, 0.05) 51%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            position: absolute;
+            z-index: 50;
+        }
+
+        .side-panel {
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(157, 226, 255, 0.1);
+            background: linear-gradient(135deg, rgba(14, 20, 23, 0.8) 0%, rgba(22, 28, 32, 0.6) 100%);
+        }
+    </style>
+</head>
+<body class="font-orbitron">
+    <!-- UI Overlay -->
+    <div class="scanline"></div>
+    
+    <!-- Top HUD -->
+    <header class="fixed top-0 left-0 right-0 z-[100] flex justify-between items-center px-8 py-4 bg-gradient-to-b from-black/80 to-transparent">
+        <div class="flex items-center gap-6">
+            <h1 class="font-audiowide text-2xl tracking-widest text-white uppercase">
+                <span class="text-primary">MagnopVS</span>
+            </h1>
+            <div class="h-6 w-px bg-white/20"></div>
+            <div class="flex flex-col">
+                <span class="text-[10px] text-primary/60 uppercase tracking-widest">Active Sector</span>
+                <span class="text-sm font-bold text-white tracking-wider">ELEUSIS_DUNGEON_01</span>
+            </div>
+        </div>
+        
+        <div class="flex gap-4">
+            <div class="side-panel px-4 py-2 flex items-center gap-4">
+                <div class="flex flex-col items-end">
+                    <span class="text-[9px] text-demetrios uppercase">Resonance: Solar</span>
+                    <div class="h-1.5 w-24 bg-white/10 rounded-full overflow-hidden">
+                        <div class="h-full w-3/4 bg-demetrios shadow-[0_0_8px_#FFD600]"></div>
+                    </div>
+                </div>
+                <div class="flex flex-col items-end">
+                    <span class="text-[9px] text-prognostics uppercase">Resonance: Void</span>
+                    <div class="h-1.5 w-24 bg-white/10 rounded-full overflow-hidden">
+                        <div class="h-full w-1/3 bg-prognostics shadow-[0_0_8px_#7C4DFF]"></div>
+                    </div>
+                </div>
+            </div>
+            <button class="side-panel p-3 text-primary hover:text-white transition-colors">
+                <span class="material-symbols-outlined">settings</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Game Board Container -->
+    <div class="board-container relative w-full h-full flex items-center justify-center bg-background">
+        <!-- Isometric Background Image -->
+        <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBuglswVWAfdOFMeVGHT6ewCE2Dbu-Vl2KOBe7Z6wDgUulEiXH8M5DTGmkG8R8eSnP8DwX3pb0lXTWfghZsYHSFAD37dQbjSgngkKRZ0upXrpQJdZPmMkF0-PNqe-7NRYPgNj636Qzu-BMWiaPsDbWl3b8AIyH_KunbStKo8pqcyegdbT98ga5K4Y-guqMP7-C_KM8rF5ru0buIS4eCO9NOG6dyF6Njnz837_BdZdmUTvMb6B7XHo7jxw" alt="Dungeon Board Background" class="absolute inset-0 w-full h-full object-cover opacity-30 blur-sm scale-110 pointer-events-none" />
+        
+        <!-- Interactive Hex Grid -->
+        <div class="hex-grid relative grid grid-cols-7 gap-1 p-20">
+            <!-- Simulated Rows -->
+            <!-- Row 1: Demetrios Territory -->
+            <div class="hex-tile hex-demetrios w-24 h-28 flex items-center justify-center cursor-pointer hover:hex-active">
+                <span class="material-symbols-outlined text-demetrios/40 text-4xl">light_mode</span>
+            </div>
+            <div class="hex-tile hex-demetrios w-24 h-28 flex items-center justify-center cursor-pointer hover:hex-active"></div>
+            <div class="hex-tile hex-demetrios w-24 h-28 flex items-center justify-center cursor-pointer hover:hex-active">
+                <div class="hologram-unit flex flex-col items-center">
+                    <div class="w-12 h-12 rounded-full border-2 border-primary bg-primary/20 flex items-center justify-center shadow-[0_0_15px_#9de2ff]">
+                        <span class="material-symbols-outlined text-white">person</span>
+                    </div>
+                    <span class="text-[8px] text-white mt-1 bg-black/60 px-2 py-0.5 rounded">JEAN_ROGO</span>
+                </div>
+            </div>
+            <div class="hex-tile hex-demetrios w-24 h-28 flex items-center justify-center cursor-pointer hover:hex-active"></div>
+            <div class="hex-tile hex-demetrios w-24 h-28 flex items-center justify-center cursor-pointer hover:hex-active"></div>
+            <div class="hex-tile hex-demetrios w-24 h-28 flex items-center justify-center cursor-pointer hover:hex-active"></div>
+            <div class="hex-tile hex-demetrios w-24 h-28 flex items-center justify-center cursor-pointer hover:hex-active"></div>
+
+            <!-- Transition Row -->
+            <div class="hex-tile hex-demetrios w-24 h-28 flex items-center justify-center cursor-pointer hover:hex-active"></div>
+            <div class="hex-tile hex-demetrios w-24 h-28 flex items-center justify-center cursor-pointer hover:hex-active"></div>
+            <div class="hex-tile hex-active w-24 h-28 flex items-center justify-center cursor-pointer">
+                <span class="material-symbols-outlined text-primary text-3xl animate-pulse">auto_awesome</span>
+            </div>
+            <div class="hex-tile w-24 h-28 flex items-center justify-center border border-white/5"></div>
+            <div class="hex-tile hex-prognostics w-24 h-28 flex items-center justify-center cursor-pointer hover:hex-active"></div>
+            <div class="hex-tile hex-prognostics w-24 h-28 flex items-center justify-center cursor-pointer hover:hex-active"></div>
+            <div class="hex-tile hex-prognostics w-24 h-28 flex items-center justify-center cursor-pointer hover:hex-active"></div>
+
+            <!-- Row 3: Prognostics Territory -->
+            <div class="hex-tile hex-prognostics w-24 h-28 flex items-center justify-center cursor-pointer hover:hex-active"></div>
+            <div class="hex-tile hex-prognostics w-24 h-28 flex items-center justify-center cursor-pointer hover:hex-active"></div>
+            <div class="hex-tile hex-prognostics w-24 h-28 flex items-center justify-center cursor-pointer hover:hex-active"></div>
+            <div class="hex-tile hex-prognostics w-24 h-28 flex items-center justify-center cursor-pointer hover:hex-active">
+                <div class="hologram-unit flex flex-col items-center">
+                    <div class="w-14 h-14 rounded-full border-2 border-prognostics bg-prognostics/20 flex items-center justify-center shadow-[0_0_20px_#7C4DFF]">
+                        <span class="material-symbols-outlined text-white text-3xl">skull</span>
+                    </div>
+                    <span class="text-[8px] text-white mt-1 bg-black/80 px-2 py-0.5 rounded border border-prognostics">VOID_STALKER</span>
+                </div>
+            </div>
+            <div class="hex-tile hex-prognostics w-24 h-28 flex items-center justify-center cursor-pointer hover:hex-active">
+                <span class="material-symbols-outlined text-prognostics/40 text-4xl">flare</span>
+            </div>
+            <div class="hex-tile hex-prognostics w-24 h-28 flex items-center justify-center cursor-pointer hover:hex-active"></div>
+            <div class="hex-tile hex-prognostics w-24 h-28 flex items-center justify-center cursor-pointer hover:hex-active"></div>
+        </div>
+    </div>
+
+    <!-- UI Sidebar: Control Panel -->
+    <aside class="fixed right-0 top-0 bottom-0 w-80 z-50 flex flex-col pt-24 pb-8 px-6 gap-6 pointer-events-none">
+        <!-- Player Info -->
+        <div class="side-panel p-4 rounded-lg pointer-events-auto border-l-4 border-primary">
+            <h3 class="text-primary font-bold text-xs uppercase tracking-widest mb-3 flex justify-between">
+                <span>Active Turn</span>
+                <span class="text-white">Demetrios</span>
+            </h3>
+            <div class="flex gap-3 items-center mb-4">
+                <div class="w-12 h-12 bg-surface-container rounded-sm border border-primary/30 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-primary">diversity_3</span>
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-white uppercase">Jean Rogo</p>
+                    <p class="text-[10px] text-primary/60">HP: 1250/1500 | AP: 3/3</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-4 gap-1">
+                <button class="h-10 border border-primary/20 bg-primary/10 flex items-center justify-center rounded hover:bg-primary/20 transition-all">
+                    <span class="material-symbols-outlined text-sm">bolt</span>
+                </button>
+                <button class="h-10 border border-primary/20 bg-primary/10 flex items-center justify-center rounded hover:bg-primary/20 transition-all">
+                    <span class="material-symbols-outlined text-sm">shield</span>
+                </button>
+                <button class="h-10 border border-primary/20 bg-primary/10 flex items-center justify-center rounded hover:bg-primary/20 transition-all">
+                    <span class="material-symbols-outlined text-sm">auto_fix_high</span>
+                </button>
+                <button class="h-10 border border-primary/20 bg-primary/10 flex items-center justify-center rounded hover:bg-primary/20 transition-all">
+                    <span class="material-symbols-outlined text-sm">swords</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Dungeon Log -->
+        <div class="side-panel p-4 rounded-lg pointer-events-auto flex-1 overflow-hidden flex flex-col">
+            <h3 class="text-white font-bold text-xs uppercase tracking-widest mb-3">Dungeon Log</h3>
+            <div class="flex-1 overflow-y-auto space-y-2 text-[10px] font-orbitron opacity-80">
+                <p class="border-l border-primary/40 pl-2 py-1"><span class="text-primary">12:04</span> Jean Rogo moved to <span class="text-demetrios">Hex C4</span></p>
+                <p class="border-l border-white/10 pl-2 py-1"><span class="text-white/40">12:05</span> Encounter: <span class="text-prognostics">Void Stalker</span> activated</p>
+                <p class="border-l border-secondary/40 pl-2 py-1"><span class="text-secondary">12:06</span> Lore Shard recovered: <span class="text-white">"The Silent Seed"</span></p>
+                <p class="border-l border-prognostics/40 pl-2 py-1"><span class="text-prognostics">12:07</span> Enemy turn started</p>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="side-panel p-4 rounded-lg pointer-events-auto">
+            <button class="w-full h-12 bg-primary/20 hover:bg-primary/30 border border-primary/50 text-primary font-bold text-sm uppercase tracking-[0.2em] rounded transition-all shadow-[0_0_15px_rgba(157,226,255,0.2)]">
+                Roll D20
+            </button>
+        </div>
+    </aside>
+
+    <!-- Bottom Left Menu -->
+    <nav class="fixed bottom-8 left-8 z-[100] flex gap-4">
+        <button class="side-panel flex items-center gap-3 px-6 py-3 rounded hover:bg-primary/10 transition-all group">
+            <span class="material-symbols-outlined text-primary group-hover:scale-110 transition-transform">map</span>
+            <span class="text-xs font-bold uppercase tracking-widest">Tactical View</span>
+        </button>
+        <button class="side-panel flex items-center gap-3 px-6 py-3 rounded hover:bg-secondary/10 transition-all group">
+            <span class="material-symbols-outlined text-secondary group-hover:scale-110 transition-transform">inventory_2</span>
+            <span class="text-xs font-bold uppercase tracking-widest">Deck Hub</span>
+        </button>
+    </nav>
+
+    <!-- Board Interaction Buttons -->
+    <div class="fixed bottom-8 right-8 z-[100] flex flex-col gap-2">
+        <button class="side-panel p-3 text-white/60 hover:text-primary transition-all">
+            <span class="material-symbols-outlined">zoom_in</span>
+        </button>
+        <button class="side-panel p-3 text-white/60 hover:text-primary transition-all">
+            <span class="material-symbols-outlined">zoom_out</span>
+        </button>
+        <button class="side-panel p-3 text-white/60 hover:text-primary transition-all">
+            <span class="material-symbols-outlined">3d_rotation</span>
+        </button>
+    </div>
+
+    <script>
+        // Simple hex click simulation
+        const tiles = document.querySelectorAll('.hex-tile');
+        tiles.forEach(tile => {
+            tile.addEventListener('click', () => {
+                tiles.forEach(t => t.classList.remove('hex-active'));
+                if(!tile.classList.contains('border-white/5')) {
+                    tile.classList.add('hex-active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

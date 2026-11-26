@@ -22,16 +22,12 @@ import {
   Sliders,
   CheckCircle2,
   RefreshCw,
-  Globe,
   Sparkles,
 } from 'lucide-react';
 
 export const WalletView: React.FC = () => {
   const { playSoundEffect } = usePlayer();
   const {
-    activeCurrency,
-    setActiveCurrency,
-    supportedCurrencies,
     refreshBalances,
     balances,
     kycProfile,
@@ -52,9 +48,6 @@ export const WalletView: React.FC = () => {
     setTimeout(() => setIsRefreshing(false), 500);
   };
 
-  const currentCurrency =
-    supportedCurrencies.find((c) => c.code === activeCurrency) || supportedCurrencies[0];
-
   return (
     <div className="space-y-6">
       {/* Top Multi-Currency Bar & Master Navigation */}
@@ -74,29 +67,14 @@ export const WalletView: React.FC = () => {
               </span>
             </div>
             <p className="text-[11px] text-slate-400 font-mono">
-              Paridad 1 MP = 1.00 USD • Motor Dinámico MC • MicroCoins Intransferibles
+              Valoración fiat no disponible. No hay paridad MP/USD configurada.
             </p>
           </div>
         </div>
 
-        {/* Global Controls: Fiat Selector & Refresh */}
+        {/* Global controls */}
         <div className="flex items-center gap-3">
-          {/* Active Fiat Currency Picker */}
-          <div className="flex items-center gap-1.5 bg-slate-950/80 px-2.5 py-1.5 rounded-xl border border-slate-800">
-            <Globe className="w-4 h-4 text-slate-400" />
-            <span className="text-xs text-slate-400 font-mono hidden sm:inline">Moneda Local:</span>
-            <select
-              value={activeCurrency}
-              onChange={(e) => setActiveCurrency(e.target.value as any)}
-              className="bg-transparent text-xs font-bold text-cyan-400 font-mono focus:outline-none cursor-pointer"
-            >
-              {supportedCurrencies.map((c) => (
-                <option key={c.code} value={c.code} className="bg-slate-900 text-white">
-                  {c.flag} {c.code} ({c.symbol})
-                </option>
-              ))}
-            </select>
-          </div>
+          <span className="text-xs text-slate-400 font-mono">Fiat: no configurado</span>
 
           {/* KYC Status Badge */}
           <button
@@ -132,7 +110,7 @@ export const WalletView: React.FC = () => {
           { id: 'overview', label: 'Visión General', icon: Wallet },
           { id: 'top_up', label: 'Recargar Cuenta', icon: ArrowDownToLine },
           { id: 'buy_mp', label: 'Comprar MP', icon: Coins },
-          { id: 'convert_mc', label: 'Convertir MC → MP', icon: ArrowRightLeft },
+ { id: 'convert_mc', label: 'MC → MP bloqueada', icon: ArrowRightLeft },
           { id: 'withdraw', label: 'Retiros', icon: ArrowUpFromLine },
           { id: 'ledger', label: 'Libro Mayor', icon: BookOpen },
           { id: 'security_kyc', label: 'Seguridad & KYC', icon: ShieldCheck },

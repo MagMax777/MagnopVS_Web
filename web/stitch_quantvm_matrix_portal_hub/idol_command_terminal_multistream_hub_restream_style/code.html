@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Multistream Hub - IDOL_COMMAND_TERMINAL</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#2c3134",
+                        "tertiary-container": "#ffc7f4",
+                        "on-primary-container": "#12667f",
+                        "secondary-container": "#00a782",
+                        "on-surface-variant": "#bfc8cd",
+                        "surface-container-low": "#171c1f",
+                        "on-secondary": "#003829",
+                        "on-secondary-fixed": "#002117",
+                        "tertiary-fixed-dim": "#ffabf3",
+                        "tertiary": "#fff1f8",
+                        "primary": "#e8f7ff",
+                        "on-surface": "#dee3e7",
+                        "tertiary-fixed": "#ffd7f5",
+                        "on-primary": "#003545",
+                        "outline": "#899297",
+                        "on-primary-fixed-variant": "#004d62",
+                        "on-tertiary-fixed-variant": "#810081",
+                        "primary-fixed-dim": "#8bd0ec",
+                        "secondary-fixed": "#79f9ce",
+                        "inverse-primary": "#13667f",
+                        "surface-variant": "#303639",
+                        "on-tertiary-fixed": "#380038",
+                        "secondary": "#5adcb3",
+                        "on-secondary-fixed-variant": "#00513d",
+                        "primary-container": "#9de2ff",
+                        "background": "#0f1417",
+                        "surface-tint": "#8bd0ec",
+                        "error-container": "#93000a",
+                        "on-tertiary": "#5b005b",
+                        "on-secondary-container": "#003326",
+                        "on-error-container": "#ffdad6",
+                        "surface-container-lowest": "#090f12",
+                        "inverse-surface": "#dee3e7",
+                        "surface-bright": "#343a3d",
+                        "primary-fixed": "#baeaff",
+                        "surface-container-highest": "#303639",
+                        "surface-dim": "#0f1417",
+                        "outline-variant": "#3f484c",
+                        "on-background": "#dee3e7",
+                        "surface-container": "#1b2023",
+                        "on-primary-fixed": "#001f29",
+                        "surface": "#0f1417",
+                        "on-tertiary-container": "#a800a8",
+                        "surface-container-high": "#252b2e",
+                        "error": "#ffb4ab",
+                        "secondary-fixed-dim": "#5adcb3",
+                        "on-error": "#690005"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin": "24px",
+                        "gutter": "16px",
+                        "unit": "4px",
+                        "container-padding": "32px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Audiowide"],
+                        "label-caps": ["Orbitron"],
+                        "display-lg": ["Audiowide"],
+                        "data-sm": ["Orbitron"],
+                        "data-md": ["Orbitron"],
+                        "data-lg": ["Orbitron"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["24px", { "lineHeight": "1.2", "letterSpacing": "0.02em", "fontWeight": "400" }],
+                        "label-caps": ["10px", { "lineHeight": "1.0", "letterSpacing": "0.2em", "fontWeight": "900" }],
+                        "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "0.05em", "fontWeight": "400" }],
+                        "data-sm": ["11px", { "lineHeight": "1.2", "letterSpacing": "0.06em", "fontWeight": "400" }],
+                        "data-md": ["14px", { "lineHeight": "1.4", "letterSpacing": "0.08em", "fontWeight": "500" }],
+                        "data-lg": ["20px", { "lineHeight": "1.4", "letterSpacing": "0.1em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: theme('colors.background'); color: theme('colors.on-background'); overflow-x: hidden; }
+        .glass-panel { background: rgba(15, 20, 23, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(139, 208, 236, 0.2); }
+        .energy-stroke-primary { border: 1px solid theme('colors.primary'); box-shadow: 0 0 8px rgba(232, 247, 255, 0.2); }
+        .energy-stroke-tertiary { border: 1px solid theme('colors.tertiary'); box-shadow: 0 0 8px rgba(255, 241, 248, 0.2); }
+        .glow-active { box-shadow: 0 0 12px theme('colors.primary'); }
+        .bracket-l { position: relative; }
+        .bracket-l::before { content: ''; position: absolute; top: 0; left: 0; width: 8px; height: 8px; border-top: 1px solid theme('colors.primary'); border-left: 1px solid theme('colors.primary'); }
+        .bracket-l::after { content: ''; position: absolute; bottom: 0; right: 0; width: 8px; height: 8px; border-bottom: 1px solid theme('colors.primary'); border-right: 1px solid theme('colors.primary'); }
+        .hex-bg { background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0l20 11.5v23L20 46 0 34.5v-23z' fill='none' stroke='rgba(139,208,236,0.03)' stroke-width='1'/%3E%3C/svg%3E"); }
+        
+        /* Custom Toggle Switch */
+        .toggle-checkbox:checked { right: 0; border-color: theme('colors.secondary-fixed'); }
+        .toggle-checkbox:checked + .toggle-label { background-color: theme('colors.secondary-fixed'); }
+        
+        /* Animated SVG for Waveform placeholder */
+        @keyframes wave { 0% { transform: scaleY(0.5); } 50% { transform: scaleY(1); } 100% { transform: scaleY(0.5); } }
+        .waveform-bar { transform-origin: bottom; animation: wave 1s infinite ease-in-out alternate; }
+        .waveform-bar:nth-child(2) { animation-delay: 0.2s; }
+        .waveform-bar:nth-child(3) { animation-delay: 0.4s; }
+        .waveform-bar:nth-child(4) { animation-delay: 0.6s; }
+        .waveform-bar:nth-child(5) { animation-delay: 0.8s; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen font-data-md">
+<!-- TopAppBar -->
+<header class="bg-background/70 backdrop-blur-xl border-b border-primary/20 flex justify-between items-center px-margin py-unit w-full z-50 fixed docked full-width top-0 flat no shadows">
+<div class="flex items-center gap-4">
+<span class="font-headline-md text-headline-md text-primary tracking-widest">IDOL_COMMAND_TERMINAL</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary hover:text-secondary hover:bg-surface-variant/30 cursor-pointer p-2 rounded transition-colors" data-icon="sensors">sensors</span>
+<span class="material-symbols-outlined text-primary hover:text-secondary hover:bg-surface-variant/30 cursor-pointer p-2 rounded transition-colors" data-icon="settings">settings</span>
+<div class="w-8 h-8 rounded-full border border-primary overflow-hidden ml-2">
+<img alt="Commander Profile" class="w-full h-full object-cover" data-alt="A highly detailed close-up portrait of a sci-fi tactical commander wearing futuristic headgear. The lighting is moody with neon blue rim light, fitting a high-tech control room setting. Cyber-pop aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAVviPpDRJNEnri_Fj-KK-Gk_KCTSe3YPuqXJIpz2XC-D-s7WM-W7EmEVw1QPto3t7Uk7ROz3oZQuOmY0rTSYQChwcBweMbIGa0P_taNBXtncCBksIKoA5Ck04KogRnZv6YGHvKiZbNpqY2efSKsBHtcibf4lkCopeEYNfQTsm-MHuIEe7M38nOEe84ct_x2OYIMGfQfUW7f3g1KobMXN84ypsxdOBUxdVjSsLM5S4MGac_wRm0qsAiuA"/>
+</div>
+</div>
+</header>
+<div class="flex flex-1 pt-[64px] pb-8">
+<!-- SideNavBar Left -->
+<nav class="bg-surface-container/80 backdrop-blur-lg border-r border-primary/20 docked left-0 h-full w-64 flat no shadows fixed left-0 top-16 h-[calc(100vh-64px)] flex flex-col z-40">
+<div class="p-6 border-b border-primary/10 mb-4">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-10 h-10 rounded-sm border border-secondary-fixed overflow-hidden">
+<img alt="Primary Command" class="w-full h-full object-cover" data-alt="A small avatar icon of a glowing blue hexagonal insignia, representing a stable digital signal. Set against a dark, void-like background with subtle cybernetic textures. High-stakes tactical UI aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQrqc1Rl-KSzg6YsfI7wI90XRmXM0-KVGNbDhNukWmUIr5SyfX33HAjgWH9DeSh7i3eXEGNBvN217Nveav_4_buxvXe51qNTdGoKhsts12PHA5DX5oZvtlnr1ZwhZZM-OFuj3Vik5plZbd98VsnZLqvT2ZbRdnyyWJAR5_hh8QdJ2rmQDuziE13KLqrsY9VhBEYDP0Hr-S9NPPrbO8t1ovPsRL1K0_pOFRtx8LMNIdpBni17LkEVj7vA"/>
+</div>
+<div>
+<h2 class="font-headline-md text-headline-md text-primary">SIGNAL_ALPHA</h2>
+<p class="font-label-caps text-label-caps text-secondary-fixed">STATUS: STABLE</p>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1 px-2 flex-1">
+<a class="flex items-center gap-3 px-4 py-3 rounded-sm text-on-surface-variant opacity-70 hover:bg-surface-variant/50 hover:text-primary transition-colors hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="sensors">sensors</span>
+<span class="font-label-caps text-label-caps">Live Signal</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-sm text-secondary-fixed border-l-2 border-secondary-fixed bg-secondary-fixed/10 hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="hub">hub</span>
+<span class="font-label-caps text-label-caps">Multistream Hub</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-sm text-on-surface-variant opacity-70 hover:bg-surface-variant/50 hover:text-primary transition-colors hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="architecture">architecture</span>
+<span class="font-label-caps text-label-caps">Scene Architect</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-sm text-on-surface-variant opacity-70 hover:bg-surface-variant/50 hover:text-primary transition-colors hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span class="font-label-caps text-label-caps">Idol Assets</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-sm text-on-surface-variant opacity-70 hover:bg-surface-variant/50 hover:text-primary transition-colors hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="font-label-caps text-label-caps">Analytics</span>
+</a>
+</div>
+<div class="p-4 mt-auto">
+<button class="w-full py-2 border border-primary text-primary font-label-caps text-label-caps hover:bg-primary/10 transition-colors">SYNC_NEW_MODULE</button>
+</div>
+</nav>
+<!-- Main Content -->
+<main class="flex-1 ml-64 mr-72 p-gutter hex-bg flex flex-col gap-gutter">
+<!-- SIGNAL_ENCODING Graph (Central Top) -->
+<section class="glass-panel p-6 energy-stroke-primary bracket-l">
+<div class="flex justify-between items-center mb-4">
+<h2 class="font-headline-md text-headline-md text-primary">SIGNAL_ENCODING</h2>
+<span class="font-label-caps text-label-caps text-secondary-fixed bg-secondary-fixed/10 px-2 py-1 rounded">GLOBAL_STABILITY: 99.9%</span>
+</div>
+<div class="h-32 w-full border border-primary/20 bg-surface-dim/50 relative overflow-hidden flex items-end justify-around px-2 pt-4">
+<!-- Fake Graph with animated SVGs -->
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 100 100">
+<path d="M0 100 L0 80 Q 25 60, 50 80 T 100 70 L100 100 Z" fill="rgba(139, 208, 236, 0.1)" stroke="theme('colors.primary')" stroke-width="1"></path>
+<path d="M0 100 L0 90 Q 25 70, 50 90 T 100 80 L100 100 Z" fill="rgba(90, 220, 179, 0.1)" stroke="theme('colors.secondary')" stroke-width="1"></path>
+</svg>
+<div class="absolute inset-0 flex justify-between items-end pb-2 px-4 opacity-50">
+<div class="w-2 bg-primary waveform-bar h-[40%]"></div>
+<div class="w-2 bg-primary waveform-bar h-[70%]"></div>
+<div class="w-2 bg-primary waveform-bar h-[30%]"></div>
+<div class="w-2 bg-primary waveform-bar h-[80%]"></div>
+<div class="w-2 bg-primary waveform-bar h-[50%]"></div>
+<div class="w-2 bg-primary waveform-bar h-[90%]"></div>
+<div class="w-2 bg-primary waveform-bar h-[60%]"></div>
+<div class="w-2 bg-primary waveform-bar h-[40%]"></div>
+</div>
+</div>
+</section>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter flex-1">
+<!-- Destinations Grid -->
+<section class="lg:col-span-2 glass-panel p-6 energy-stroke-primary bracket-l flex flex-col gap-4">
+<h2 class="font-headline-md text-headline-md text-primary mb-2">ACTIVE_DESTINATIONS</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Twitch -->
+<div class="border border-outline-variant bg-surface-container p-4 flex items-center justify-between hover:border-primary transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-tertiary-fixed-dim" data-icon="videocam">videocam</span>
+<div>
+<div class="font-data-md text-data-md text-on-surface">Twitch / IdolMain</div>
+<div class="font-data-sm text-data-sm text-on-surface-variant">BITRATE: 6000 kbps</div>
+</div>
+</div>
+<div class="flex flex-col items-end gap-2">
+<div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+<input checked="" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer z-10 transition-transform duration-200 right-0 border-secondary-fixed" id="toggle-twitch" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-5 rounded-full bg-secondary-fixed cursor-pointer" for="toggle-twitch"></label>
+</div>
+<span class="font-label-caps text-label-caps text-secondary-fixed">SYNCED | OPTIMAL</span>
+</div>
+</div>
+<!-- YouTube -->
+<div class="border border-outline-variant bg-surface-container p-4 flex items-center justify-between hover:border-primary transition-colors">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-error" data-icon="play_arrow">play_arrow</span>
+<div>
+<div class="font-data-md text-data-md text-on-surface">YouTube / IdolLive</div>
+<div class="font-data-sm text-data-sm text-on-surface-variant">BITRATE: 6000 kbps</div>
+</div>
+</div>
+<div class="flex flex-col items-end gap-2">
+<div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+<input checked="" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer z-10 transition-transform duration-200 right-0 border-secondary-fixed" id="toggle-yt" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-5 rounded-full bg-secondary-fixed cursor-pointer" for="toggle-yt"></label>
+</div>
+<span class="font-label-caps text-label-caps text-secondary-fixed">SYNCED | OPTIMAL</span>
+</div>
+</div>
+<!-- MagnopVS Internal: Resonance Hub -->
+<div class="border border-tertiary/50 bg-surface-container p-4 flex items-center justify-between glow-active">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-tertiary" data-icon="hub">hub</span>
+<div>
+<div class="font-data-md text-data-md text-tertiary">Resonance Hub</div>
+<div class="font-data-sm text-data-sm text-on-surface-variant">MAGNOPVS_INTERNAL</div>
+</div>
+</div>
+<div class="flex flex-col items-end gap-2">
+<div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+<input checked="" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer z-10 transition-transform duration-200 right-0 border-secondary-fixed" id="toggle-res" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-5 rounded-full bg-secondary-fixed cursor-pointer" for="toggle-res"></label>
+</div>
+<span class="font-label-caps text-label-caps text-secondary-fixed">SYNCED | OPTIMAL</span>
+</div>
+</div>
+<!-- TikTok Live -->
+<div class="border border-outline-variant bg-surface-container p-4 flex items-center justify-between opacity-50">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="smartphone">smartphone</span>
+<div>
+<div class="font-data-md text-data-md text-on-surface">TikTok Live</div>
+<div class="font-data-sm text-data-sm text-on-surface-variant">BITRATE: -- kbps</div>
+</div>
+</div>
+<div class="flex flex-col items-end gap-2">
+<div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+<input class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer z-10 transition-transform duration-200 left-0 border-outline-variant" id="toggle-tk" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-5 rounded-full bg-outline-variant cursor-pointer" for="toggle-tk"></label>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant">OFFLINE</span>
+</div>
+</div>
+</div>
+</section>
+<!-- CHAT_AGGREGATOR -->
+<section class="glass-panel p-4 energy-stroke-tertiary flex flex-col">
+<div class="flex justify-between items-center mb-4 border-b border-tertiary/20 pb-2">
+<h2 class="font-headline-md text-headline-md text-tertiary-fixed-dim">CHAT_AGGREGATOR</h2>
+<span class="material-symbols-outlined text-tertiary-fixed-dim" data-icon="forum">forum</span>
+</div>
+<div class="flex-1 overflow-y-auto flex flex-col gap-3 font-data-sm text-data-sm">
+<div class="flex gap-2">
+<span class="text-tertiary-fixed-dim">[TW]</span>
+<span class="text-primary font-bold">CyberFan99:</span>
+<span class="text-on-surface">POGGERS stream looks so clear!</span>
+</div>
+<div class="flex gap-2">
+<span class="text-error">[YT]</span>
+<span class="text-primary font-bold">IdolLover:</span>
+<span class="text-on-surface">Hello from Tokyo! 💖</span>
+</div>
+<div class="flex gap-2 bg-tertiary/10 p-1 border-l border-tertiary">
+<span class="text-tertiary">[MH]</span>
+<span class="text-tertiary font-bold">SYS_ADMIN:</span>
+<span class="text-on-surface">Resonance levels stabilizing.</span>
+</div>
+<div class="flex gap-2">
+<span class="text-tertiary-fixed-dim">[TW]</span>
+<span class="text-primary font-bold">NeonRider:</span>
+<span class="text-on-surface">Can we get a specific drop today?</span>
+</div>
+<div class="flex gap-2">
+<span class="text-error">[YT]</span>
+<span class="text-primary font-bold">DataScrap:</span>
+<span class="text-on-surface">Audio is slightly desynced on my end.</span>
+</div>
+</div>
+<div class="mt-4 border-t border-tertiary/20 pt-2">
+<input class="w-full bg-transparent border-b border-tertiary/50 text-tertiary placeholder:text-tertiary/30 focus:outline-none focus:border-tertiary font-data-sm font-label-caps pb-1" placeholder="BROADCAST_MESSAGE..." type="text"/>
+</div>
+</section>
+</div>
+<!-- BROADCAST_PROTOCOLS -->
+<section class="glass-panel p-4 border border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-outline" data-icon="settings_input_antenna">settings_input_antenna</span>
+<span class="font-headline-md text-headline-md text-outline">BROADCAST_PROTOCOLS</span>
+</div>
+<div class="flex gap-4">
+<button class="px-4 py-2 border border-outline text-outline font-label-caps text-label-caps hover:bg-surface-variant transition-colors">CONFIGURE_NODES</button>
+<button class="px-4 py-2 border border-error text-error font-label-caps text-label-caps hover:bg-error/10 transition-colors">EMERGENCY_CUTOFF</button>
+</div>
+</section>
+</main>
+<!-- SideNavBar Right -->
+<aside class="bg-surface-container/80 backdrop-blur-lg border-l border-tertiary/20 docked right-0 h-full w-72 flat no shadows fixed right-0 top-16 h-[calc(100vh-64px)] flex flex-col z-40">
+<div class="p-6 border-b border-tertiary/10 mb-4">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-10 h-10 rounded-full border border-tertiary-fixed-dim overflow-hidden">
+<img alt="Idol Bio-Signal" class="w-full h-full object-cover" data-alt="A stylized 3D render of a futuristic cyber-idol core, glowing with bright magenta and cyan light inside a dark metallic housing. Represents bio-signal vitals." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8ThDr_8V0bIzay7JP175aDOruKKHnv6h6p45m-nMtwjwerBaZZkqK4UcWODEKyWuTvUD2s58cQu4j6A8TZDCathpMsXmxehlufkcV-qW4HUIFLvzpeUX_8cQI1EPx5JOpNfwCSJQ1qdz4f9QziCSH5oUp2-SiIW8MLr84o45DBtCPv4ixQNX-iFke9W26RvXWd-_KY1xOHsouHWRtEylk6uP2qHWYqQJlETZXgyVB2rdQYIRHOHXnag"/>
+</div>
+<div>
+<h2 class="font-headline-md text-headline-md text-tertiary-fixed-dim">IDOL_VITALS</h2>
+<p class="font-label-caps text-label-caps text-tertiary-fixed">RESONANCE: 98.4%</p>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1 px-2 flex-1">
+<a class="flex items-center gap-3 px-4 py-3 rounded-sm text-tertiary-fixed border-r-2 border-tertiary-fixed bg-tertiary-fixed/10 hover:-translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="bolt">bolt</span>
+<span class="font-label-caps text-label-caps">Energy Resonance</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-sm text-on-surface-variant opacity-70 hover:bg-surface-variant/50 hover:text-tertiary transition-colors hover:-translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="psychology">psychology</span>
+<span class="font-label-caps text-label-caps">Viewer Sentiment</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-sm text-on-surface-variant opacity-70 hover:bg-surface-variant/50 hover:text-tertiary transition-colors hover:-translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="redeem">redeem</span>
+<span class="font-label-caps text-label-caps">Gift Flux</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-sm text-on-surface-variant opacity-70 hover:bg-surface-variant/50 hover:text-tertiary transition-colors hover:-translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="chat_bubble">chat_bubble</span>
+<span class="font-label-caps text-label-caps">Chat Monitor</span>
+</a>
+</div>
+<div class="p-4 mt-auto border-t border-tertiary/10">
+<div class="font-label-caps text-label-caps text-tertiary-fixed mb-2">SYSTEM_LOAD</div>
+<div class="w-full h-2 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-tertiary-fixed to-secondary-fixed w-[45%]"></div>
+</div>
+</div>
+</aside>
+</div>
+<!-- Footer -->
+<footer class="bg-surface-container-lowest/90 backdrop-blur-md border-t border-secondary-fixed/20 docked full-width bottom-0 flat no shadows fixed bottom-0 w-full h-8 flex justify-between items-center px-4 z-50 overflow-hidden text-secondary-fixed">
+<div class="font-label-caps text-label-caps text-secondary font-black">DIMENSIONAL_STATUS: GOLOKA[ONLINE] NEO-TOKYO[SYNC] VOID[ESTABLISHING]</div>
+<div class="flex gap-4 font-label-caps text-label-caps">
+<a class="hover:text-secondary-fixed-dim underline hover:opacity-100 opacity-80" href="#">TECHNICAL_LOG</a>
+<a class="hover:text-secondary-fixed-dim underline hover:opacity-100 opacity-80" href="#">CORE_FEED</a>
+<a class="hover:text-secondary-fixed-dim underline hover:opacity-100 opacity-80 text-on-surface-variant" href="#">VERSION_4.0.1</a>
+</div>
+</footer>
+</body></html>

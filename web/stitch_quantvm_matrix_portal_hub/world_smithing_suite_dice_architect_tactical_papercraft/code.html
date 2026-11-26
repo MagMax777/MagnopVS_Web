@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Dice Architect - FOLD_TERMINAL_V1</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;family=Geist:wght@400;500&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "secondary-container": "#bd06da",
+                      "surface-tint": "#00dbe9",
+                      "secondary-fixed": "#ffd6fe",
+                      "error-container": "#93000a",
+                      "on-tertiary-fixed": "#221b00",
+                      "primary": "#dbfcff",
+                      "outline": "#849495",
+                      "primary-fixed-dim": "#00dbe9",
+                      "surface-bright": "#33384f",
+                      "on-secondary-fixed-variant": "#7b008f",
+                      "surface-container": "#191e34",
+                      "background": "#0d1227",
+                      "tertiary-container": "#ffd602",
+                      "surface-container-highest": "#2f344b",
+                      "secondary": "#faabff",
+                      "on-secondary-container": "#fff0fb",
+                      "on-secondary-fixed": "#35003f",
+                      "primary-fixed": "#7df4ff",
+                      "inverse-surface": "#dde1ff",
+                      "on-surface": "#dde1ff",
+                      "error": "#ffb4ab",
+                      "on-primary-fixed-variant": "#004f54",
+                      "outline-variant": "#3b494b",
+                      "primary-container": "#00f0ff",
+                      "on-error-container": "#ffdad6",
+                      "inverse-primary": "#006970",
+                      "secondary-fixed-dim": "#faabff",
+                      "on-surface-variant": "#b9cacb",
+                      "on-tertiary-container": "#705d00",
+                      "surface-variant": "#2f344b",
+                      "surface-container-lowest": "#080d22",
+                      "surface": "#0d1227",
+                      "surface-dim": "#0d1227",
+                      "on-tertiary-fixed-variant": "#544600",
+                      "surface-container-low": "#151a30",
+                      "tertiary-fixed-dim": "#e9c400",
+                      "on-tertiary": "#3a3000",
+                      "on-primary-fixed": "#002022",
+                      "on-primary-container": "#006970",
+                      "on-background": "#dde1ff",
+                      "inverse-on-surface": "#2a2f46",
+                      "surface-container-high": "#24293f",
+                      "on-secondary": "#570066",
+                      "on-error": "#690005",
+                      "tertiary-fixed": "#ffe170",
+                      "tertiary": "#fff5dc",
+                      "on-primary": "#00363a"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "gutter": "16px",
+                      "margin": "24px",
+                      "unit": "4px",
+                      "container-max": "1440px"
+              },
+              "fontFamily": {
+                      "body-md": ["Geist", "sans-serif"],
+                      "headline-lg": ["Space Grotesk", "sans-serif"],
+                      "code-sm": ["JetBrains Mono", "monospace"],
+                      "data-lg": ["Geist", "sans-serif"],
+                      "display-lg": ["Space Grotesk", "sans-serif"],
+                      "label-caps": ["JetBrains Mono", "monospace"],
+                      "headline-sm": ["Space Grotesk", "sans-serif"]
+              },
+              "fontSize": {
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                      "code-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                      "data-lg": ["18px", {"lineHeight": "24px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                      "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                      "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        body {
+            background-color: theme('colors.background');
+            background-image: linear-gradient(theme('colors.surface-container-high') 1px, transparent 1px),
+            linear-gradient(90deg, theme('colors.surface-container-high') 1px, transparent 1px);
+            background-size: 32px 32px;
+            color: theme('colors.on-background');
+        }
+        
+        .fold-border {
+            border-style: dashed;
+            border-width: 2px;
+            border-image: repeating-linear-gradient(to right, theme('colors.outline-variant') 0, theme('colors.outline-variant') 2px, transparent 2px, transparent 4px) 1;
+        }
+
+        .cut-border {
+            border: 1px solid theme('colors.primary-container');
+        }
+        
+        .glass-panel {
+            background: rgba(26, 31, 53, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid theme('colors.outline-variant');
+        }
+        
+        .glass-panel-active {
+            background: rgba(0, 240, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid theme('colors.primary');
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+        }
+        
+        .corner-bracket::before, .corner-bracket::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-color: theme('colors.primary-container');
+            border-style: solid;
+        }
+        .corner-bracket::before { top: 0; left: 0; border-width: 2px 0 0 2px; }
+        .corner-bracket::after { top: 0; right: 0; border-width: 2px 2px 0 0; }
+        .corner-bracket-bottom::before, .corner-bracket-bottom::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-color: theme('colors.primary-container');
+            border-style: solid;
+        }
+        .corner-bracket-bottom::before { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+        .corner-bracket-bottom::after { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+        
+        .input-underline {
+            border-bottom: 1px solid theme('colors.outline-variant');
+            transition: all 0.2s;
+        }
+        .input-underline:focus-within {
+            border-bottom-color: theme('colors.primary-container');
+        }
+
+        /* D20 Net Grid (Simplified visual representation) */
+        .d20-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 2px;
+            aspect-ratio: 1;
+            padding: 24px;
+            position: relative;
+        }
+        
+        .triangle-up {
+            width: 0;
+            height: 0;
+            border-left: 40px solid transparent;
+            border-right: 40px solid transparent;
+            border-bottom: 69px solid rgba(0, 240, 255, 0.1);
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .triangle-down {
+            width: 0;
+            height: 0;
+            border-left: 40px solid transparent;
+            border-right: 40px solid transparent;
+            border-top: 69px solid rgba(0, 240, 255, 0.05);
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .triangle-up:hover { border-bottom-color: rgba(0, 240, 255, 0.3); }
+        .triangle-down:hover { border-top-color: rgba(0, 240, 255, 0.3); }
+        .triangle-active { border-bottom-color: theme('colors.primary') !important; }
+        
+        .rune-overlay {
+            position: absolute;
+            top: 25px; /* Adjust based on triangle type */
+            left: -12px;
+            color: theme('colors.primary');
+            font-size: 24px;
+            pointer-events: none;
+            opacity: 0.8;
+            filter: drop-shadow(0 0 5px theme('colors.primary-container'));
+        }
+        
+        .triangle-down .rune-overlay {
+            top: -45px;
+        }
+
+        .btn-glitch:hover {
+            animation: glitch-anim 0.2s linear infinite;
+        }
+        
+        @keyframes glitch-anim {
+            0% { transform: translate(0) }
+            20% { transform: translate(-2px, 1px) }
+            40% { transform: translate(-1px, -1px) }
+            60% { transform: translate(2px, 1px) }
+            80% { transform: translate(1px, -1px) }
+            100% { transform: translate(0) }
+        }
+
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-body-md overflow-x-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar from JSON -->
+<header class="bg-background/80 backdrop-blur-xl fixed top-0 w-full z-50 rounded-none border-b border-outline-variant bg-surface-container-lowest">
+<div class="flex justify-between items-center px-6 h-16 w-full max-w-container-max mx-auto">
+<div class="flex items-center gap-6">
+<span class="font-display-lg text-display-lg tracking-tighter text-surface-tint">FOLD_TERMINAL_V1</span>
+<nav class="hidden md:flex items-center gap-4 ml-8">
+<a class="text-on-surface-variant font-medium font-label-caps text-label-caps hover:text-primary-container transition-colors" href="#">Unfolder</a>
+<a class="text-primary border-b-2 border-primary font-bold font-label-caps text-label-caps hover:text-primary-container transition-colors scale-95 transition-transform duration-75" href="#">Dice Architect</a>
+<a class="text-on-surface-variant font-medium font-label-caps text-label-caps hover:text-primary-container transition-colors" href="#">Manifestor</a>
+<a class="text-on-surface-variant font-medium font-label-caps text-label-caps hover:text-primary-container transition-colors" href="#">Relic Forge</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden md:flex items-center input-underline pb-1">
+<span class="material-symbols-outlined text-outline-variant mr-2" style="font-size: 16px;">search</span>
+<input class="bg-transparent border-none outline-none text-on-surface font-code-sm text-code-sm placeholder:text-outline-variant w-48" placeholder="SEARCH_QUERY" type="text"/>
+</div>
+<div class="flex gap-2">
+<button class="p-2 text-on-surface-variant hover:text-primary-container transition-colors"><span class="material-symbols-outlined">settings</span></button>
+<button class="p-2 text-on-surface-variant hover:text-primary-container transition-colors"><span class="material-symbols-outlined">help</span></button>
+<button class="p-2 text-on-surface-variant hover:text-primary-container transition-colors"><span class="material-symbols-outlined">account_circle</span></button>
+</div>
+</div>
+</div>
+</header>
+<!-- SideNavBar (Control Unit) from JSON -->
+<aside class="hidden md:flex bg-surface-container-low/90 backdrop-blur-md fixed left-0 top-16 h-[calc(100vh-64px)] w-64 rounded-none border-r border-outline-variant flex-col py-4 border-r border-dashed border-outline-variant z-40">
+<div class="px-4 mb-6">
+<h2 class="font-headline-sm text-headline-sm text-primary flex items-center gap-2">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">memory</span>
+                CONTROL_UNIT
+            </h2>
+<div class="text-on-surface-variant font-code-sm text-code-sm mt-1">V.04_GEOM</div>
+</div>
+<nav class="flex-1 flex flex-col gap-1">
+<a class="text-on-surface-variant hover:text-on-surface px-4 py-3 font-label-caps text-label-caps hover:bg-surface-container-high transition-all flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">architecture</span> Geometry
+            </a>
+<a class="text-on-surface-variant hover:text-on-surface px-4 py-3 font-label-caps text-label-caps hover:bg-surface-container-high transition-all flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">layers</span> Flaps
+            </a>
+<a class="bg-secondary-container/20 text-secondary border-l-4 border-secondary px-4 py-3 font-label-caps text-label-caps hover:bg-surface-container-high transition-all translate-x-1 duration-150 flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">straighten</span> Scale
+            </a>
+<a class="text-on-surface-variant hover:text-on-surface px-4 py-3 font-label-caps text-label-caps hover:bg-surface-container-high transition-all flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">join_inner</span> Edges
+            </a>
+</nav>
+<div class="px-4 mt-auto space-y-4">
+<button class="w-full bg-primary-container text-on-primary-container font-label-caps text-label-caps py-3 rounded-none hover:bg-primary transition-colors flex items-center justify-center gap-2 btn-glitch">
+<span class="material-symbols-outlined" style="font-size: 18px;">auto_awesome</span>
+                GENERATE NET
+            </button>
+<div class="flex gap-2">
+<button class="flex-1 glass-panel text-on-surface-variant hover:text-primary-container hover:border-primary-container font-label-caps text-label-caps py-2 rounded-none transition-colors flex items-center justify-center gap-2 text-[10px]">
+<span class="material-symbols-outlined" style="font-size: 14px;">ios_share</span> Export
+                </button>
+<button class="flex-1 glass-panel text-on-surface-variant hover:text-primary-container hover:border-primary-container font-label-caps text-label-caps py-2 rounded-none transition-colors flex items-center justify-center gap-2 text-[10px]">
+<span class="material-symbols-outlined" style="font-size: 14px;">print</span> Print
+                </button>
+</div>
+</div>
+</aside>
+<!-- SideNavBar (Telemetry) from JSON -->
+<aside class="hidden xl:flex bg-surface-container-low/90 backdrop-blur-md fixed right-0 top-16 h-[calc(100vh-64px)] w-72 rounded-none border-l border-outline-variant flex-col py-4 border-l border-solid border-outline-variant z-40">
+<div class="px-4 mb-6">
+<h2 class="font-headline-sm text-headline-sm text-tertiary flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary animate-pulse" style="font-variation-settings: 'FILL' 1;">monitor_heart</span>
+                DATA_FEED
+            </h2>
+<div class="text-on-surface-variant font-code-sm text-code-sm mt-1">LIVE_TELEMETRY</div>
+</div>
+<nav class="flex-1 flex flex-col gap-1">
+<a class="text-tertiary-container border-r-4 border-tertiary-container bg-surface-container-high px-4 py-3 font-label-caps text-label-caps hover:bg-surface-variant opacity-80 flex items-center justify-between" href="#">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined">monitoring</span> Telemetry
+                </div>
+<span class="font-code-sm text-[10px] text-tertiary-container">ACTIVE</span>
+</a>
+<a class="text-on-surface-variant px-4 py-3 font-label-caps text-label-caps hover:bg-surface-variant flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">precision_manufacturing</span> Complexity
+            </a>
+<a class="text-on-surface-variant px-4 py-3 font-label-caps text-label-caps hover:bg-surface-variant flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">timer</span> Assembly
+            </a>
+</nav>
+<!-- Live Telemetry Data Feed -->
+<div class="px-4 mt-auto space-y-4 font-code-sm text-code-sm text-on-surface-variant">
+<div class="flex justify-between items-center border-b border-dashed border-outline-variant pb-2">
+<span>Weight Balance:</span>
+<span class="text-primary-container">Stable</span>
+</div>
+<div class="flex justify-between items-center border-b border-dashed border-outline-variant pb-2">
+<span>Fold Precision:</span>
+<span class="text-tertiary-container">98%</span>
+</div>
+<div class="flex justify-between items-center pb-2">
+<span>Ink Density:</span>
+<span class="text-secondary-fixed">High</span>
+</div>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="flex-1 pt-16 md:pl-64 xl:pr-72 p-margin relative min-h-screen">
+<!-- Blueprint Margin Coordinates -->
+<div class="fixed top-20 left-72 font-code-sm text-[10px] text-outline-variant rotate-90 origin-left">Y_AXIS: 1042.8</div>
+<div class="fixed bottom-4 right-80 font-code-sm text-[10px] text-outline-variant">X_AXIS: 884.2</div>
+<!-- Top Status Bar -->
+<div class="w-full flex justify-between items-center mb-6 glass-panel p-2 corner-bracket corner-bracket-bottom relative">
+<div class="font-code-sm text-code-sm text-primary-container flex items-center gap-2">
+<span class="material-symbols-outlined" style="font-size: 16px;">terminal</span>
+                PROJECT: TACTICAL D20
+            </div>
+<div class="font-code-sm text-code-sm text-secondary-fixed flex items-center gap-2">
+                STATUS: READY FOR EXPORT
+                <div class="w-2 h-2 bg-secondary-fixed rounded-full animate-pulse"></div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Central Canvas: D20 Net -->
+<div class="lg:col-span-8 glass-panel-active p-6 min-h-[600px] flex items-center justify-center relative corner-bracket corner-bracket-bottom">
+<div class="absolute top-4 left-4 font-label-caps text-label-caps text-outline">NET_PREVIEW // FACES: 20</div>
+<!-- Abstract representation of a D20 Net -->
+<div class="relative scale-150 transform-gpu">
+<!-- Row 1 -->
+<div class="flex">
+<div class="triangle-up"><span class="material-symbols-outlined rune-overlay">change_history</span></div>
+</div>
+<!-- Row 2 -->
+<div class="flex -mt-[1px]">
+<div class="triangle-down"><span class="material-symbols-outlined rune-overlay">all_out</span></div>
+<div class="triangle-up triangle-active"><span class="material-symbols-outlined rune-overlay text-on-surface">diamond</span></div>
+<div class="triangle-down"><span class="material-symbols-outlined rune-overlay">token</span></div>
+</div>
+<!-- Row 3 -->
+<div class="flex -mt-[1px] ml-[-40px]">
+<div class="triangle-up"><span class="material-symbols-outlined rune-overlay">category</span></div>
+<div class="triangle-down"><span class="material-symbols-outlined rune-overlay">interests</span></div>
+<div class="triangle-up"><span class="material-symbols-outlined rune-overlay">radar</span></div>
+<div class="triangle-down"><span class="material-symbols-outlined rune-overlay">toll</span></div>
+<div class="triangle-up"><span class="material-symbols-outlined rune-overlay">filter_vintage</span></div>
+</div>
+</div>
+<!-- Overlay Guidelines -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none opacity-20" xmlns="http://www.w3.org/2000/svg">
+<line stroke="var(--primary-container)" stroke-dasharray="4 4" stroke-width="1" x1="10%" x2="10%" y1="0" y2="100%"></line>
+<line stroke="var(--primary-container)" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="100%" y1="90%" y2="90%"></line>
+<circle cx="50%" cy="50%" fill="none" r="40%" stroke="var(--outline-variant)" stroke-width="1"></circle>
+</svg>
+</div>
+<!-- Controls Panel -->
+<div class="lg:col-span-4 flex flex-col gap-gutter">
+<!-- Skin Selector -->
+<div class="glass-panel p-4 corner-bracket corner-bracket-bottom">
+<h3 class="font-label-caps text-label-caps text-primary mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined" style="font-size: 16px;">texture</span>
+                        SKIN_SELECTOR
+                    </h3>
+<div class="flex flex-col gap-2 font-code-sm text-code-sm">
+<label class="flex items-center gap-3 p-2 hover:bg-surface-variant cursor-pointer transition-colors border-l-2 border-transparent hover:border-primary-container">
+<input class="text-primary-container bg-surface-container border-outline-variant focus:ring-primary-container focus:ring-offset-background" name="skin" type="radio"/>
+<span class="text-on-surface">Obsidian Matrix</span>
+</label>
+<label class="flex items-center gap-3 p-2 bg-surface-container-high border-l-2 border-primary-container cursor-pointer transition-colors">
+<input checked="" class="text-primary-container bg-surface-container border-outline-variant focus:ring-primary-container focus:ring-offset-background" name="skin" type="radio"/>
+<span class="text-primary-container font-bold">Aether Weave</span>
+</label>
+<label class="flex items-center gap-3 p-2 hover:bg-surface-variant cursor-pointer transition-colors border-l-2 border-transparent hover:border-primary-container">
+<input class="text-primary-container bg-surface-container border-outline-variant focus:ring-primary-container focus:ring-offset-background" name="skin" type="radio"/>
+<span class="text-on-surface">Marble Construct</span>
+</label>
+</div>
+</div>
+<!-- Probability Matrix -->
+<div class="glass-panel p-4 corner-bracket corner-bracket-bottom flex-1">
+<h3 class="font-label-caps text-label-caps text-secondary-fixed mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined" style="font-size: 16px;">casino</span>
+                        PROBABILITY_MATRIX
+                    </h3>
+<div class="space-y-4">
+<div class="input-underline pb-1 relative">
+<label class="absolute -top-3 left-0 font-code-sm text-[10px] text-outline-variant">FACE_ID [F-01]</label>
+<input class="w-full bg-transparent border-none outline-none text-on-surface font-body-md text-body-md pt-2 focus:ring-0" type="text" value="Demetrios (Critical Success)"/>
+</div>
+<div class="input-underline pb-1 relative">
+<label class="absolute -top-3 left-0 font-code-sm text-[10px] text-outline-variant">FACE_ID [F-08]</label>
+<input class="w-full bg-transparent border-none outline-none text-on-surface font-body-md text-body-md pt-2 focus:ring-0" type="text" value="Prognostics"/>
+</div>
+<div class="input-underline pb-1 relative">
+<label class="absolute -top-3 left-0 font-code-sm text-[10px] text-outline-variant">FACE_ID [F-20]</label>
+<input class="w-full bg-transparent border-none outline-none text-on-surface font-body-md text-body-md pt-2 focus:ring-0" type="text" value="Void (Critical Failure)"/>
+</div>
+</div>
+</div>
+<!-- Action Modules -->
+<div class="grid grid-cols-2 gap-2">
+<button class="glass-panel p-3 text-center hover:bg-surface-variant hover:border-primary transition-all group">
+<span class="material-symbols-outlined text-outline-variant group-hover:text-primary mb-1 block">edit_square</span>
+<span class="font-code-sm text-[10px] text-on-surface block">FACE_EDITOR</span>
+</button>
+<button class="glass-panel p-3 text-center hover:bg-surface-variant hover:border-secondary transition-all group">
+<span class="material-symbols-outlined text-outline-variant group-hover:text-secondary mb-1 block">local_fire_department</span>
+<span class="font-code-sm text-[10px] text-on-surface block">TEXTURE_BAKE</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+</body></html>

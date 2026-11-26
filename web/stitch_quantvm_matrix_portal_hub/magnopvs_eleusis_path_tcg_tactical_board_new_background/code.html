@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Eleusis Path - Tactical Match</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-container-low": "#1c1b1b",
+                        "primary-fixed": "#bbe9ff",
+                        "surface-dim": "#131313",
+                        "primary": "#9de2ff",
+                        "surface-container-lowest": "#0e0e0e",
+                        "outline": "#869399",
+                        "tertiary": "#6eefc5",
+                        "on-surface-variant": "#bbc8d0",
+                        "on-primary": "#003545",
+                        "error-container": "#93000a",
+                        "on-secondary-container": "#500050",
+                        "surface-tint": "#5ed4ff",
+                        "inverse-on-surface": "#313030",
+                        "tertiary-fixed": "#79f9ce",
+                        "inverse-primary": "#006782",
+                        "surface-container-high": "#2a2a2a",
+                        "surface-container": "#201f1f",
+                        "surface": "#131313",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "background": "#131313",
+                        "on-error": "#690005",
+                        "on-error-container": "#ffdad6",
+                        "tertiary-fixed-dim": "#5adcb3",
+                        "primary-fixed-dim": "#5ed4ff",
+                        "on-surface": "#e5e2e1",
+                        "on-secondary-fixed-variant": "#810081",
+                        "on-secondary": "#5b005b",
+                        "surface-variant": "#353534",
+                        "primary-container": "#00ccff",
+                        "secondary-fixed": "#ffd7f5",
+                        "outline-variant": "#3c494e",
+                        "on-primary-container": "#005369",
+                        "error": "#ffb4ab",
+                        "secondary-container": "#fe00fe",
+                        "on-tertiary-container": "#005742",
+                        "on-tertiary": "#003829",
+                        "on-background": "#e5e2e1",
+                        "on-primary-fixed": "#001f29",
+                        "secondary": "#ffabf3",
+                        "on-tertiary-fixed": "#002117",
+                        "on-primary-fixed-variant": "#004d63",
+                        "inverse-surface": "#e5e2e1",
+                        "tertiary-container": "#4ed2aa",
+                        "on-secondary-fixed": "#380038",
+                        "surface-container-highest": "#353534",
+                        "surface-bright": "#393939",
+                        "on-tertiary-fixed-variant": "#00513d"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "gutter": "24px",
+                        "margin-desktop": "64px",
+                        "margin-mobile": "16px",
+                        "container-max": "1440px",
+                        "unit": "4px"
+                    },
+                    fontFamily: {
+                        "display-xl": ["Audiowide"],
+                        "headline-lg-mobile": ["Audiowide"],
+                        "technical-sm": ["Orbitron"],
+                        "headline-lg": ["Audiowide"],
+                        "label-caps": ["Orbitron"],
+                        "body-md": ["Orbitron"]
+                    },
+                    fontSize: {
+                        "display-xl": ["64px", { lineHeight: "1.1", letterSpacing: "0.05em", fontWeight: "400" }],
+                        "headline-lg-mobile": ["24px", { lineHeight: "1.2", letterSpacing: "0.1em", fontWeight: "400" }],
+                        "technical-sm": ["12px", { lineHeight: "1.4", letterSpacing: "0.2em", fontWeight: "600" }],
+                        "headline-lg": ["32px", { lineHeight: "1.2", letterSpacing: "0.1em", fontWeight: "400" }],
+                        "label-caps": ["10px", { lineHeight: "1", letterSpacing: "0.3em", fontWeight: "700" }],
+                        "body-md": ["16px", { lineHeight: "1.6", letterSpacing: "0.02em", fontWeight: "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glow-blue { box-shadow: inset 0 0 15px rgba(94, 212, 255, 0.3), 0 0 20px rgba(94, 212, 255, 0.1); }
+        .glow-magenta { box-shadow: inset 0 0 15px rgba(255, 171, 243, 0.3), 0 0 20px rgba(255, 171, 243, 0.1); }
+        .glow-gold { box-shadow: inset 0 0 15px rgba(255, 215, 0, 0.3), 0 0 20px rgba(255, 215, 0, 0.2); }
+        .hud-border { border: 1px solid rgba(94, 212, 255, 0.2); }
+        .hud-border-magenta { border: 1px solid rgba(255, 171, 243, 0.2); }
+        
+        .pulse-slow { animation: pulse 3s infinite; }
+        @keyframes pulse {
+            0% { opacity: 0.8; }
+            50% { opacity: 1; }
+            100% { opacity: 0.8; }
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen overflow-hidden flex flex-col relative">
+<!-- Background Environment -->
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover opacity-60" data-alt="A cinematic cosmic background featuring a vibrant neon sun or portal with horizontal energy rings, set against a backdrop of dark mountains and ancient Greek-style ruins illuminated by a magenta glow." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB3bh7xL0h7wXm8DD7-EoywTCHZuYDYO6g5epJQUos1F9Dz9cg1WXVVGlWGn7mHePBKwSxBZL_FS72DvSkDNVPKlWROOeBU8NyG_0rIZXt20ooa9BNjwhh9SXhmYBSupi3fJf786awKBV9KLSGz_uXTPafmdw93KNVQ0p9FCV3a8vfWFj2TgnZt7KiMZTlcgg6pZAJOgurI11KMaPlkaR-T2tWOcvCCP60akGKcE6PThS2fZcxdB_D60o6HVPfXtyva7jY"/>
+<div class="absolute inset-0 bg-gradient-to-b from-background/90 via-background/40 to-background/90 mix-blend-multiply"></div>
+</div>
+<!-- Top Navigation (MagnopVS) -->
+<header class="bg-background/80 backdrop-blur-xl docked full-width top-0 border-b border-outline-variant/30 shadow-[0_0_20px_rgba(0,219,233,0.1)] flex justify-between items-center px-margin-desktop py-4 w-full z-[100] relative">
+<div class="flex items-center gap-8">
+<div class="font-display-xl text-headline-md tracking-widest text-primary-fixed-dim">
+                MagnopVS
+            </div>
+<nav class="hidden md:flex gap-6">
+<a class="text-on-surface-variant hover:text-primary-fixed transition-colors font-headline-md text-headline-md font-label-caps text-label-caps" href="#">Saga</a>
+<a class="text-on-surface-variant hover:text-primary-fixed transition-colors font-headline-md text-headline-md font-label-caps text-label-caps" href="#">Lore</a>
+<a class="text-primary-fixed-dim border-b-2 border-primary-fixed-dim pb-1 font-headline-md text-headline-md font-label-caps text-label-caps" href="#">Artifacts</a>
+<a class="text-on-surface-variant hover:text-primary-fixed transition-colors font-headline-md text-headline-md font-label-caps text-label-caps" href="#">Network</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary-fixed transition-colors">Connect Identity</button>
+<button class="bg-gradient-to-r from-primary-fixed-dim/20 to-primary/20 border border-primary-fixed-dim/50 px-6 py-2 rounded font-label-caps text-label-caps text-primary-fixed-dim hover:bg-primary-container/30 transition-all glow-blue">Enter Saga</button>
+</div>
+</header>
+<!-- Main Battlefield -->
+<main class="flex-1 relative z-10 flex p-margin-desktop gap-8">
+<!-- Left Side: Demetrios Player -->
+<div class="w-1/4 flex flex-col justify-between">
+<!-- Player Info -->
+<div class="glass-panel p-4 rounded-lg hud-border flex items-center gap-4">
+<div class="w-12 h-12 rounded-full border-2 border-primary-fixed-dim flex items-center justify-center bg-surface-container-highest">
+<span class="material-symbols-outlined text-primary-fixed-dim" style="font-variation-settings: 'FILL' 1;">eco</span>
+</div>
+<div>
+<h3 class="font-headline-lg-mobile text-headline-lg-mobile text-primary-fixed-dim">DEMETRIOS</h3>
+<p class="font-technical-sm text-technical-sm text-on-surface-variant">FACTION: ESPIGA</p>
+</div>
+</div>
+<!-- Resonance Gauge -->
+<div class="glass-panel p-4 rounded-lg hud-border">
+<div class="flex justify-between items-center mb-2">
+<span class="font-label-caps text-label-caps text-primary-fixed-dim">RESONANCE</span>
+<span class="font-technical-sm text-technical-sm text-on-surface">85%</span>
+</div>
+<div class="w-full bg-surface-container-highest h-2 rounded-full overflow-hidden">
+<div class="bg-primary-fixed-dim h-full w-[85%] glow-blue"></div>
+</div>
+</div>
+<!-- Demetrios Hand -->
+<div class="mt-8 relative h-64">
+<div class="absolute -left-4 top-0 w-full h-full flex items-center transform rotate-y-12 preserve-3d group perspective-1000">
+<img class="w-48 h-72 object-cover rounded-xl border-2 border-amber-400 glow-gold shadow-2xl absolute -rotate-12 hover:-translate-y-4 hover:scale-105 transition-all duration-300 z-30 cursor-pointer" data-alt="A detailed digital artwork of a TCG card belonging to the Demetrios faction. The card features a divine, glowing female figure in white armor holding glowing wheat stalks. The card border is a sleek silver metallic wireframe glowing with celestial blue inner energy. Set against a dark sci-fi laboratory background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCs9umBl8Rnro_CCwBlm9AtokrUx4HiokcPmZvhf1TF_-WgLcMkU6phkcQrXEoVRDHZJTXpfWPFHYGV5yKiPGAfcw9GDsb-pAOH-nh68yaUtqmrpQkC9C-MS33RJcrKVyQ4CSpac2PHEejQIzvnr51f9iJ6irnxODkxxY0KZ3rRPKNxLeyt6n-ZmXmbMs6cYkVatzy0297TMjbbIz5y48JHr8gEaaMNjj5fJ7RmPddGoPvV0kpdGtuP0Q"/>
+<div class="w-48 h-72 glass-panel rounded-xl border-2 border-primary-fixed-dim/50 absolute left-20 -rotate-6 hover:-translate-y-4 hover:scale-105 transition-all duration-300 z-20 opacity-80 backdrop-blur-md cursor-pointer flex flex-col items-center justify-center">
+<span class="material-symbols-outlined text-primary-fixed-dim text-4xl mb-2">shield</span>
+<span class="font-technical-sm text-technical-sm text-primary-fixed-dim text-center px-4">SHIELD OF ELEUSIS</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Center: Tabletop & Tactical HUD -->
+<div class="w-2/4 flex flex-col items-center justify-center relative">
+<!-- Turn Timer / Hologram -->
+<div class="absolute top-0 flex flex-col items-center z-50">
+<div class="w-32 h-32 rounded-full border border-primary-fixed-dim/30 flex items-center justify-center glass-panel relative pulse-slow">
+<div class="absolute inset-0 rounded-full border-t-2 border-primary-fixed-dim animate-spin" style="animation-duration: 4s;"></div>
+<div class="text-center">
+<span class="block font-display-xl text-headline-lg text-on-surface">02:45</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">INITIATION PHASE</span>
+</div>
+</div>
+</div>
+<!-- MagnoEgg Incubation Slot -->
+<div class="absolute bottom-12 w-64 h-32 glass-panel rounded-xl border border-tertiary-fixed-dim/40 flex items-center justify-center gap-4 bg-surface-container-highest/50 z-50">
+<div class="w-16 h-16 rounded-full border border-tertiary-fixed-dim flex items-center justify-center glow-blue">
+<span class="material-symbols-outlined text-tertiary-fixed-dim" style="font-variation-settings: 'FILL' 1;">egg</span>
+</div>
+<div>
+<h4 class="font-technical-sm text-technical-sm text-tertiary-fixed-dim">MAGNOEGG INCUBATING</h4>
+<p class="font-label-caps text-label-caps text-on-surface-variant">YIELD: 3 TURNS</p>
+</div>
+</div>
+</div>
+<!-- Right Side: Prognostics Player -->
+<div class="w-1/4 flex flex-col justify-between items-end text-right">
+<!-- Player Info -->
+<div class="glass-panel p-4 rounded-lg hud-border-magenta flex items-center gap-4 flex-row-reverse w-full justify-end">
+<div class="w-12 h-12 rounded-full border-2 border-secondary-fixed-dim flex items-center justify-center bg-surface-container-highest">
+<span class="material-symbols-outlined text-secondary-fixed-dim" style="font-variation-settings: 'FILL' 1;">nutrition</span>
+</div>
+<div>
+<h3 class="font-headline-lg-mobile text-headline-lg-mobile text-secondary-fixed-dim">PROGNOSTICS</h3>
+<p class="font-technical-sm text-technical-sm text-on-surface-variant">FACTION: GRANADA</p>
+</div>
+</div>
+<!-- Resonance Gauge -->
+<div class="glass-panel p-4 rounded-lg hud-border-magenta w-full">
+<div class="flex justify-between items-center mb-2">
+<span class="font-label-caps text-label-caps text-secondary-fixed-dim">RESONANCE</span>
+<span class="font-technical-sm text-technical-sm text-on-surface">42%</span>
+</div>
+<div class="w-full bg-surface-container-highest h-2 rounded-full overflow-hidden flex justify-end">
+<div class="bg-secondary-fixed-dim h-full w-[42%] glow-magenta"></div>
+</div>
+</div>
+<!-- Prognostics Hand -->
+<div class="mt-8 relative h-64 w-full flex justify-end">
+<div class="absolute right-0 top-0 w-full h-full flex justify-end items-center transform -rotate-y-12 group perspective-1000">
+<img class="w-48 h-72 object-cover rounded-xl border-2 border-secondary-fixed-dim glow-magenta shadow-2xl absolute rotate-12 hover:-translate-y-4 hover:scale-105 transition-all duration-300 z-30 cursor-pointer" data-alt="A detailed digital artwork of a TCG card belonging to the Prognostics faction. The card depicts a menacing, shadowed dark lord figure crackling with violet lightning, holding a glowing magical pomegranate. The card border features intricate cosmic patterns, glowing with intense magenta and purple energy on a matte dark background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBnoV6YiFBBZ1ahbFX_q3iaDHlHXVv_HuWRROSiPPwc2_1KcmHhs8TjcU3kmaMjOvkfVhR1OGWyWa3XHhlKBiPE-6JGWotBvcaoyDrsF9LIY8fX2QWYSsBrywpFADpRo6Rjyw8DrjXaC6HBh2Gj7J8S5AAQd0Y0FHw2hG_ye_eR2ssl6XtulLi_QnAhs6y1qzczcU05xcU_vNNiOSTYR6kHD0MvCHemMDOvrmuZZn23U3Q8UVJV0I8aCQ"/>
+<div class="w-48 h-72 glass-panel rounded-xl border-2 border-secondary-fixed-dim/50 absolute right-20 rotate-6 hover:-translate-y-4 hover:scale-105 transition-all duration-300 z-20 opacity-80 backdrop-blur-md cursor-pointer flex flex-col items-center justify-center">
+<span class="material-symbols-outlined text-secondary-fixed-dim text-4xl mb-2">cruelty_free</span>
+<span class="font-technical-sm text-technical-sm text-secondary-fixed-dim text-center px-4">SHADOW CERBERUS</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Side Nav (Eleusis Path) - Reduced to tactical icons for immersion -->
+<aside class="fixed left-0 top-1/2 -translate-y-1/2 h-auto flex flex-col gap-4 py-8 px-4 z-[90]">
+<div class="flex flex-col gap-6">
+<button class="w-12 h-12 rounded-lg bg-surface-container-lowest/90 backdrop-blur-md border border-outline-variant/30 flex items-center justify-center hover:border-primary-fixed-dim transition-colors group relative">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary-fixed-dim transition-colors">account_balance</span>
+<span class="absolute left-14 font-label-caps text-label-caps text-primary-fixed-dim opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap bg-surface-container-highest px-2 py-1 rounded">The Temple</span>
+</button>
+<button class="w-12 h-12 rounded-lg bg-primary-container/10 border border-primary-fixed-dim glow-blue flex items-center justify-center group relative">
+<span class="material-symbols-outlined text-primary-fixed-dim">military_tech</span>
+<span class="absolute left-14 font-label-caps text-label-caps text-primary-fixed-dim whitespace-nowrap bg-surface-container-highest px-2 py-1 rounded">Initiation</span>
+</button>
+<button class="w-12 h-12 rounded-lg bg-surface-container-lowest/90 backdrop-blur-md border border-outline-variant/30 flex items-center justify-center hover:border-primary-fixed-dim transition-colors group relative">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary-fixed-dim transition-colors">auto_awesome</span>
+<span class="absolute left-14 font-label-caps text-label-caps text-primary-fixed-dim opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap bg-surface-container-highest px-2 py-1 rounded">Ascension</span>
+</button>
+</div>
+</aside>
+</body></html>

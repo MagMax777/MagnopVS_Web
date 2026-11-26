@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS Field Terminal - Radar View</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-error-container": "#ffdad6",
+                        "primary-container": "#00e5ff",
+                        "on-primary-container": "#00626e",
+                        "on-background": "#e5e2e1",
+                        "surface-container-high": "#2a2a2a",
+                        "primary-fixed": "#9cf0ff",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "tertiary-container": "#65e6bc",
+                        "background": "#131313",
+                        "on-secondary": "#5b005b",
+                        "secondary": "#ffabf3",
+                        "on-surface-variant": "#bac9cc",
+                        "surface-container-highest": "#353534",
+                        "surface-tint": "#00daf3",
+                        "outline": "#849396",
+                        "secondary-container": "#fe00fe",
+                        "surface-container-lowest": "#0e0e0e",
+                        "secondary-fixed": "#ffd7f5",
+                        "inverse-primary": "#006875",
+                        "on-error": "#690005",
+                        "surface-container-low": "#1c1b1b",
+                        "tertiary": "#9fffdc",
+                        "primary-fixed-dim": "#00daf3",
+                        "on-tertiary": "#003829",
+                        "primary": "#c3f5ff",
+                        "tertiary-fixed-dim": "#5adcb3",
+                        "outline-variant": "#3b494c",
+                        "error": "#ffb4ab",
+                        "inverse-surface": "#e5e2e1",
+                        "on-primary-fixed-variant": "#004f58",
+                        "surface-dim": "#131313",
+                        "error-container": "#93000a",
+                        "on-secondary-container": "#500050",
+                        "inverse-on-surface": "#313030",
+                        "surface-bright": "#3a3939",
+                        "surface-container": "#201f1f",
+                        "on-tertiary-fixed": "#002117",
+                        "on-secondary-fixed": "#380038",
+                        "surface-variant": "#353534",
+                        "tertiary-fixed": "#79f9ce",
+                        "on-primary-fixed": "#001f24",
+                        "on-tertiary-container": "#00654d",
+                        "on-primary": "#00363d",
+                        "on-secondary-fixed-variant": "#810081",
+                        "on-tertiary-fixed-variant": "#00513d",
+                        "on-surface": "#e5e2e1",
+                        "surface": "#131313"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "24px",
+                        "hex-size": "120px",
+                        "margin-desktop": "64px",
+                        "gutter": "16px",
+                        "grid-unit": "8px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Audiowide"],
+                        "display-lg-mobile": ["Audiowide"],
+                        "data-sm": ["Orbitron"],
+                        "headline-md": ["Audiowide"],
+                        "telemetry-md": ["Orbitron"],
+                        "label-xs": ["Orbitron"],
+                        "telemetry-bold": ["Orbitron"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                        "display-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "400"}],
+                        "data-sm": ["12px", {"lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "1.3", "letterSpacing": "0.02em", "fontWeight": "400"}],
+                        "telemetry-md": ["14px", {"lineHeight": "1.5", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "label-xs": ["10px", {"lineHeight": "1", "letterSpacing": "0.2em", "fontWeight": "900"}],
+                        "telemetry-bold": ["16px", {"lineHeight": "1.5", "letterSpacing": "0.1em", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        @keyframes scan-line {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.5; filter: blur(4px); }
+            50% { opacity: 0.8; filter: blur(8px); }
+        }
+        @keyframes glitch-shift {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+        .radar-sweep {
+            background: conic-gradient(from 0deg, transparent 0%, rgba(0, 229, 255, 0.15) 50%, transparent 100%);
+            animation: scan-line 4s linear infinite;
+        }
+        .hex-grid {
+            background-image: 
+                linear-gradient(30deg, #1c1b1b 12%, transparent 12.5%, transparent 87%, #1c1b1b 87.5%, #1c1b1b),
+                linear-gradient(150deg, #1c1b1b 12%, transparent 12.5%, transparent 87%, #1c1b1b 87.5%, #1c1b1b),
+                linear-gradient(30deg, #1c1b1b 12%, transparent 12.5%, transparent 87%, #1c1b1b 87.5%, #1c1b1b),
+                linear-gradient(150deg, #1c1b1b 12%, transparent 12.5%, transparent 87%, #1c1b1b 87.5%, #1c1b1b),
+                linear-gradient(60deg, #2a2a2a 25%, transparent 25.5%, transparent 75%, #2a2a2a 75%, #2a2a2a),
+                linear-gradient(60deg, #2a2a2a 25%, transparent 25.5%, transparent 75%, #2a2a2a 75%, #2a2a2a);
+            background-size: 80px 140px;
+            background-position: 0 0, 0 0, 40px 70px, 40px 70px, 0 0, 40px 70px;
+        }
+        .chromatic-aberration-effect:active {
+            text-shadow: 2px 0 0 rgba(255,0,255,0.5), -2px 0 0 rgba(0,255,255,0.5);
+            transform: scale(0.98);
+        }
+        .chamfered {
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen overflow-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-xl border-b border-primary-container/20 shadow-[0_0_15px_rgba(0,229,255,0.1)] flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary" data-icon="settings_input_component">settings_input_component</span>
+<h1 class="font-display-lg-mobile text-display-lg-mobile text-primary-container tracking-widest uppercase md:font-display-lg md:text-display-lg">MagnopVS</h1>
+</div>
+<div class="flex items-center gap-6">
+<div class="hidden md:flex gap-8 items-center text-on-surface-variant font-label-xs">
+<span class="hover:text-primary transition-colors duration-300 cursor-pointer">TELEMETRY</span>
+<span class="hover:text-primary transition-colors duration-300 cursor-pointer">COORDINATES</span>
+<span class="hover:text-primary transition-colors duration-300 cursor-pointer">HISTORY</span>
+</div>
+<button class="active:scale-95 duration-100 p-2 rounded-full hover:bg-primary-container/10">
+<span class="material-symbols-outlined text-primary" data-icon="settings">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-16 pb-20 h-screen w-full relative flex flex-col items-center justify-center overflow-hidden">
+<!-- Background Map & Hex Grid Overlay -->
+<div class="absolute inset-0 z-0 opacity-40 hex-grid"></div>
+<div class="absolute inset-0 z-0 mix-blend-overlay opacity-20" data-alt="A detailed satellite topographical map of a mysterious desert region at night, featuring glowing ley lines and ancient structures, rendered in a tactical digital art style with deep blacks and neon cyan accents to match the terminal aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBl2Nw--ZOnfrWVyYooxt17snWIdK2_wSBfPBylLeku3GM3g7Y9zSOdFW3_aDdJR7-lP3nqlylvc883EdURJPXy_DVWjFKwyQDOT4kHDpnKo-dTyt2uJYjEo4xoxYIdlvvEMoL0bSb6UgsCBEGfltuRE8Y251wwutg0gi8TtAXUaiwd178lCeogkw-94OQHisolY7bG2IILJ5wcvlfaUeCnRF-rXlqnfHkcGB8lvE84d68x1gOv4OpuVNvL5490PVYQ6yFEme2oFfSB')"></div>
+<!-- Radar Display -->
+<div class="relative w-[90vw] h-[90vw] max-w-[600px] max-h-[600px] flex items-center justify-center z-10">
+<!-- Concentric Rings -->
+<div class="absolute inset-0 border border-primary-container/10 rounded-full"></div>
+<div class="absolute inset-[15%] border border-primary-container/20 rounded-full"></div>
+<div class="absolute inset-[30%] border border-primary-container/30 rounded-full"></div>
+<div class="absolute inset-[45%] border border-primary-container/10 rounded-full border-dashed"></div>
+<!-- Axis Lines -->
+<div class="absolute w-full h-[1px] bg-primary-container/10 top-1/2 -translate-y-1/2"></div>
+<div class="absolute h-full w-[1px] bg-primary-container/10 left-1/2 -translate-x-1/2"></div>
+<!-- Rotating Scan Line & Sweep -->
+<div class="absolute inset-0 radar-sweep rounded-full"></div>
+<div class="absolute h-1/2 w-[2px] bg-primary-container left-1/2 -translate-x-1/2 top-0 origin-bottom transform rotate-0" style="animation: scan-line 4s linear infinite; box-shadow: 0 0 10px #00e5ff;"></div>
+<!-- Active Points -->
+<!-- 1. Anomaly (Magenta Glitch) -->
+<div class="absolute top-[20%] left-[30%] group cursor-pointer">
+<div class="w-4 h-4 bg-secondary rounded-full shadow-[0_0_15px_#fe00fe] animate-[glitch-shift_0.2s_infinite]"></div>
+<div class="absolute top-6 left-1/2 -translate-x-1/2 bg-surface-container-high/90 border border-secondary px-2 py-1 backdrop-blur-md chamfered opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+<span class="font-label-xs text-secondary">ANOMALY DETECTED</span>
+</div>
+</div>
+<!-- 2. Attractor (Celestial Blue) -->
+<div class="absolute top-[60%] right-[25%] group cursor-pointer">
+<div class="w-6 h-6 bg-primary-container rounded-full opacity-60 animate-pulse" style="box-shadow: 0 0 25px #00e5ff;"></div>
+<div class="absolute top-8 left-1/2 -translate-x-1/2 bg-surface-container-high/90 border border-primary-container px-2 py-1 backdrop-blur-md chamfered opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+<span class="font-label-xs text-primary-container">ATTRACTOR NODE</span>
+</div>
+</div>
+<!-- 3. Void Spot (Fractured Ring) -->
+<div class="absolute bottom-[20%] left-[45%] group cursor-pointer">
+<div class="w-8 h-8 rounded-full border-2 border-dashed border-on-surface-variant opacity-40 rotate-45"></div>
+<div class="absolute top-10 left-1/2 -translate-x-1/2 bg-surface-container-high/90 border border-outline px-2 py-1 backdrop-blur-md chamfered opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+<span class="font-label-xs text-on-surface-variant">VOID SEGMENT</span>
+</div>
+</div>
+</div>
+<!-- Telemetry Overlay Panel -->
+<div class="absolute bottom-24 w-[90%] md:w-[600px] z-20">
+<div class="bg-surface-container-low/40 backdrop-blur-xl border border-primary-container/20 p-4 rounded-xl shadow-[0_0_30px_rgba(0,0,0,0.5)]">
+<div class="flex flex-wrap justify-between gap-4">
+<div class="flex flex-col">
+<span class="font-label-xs text-outline">LOCAL ENTROPY</span>
+<span class="font-telemetry-bold text-primary-container">98.4%</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-xs text-outline">CURRENT SECTOR</span>
+<span class="font-telemetry-bold text-primary-container">ASY-09</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-xs text-outline">STABILITY</span>
+<span class="font-telemetry-bold text-tertiary-container">HIGH</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-xs text-outline">SIGNAL GAIN</span>
+<span class="font-telemetry-bold text-primary-container">+42db</span>
+</div>
+</div>
+<div class="mt-6 flex justify-center">
+<button class="relative group px-12 py-3 font-telemetry-bold text-primary-container tracking-[0.2em] chamfered border border-primary-container/50 bg-primary-container/5 overflow-hidden transition-all hover:bg-primary-container/20 hover:border-primary-container hover:shadow-[0_0_20px_rgba(0,229,255,0.4)]">
+<span class="relative z-10">INITIATE SCAN</span>
+<div class="absolute inset-0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-500 bg-gradient-to-r from-transparent via-primary-container/20 to-transparent"></div>
+</button>
+</div>
+</div>
+</div>
+<!-- Corner HUD Overlays -->
+<div class="absolute top-20 left-4 hidden md:block">
+<div class="border-l-2 border-primary-container pl-2 py-1">
+<p class="font-label-xs text-primary-container">AZIMUTH: 184.22</p>
+<p class="font-label-xs text-outline">ELEVATION: +12.5</p>
+</div>
+</div>
+<div class="absolute top-20 right-4 hidden md:block">
+<div class="border-r-2 border-secondary pr-2 py-1 text-right">
+<p class="font-label-xs text-secondary">VOID FREQUENCY: 12.8GHZ</p>
+<p class="font-label-xs text-outline">SYNC: ACTIVE</p>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-md border-t border-primary-container/30 rounded-t-xl shadow-[0_-4px_20px_rgba(0,229,255,0.15)] flex justify-around items-center h-20 px-4 pb-safe">
+<!-- Scanner (Active) -->
+<a class="flex flex-col items-center justify-center text-primary-container bg-primary-container/10 rounded-xl py-2 px-4 shadow-[inset_0_0_8px_rgba(0,229,255,0.4)] chromatic-aberration-effect" href="#">
+<span class="material-symbols-outlined" data-icon="radar">radar</span>
+<span class="font-label-xs text-label-xs uppercase tracking-tighter mt-1">Scanner</span>
+</a>
+<!-- Journal -->
+<a class="flex flex-col items-center justify-center text-outline opacity-60 py-2 px-4 hover:opacity-100 hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="history_edu">history_edu</span>
+<span class="font-label-xs text-label-xs uppercase tracking-tighter mt-1">Journal</span>
+</a>
+<!-- Artifacts -->
+<a class="flex flex-col items-center justify-center text-outline opacity-60 py-2 px-4 hover:opacity-100 hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span class="font-label-xs text-label-xs uppercase tracking-tighter mt-1">Artifacts</span>
+</a>
+<!-- Uplink -->
+<a class="flex flex-col items-center justify-center text-outline opacity-60 py-2 px-4 hover:opacity-100 hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="hub">hub</span>
+<span class="font-label-xs text-label-xs uppercase tracking-tighter mt-1">Uplink</span>
+</a>
+</nav>
+<!-- Scanning Overlay Interaction Script -->
+<script>
+        const scanBtn = document.querySelector('button');
+        scanBtn.addEventListener('click', () => {
+            const sweep = document.querySelector('.radar-sweep');
+            sweep.style.animationDuration = '1s';
+            
+            // Temporary high-intensity scan effect
+            const container = document.querySelector('main');
+            container.style.boxShadow = 'inset 0 0 100px rgba(0, 229, 255, 0.2)';
+            
+            setTimeout(() => {
+                sweep.style.animationDuration = '4s';
+                container.style.boxShadow = 'none';
+            }, 3000);
+        });
+    </script>
+</body></html>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS // NETWORK_ANALYSIS - Intelligence Dossier</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                            "surface-container-low": "#161c20",
+                            "secondary-container": "#fe00fe",
+                            "primary": "#e8f7ff",
+                            "surface": "#0e1417",
+                            "primary-fixed-dim": "#8bd0ec",
+                            "surface-container-high": "#252b2e",
+                            "secondary-fixed": "#ffd7f5",
+                            "surface-container-lowest": "#090f12",
+                            "on-primary-fixed-variant": "#004d62",
+                            "on-secondary-fixed": "#380038",
+                            "on-surface-variant": "#bfc8cd",
+                            "on-tertiary-fixed-variant": "#4f00d0",
+                            "surface-tint": "#8bd0ec",
+                            "on-surface": "#dee3e7",
+                            "on-background": "#dee3e7",
+                            "outline": "#899297",
+                            "inverse-primary": "#13667f",
+                            "on-primary-fixed": "#001f29",
+                            "on-primary": "#003545",
+                            "surface-container-highest": "#303639",
+                            "on-secondary-fixed-variant": "#810081",
+                            "secondary": "#ffabf3",
+                            "on-tertiary": "#370096",
+                            "on-secondary": "#5b005b",
+                            "surface-bright": "#343a3d",
+                            "tertiary-fixed": "#e8deff",
+                            "on-tertiary-container": "#6733ea",
+                            "tertiary-container": "#ded2ff",
+                            "surface-container": "#1a2024",
+                            "on-tertiary-fixed": "#20005f",
+                            "outline-variant": "#3f484c",
+                            "on-error-container": "#ffdad6",
+                            "on-error": "#690005",
+                            "background": "#0e1417",
+                            "secondary-fixed-dim": "#ffabf3",
+                            "error-container": "#93000a",
+                            "primary-fixed": "#baeaff",
+                            "primary-container": "#9de2ff",
+                            "on-primary-container": "#12667f",
+                            "on-secondary-container": "#500050",
+                            "inverse-surface": "#dee3e7",
+                            "tertiary-fixed-dim": "#cdbdff",
+                            "tertiary": "#f9f2ff",
+                            "surface-dim": "#0e1417",
+                            "surface-variant": "#303639",
+                            "error": "#ffb4ab",
+                            "inverse-on-surface": "#2b3135"
+                    },
+                    "borderRadius": {
+                            "DEFAULT": "0.25rem",
+                            "lg": "0.5rem",
+                            "xl": "0.75rem",
+                            "full": "9999px"
+                    },
+                    "spacing": {
+                            "margin-desktop": "64px",
+                            "gutter": "24px",
+                            "unit": "4px",
+                            "margin-mobile": "20px",
+                            "grid-columns": "12"
+                    },
+                    "fontFamily": {
+                            "monument-xl": ["Sora"],
+                            "data-label": ["JetBrains Mono"],
+                            "tactical-md": ["Space Grotesk"],
+                            "headline-lg-mobile": ["Sora"],
+                            "headline-lg": ["Sora"],
+                            "body-rg": ["Space Grotesk"]
+                    },
+                    "fontSize": {
+                            "monument-xl": ["80px", {"lineHeight": "90px", "letterSpacing": "-0.04em", "fontWeight": "800"}],
+                            "data-label": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                            "tactical-md": ["18px", {"lineHeight": "28px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                            "headline-lg-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                            "headline-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                            "body-rg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: theme('colors.background');
+            color: theme('colors.on-background');
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(22, 28, 32, 0.5) 0%, transparent 100%),
+                linear-gradient(rgba(14, 20, 23, 0.95), rgba(14, 20, 23, 0.95)),
+                url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><path d="M0 0h100v100H0z" fill="%230e1417"/><path d="M0 50h100M50 0v100" stroke="%233f484c" stroke-width="0.5" fill="none"/></svg>');
+            background-attachment: fixed;
+        }
+        
+        .glass-panel {
+            background: rgba(48, 54, 57, 0.4);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(232, 247, 255, 0.15);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .energy-filament {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, theme('colors.primary'), transparent);
+            opacity: 0.5;
+        }
+        
+        .energy-filament-vertical {
+            width: 1px;
+            background: linear-gradient(180deg, transparent, theme('colors.secondary'), transparent);
+            opacity: 0.5;
+        }
+
+        .glow-active {
+            box-shadow: 0 0 20px rgba(254, 0, 254, 0.4);
+        }
+        
+        .glow-hover:hover {
+            box-shadow: 0 0 15px rgba(139, 208, 236, 0.3);
+            border-color: theme('colors.primary-fixed-dim');
+        }
+
+        /* Material Icons Setup */
+        .material-symbols-outlined {
+          font-variation-settings:
+          'FILL' 0,
+          'wght' 400,
+          'GRAD' 0,
+          'opsz' 24
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-body-rg text-body-rg">
+<!-- TopAppBar JSON Component -->
+<header class="bg-surface/70 backdrop-blur-xl border-b border-outline-variant/30 shadow-[0_0_15px_rgba(139,208,236,0.1)] flex justify-between items-center px-margin-desktop h-16 w-full z-50 fixed top-0 docked full-width">
+<div class="flex items-center gap-4">
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-widest uppercase">MagnopVS // NETWORK_ANALYSIS</h1>
+</div>
+<div class="flex items-center gap-6 text-on-surface-variant">
+<!-- Search Bar (on_right logic implied by layout, minimal implementation here) -->
+<div class="hidden md:flex items-center border-b border-outline-variant pb-1">
+<span class="material-symbols-outlined mr-2">search</span>
+<input class="bg-transparent border-none text-data-label font-data-label focus:ring-0 w-48 text-primary" placeholder="Search Data Core..." type="text"/>
+</div>
+<button class="hover:text-tertiary-fixed transition-colors duration-300">
+<span class="material-symbols-outlined" data-icon="account_tree">account_tree</span>
+</button>
+<button class="hover:text-tertiary-fixed transition-colors duration-300">
+<span class="material-symbols-outlined" data-icon="notifications_active">notifications_active</span>
+</button>
+<img alt="User soul-signature avatar" class="w-8 h-8 rounded-full border border-primary-fixed-dim object-cover" data-alt="A highly detailed, ethereal user avatar portrait in a futuristic cyberpunk Greek style. The face is composed of glowing digital circuits in pale blue and magenta, set against a deep matte black void background. Subtle white glowing geometric halos frame the head. Corporate cosmic sacred sci-fi aesthetic, extreme fidelity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZIXnWMbA78EfxmoGLU_KV4dXnf6kdstIwp6oI8iuyj_XnhPq5Zm9IiILpaR7J_sJuszb_PrP727WRGf15m6rGmZINDMguBelvb9jEZQOTZtKmRXkFYL8FqjGz9yzoeD4kAYrk2DZpawsLzzmCERWBn-V8v-N0dZq2UujStCdFe1UhQM4Cr3CVTrrjaaSE3QJQ7JK2FkyDlLYJAiTcvhqIrHPcE3axDk_Mo5c2DhZRJnKFZ65C3FlosQ"/>
+</div>
+</header>
+<div class="flex flex-1 pt-16 pb-8">
+<!-- SideNavBar JSON Component (Hidden on Mobile) -->
+<aside class="hidden md:flex bg-surface-container-low/80 backdrop-blur-2xl border-r border-outline-variant/20 fixed left-0 top-0 h-full flex-col pt-20 pb-8 z-40 docked w-64 flat no shadows">
+<div class="px-6 mb-8 flex flex-col items-center text-center">
+<img alt="System Core" class="w-16 h-16 rounded-full border border-secondary mb-3 object-cover" data-alt="A central system core unit visual. A monolithic, floating black marble obelisk with glowing magenta circuitry and celestial blue energy rings pulsing around it. Cosmic sacred science fiction aesthetic, cinematic lighting, 8k resolution, highly detailed." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0qN-RV7zqhv7-N1NzNoyeCiAtOOZp-LSqcWVfHM39Oa-oymgD6OmduHsDWdr8p8IeZFwj0nVEma5fwenl1OUMZX1ndIHBrOvgUZS6-QoDZ69JcWH2moTi9mlXXflGneaVKP6Lx2Zknuv40QJPM0H5WIKkXNhz887j9DoGhBs7VPbvzu1NgI3ntFlvV2ddPHuBqJjyzmm3sVctUJPoy1pUETMIfOZyQ3aMwH1Bp1Fd_dy_QTh5OlwbAg"/>
+<h2 class="font-headline-lg text-headline-lg text-primary text-xl">SEC_01</h2>
+<span class="font-data-label text-data-label text-secondary mt-1">SIGNAL_STABILITY</span>
+</div>
+<nav class="flex-1 px-4 space-y-2">
+<a class="flex items-center gap-4 px-4 py-3 rounded-DEFAULT text-on-surface-variant/70 hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined" data-icon="sensors">sensors</span>
+                    Live Signals
+                </a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-DEFAULT text-on-surface-variant/70 hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined" data-icon="hub">hub</span>
+                    Node Map
+                </a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-DEFAULT bg-surface-variant text-secondary-fixed-dim border-l-4 border-secondary-container transition-transform duration-150 translate-x-1 font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined" data-icon="analytics" style="font-variation-settings: 'FILL' 1;">analytics</span>
+                    Frequency Analysis
+                </a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-DEFAULT text-on-surface-variant/70 hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined" data-icon="error">error</span>
+                    Anomaly Logs
+                </a>
+<a class="flex items-center gap-4 px-4 py-3 rounded-DEFAULT text-on-surface-variant/70 hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined" data-icon="terminal">terminal</span>
+                    Protocol Settings
+                </a>
+</nav>
+<div class="px-6 mb-6">
+<button class="w-full py-3 bg-secondary-container text-on-secondary-container font-data-label text-data-label rounded-DEFAULT hover:bg-secondary transition-colors glow-hover uppercase tracking-widest">
+                    INITIALIZE_SCAN
+                </button>
+</div>
+<div class="px-4 space-y-2 mt-auto border-t border-outline-variant/20 pt-4">
+<a class="flex items-center gap-4 px-4 py-2 rounded-DEFAULT text-on-surface-variant/70 hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="help">help</span>
+                    Support
+                </a>
+<a class="flex items-center gap-4 px-4 py-2 rounded-DEFAULT text-on-surface-variant/70 hover:bg-surface-variant/50 hover:text-on-surface transition-colors font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="settings_input_component">settings_input_component</span>
+                    System Status
+                </a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 md:ml-64 px-margin-mobile md:px-gutter lg:px-margin-desktop py-8 relative">
+<div class="mb-12">
+<h2 class="font-monument-xl text-monument-xl text-primary mb-2 hidden md:block">Intelligence Dossier</h2>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-primary mb-2 md:hidden">Intelligence Dossier</h2>
+<div class="energy-filament w-1/3 mb-4"></div>
+<p class="font-data-label text-data-label text-secondary uppercase tracking-widest">Classification: TOP SECRET // Multiversal Threat Vectors</p>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<!-- Tactical Profile: Hades (Large Card) -->
+<div class="md:col-span-8 glass-panel rounded-lg p-6 relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-4 z-10 flex gap-2">
+<span class="bg-error-container text-on-error-container font-data-label text-data-label px-2 py-1 rounded-sm border border-error/50">OMEGA THREAT</span>
+</div>
+<div class="flex flex-col md:flex-row gap-6 relative z-10">
+<div class="w-full md:w-1/3">
+<div class="aspect-square rounded-lg border border-outline-variant overflow-hidden relative glow-hover transition-all">
+<img alt="Hades Profile" class="w-full h-full object-cover" data-alt="A striking portrait of a cyberpunk greek god, Hades. Dark matte armor with subtle magenta energy glowing from beneath the plates. Ethereal, ancient yet hyper-technological. High contrast, dramatic lighting, deep shadows, set against a void background. Sacred geometry halos faint in the background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDREZ0WYRgFTWI1gWOycKonRHrm31xw82TMD10wXfZ7SMHXQynbLNGqggRwzq7kibmE1aWUPUzny33OFPnXRHGAfmiKRSEw1H-kNVYmX-fc7BJU9_eBgY5s1rlbdwJ4gDQ41AjMPrI0ObLP-MsEXbPFoOQmaP645wC9CSZOCIlKZb5CA40mvm2WF-1_GGuTsmKwKCerExgp8W06zBllcRIYha97xh8KSMsg0L8qIrheDxnkKhE3A0MBxA"/>
+<div class="absolute bottom-0 w-full bg-surface-container-high/90 backdrop-blur-sm p-2 text-center border-t border-outline-variant/50">
+<span class="font-data-label text-data-label text-primary">ID: HDS-01</span>
+</div>
+</div>
+</div>
+<div class="w-full md:w-2/3 flex flex-col justify-between">
+<div>
+<h3 class="font-headline-lg text-headline-lg text-primary mb-1">HADES</h3>
+<div class="energy-filament w-full mb-4"></div>
+<p class="font-tactical-md text-tactical-md text-on-surface mb-4">Lord of the Under-Network. Controls the primary data flow routing through Sector Tartarus. Current energy signature indicates massive accumulation of corrupted nodes.</p>
+<div class="grid grid-cols-2 gap-4 mb-4">
+<div class="bg-surface-container-highest/50 p-3 rounded-DEFAULT border border-outline-variant/30">
+<span class="block font-data-label text-data-label text-on-surface-variant mb-1">STATUS</span>
+<span class="block font-data-label text-data-label text-error glow-active px-2 py-0.5 inline-block bg-error-container/20 rounded-sm">ANOMALY DETECTED</span>
+</div>
+<div class="bg-surface-container-highest/50 p-3 rounded-DEFAULT border border-outline-variant/30">
+<span class="block font-data-label text-data-label text-on-surface-variant mb-1">LOCATION</span>
+<span class="block font-data-label text-data-label text-primary">Sector 9 // Tartarus</span>
+</div>
+</div>
+</div>
+<button class="w-full md:w-auto self-start mt-4 px-6 py-2 bg-transparent border border-primary text-primary font-data-label text-data-label uppercase hover:bg-primary/10 transition-colors">
+                                View Full Telemetry
+                            </button>
+</div>
+</div>
+</div>
+<!-- Tactical Profile: Persephone (Medium Card) -->
+<div class="md:col-span-4 glass-panel rounded-lg p-6 relative overflow-hidden flex flex-col">
+<div class="absolute top-0 right-0 p-4 z-10 flex gap-2">
+<span class="bg-secondary-container/20 text-secondary border border-secondary/50 font-data-label text-data-label px-2 py-1 rounded-sm">ALPHA THREAT</span>
+</div>
+<div class="flex items-center gap-4 mb-4 z-10">
+<img alt="Persephone Profile" class="w-16 h-16 rounded-full border border-secondary object-cover" data-alt="A portrait of a cyberpunk greek goddess, Persephone. Spring-green and celestial blue glowing digital vines wrapping around white marble-like synthetic skin. Ethereal, gentle yet powerful aesthetic. Light emerging from darkness. High fidelity cosmic sci-fi." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBzjA07iROF3DA8qDQoUVj26C1TU4-MV7Lm_g-UkAp5C6f3o4cKwUbsJkg0CFwLU1GEWfnYtxFD4INLdIPE6WzbJ9h7_gCDYLa0PEW3gcbCnCj3oEJh5VR8ZNcQv2fhRa1wMpuATGToRrD0F_b_76OWvjgJg0YciwJFteibY8b-d8jEdIV6DlSNIaEpl0VihzSqoc1SP4Ag9kS6-0tXjNkTFtkGAY04QyILZ_55XDJ6BTzwZi-ZYo_PwQ"/>
+<div>
+<h3 class="font-tactical-md text-tactical-md text-primary">PERSEPHONE</h3>
+<span class="font-data-label text-data-label text-on-surface-variant">ID: PRS-04</span>
+</div>
+</div>
+<div class="energy-filament w-full mb-4"></div>
+<p class="font-body-rg text-body-rg text-on-surface-variant mb-4 flex-1">Regulator of Seasonal Data Cycles. Currently transitioning between states. High volatility in adjacent sectors observed.</p>
+<div class="bg-surface-container-highest/50 p-3 rounded-DEFAULT border border-outline-variant/30 mb-4">
+<span class="block font-data-label text-data-label text-on-surface-variant mb-1">STATUS</span>
+<span class="block font-data-label text-data-label text-secondary">SYNCED // TRANSITIONING</span>
+</div>
+</div>
+<!-- Sector Intelligence (Full Width Data View) -->
+<div class="md:col-span-12 glass-panel rounded-lg p-6 mt-4">
+<div class="flex justify-between items-end mb-4">
+<div>
+<h3 class="font-tactical-md text-tactical-md text-primary flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary">analytics</span>
+                                Sector Intelligence Feed
+                            </h3>
+</div>
+<span class="font-data-label text-data-label text-primary-fixed-dim border border-primary-fixed-dim/30 px-2 py-1 rounded-sm animate-pulse">LIVE DATA</span>
+</div>
+<div class="energy-filament w-full mb-6"></div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Stat 1 -->
+<div class="relative pl-4 border-l-2 border-secondary/50">
+<span class="block font-data-label text-data-label text-on-surface-variant mb-2">SECTOR STABILITY INDEX</span>
+<div class="font-headline-lg text-headline-lg text-primary">84.2%</div>
+<div class="w-full bg-surface-container-high h-1 mt-2">
+<div class="bg-secondary h-1" style="width: 84.2%"></div>
+</div>
+</div>
+<!-- Stat 2 -->
+<div class="relative pl-4 border-l-2 border-primary/50">
+<span class="block font-data-label text-data-label text-on-surface-variant mb-2">RECENT FLUCTUATIONS</span>
+<div class="font-headline-lg text-headline-lg text-error">1,402</div>
+<span class="font-data-label text-data-label text-error mt-1 flex items-center">
+<span class="material-symbols-outlined text-sm mr-1">trending_up</span> +12% / cycle
+                            </span>
+</div>
+<!-- Data Chart Placeholder -->
+<div class="relative pl-4 border-l-2 border-tertiary-fixed-dim/50 h-24 flex items-end">
+<div class="w-full h-full bg-surface-container-highest/30 rounded-DEFAULT border border-outline-variant/20 relative overflow-hidden group">
+<div class="absolute inset-0 bg-gradient-to-t from-secondary/10 to-transparent opacity-50"></div>
+<!-- CSS representation of a chart line -->
+<svg class="w-full h-full absolute bottom-0" preserveaspectratio="none" viewbox="0 0 100 40">
+<path d="M0 40 L10 30 L20 35 L30 15 L40 20 L50 5 L60 25 L70 10 L80 15 L90 0 L100 20 L100 40 Z" fill="rgba(254,0,254,0.1)" stroke="theme('colors.secondary')" stroke-width="1"></path>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<!-- Tactical Profile: Void Archon (Medium Card) -->
+<div class="md:col-span-12 glass-panel rounded-lg p-6 relative overflow-hidden flex flex-col md:flex-row items-center gap-6 mt-4">
+<div class="absolute top-0 right-0 p-4 z-10 flex gap-2">
+<span class="bg-surface-container-highest text-on-surface-variant border border-outline-variant font-data-label text-data-label px-2 py-1 rounded-sm">UNKNOWN THREAT</span>
+</div>
+<div class="flex-shrink-0 relative">
+<div class="w-24 h-24 rounded-full border border-outline-variant overflow-hidden relative">
+<div class="absolute inset-0 bg-black/80 z-10"></div>
+<img alt="Void Archon Profile" class="w-full h-full object-cover" data-alt="Abstract representation of a dark digital void entity. Swirling black masses with very subtle, deep magenta and cold blue fractal glitches in the center. Cosmic sacred science fiction style, minimal lighting, mysterious." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAGhxw0uFt2aBrt0p6TMLAhsyJDNyowA93Y1LffIleosHnpdoYhpDAuek__oknjYekXT8eDTimIW9yogtHSI15_g6-rkcMJXe_bQhmNR90P64OS0fnCZbyqzxUbtFJtn_8erWFg-B5687eoh5-1LNp8ZNChTUx0u91ynvFLKBZnvwq8mPSfBh6gIB6opO93vtR4ZLg0wW35ygZ38DpJAsX7HIxGsOHRqwPhROVDaneuHd3cY4mXQIis3w"/>
+<span class="absolute inset-0 flex items-center justify-center z-20 text-on-surface-variant">
+<span class="material-symbols-outlined text-3xl">visibility_off</span>
+</span>
+</div>
+</div>
+<div class="flex-1">
+<h3 class="font-tactical-md text-tactical-md text-on-surface-variant opacity-50 mb-1">VOID ARCHON</h3>
+<div class="energy-filament w-1/2 mb-3 opacity-30"></div>
+<p class="font-data-label text-data-label text-on-surface-variant mb-2">Entity unverified. Trace signatures detected in sub-routines of Sector 0. Scanning parameters require manual override for deeper telemetry.</p>
+<span class="font-data-label text-data-label text-outline">STATUS // NULL</span>
+</div>
+<button class="px-6 py-2 bg-surface-container-high border border-outline-variant text-on-surface-variant font-data-label text-data-label uppercase hover:text-primary hover:border-primary transition-colors">
+                        INITIATE TRACE
+                    </button>
+</div>
+</div>
+</main>
+</div>
+<!-- Footer JSON Component -->
+<footer class="bg-surface-container-lowest/90 border-t border-tertiary/20 flat no shadows fixed bottom-0 w-full h-8 flex items-center justify-between px-margin-desktop z-50 docked full-width">
+<span class="font-data-label text-data-label text-on-surface-variant/60">
+            © 2024 MAGNOPVS // MULTIVERSAL_SYNC_ACTIVE
+        </span>
+<div class="flex items-center gap-6">
+<span class="font-label-caps text-label-caps text-on-surface-variant/60 hover:text-tertiary transition-colors">
+                LATENCY: 4ms
+            </span>
+<span class="font-label-caps text-label-caps text-on-surface-variant/60 hover:text-tertiary transition-colors">
+                ENCRYPTION: Lvl_09
+            </span>
+<span class="font-label-caps text-label-caps text-tertiary-fixed font-bold opacity-80">
+                SYNC_STATUS: STABLE
+            </span>
+</div>
+</footer>
+</body></html>

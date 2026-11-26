@@ -1,0 +1,465 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>MAGNOPVS | Tactical Command Center</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-surface": "#e1e1ee",
+                        "on-secondary": "#570066",
+                        "on-background": "#e1e1ee",
+                        "outline-variant": "#3e484e",
+                        "on-secondary-fixed": "#35003f",
+                        "tertiary": "#00f3c2",
+                        "on-secondary-container": "#fff0fb",
+                        "secondary-container": "#bd06da",
+                        "on-tertiary-fixed": "#002118",
+                        "on-tertiary": "#00382b",
+                        "glow-cyan": "rgba(91, 200, 245, 0.4)",
+                        "surface-tint": "#6bd3ff",
+                        "tertiary-fixed-dim": "#00e0b3",
+                        "interface-surface": "rgba(6, 8, 16, 0.7)",
+                        "outline": "#889299",
+                        "hazard-magenta": "rgba(224, 64, 251, 0.5)",
+                        "surface-container-highest": "#32343e",
+                        "on-primary-fixed-variant": "#004d65",
+                        "surface-dim": "#11131c",
+                        "error": "#ffb4ab",
+                        "surface-variant": "#32343e",
+                        "on-error": "#690005",
+                        "on-primary": "#003546",
+                        "secondary-fixed": "#ffd6fe",
+                        "surface-container-lowest": "#0b0e16",
+                        "on-primary-container": "#00526b",
+                        "on-secondary-fixed-variant": "#7b008f",
+                        "error-container": "#93000a",
+                        "surface-container-high": "#272a33",
+                        "on-tertiary-fixed-variant": "#00513f",
+                        "surface-container": "#1d1f28",
+                        "accent-violet": "#7C4DFF",
+                        "on-tertiary-container": "#005643",
+                        "background": "#11131c",
+                        "inverse-surface": "#e1e1ee",
+                        "tertiary-fixed": "#24ffcd",
+                        "on-error-container": "#ffdad6",
+                        "inverse-on-surface": "#2e3039",
+                        "inverse-primary": "#006685",
+                        "on-primary-fixed": "#001f2a",
+                        "secondary": "#faabff",
+                        "secondary-fixed-dim": "#faabff",
+                        "surface-bright": "#373942",
+                        "surface": "#11131c",
+                        "primary-fixed": "#bee9ff",
+                        "tertiary-container": "#00d4a9",
+                        "primary-container": "#5bc8f5",
+                        "primary-fixed-dim": "#6bd3ff",
+                        "surface-container-low": "#191b24",
+                        "on-surface-variant": "#bdc8cf",
+                        "primary": "#a2e0ff",
+                        "celestial-blue": "#00F5FF",
+                        "portal-magenta": "#FF00FF"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "margin-safe": "32px",
+                        "panel-padding": "12px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Audiowide"],
+                        "data": ["Orbitron"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { background-color: #0b0e16; color: #e1e1ee; overflow: hidden; height: 100vh; font-family: 'Orbitron', sans-serif; }
+        
+        .hex-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(162, 224, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(162, 224, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .hex-pattern {
+            position: fixed;
+            inset: 0;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg width='24' height='42' viewBox='0 0 24 42' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 0l12 6.928v13.856L12 27.712 0 20.784V6.928L12 0zm0 41.568l12-6.928V20.784L12 27.712l-12-6.928v13.856l12 6.928z' fill='%23a2e0ff' fill-opacity='1' fill-rule='evenodd'/%3E%3C/svg%3E");
+            z-index: 1;
+            animation: pulse-hex 10s infinite alternate;
+        }
+
+        @keyframes pulse-hex {
+            0% { opacity: 0.02; }
+            100% { opacity: 0.05; }
+        }
+
+        .scanline {
+            width: 100%; height: 100px; z-index: 100;
+            background: linear-gradient(0deg, rgba(0, 0, 0, 0) 0%, rgba(162, 224, 255, 0.02) 50%, rgba(0, 0, 0, 0) 100%);
+            opacity: 0.1; position: fixed; bottom: 100%;
+            animation: scanline 12s linear infinite; pointer-events: none;
+        }
+
+        @keyframes scanline {
+            0% { bottom: 100%; }
+            100% { bottom: -100px; }
+        }
+
+        .glass-panel {
+            background: rgba(17, 19, 28, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(162, 224, 255, 0.15);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .map-container {
+            perspective: 1500px;
+            background-image: radial-gradient(circle at center, rgba(0, 245, 255, 0.05) 0%, transparent 70%);
+        }
+
+        .map-tilt {
+            transform: rotateX(15deg);
+            transition: transform 0.1s ease-out;
+        }
+
+        .node-pulse {
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; filter: brightness(1); }
+            50% { transform: scale(1.3); opacity: 1; filter: brightness(1.5) drop-shadow(0 0 10px currentColor); }
+            100% { transform: scale(1); opacity: 0.8; filter: brightness(1); }
+        }
+
+        .status-segment {
+            height: 4px; width: 12px; margin-right: 2px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .status-segment.active-cyan { background-color: #00f3c2; box-shadow: 0 0 8px rgba(0, 243, 194, 0.6); }
+        .status-segment.active-violet { background-color: #7C4DFF; box-shadow: 0 0 8px rgba(124, 77, 255, 0.6); }
+        .status-segment.active-magenta { background-color: #faabff; box-shadow: 0 0 8px rgba(250, 171, 255, 0.6); }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(162, 224, 255, 0.2); border-radius: 10px; }
+
+        .header-line { position: relative; }
+        .header-line::after {
+            content: ''; position: absolute; bottom: -6px; left: 0; width: 40px; height: 2px;
+            background: #a2e0ff; box-shadow: 0 0 8px #a2e0ff;
+        }
+
+        .branding-text { font-family: 'Audiowide', cursive; }
+    </style>
+</head>
+<body class="font-data selection:bg-primary/30">
+<div class="hex-grid"></div>
+<div class="hex-pattern"></div>
+<div class="scanline"></div>
+<!-- TOP APP BAR -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-safe h-20 bg-interface-surface backdrop-blur-2xl border-b border-primary/20 shadow-[0_0_20px_rgba(0,245,255,0.1)]">
+<div class="flex items-center gap-12">
+<h1 class="branding-text text-3xl text-primary tracking-widest uppercase drop-shadow-[0_0_10px_rgba(162,224,255,0.4)]">MAGNOPVS</h1>
+<nav class="hidden xl:flex items-center gap-10">
+<a class="text-xs font-bold tracking-[0.2em] text-on-surface-variant hover:text-primary transition-all border-b-2 border-transparent hover:border-primary pb-1" href="#">MATRIX</a>
+<a class="text-xs font-bold tracking-[0.2em] text-primary border-b-2 border-primary pb-1" href="#">NEXUS</a>
+<a class="text-xs font-bold tracking-[0.2em] text-on-surface-variant hover:text-primary transition-all border-b-2 border-transparent hover:border-primary pb-1" href="#">ARCHIVE</a>
+<a class="text-xs font-bold tracking-[0.2em] text-on-surface-variant hover:text-primary transition-all border-b-2 border-transparent hover:border-primary pb-1" href="#">MARKETPLACE</a>
+</nav>
+</div>
+<div class="flex items-center gap-6">
+<div class="hidden lg:flex flex-col items-end px-4 border-r border-primary/20">
+<span class="text-[10px] text-primary/60 tracking-widest">SYSTEM LATENCY</span>
+<span class="text-xs text-tertiary">0.04ms</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary cursor-pointer hover:scale-110 duration-200">notifications</span>
+<span class="material-symbols-outlined text-primary cursor-pointer hover:scale-110 duration-200">sensors</span>
+<span class="material-symbols-outlined text-primary cursor-pointer hover:scale-110 duration-200">settings</span>
+<div class="w-10 h-10 rounded-full border border-primary/40 p-0.5 overflow-hidden ml-2">
+<img alt="Commander" class="w-full h-full object-cover rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAe9Vi7WkpBgyD9JpTbLPErwsPH4s6rJV-7F75ohJ25ix7WhAwdS9uS9SNkl9i41Ac2BAGjrTNDLikD7hFjPcxPxl_BK9zW0OLp2F983eq3QRpGLfbrKQRolH5sJojTEot_Iq2Ac46zL8BSjtvstN7-E3zIJ-6GNvEn_n-QGEGGXbm3KjxHG9cOAbmuO_CvIqNxx3I-lmrF70Pzzuy91ZrLJE6eMY68CKTbfgOqC9r6aWbCaTbz8G6TFVhOma6FK_BrCbbdBxt0FTuw">
+</div>
+</div>
+</div>
+</header>
+<main class="pt-24 px-margin-safe h-screen grid grid-cols-12 gap-gutter pb-12 overflow-hidden relative z-10">
+<!-- LEFT PANEL: Operator & Status -->
+<aside class="col-span-3 flex flex-col gap-gutter">
+<!-- Operator Profile -->
+<div class="glass-panel p-5 rounded-xl border-l-4 border-l-secondary relative overflow-hidden">
+<div class="flex items-center gap-4 mb-6">
+<div class="relative w-20 h-20 border border-secondary/40 rounded-lg overflow-hidden flex-shrink-0">
+<img alt="Kael-Umbra" class="w-full h-full object-cover grayscale brightness-90 contrast-125" src="https://lh3.googleusercontent.com/aida/AP1WRLueQOes3KxMNtp-TJWeRHQeG4DtdjMj73BxxT-d9L-yFsNXZu6dU5HAfCbd3K06xWFzkFHQh2l6CMj2ewy2931Y6jlQy5svGhHKYg6z_IgfOEMH6AHv3e__LyTf0HWACmd_4k0xU6sMGBaOVnqj8iaTgyaHYqeS27o9aOTS92oC5G8S2Wluhv35y45OoKLOGIUZ0bXUbbaRro5aCfzPT3r8UZ9I0bRL5-AaB159-w2rxaL110koqPZl_bHE">
+<div class="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent"></div>
+</div>
+<div>
+<p class="branding-text text-secondary text-lg leading-none mb-1">KAEL-UMBRA</p>
+<p class="text-[10px] text-on-surface-variant tracking-[0.2em] mb-2 uppercase">Elite Netrunner</p>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
+<span class="text-[10px] text-tertiary">SECTOR 001: ACTIVE</span>
+</div>
+</div>
+</div>
+<div class="space-y-4">
+<div>
+<div class="flex justify-between items-center mb-1 text-[10px]">
+<span class="text-primary/70 tracking-widest uppercase">RESONANCE</span>
+<span class="text-primary">88%</span>
+</div>
+<div class="flex">
+<div class="status-segment active-cyan"></div><div class="status-segment active-cyan"></div><div class="status-segment active-cyan"></div><div class="status-segment active-cyan"></div><div class="status-segment active-cyan"></div><div class="status-segment active-cyan"></div><div class="status-segment active-cyan"></div><div class="status-segment active-cyan"></div><div class="status-segment"></div><div class="status-segment"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between items-center mb-1 text-[10px]">
+<span class="text-accent-violet/70 tracking-widest uppercase">SHIELD</span>
+<span class="text-accent-violet">42%</span>
+</div>
+<div class="flex">
+<div class="status-segment active-violet"></div><div class="status-segment active-violet"></div><div class="status-segment active-violet"></div><div class="status-segment active-violet"></div><div class="status-segment"></div><div class="status-segment"></div><div class="status-segment"></div><div class="status-segment"></div><div class="status-segment"></div><div class="status-segment"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between items-center mb-1 text-[10px]">
+<span class="text-secondary/70 tracking-widest uppercase">STAMINA</span>
+<span class="text-secondary">65%</span>
+</div>
+<div class="flex">
+<div class="status-segment active-magenta"></div><div class="status-segment active-magenta"></div><div class="status-segment active-magenta"></div><div class="status-segment active-magenta"></div><div class="status-segment active-magenta"></div><div class="status-segment active-magenta"></div><div class="status-segment"></div><div class="status-segment"></div><div class="status-segment"></div><div class="status-segment"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Navigation / Status -->
+<div class="glass-panel p-4 rounded-xl flex-grow flex flex-col gap-4">
+<h3 class="branding-text text-xs text-primary/60 tracking-widest uppercase border-b border-primary/10 pb-2">COMMAND NODES</h3>
+<nav class="flex flex-col gap-1">
+<button class="flex items-center gap-4 p-3 rounded-lg bg-primary/10 text-primary border-r-4 border-primary">
+<span class="material-symbols-outlined">radar</span>
+<span class="text-[10px] font-bold tracking-[0.2em] uppercase">Telemetry</span>
+</button>
+<button class="flex items-center gap-4 p-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/30 transition-all">
+<span class="material-symbols-outlined">hub</span>
+<span class="text-[10px] font-bold tracking-[0.2em] uppercase">Node Network</span>
+</button>
+<button class="flex items-center gap-4 p-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/30 transition-all">
+<span class="material-symbols-outlined">assignment</span>
+<span class="text-[10px] font-bold tracking-[0.2em] uppercase">Active Mission</span>
+</button>
+<button class="flex items-center gap-4 p-3 rounded-lg text-on-surface-variant hover:bg-surface-variant/30 transition-all">
+<span class="material-symbols-outlined">military_tech</span>
+<span class="text-[10px] font-bold tracking-[0.2em] uppercase">Operator Gear</span>
+</button>
+</nav>
+<div class="mt-auto p-4 bg-hazard-magenta/5 border border-hazard-magenta/20 rounded-lg">
+<p class="text-[10px] text-secondary font-bold mb-1">SYSTEM ALERT</p>
+<p class="text-[11px] leading-relaxed text-on-surface/70">Quantum flux detected in Sector 7G. Multiversal sync at 94%.</p>
+</div>
+</div>
+</aside>
+<!-- CENTER AREA: The Map -->
+<section class="col-span-6 flex flex-col map-container">
+<div class="relative w-full flex-grow glass-panel rounded-2xl overflow-hidden border-primary/20 map-tilt" id="tactical-map">
+<!-- Background Map Image -->
+<img alt="Tactical Star Map" class="w-full h-full object-cover opacity-60 mix-blend-screen" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYOYlXFqiokHTpWmMM3smRREUKkGL2bWyHyxWY7xzhCGgC4l0d4Pg6zbCW5QGjjlxWsvlhEOf0C5UTtjnAP7yXNiv4DUb8ZGBbJLYHsZBvMbXNZimAcC-0QcvQQ3kolQdPSasnp2goFHOhzzk7QaoPsjTPmq4lezZIvn64i0YT8_NwiPa0ipecfh7k5VPZ_C81-ZnB6ESVNg52zUdZbq3_9KZLZuoZ_Q9Kf52peFjDag--Flfw9iYMDhaHx7ueV5TZFjuw9nXshcR_">
+<!-- HUD Overlays -->
+<div class="absolute inset-0 p-8 pointer-events-none flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<div class="glass-panel p-4 rounded-lg pointer-events-auto border-l-2 border-primary w-48">
+<p class="text-[10px] text-primary tracking-widest uppercase mb-3 header-line">SECTOR 7G</p>
+<div class="space-y-2 text-[10px]">
+<div class="flex justify-between">
+<span class="text-on-surface-variant">FLUX:</span>
+<span class="text-tertiary">98.42%</span>
+</div>
+<div class="flex justify-between">
+<span class="text-on-surface-variant">THREAT:</span>
+<span class="text-error">OMEGA</span>
+</div>
+</div>
+</div>
+<div class="glass-panel p-4 rounded-lg pointer-events-auto border-r-2 border-secondary w-48 text-right">
+<p class="text-[10px] text-secondary tracking-widest uppercase mb-3 text-right flex justify-end">
+<span class="header-line relative inline-block">TOKYO 3000</span>
+</p>
+<div class="space-y-2 text-[10px]">
+<div class="flex justify-between">
+<span class="text-on-surface-variant">STABILITY:</span>
+<span class="text-tertiary">OPTIMAL</span>
+</div>
+<div class="flex justify-between">
+<span class="text-on-surface-variant">NODES:</span>
+<span class="text-primary">14 ACTIVE</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Map Interaction Nodes (Visual Only) -->
+<div class="absolute top-1/3 left-1/4 w-3 h-3 bg-primary rounded-full node-pulse shadow-[0_0_15px_#a2e0ff] cursor-pointer pointer-events-auto" title="Ethereal Node A"></div>
+<div class="absolute bottom-1/4 right-1/3 w-3 h-3 bg-secondary rounded-full node-pulse shadow-[0_0_15px_#faabff] cursor-pointer pointer-events-auto" title="Void Relay 04"></div>
+<div class="absolute top-1/2 right-1/4 w-3 h-3 bg-tertiary rounded-full node-pulse shadow-[0_0_15px_#00f3c2] cursor-pointer pointer-events-auto" title="Sector 7G Core"></div>
+<div class="flex justify-center">
+<div class="glass-panel px-10 py-3 rounded-full pointer-events-auto flex items-center gap-8 border-primary/30">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-sm cursor-pointer hover:scale-125 transition-transform">zoom_in</span>
+<span class="material-symbols-outlined text-primary text-sm cursor-pointer hover:scale-125 transition-transform">zoom_out</span>
+</div>
+<div class="w-px h-4 bg-primary/20"></div>
+<div class="flex gap-6">
+<button class="text-[10px] font-bold text-primary tracking-widest uppercase hover:glow-cyan">RE-CENTER</button>
+<button class="text-[10px] font-bold text-on-surface-variant tracking-widest uppercase hover:text-primary">LAYER_FLUX</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- RIGHT PANEL: Mission & Telemetry -->
+<aside class="col-span-3 flex flex-col gap-gutter">
+<!-- Mission Briefing -->
+<div class="glass-panel p-5 rounded-xl border-t-2 border-primary flex-grow">
+<div class="flex justify-between items-center mb-6">
+<h3 class="branding-text text-xs text-primary tracking-[0.2em] uppercase">MISSION BRIEF</h3>
+<span class="text-[10px] text-secondary border border-secondary/30 px-2 py-0.5 rounded">LEVEL: OMEGA</span>
+</div>
+<div class="space-y-6">
+<div>
+<p class="text-[10px] text-on-surface-variant uppercase mb-1 tracking-widest">CODENAME</p>
+<p class="branding-text text-lg text-primary">PROJECT ASTRA-9</p>
+</div>
+<div class="space-y-3">
+<p class="text-[10px] text-on-surface-variant uppercase mb-2 tracking-widest">OBJECTIVES</p>
+<div class="flex items-start gap-3 text-xs text-on-surface/80">
+<span class="material-symbols-outlined text-sm text-tertiary mt-0.5">check_circle</span>
+<span>Neutralize Chrono-shards in Sector 7G</span>
+</div>
+<div class="flex items-start gap-3 text-xs text-on-surface/80">
+<span class="material-symbols-outlined text-sm text-primary mt-0.5">radio_button_unchecked</span>
+<span>Decrypt Void-node data streams</span>
+</div>
+<div class="flex items-start gap-3 text-xs text-on-surface/80 opacity-60">
+<span class="material-symbols-outlined text-sm text-on-surface-variant mt-0.5">radio_button_unchecked</span>
+<span>Stabilize Multiversal Gates</span>
+</div>
+</div>
+</div>
+<button class="w-full mt-8 py-4 bg-primary text-on-primary branding-text text-xs tracking-[0.3em] uppercase hover:bg-tertiary transition-all shadow-[0_0_20px_rgba(162,224,255,0.3)]">COMMENCE DEPLOYMENT</button>
+</div>
+<!-- Telemetry & Nodes -->
+<div class="glass-panel p-5 rounded-xl border-b-2 border-tertiary h-1/2 flex flex-col">
+<div class="flex justify-between items-center mb-4">
+<h3 class="branding-text text-xs text-tertiary tracking-[0.2em] uppercase">NODE SYNCHRONIZER</h3>
+<div class="flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span>
+<span class="text-[9px] text-tertiary">LIVE</span>
+</div>
+</div>
+<div class="space-y-4 overflow-y-auto custom-scrollbar pr-2 flex-grow">
+<div class="group cursor-pointer">
+<div class="flex justify-between text-[10px] mb-1">
+<span class="text-on-surface-variant tracking-wider">CORE STABILITY</span>
+<span class="text-tertiary">98.4%</span>
+</div>
+<div class="h-1 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-tertiary w-[98.4%] shadow-[0_0_8px_#00f3c2]"></div>
+</div>
+</div>
+<div class="group cursor-pointer">
+<div class="flex justify-between text-[10px] mb-1">
+<span class="text-on-surface-variant tracking-wider">FLUX INTENSITY</span>
+<span class="text-primary">32%</span>
+</div>
+<div class="h-1 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[32%] shadow-[0_0_8px_#a2e0ff]"></div>
+</div>
+</div>
+<div class="pt-4 space-y-2">
+<div class="flex items-center justify-between p-2 border border-primary/10 rounded bg-primary/5">
+<span class="text-[9px] text-on-surface-variant">NODE 01-A</span>
+<span class="text-[9px] text-tertiary font-bold">0.06ms</span>
+</div>
+<div class="flex items-center justify-between p-2 border border-error/10 rounded bg-error/5">
+<span class="text-[9px] text-on-surface-variant">NODE 04-B</span>
+<span class="text-[9px] text-error font-bold uppercase">Failed</span>
+</div>
+<div class="flex items-center justify-between p-2 border border-secondary/10 rounded bg-secondary/5">
+<span class="text-[9px] text-on-surface-variant">NODE 09-Z</span>
+<span class="text-[9px] text-secondary font-bold uppercase animate-pulse">Syncing</span>
+</div>
+</div>
+</div>
+</div>
+</aside>
+</main>
+<!-- FOOTER TACTICAL BAR -->
+<footer class="fixed bottom-0 left-0 w-full h-10 bg-surface-container-lowest border-t border-primary/20 flex items-center justify-between px-margin-safe z-50">
+<div class="flex items-center gap-6">
+<span class="text-[9px] text-on-surface-variant tracking-widest uppercase">MagnopVS Tactical Systems v4.0.2</span>
+<div class="h-3 w-[1px] bg-primary/20"></div>
+<div class="flex items-center gap-4 text-[9px] text-on-surface-variant">
+<span>LAT: 35.6895° N</span>
+<span>LON: 139.6917° E</span>
+</div>
+</div>
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary shadow-[0_0_5px_#00f3c2]"></span>
+<span class="text-[9px] text-on-surface-variant uppercase">Latency: <span class="text-tertiary font-bold">0.04ms</span></span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[14px] text-primary">lock</span>
+<span class="text-[9px] text-on-surface-variant uppercase">Signal: <span class="text-primary font-bold">ENCRYPTED</span></span>
+</div>
+<span class="text-[9px] text-primary/60 tracking-widest">© 2101 MAGNOPVS CORP</span>
+</div>
+</footer>
+<script>
+        // Interactive map micro-movement
+        const map = document.getElementById('tactical-map');
+        document.addEventListener('mousemove', (e) => {
+            const rect = map.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            
+            const rotateX = (centerY - y) / 50;
+            const rotateY = (x - centerX) / 80;
+            
+            map.style.transform = `rotateX(${15 + rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+
+        // Simulating subtle data flux
+        setInterval(() => {
+            const latency = document.querySelector('.text-tertiary.font-bold');
+            if (latency) {
+                const base = 0.04;
+                const variance = (Math.random() * 0.02).toFixed(3);
+                latency.innerText = `${(base + parseFloat(variance)).toFixed(2)}ms`;
+            }
+        }, 3000);
+    </script>
+</body></html>

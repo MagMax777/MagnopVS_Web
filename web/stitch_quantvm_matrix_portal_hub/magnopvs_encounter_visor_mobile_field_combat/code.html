@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>MAGNOPVS FIELD OPS - Combat Terminal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 1; filter: drop-shadow(0 0 5px rgba(0, 204, 255, 0.6)); }
+            50% { opacity: 0.7; filter: drop-shadow(0 0 12px rgba(0, 204, 255, 0.9)); }
+        }
+        .animate-pulse-glow { animation: pulse-glow 3s infinite ease-in-out; }
+        
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        .scanline-effect {
+            position: relative;
+            overflow: hidden;
+        }
+        .scanline-effect::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, transparent, rgba(0, 204, 255, 0.05), transparent);
+            animation: scanline 8s linear infinite;
+            pointer-events: none;
+        }
+
+        .hex-grid {
+            background-image: radial-gradient(circle at 2px 2px, rgba(134, 147, 153, 0.1) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+
+        .tactical-border {
+            border: 1px solid rgba(0, 204, 255, 0.2);
+            box-shadow: inset 0 0 10px rgba(0, 204, 255, 0.05);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-low": "#161c20",
+                        "on-primary": "#003545",
+                        "tertiary-fixed-dim": "#ffabf3",
+                        "surface-tint": "#5ed4ff",
+                        "background": "#0e1417",
+                        "on-secondary-fixed-variant": "#00513d",
+                        "failed-node": "#ffb4ab",
+                        "error": "#ffb4ab",
+                        "error-container": "#93000a",
+                        "inverse-surface": "#dee3e7",
+                        "on-tertiary-fixed-variant": "#810081",
+                        "on-background": "#dee3e7",
+                        "glow-magenta": "rgba(255, 0, 255, 0.6)",
+                        "tertiary-container": "#ff99f4",
+                        "outline": "#869399",
+                        "on-tertiary-container": "#890089",
+                        "surface-container-high": "#252b2e",
+                        "on-primary-fixed-variant": "#004d63",
+                        "surface-variant": "#303639",
+                        "on-secondary-fixed": "#002117",
+                        "on-secondary": "#003829",
+                        "surface-glass": "rgba(26, 34, 38, 0.6)",
+                        "inverse-on-surface": "#2b3135",
+                        "on-primary-container": "#005369",
+                        "on-tertiary": "#5b005b",
+                        "secondary-fixed-dim": "#5adcb3",
+                        "on-primary-fixed": "#001f29",
+                        "primary": "#9de2ff",
+                        "primary-fixed": "#bbe9ff",
+                        "surface-container-highest": "#303639",
+                        "on-error": "#690005",
+                        "surface-container-lowest": "#090f12",
+                        "surface-dim": "#0e1417",
+                        "on-surface": "#dee3e7",
+                        "surface-bright": "#343a3d",
+                        "on-secondary-container": "#003326",
+                        "primary-fixed-dim": "#5ed4ff",
+                        "surface": "#0e1417",
+                        "primary-container": "#00ccff",
+                        "on-tertiary-fixed": "#380038",
+                        "tertiary-fixed": "#ffd7f5",
+                        "tertiary": "#ffc7f4",
+                        "secondary-container": "#00a782",
+                        "inverse-primary": "#006782",
+                        "on-error-container": "#ffdad6",
+                        "surface-container": "#1a2024",
+                        "outline-variant": "#3c494e",
+                        "border-primary": "rgba(0, 204, 255, 0.2)",
+                        "secondary-fixed": "#79f9ce",
+                        "on-surface-variant": "#bbc8d0",
+                        "glow-cyan": "rgba(0, 204, 255, 0.6)",
+                        "secondary": "#5adcb3"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-desktop": "32px",
+                        "unit": "4px",
+                        "panel-padding": "20px",
+                        "margin-mobile": "16px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "label-sm": ["Orbitron"],
+                        "display-lg": ["Audiowide"],
+                        "body-md": ["Orbitron"],
+                        "headline-md-mobile": ["Audiowide"],
+                        "headline-md": ["Audiowide"],
+                        "mono-data": ["Orbitron"],
+                        "display-xl": ["Audiowide"],
+                        "body-lg": ["Orbitron"]
+                    },
+                    "fontSize": {
+                        "label-sm": ["10px", { "lineHeight": "12px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "display-lg": ["32px", { "lineHeight": "120%", "letterSpacing": "0.05em", "fontWeight": "400" }],
+                        "body-md": ["14px", { "lineHeight": "150%", "fontWeight": "400" }],
+                        "headline-md-mobile": ["20px", { "lineHeight": "110%", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "110%", "fontWeight": "400" }],
+                        "mono-data": ["12px", { "lineHeight": "14px", "fontWeight": "400" }],
+                        "display-xl": ["48px", { "lineHeight": "120%", "letterSpacing": "0.05em", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "150%", "fontWeight": "500" }]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body-md text-body-md select-none overflow-hidden h-screen flex flex-col">
+<!-- Top App Bar -->
+<header class="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-xl border-b border-primary/20 shadow-[0_0_15px_rgba(0,218,243,0.1)] flex justify-between items-center px-margin-mobile h-16">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-2xl" style="font-variation-settings: 'FILL' 0;">account_tree</span>
+<h1 class="font-headline-md text-headline-md-mobile text-primary-fixed tracking-widest uppercase">MAGNOPVS FIELD OPS</h1>
+</div>
+<button class="transition-all active:scale-95 text-primary">
+<span class="material-symbols-outlined text-2xl">bolt</span>
+</button>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 mt-16 mb-20 overflow-hidden relative hex-grid scanline-effect flex flex-col">
+<!-- Enemy Status Panel (Top) -->
+<section class="p-4 z-10">
+<div class="bg-surface-glass border-l-4 border-l-primary border border-primary/20 p-4 rounded-r-lg backdrop-blur-2xl">
+<div class="flex justify-between items-start mb-2">
+<div>
+<h2 class="font-headline-md-mobile text-headline-md-mobile text-primary tracking-wide uppercase">Void Horror</h2>
+<div class="flex items-center gap-2 mt-1">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse shadow-[0_0_8px_#9de2ff]"></span>
+<span class="font-mono-data text-mono-data text-outline">CLASS: ELDRITCH_ENTITY_V4</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-mono-data text-mono-data text-on-surface-variant block">THREAT LEVEL</span>
+<span class="font-headline-md-mobile text-headline-md-mobile text-tertiary">CRITICAL</span>
+</div>
+</div>
+<!-- Health Bar -->
+<div class="mt-4">
+<div class="flex justify-between font-mono-data text-mono-data mb-1">
+<span class="text-primary-fixed">CORE_INTEGRITY</span>
+<span class="text-primary">8,420 / 12,000</span>
+</div>
+<div class="h-1 bg-surface-variant w-full overflow-hidden">
+<div class="h-full bg-primary shadow-[0_0_10px_#00ccff]" style="width: 70.1%;"></div>
+</div>
+</div>
+<!-- Stats Grid -->
+<div class="grid grid-cols-3 gap-2 mt-4 font-mono-data text-mono-data">
+<div class="bg-surface-container-low/50 p-2 border border-primary/10">
+<span class="text-outline block text-[8px]">VOID_RES</span>
+<span class="text-primary-fixed">84%</span>
+</div>
+<div class="bg-surface-container-low/50 p-2 border border-primary/10">
+<span class="text-outline block text-[8px]">MANA_FLUX</span>
+<span class="text-primary-fixed">LOW</span>
+</div>
+<div class="bg-surface-container-low/50 p-2 border border-primary/10">
+<span class="text-outline block text-[8px]">RANGE</span>
+<span class="text-primary-fixed">120m</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Tactical Hex Grid (Center) -->
+<section class="flex-1 relative flex items-center justify-center pointer-events-none">
+<div class="w-full aspect-square max-w-[320px] relative">
+<!-- Central Focus Glow -->
+<div class="absolute inset-0 bg-primary/5 rounded-full blur-[60px] animate-pulse-glow"></div>
+<!-- Simple Hex Visualization Representation -->
+<div class="absolute inset-0 flex items-center justify-center opacity-30">
+<svg class="w-full h-full stroke-primary/40 fill-none stroke-[0.5]" viewbox="0 0 100 100">
+<path d="M50 5 L90 27 L90 73 L50 95 L10 73 L10 27 Z"></path>
+<path d="M50 20 L75 35 L75 65 L50 80 L25 65 L25 35 Z"></path>
+<line x1="50" x2="50" y1="5" y2="20"></line>
+<line x1="90" x2="75" y1="27" y2="35"></line>
+<line x1="90" x2="75" y1="73" y2="65"></line>
+<line x1="50" x2="50" y1="95" y2="80"></line>
+<line x1="10" x2="25" y1="73" y2="65"></line>
+<line x1="10" x2="25" y1="27" y2="35"></line>
+</svg>
+</div>
+<!-- Combatants -->
+<div class="absolute top-[20%] left-[45%] text-primary animate-bounce">
+<span class="material-symbols-outlined text-4xl" style="font-variation-settings: 'FILL' 1;">pentagon</span>
+<div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-surface-container-highest px-2 border border-primary/50 text-[8px] font-mono-data whitespace-nowrap">ENEMY_LOC</div>
+</div>
+<div class="absolute bottom-[20%] right-[30%] text-secondary-fixed">
+<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">person</span>
+<div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-surface-container-highest px-2 border border-secondary/50 text-[8px] font-mono-data whitespace-nowrap">OPERATOR</div>
+</div>
+</div>
+<!-- Side Atmospheric Elements -->
+<div class="absolute right-4 top-1/2 -translate-y-1/2 flex flex-col gap-2">
+<div class="w-1 h-12 bg-primary/30 rounded-full overflow-hidden">
+<div class="w-full h-2/3 bg-primary shadow-[0_0_10px_#00ccff]"></div>
+</div>
+<div class="w-1 h-8 bg-tertiary/30 rounded-full overflow-hidden">
+<div class="w-full h-1/2 bg-tertiary shadow-[0_0_10px_#ff00ff]"></div>
+</div>
+</div>
+</section>
+<!-- Combat Log (Floating Bottom Overlay) -->
+<section class="mx-4 mb-4 z-10">
+<div class="bg-surface-glass border-r-4 border-r-tertiary border border-tertiary/20 p-3 rounded-l-lg backdrop-blur-2xl h-24 overflow-hidden relative">
+<div class="absolute top-0 right-0 p-1">
+<span class="text-[8px] font-mono-data text-tertiary tracking-widest">COM_LOG</span>
+</div>
+<div class="space-y-1 font-mono-data text-[10px] uppercase leading-tight" id="combat-log">
+<div class="text-on-surface-variant flex gap-2">
+<span class="text-outline">12:04:12</span>
+<span>[SYSTEM] TERMINAL SYNCED TO NEXUS_04</span>
+</div>
+<div class="text-secondary flex gap-2">
+<span class="text-outline">12:04:15</span>
+<span>[PLAYER] CASTED 'DIMENSIONAL ANCHOR'</span>
+</div>
+<div class="text-error flex gap-2">
+<span class="text-outline">12:04:18</span>
+<span>[ENEMY] VOID HORROR DEPLOYED 'SHADOW VEIL'</span>
+</div>
+<div class="text-primary-fixed flex gap-2 animate-pulse">
+<span class="text-outline">12:04:21</span>
+<span>[INFO] WAITING FOR OPERATOR ACTION...</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Action Grid (Fixed over Bottom Nav) -->
+<section class="grid grid-cols-2 gap-3 px-4 pb-6 z-10">
+<button class="tactical-border bg-primary/5 hover:bg-primary/20 p-3 flex items-center justify-center gap-2 group transition-all active:scale-95">
+<span class="material-symbols-outlined text-primary group-hover:scale-110 transition-transform">swords</span>
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-widest">Attack</span>
+</button>
+<button class="tactical-border bg-tertiary/5 hover:bg-tertiary/20 p-3 flex items-center justify-center gap-2 group transition-all active:scale-95">
+<span class="material-symbols-outlined text-tertiary group-hover:scale-110 transition-transform">auto_fix_high</span>
+<span class="font-label-sm text-label-sm text-tertiary uppercase tracking-widest">Cast Spell</span>
+</button>
+<button class="tactical-border bg-secondary/5 hover:bg-secondary/20 p-3 flex items-center justify-center gap-2 group transition-all active:scale-95">
+<span class="material-symbols-outlined text-secondary group-hover:scale-110 transition-transform">deployed_code</span>
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-widest">Use Artifact</span>
+</button>
+<button class="tactical-border bg-outline-variant/20 hover:bg-outline-variant/40 p-3 flex items-center justify-center gap-2 group transition-all active:scale-95">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:scale-110 transition-transform">shield</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Dodge</span>
+</button>
+</section>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-safe h-20 bg-surface-container-lowest/90 backdrop-blur-2xl border-t border-primary/30 shadow-[0_-4px_20px_rgba(0,218,243,0.15)] rounded-t-xl">
+<a class="flex flex-col items-center justify-center text-primary-container bg-primary/10 rounded-xl p-2 border border-primary/50 shadow-[0_0_10px_#00daf3] transition-all active:scale-90 duration-150 ease-out" href="#">
+<span class="material-symbols-outlined">radar</span>
+<span class="font-label-xs text-label-xs mt-1">Scanner</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 p-2 hover:text-secondary-container transition-colors active:scale-90 duration-150 ease-out" href="#">
+<span class="material-symbols-outlined">terminal</span>
+<span class="font-label-xs text-label-xs mt-1">Log</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 p-2 hover:text-secondary-container transition-colors active:scale-90 duration-150 ease-out" href="#">
+<span class="material-symbols-outlined">sync_alt</span>
+<span class="font-label-xs text-label-xs mt-1">Sync</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 p-2 hover:text-secondary-container transition-colors active:scale-90 duration-150 ease-out" href="#">
+<span class="material-symbols-outlined">pentagon</span>
+<span class="font-label-xs text-label-xs mt-1">Faction</span>
+</a>
+</nav>
+<script>
+        // Micro-interactions for combat log simulation
+        const log = document.getElementById('combat-log');
+        const phrases = [
+            { text: "[PLAYER] CALIBRATING TACTICAL DATA...", color: "text-secondary" },
+            { text: "[SYSTEM] VOID SIGNATURE FLUCTUATING...", color: "text-outline" },
+            { text: "[WARNING] ATMOSPHERIC DEPRESSURIZATION DETECTED", color: "text-error" },
+            { text: "[PLAYER] RELOADING PLASMA CORE", color: "text-primary-fixed" }
+        ];
+
+        function addLog() {
+            if (log.children.length > 4) {
+                log.removeChild(log.firstChild);
+            }
+            const phrase = phrases[Math.floor(Math.random() * phrases.length)];
+            const time = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            
+            const div = document.createElement('div');
+            div.className = `${phrase.color} flex gap-2 opacity-0 transition-opacity duration-500`;
+            div.innerHTML = `<span class="text-outline">${time}</span><span>${phrase.text}</span>`;
+            
+            log.appendChild(div);
+            setTimeout(() => div.classList.remove('opacity-0'), 10);
+        }
+
+        setInterval(addLog, 5000);
+    </script>
+</body></html>

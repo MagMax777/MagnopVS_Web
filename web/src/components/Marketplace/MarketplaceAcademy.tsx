@@ -171,7 +171,7 @@ export const MarketplaceAcademy: React.FC<{
                       </strong>
                     </div>
                     <span className="text-xs text-[#ff007f] font-bold">
-                      o {product.priceMicroCoins} µC
+                      {product.priceMicroCoins > 0 ? `o ${product.priceMicroCoins} µC` : 'Pago µC no disponible'}
                     </span>
                   </div>
                 )}

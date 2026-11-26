@@ -1,0 +1,337 @@
+<!DOCTYPE html><html class="dark" lang="es"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>MAGNOP-VS // VISOR DE ESTADO DEL SECTOR</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "surface-variant": "#2f3639",
+                "surface-bright": "#343a3d",
+                "outline-variant": "#3c494e",
+                "on-secondary": "#00382b",
+                "outline": "#869399",
+                "surface-container": "#1a2124",
+                "on-secondary-container": "#00725a",
+                "secondary": "#ffffff",
+                "on-tertiary-fixed-variant": "#7b008f",
+                "error-container": "#93000a",
+                "on-error": "#690005",
+                "primary-fixed-dim": "#5ed4ff",
+                "on-primary-fixed-variant": "#004d63",
+                "tertiary": "#fec5ff",
+                "tertiary-fixed": "#ffd6fe",
+                "surface": "#0e1417",
+                "surface-container-high": "#242b2e",
+                "on-secondary-fixed-variant": "#00513f",
+                "inverse-surface": "#dde3e7",
+                "on-primary": "#003545",
+                "inverse-on-surface": "#2b3135",
+                "surface-container-low": "#161d20",
+                "secondary-fixed": "#24ffcd",
+                "primary": "#9de2ff",
+                "on-background": "#dde3e7",
+                "on-tertiary-container": "#830098",
+                "surface-container-highest": "#2f3639",
+                "secondary-fixed-dim": "#00e0b3",
+                "secondary-container": "#24ffcd",
+                "surface-tint": "#5ed4ff",
+                "on-surface-variant": "#bbc8d0",
+                "tertiary-fixed-dim": "#faabff",
+                "surface-container-lowest": "#090f12",
+                "error": "#ffb4ab",
+                "tertiary-container": "#f69bff",
+                "primary-fixed": "#bbe9ff",
+                "on-tertiary-fixed": "#35003f",
+                "on-secondary-fixed": "#002118",
+                "surface-dim": "#0e1417",
+                "on-primary-container": "#005369",
+                "on-primary-fixed": "#001f29",
+                "on-error-container": "#ffdad6",
+                "primary-container": "#00ccff",
+                "inverse-primary": "#006782",
+                "background": "#0e1417",
+                "on-tertiary": "#570066",
+                "on-surface": "#dde3e7"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            "spacing": {
+                "grid-hex-size": "48px",
+                "margin-edge": "32px",
+                "panel-padding": "16px",
+                "gutter": "24px",
+                "unit": "4px"
+            },
+            "fontFamily": {
+                "display-lg": ["Audiowide"],
+                "mono-technical": ["Orbitron"],
+                "display-lg-mobile": ["Audiowide"],
+                "headline-md": ["Audiowide"],
+                "body-main": ["Orbitron"],
+                "label-caps": ["Orbitron"],
+                "data-lg": ["Orbitron"]
+            },
+            "fontSize": {
+                "display-lg": ["48px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                "mono-technical": ["12px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                "display-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "400"}],
+                "headline-md": ["24px", {"lineHeight": "1.4", "fontWeight": "400"}],
+                "body-main": ["14px", {"lineHeight": "1.6", "letterSpacing": "0.02em", "fontWeight": "400"}],
+                "label-caps": ["11px", {"lineHeight": "1.2", "letterSpacing": "0.15em", "fontWeight": "500"}],
+                "data-lg": ["20px", {"lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #0e1417;
+            background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAsUZTHRpYL7bKpoz05AZFXxm9vrd8Z3fIcPZOXGqRFk0sd2E1KJjGQHa1uuQInSBfRB78RH4bRUwzAlFGIcO5K5XUjy1AXK6of_Eih-5t4HK35qLwHtvOJO3D_rn4eOZ8__dFcifKJufveeT6DcxSKaIDMPoXW5twBPtOUDyMuvvrVtSqP7CIwltTLOlWoe77zbxy4A3fmUOdp1VbG2WcNHOL3SPQWOncjSh-CmN4whw6uvvrMETtNqXJQ15cWm5gWBs-3VxWcGyo-');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #dde3e7;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(22, 29, 32, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(94, 212, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+
+        .scanline-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 999;
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+            opacity: 0.15;
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 5px rgba(36, 255, 205, 0.2); }
+            50% { box-shadow: 0 0 20px rgba(36, 255, 205, 0.4); }
+            100% { box-shadow: 0 0 5px rgba(36, 255, 205, 0.2); }
+        }
+
+        .status-active {
+            animation: pulse-glow 2s infinite;
+        }
+        
+        .hologram-flicker {
+            animation: flicker 4s linear infinite;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.97; }
+            5% { opacity: 0.95; }
+            10% { opacity: 0.9; }
+            15% { opacity: 0.95; }
+            25% { opacity: 0.92; }
+            30% { opacity: 0.95; }
+            45% { opacity: 0.9; }
+            50% { opacity: 0.95; }
+            65% { opacity: 0.98; }
+            70% { opacity: 0.9; }
+            85% { opacity: 0.95; }
+            90% { opacity: 0.8; }
+            100% { opacity: 0.97; }
+        }
+    </style>
+</head>
+<body class="font-body-main text-body-main">
+<div class="scanline-overlay"></div>
+<!-- TopNavBar -->
+<header class="fixed top-0 left-0 w-full z-50 bg-surface/80 backdrop-blur-xl border-b border-primary/20 shadow-[0_0_20px_rgba(0,204,255,0.15)] flex justify-between items-center px-6 h-16">
+<div class="flex items-center gap-3">
+<span class="font-display-lg text-headline-md text-primary drop-shadow-[0_0_8px_rgba(94,212,255,0.5)]">MAGNOP-VS</span>
+</div>
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-primary cursor-pointer hover:text-secondary-fixed transition-colors" data-icon="sensors">sensors</span>
+<span class="material-symbols-outlined text-primary cursor-pointer hover:text-secondary-fixed transition-colors" data-icon="notifications">notifications</span>
+</div>
+</header>
+<main class="pt-20 pb-24 px-4 min-h-screen space-y-6">
+<!-- Sector Visualization -->
+<section class="relative w-full aspect-[3/4] glass-panel rounded-xl overflow-hidden flex flex-col">
+<div class="absolute top-2 left-4 z-10">
+<span class="font-label-caps text-label-caps text-primary/60 tracking-widest">SECTOR-76 // LIVE_FEED</span>
+</div>
+<div class="flex-grow relative hologram-flicker flex items-center justify-center p-4">
+<img alt="Multiversal Sector Status" class="w-full h-full object-contain filter drop-shadow-[0_0_15px_rgba(0,204,255,0.3)]" src="https://lh3.googleusercontent.com/aida/AP1WRLvOsQAx4E9tTyiO7Mfy4QRTPctm8g1ukqTHhdCI2u0y-y1w-xdq0OVLCZlncbgnYbyxCTzyWwaJnKQri9CUGDM9vjGKqmEEbKkMH2mQR2huAa8w5axtGDQUHmWxQRfprVxJCk0mTmUkprIABPKI0UtHuGYC686eLGfP5lAew6QGzKJHB0keGqBiRuk_yP5pc0HjogrbSGcB-GQ_1uSXj-SKLGQAlchjvvUj_8bbS6riAmXmy5XOClVu8fo">
+<!-- Floating Telemetry Overlays -->
+<div class="absolute top-1/4 right-6 glass-panel p-2 rounded-lg border-primary/40 text-[10px] space-y-1">
+<p class="text-secondary-fixed font-mono-technical">THREAT INDEX</p>
+<p class="text-headline-md font-display-lg leading-none">0.24</p>
+<p class="text-tertiary-fixed font-mono-technical">NOMINAL</p>
+</div>
+<div class="absolute bottom-1/4 left-6 glass-panel p-2 rounded-lg border-primary/40 text-[10px] space-y-1">
+<p class="text-primary-fixed font-mono-technical">SYNC RATE</p>
+<p class="text-headline-md font-display-lg leading-none">99.2%</p>
+<p class="text-secondary-fixed font-mono-technical">LOCKED</p>
+</div>
+</div>
+<!-- Real-time Status Indicators -->
+<div class="grid grid-cols-2 border-t border-primary/20 bg-surface-container-low/40">
+<div class="p-3 border-r border-primary/20 flex flex-col items-center justify-center gap-1">
+<span class="font-label-caps text-[9px] text-outline">UPLINK STABILITY</span>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary-fixed status-active"></span>
+<span class="font-mono-technical text-secondary-fixed">STABLE</span>
+</div>
+</div>
+<div class="p-3 flex flex-col items-center justify-center gap-1">
+<span class="font-label-caps text-[9px] text-outline">COORDINATE MAPPING</span>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary-fixed-dim"></span>
+<span class="font-mono-technical text-primary-fixed-dim">CALIBRATED</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Node Health Telemetry -->
+<section class="glass-panel rounded-xl p-panel-padding space-y-4">
+<h2 class="font-headline-md text-headline-md text-primary-fixed border-b border-primary/10 pb-2">TELEMETRÍA DE NODOS</h2>
+<div class="space-y-6">
+<!-- Omega-4 -->
+<div class="space-y-2">
+<div class="flex justify-between items-end">
+<span class="font-label-caps text-label-caps text-on-surface">OMEGA-4</span>
+<span class="font-mono-technical text-secondary-fixed">88.4%</span>
+</div>
+<div class="h-2 w-full bg-surface-container-high rounded-full overflow-hidden border border-outline-variant/30">
+<div class="h-full bg-secondary-fixed shadow-[0_0_10px_rgba(36,255,205,0.6)]" style="width: 87.5252%;"></div>
+</div>
+</div>
+<!-- Sigma-1 -->
+<div class="space-y-2">
+<div class="flex justify-between items-end">
+<span class="font-label-caps text-label-caps text-on-surface">SIGMA-1</span>
+<span class="font-mono-technical text-primary-fixed-dim">94.1%</span>
+</div>
+<div class="h-2 w-full bg-surface-container-high rounded-full overflow-hidden border border-outline-variant/30">
+<div class="h-full bg-primary-container shadow-[0_0_10px_rgba(0,204,255,0.6)]" style="width: 94.0894%;"></div>
+</div>
+</div>
+<!-- Delta-9 -->
+<div class="space-y-2">
+<div class="flex justify-between items-end">
+<span class="font-label-caps text-label-caps text-on-surface">DELTA-9</span>
+<span class="font-mono-technical text-tertiary">42.7%</span>
+</div>
+<div class="h-2 w-full bg-surface-container-high rounded-full overflow-hidden border border-outline-variant/30">
+<div class="h-full bg-tertiary shadow-[0_0_10px_rgba(254,197,255,0.6)] animate-pulse" style="width: 42.912%;"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Anomaly Detection -->
+<section class="glass-panel rounded-xl p-panel-padding space-y-4">
+<h2 class="font-headline-md text-headline-md text-tertiary border-b border-primary/10 pb-2">DETECCIÓN DE ANOMALÍAS</h2>
+<div class="space-y-3">
+<!-- Critical -->
+<div class="flex items-center gap-4 p-3 bg-error-container/10 border-l-4 border-error rounded-r-lg">
+<span class="material-symbols-outlined text-error" data-icon="report">report</span>
+<div class="flex-grow">
+<p class="font-mono-technical text-error font-bold text-xs">CRITICAL THREAT: ALPHA-01</p>
+<p class="text-[10px] text-on-surface-variant font-mono-technical">Sector 4-B Decoupling Imminent</p>
+</div>
+<span class="text-[10px] font-mono-technical text-outline">0.4ms ago</span>
+</div>
+<!-- Moderate -->
+<div class="flex items-center gap-4 p-3 bg-tertiary-container/10 border-l-4 border-tertiary rounded-r-lg">
+<span class="material-symbols-outlined text-tertiary" data-icon="warning">warning</span>
+<div class="flex-grow">
+<p class="font-mono-technical text-tertiary font-bold text-xs">MODERATE: FLUX JITTER</p>
+<p class="text-[10px] text-on-surface-variant font-mono-technical">Delta-9 variance exceeding limits</p>
+</div>
+<span class="text-[10px] font-mono-technical text-outline">12s ago</span>
+</div>
+<!-- Minimal -->
+<div class="flex items-center gap-4 p-3 bg-secondary-container/10 border-l-4 border-secondary-fixed rounded-r-lg opacity-70">
+<span class="material-symbols-outlined text-secondary-fixed" data-icon="check_circle">check_circle</span>
+<div class="flex-grow">
+<p class="font-mono-technical text-secondary-fixed font-bold text-xs">MINIMAL: UPLINK SYNC</p>
+<p class="text-[10px] text-on-surface-variant font-mono-technical">Standard background radiation detected</p>
+</div>
+<span class="text-[10px] font-mono-technical text-outline">2m ago</span>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full h-16 bg-surface-container-lowest/90 backdrop-blur-md border-t border-tertiary/20 flex justify-around items-center z-50">
+<button class="flex flex-col items-center gap-1 text-primary-fixed">
+<span class="material-symbols-outlined text-[24px]" data-icon="radar">radar</span>
+<span class="font-label-caps text-[8px]">OMEGA-4</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-outline hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[24px]" data-icon="hub">hub</span>
+<span class="font-label-caps text-[8px]">SIGMA-1</span>
+</button>
+<div class="relative -top-4 w-12 h-12 glass-panel rounded-full flex items-center justify-center border-secondary-fixed shadow-[0_0_15px_rgba(36,255,205,0.4)]">
+<span class="material-symbols-outlined text-secondary-fixed text-[28px]" data-icon="dynamic_form">dynamic_form</span>
+</div>
+<button class="flex flex-col items-center gap-1 text-outline hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[24px]" data-icon="query_stats">query_stats</span>
+<span class="font-label-caps text-[8px]">DELTA-9</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-outline hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[24px]" data-icon="settings">settings</span>
+<span class="font-label-caps text-[8px]">KAPPA-3</span>
+</button>
+</nav>
+<!-- System Footer overlay (Technical Info) -->
+<footer class="fixed bottom-16 left-0 w-full px-8 py-2 bg-surface-container-lowest/40 backdrop-blur-sm border-t border-primary/5 flex justify-between items-center z-40">
+<span class="font-mono-technical text-[9px] text-tertiary/60 tracking-widest">© 2124 MAGNOP-VS INTERSTELLAR</span>
+<span class="font-mono-technical text-[9px] text-secondary-fixed/60">REGION: SECTOR-01</span>
+</footer>
+<script>
+        // Micro-interactions and real-time feel
+        document.addEventListener('DOMContentLoaded', () => {
+            const bars = document.querySelectorAll('.h-full');
+            bars.forEach(bar => {
+                const baseWidth = parseFloat(bar.style.width);
+                setInterval(() => {
+                    const fluctuation = (Math.random() - 0.5) * 2;
+                    const newWidth = Math.min(100, Math.max(10, baseWidth + fluctuation));
+                    bar.style.width = newWidth + '%';
+                }, 3000);
+            });
+            
+            // Random flickering of the hologram elements
+            const overlays = document.querySelectorAll('.glass-panel p.leading-none');
+            setInterval(() => {
+                overlays.forEach(text => {
+                    if (Math.random() > 0.8) {
+                        text.classList.add('opacity-50');
+                        setTimeout(() => text.classList.remove('opacity-50'), 100);
+                    }
+                });
+            }, 500);
+        });
+    </script>
+</body></html>

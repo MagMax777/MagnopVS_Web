@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+﻿import React, { createContext, useContext, useState, useEffect } from 'react';
 import { usePlayer } from './PlayerContext';
 import {
   MfsBalances,
@@ -15,7 +15,6 @@ import {
   KycStatus,
   AutomatedTestResult,
   FinancialLedgerEntry,
-  MAGNOPOINTS_USD_PARITY,
 } from '../types/financial';
 import {
   SUPPORTED_FIAT_CURRENCIES,
@@ -23,6 +22,7 @@ import {
   INITIAL_PAYMENT_PROVIDERS,
 } from '../data/financialData';
 import { FinancialSystemService } from '../services/FinancialSystemService';
+import { WalletService } from '../services/WalletService';
 
 interface FinancialContextType {
   // Currencies & Preferences
@@ -34,7 +34,7 @@ interface FinancialContextType {
   balances: MfsBalances;
   refreshBalances: () => void;
   
-  // Dynamic Conversion (MC -> MP)
+  // Legacy conversion interfaces fail closed; no direction is currently executable.
   activeQuote: ConversionQuote | null;
   requestConversionQuote: (mcAmount: number) => { success: boolean; error?: string; quote?: ConversionQuote };
   executeQuoteConversion: () => Promise<{ success: boolean; error?: string; mpCredited?: number }>;
@@ -90,24 +90,12 @@ export const FinancialProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   };
 
   // 2. Balances Breakdown
-  const [balances, setBalances] = useState<MfsBalances>(() => {
-    return {
-      magnoPointsAvailable: player.magnoPoints || 5500,
-      magnoPointsPending: player.magnoPointsPending || 0,
-      magnoPointsLocked: player.magnoPointsLocked || 0,
-      magnoPointsWithdrawing: player.magnoPointsWithdrawing || 0,
-      magnoPointsTotal: player.magnoPoints || 5500,
-      magnoCoinsAvailable: player.magnoCoins || 2500,
-      magnoCoinsTotalEarned: player.totalEarnedMc || 4500,
-      magnoCoinsTotalConverted: player.totalConvertedMc || 2000,
-      microCoinsAvailable: player.microCoins || 2,
-      microCoinsTotalEarned: player.totalEarnedMicroCoins || 2,
-      microCoinsTotalSpent: player.totalSpentMicroCoins || 0,
-      totalFiatDepositedUsd: 55.0,
-      totalFiatWithdrawnUsd: 0.0,
-    };
-  });
-
+  const [balances, setBalances] = useState<MfsBalances>(() => ({
+    magnoPointsAvailable: 0, magnoPointsPending: 0, magnoPointsLocked: 0, magnoPointsWithdrawing: 0, magnoPointsTotal: 0,
+    magnoCoinsAvailable: 0, magnoCoinsTotalEarned: 0, magnoCoinsTotalConverted: 0,
+    microCoinsAvailable: 0, microCoinsTotalEarned: 0, microCoinsTotalSpent: 0,
+    totalFiatDepositedUsd: 0, totalFiatWithdrawnUsd: 0,
+  }));
   // Keep balances synchronized when player profile changes
   useEffect(() => {
     setBalances((prev) => ({
@@ -119,15 +107,19 @@ export const FinancialProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }));
   }, [player.magnoPoints, player.magnoCoins, player.microCoins, player.magnoPointsPending, player.magnoPointsLocked]);
 
-  const refreshBalances = () => {
-    playSoundEffect('click');
-    // sync with storage / backend
+  const refreshBalances = async () => {
+    try {
+      const wallet = await WalletService.getBalances(player.id);
+      setBalances((prev) => ({ ...prev, magnoPointsAvailable: wallet.magnoPoints, magnoPointsTotal: wallet.magnoPoints,
+        magnoCoinsAvailable: wallet.magnoCoins, microCoinsAvailable: wallet.microCoins }));
+    } catch (error) {
+      console.warn('Could not refresh authenticated wallet balances:', error);
+    }
   };
-
   // 3. Dynamic Conversion Engine State
   const [activeQuote, setActiveQuote] = useState<ConversionQuote | null>(null);
   const [activeConversionRule, setActiveConversionRule] = useState<ConversionRule>(() => {
-    return FinancialSystemService.getActiveConversionRule();
+    return { ...INITIAL_CONVERSION_RULE, isActive: false };
   });
 
   // Quote countdown timer
@@ -149,177 +141,43 @@ export const FinancialProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     return () => clearInterval(timer);
   }, [activeQuote?.quoteId]);
 
-  const requestConversionQuote = (mcAmount: number) => {
-    playSoundEffect('click');
-    const result = FinancialSystemService.generateConversionQuote(player.id, mcAmount);
-    if (result.success && result.quote) {
-      setActiveQuote(result.quote);
-      return { success: true, quote: result.quote };
-    }
-    return { success: false, error: result.error };
-  };
-
+  const requestConversionQuote = (_mcAmount: number) => ({ success: false, error: 'MC→MP está prohibida. MP→MC permanece deshabilitada hasta aprobar sus parámetros económicos.' });
   const cancelActiveQuote = () => {
     playSoundEffect('click');
     setActiveQuote(null);
   };
 
-  const executeQuoteConversion = async (): Promise<{ success: boolean; error?: string; mpCredited?: number }> => {
-    if (!activeQuote) {
-      return { success: false, error: 'No hay ninguna cotización activa para ejecutar.' };
-    }
-
-    const idempotencyKey = `idemp_conv_${activeQuote.quoteId}_${Date.now()}`;
-    const result = FinancialSystemService.executeDynamicConversion(
-      player.id,
-      activeQuote.quoteId,
-      balances.magnoCoinsAvailable,
-      idempotencyKey
-    );
-
-    if (result.success && result.mpCredited && result.mcDeducted) {
-      playSoundEffect('portal');
-      
-      // Update PlayerContext balances
-      await awardReward(
-        'MP',
-        result.mpCredited,
-        'DYNAMIC_CONVERSION_ENGINE',
-        `Conversión de ${result.mcDeducted.toLocaleString()} MC a ${result.mpCredited} MP`,
-        idempotencyKey
-      );
-
-      setBalances((prev) => ({
-        ...prev,
-        magnoCoinsAvailable: Math.max(0, prev.magnoCoinsAvailable - result.mcDeducted!),
-        magnoCoinsTotalConverted: prev.magnoCoinsTotalConverted + result.mcDeducted!,
-        magnoPointsAvailable: prev.magnoPointsAvailable + result.mpCredited!,
-        magnoPointsTotal: prev.magnoPointsTotal + result.mpCredited!,
-      }));
-
-      setActiveQuote(null);
-      return { success: true, mpCredited: result.mpCredited };
-    }
-
-    return { success: false, error: result.error || 'Error en la conversión dinámica.' };
-  };
-
-  // 4. Global Top-Up Engine
-  const executeTopUp = async (request: TopUpIntentRequest): Promise<{ success: boolean; error?: string; result?: TopUpIntentResult }> => {
-    playSoundEffect('click');
-    const mpCalc = FinancialSystemService.calculateMpFromFiat(
-      request.fiatAmount,
-      request.fiatCurrency,
-      request.providerId
-    );
-
-    if (mpCalc.magnoPointsToCredit <= 0) {
-      return { success: false, error: 'El importe a recargar debe generar al menos 1 MagnoPoint neto.' };
-    }
-
-    const idempotencyKey = `topup_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-    const intentResult: TopUpIntentResult = {
-      intentId: `intent_${Date.now()}`,
-      fiatCurrency: request.fiatCurrency,
-      fiatAmount: request.fiatAmount,
-      fiatFee: mpCalc.totalFiatFee,
-      totalFiatToPay: request.fiatAmount,
-      magnoPointsToCredit: mpCalc.magnoPointsToCredit,
-      exchangeRateUsed: mpCalc.exchangeRate,
-      status: 'SUCCEEDED',
-      providerReference: `PROV-REF-${Math.floor(100000 + Math.random() * 900000)}`,
-      idempotencyKey,
-      createdAt: new Date().toISOString(),
-    };
-
-    // Credit MagnoPoints (1 MP = 1 USD net)
-    await awardReward(
-      'MP',
-      mpCalc.magnoPointsToCredit,
-      'GLOBAL_TOP_UP',
-      `Recarga internacional de ${request.fiatAmount} ${request.fiatCurrency} (+${mpCalc.magnoPointsToCredit} MP)`,
-      idempotencyKey
-    );
-
-    setBalances((prev) => ({
-      ...prev,
-      magnoPointsAvailable: prev.magnoPointsAvailable + mpCalc.magnoPointsToCredit,
-      magnoPointsTotal: prev.magnoPointsTotal + mpCalc.magnoPointsToCredit,
-      totalFiatDepositedUsd: prev.totalFiatDepositedUsd + mpCalc.netUsd,
-    }));
-
-    playSoundEffect('buy');
-    return { success: true, result: intentResult };
-  };
-
-  // 5. Global Withdrawal Engine
-  const [payoutRequests, setPayoutRequests] = useState<PayoutRequest[]>(() => {
-    try {
-      const saved = localStorage.getItem('magnopvs_payout_requests');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
+  const executeQuoteConversion = async (): Promise<{ success: boolean; error?: string; mpCredited?: number }> => ({
+    success: false, error: 'MC→MP está prohibida; MP→MC no está habilitada.',
   });
+  // 4. Global Top-Up Engine
+  const executeTopUp = async (_request: TopUpIntentRequest): Promise<{ success: boolean; error?: string; result?: TopUpIntentResult }> => ({
+    success: false, error: 'La recarga está deshabilitada hasta integrar un proveedor de pago verificado en el backend.',
+  });
+  // 5. Global Withdrawal Engine
+  const [payoutRequests, setPayoutRequests] = useState<PayoutRequest[]>([]);
 
   const requestPayout = async (
-    mpAmount: number,
-    fiatCurrency: FiatCurrencyCode,
-    payoutMethod: PaymentMethodType,
-    destination: any
-  ): Promise<{ success: boolean; error?: string; payoutRequest?: PayoutRequest }> => {
-    playSoundEffect('click');
-    const idempotencyKey = `payout_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-
-    const result = FinancialSystemService.requestWithdrawal(
-      player.id,
-      mpAmount,
-      fiatCurrency,
-      payoutMethod,
-      destination,
-      balances.magnoPointsAvailable,
-      kycProfile.status,
-      idempotencyKey
-    );
-
-    if (result.success && result.payoutRequest) {
-      playSoundEffect('quest');
-      // Lock balance for withdrawal
-      const spendResult = await spendCurrency(
-        'MP',
-        mpAmount,
-        'GLOBAL_WITHDRAWAL',
-        `Solicitud de retiro de ${mpAmount} MP a ${fiatCurrency}`,
-        result.payoutRequest.id
-      );
-
-      if (!spendResult.success) {
-        return { success: false, error: spendResult.error };
-      }
-
-      setBalances((prev) => ({
-        ...prev,
-        magnoPointsAvailable: Math.max(0, prev.magnoPointsAvailable - mpAmount),
-        magnoPointsWithdrawing: prev.magnoPointsWithdrawing + mpAmount,
-      }));
-
-      setPayoutRequests((prev) => {
-        const next = [result.payoutRequest!, ...prev];
-        localStorage.setItem('magnopvs_payout_requests', JSON.stringify(next));
-        return next;
-      });
-
-      return { success: true, payoutRequest: result.payoutRequest };
-    }
-
-    return { success: false, error: result.error };
-  };
-
+    _mpAmount: number,
+    _fiatCurrency: FiatCurrencyCode,
+    _payoutMethod: PaymentMethodType,
+    _destination: any
+  ): Promise<{ success: boolean; error?: string; payoutRequest?: PayoutRequest }> => ({
+    success: false, error: 'Los retiros están deshabilitados hasta contar con un flujo KYC y pagos verificado en el backend.',
+  });
   // 6. KYC & Identity Verification
   const [kycProfile, setKycProfile] = useState<KycProfile>(() => {
     try {
       const saved = localStorage.getItem('magnopvs_kyc_profile');
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const savedProfile = JSON.parse(saved) as KycProfile;
+        return {
+          ...savedProfile,
+          status: savedProfile.status === 'PENDING' ? 'PENDING' : 'NOT_STARTED',
+          verificationLevel: 0,
+          verifiedAt: undefined,
+        };
+      }
     } catch {
       // fallback
     }
@@ -328,13 +186,13 @@ export const FinancialProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       playerId: player.id,
       fullName: player.name || 'Heroe Quantvm',
       documentType: 'NATIONAL_ID',
-      documentNumber: 'CC-1098452310',
-      country: 'COL',
-      status: player.kycStatus || 'VERIFIED',
-      verificationLevel: 2,
-      dailyWithdrawalLimitUsd: 5000,
-      monthlyWithdrawalLimitUsd: 50000,
-      verifiedAt: new Date().toISOString(),
+      documentNumber: '',
+      country: '',
+      status: 'NOT_STARTED',
+      verificationLevel: 0,
+      dailyWithdrawalLimitUsd: 0,
+      monthlyWithdrawalLimitUsd: 0,
+      verifiedAt: undefined,
     };
   });
 
@@ -343,32 +201,22 @@ export const FinancialProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const updated: KycProfile = {
       ...kycProfile,
       ...data,
-      status: 'VERIFIED', // Verified in sandbox/dev mode
-      verificationLevel: 2,
-      verifiedAt: new Date().toISOString(),
+      status: 'PENDING',
+      verificationLevel: 0,
+      verifiedAt: undefined,
     };
     setKycProfile(updated);
     localStorage.setItem('magnopvs_kyc_profile', JSON.stringify(updated));
   };
 
   // 7. Ledger & Admin
-  const [ledgerEntries, setLedgerEntries] = useState<FinancialLedgerEntry[]>(() => {
-    return FinancialSystemService.getLedgerEntries();
-  });
+  const [ledgerEntries] = useState<FinancialLedgerEntry[]>([]);
 
-  const updateAdminRule = (patch: Partial<ConversionRule>) => {
+  const updateAdminRule = (_patch: Partial<ConversionRule>) => {
     playSoundEffect('click');
-    const updated = FinancialSystemService.updateConversionRule(patch);
-    setActiveConversionRule(updated);
   };
 
-  const updatePayoutRequestStatus = (payoutId: string, status: PayoutRequest['status'], reason?: string) => {
-    playSoundEffect('click');
-    FinancialSystemService.updatePayoutStatus(payoutId, status, reason);
-    setPayoutRequests((prev) =>
-      prev.map((p) => (p.id === payoutId ? { ...p, status, rejectionReason: reason } : p))
-    );
-  };
+  const updatePayoutRequestStatus = (_payoutId: string, _status: PayoutRequest['status'], _reason?: string) => {};
 
   // 8. Automated Test Suite (Rule 8)
   const [testResults, setTestResults] = useState<AutomatedTestResult[]>(() => {
@@ -420,3 +268,8 @@ export const useFinancial = () => {
   }
   return context;
 };
+
+
+
+
+

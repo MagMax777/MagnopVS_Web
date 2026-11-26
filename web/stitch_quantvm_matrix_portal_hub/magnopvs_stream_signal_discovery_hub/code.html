@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS Stream - Signal Discovery Hub</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Grotesk:wght@300;400;500&family=JetBrains+Mono:wght@500&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..900&family=Space+Grotesk:wght@100..900&family=Syne:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        
+        .bg-glass-panel {
+            background: rgba(19, 19, 19, 0.7);
+            backdrop-filter: blur(30px) saturate(150%);
+            -webkit-backdrop-filter: blur(30px) saturate(150%);
+        }
+        
+        .bg-scanline-blue {
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 219, 233, 0.05) 50%);
+            background-size: 100% 4px;
+        }
+
+        .portal-glow-cyan {
+            box-shadow: inset 0 0 15px rgba(0, 219, 233, 0.2), 0 0 10px rgba(0, 219, 233, 0.1);
+        }
+
+        .portal-glow-magenta {
+            box-shadow: inset 0 0 15px rgba(254, 0, 254, 0.2), 0 0 10px rgba(254, 0, 254, 0.1);
+        }
+
+        .node-hover:hover {
+            transform: scale(1.02);
+            filter: brightness(1.1);
+            transition: all 0.4s cubic-bezier(0.2, 1, 0.3, 1);
+        }
+
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+
+        .activity-pulse {
+            animation: pulse-slow 3s infinite ease-in-out;
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #3b494b; border-radius: 2px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00dbe9; }
+
+        .tactical-grid {
+            background-image: radial-gradient(circle, #353534 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-variant": "#353534",
+                        "surface-container": "#201f1f",
+                        "primary-fixed": "#7df4ff",
+                        "on-primary-fixed-variant": "#004f54",
+                        "outline": "#849495",
+                        "on-tertiary": "#480081",
+                        "inverse-on-surface": "#313030",
+                        "primary": "#dbfcff",
+                        "surface-tint": "#00dbe9",
+                        "tertiary": "#fdf3ff",
+                        "primary-container": "#00f0ff",
+                        "on-background": "#e5e2e1",
+                        "error-container": "#93000a",
+                        "surface-bright": "#3a3939",
+                        "on-tertiary-fixed": "#2c0051",
+                        "on-error-container": "#ffdad6",
+                        "tertiary-fixed": "#efdbff",
+                        "secondary-fixed": "#ffd7f5",
+                        "surface-container-low": "#1c1b1b",
+                        "surface": "#131313",
+                        "on-tertiary-fixed-variant": "#6700b5",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "error": "#ffb4ab",
+                        "secondary": "#ffabf3",
+                        "on-primary": "#00363a",
+                        "on-surface-variant": "#b9cacb",
+                        "on-secondary-fixed-variant": "#810081",
+                        "surface-container-highest": "#353534",
+                        "on-secondary-fixed": "#380038",
+                        "on-error": "#690005",
+                        "inverse-primary": "#006970",
+                        "on-secondary-container": "#500050",
+                        "surface-dim": "#131313",
+                        "surface-container-lowest": "#0e0e0e",
+                        "secondary-container": "#fe00fe",
+                        "outline-variant": "#3b494b",
+                        "tertiary-container": "#e9d0ff",
+                        "on-secondary": "#5b005b",
+                        "on-primary-container": "#006970",
+                        "surface-container-high": "#2a2a2a",
+                        "tertiary-fixed-dim": "#dcb8ff",
+                        "on-surface": "#e5e2e1",
+                        "on-primary-fixed": "#002022",
+                        "inverse-surface": "#e5e2e1",
+                        "background": "#131313",
+                        "primary-fixed-dim": "#00dbe9",
+                        "on-tertiary-container": "#8523dd",
+                        "glass-panel": "rgba(19, 19, 19, 0.7)",
+                        "glass-border": "rgba(132, 148, 149, 0.2)"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "internal-padding": "1.5rem",
+                        "gutter": "2rem",
+                        "safe-margin": "5vw",
+                        "node-gap": "4rem"
+                    },
+                    "fontFamily": {
+                        "headline-xl-mobile": ["Syne"],
+                        "label-mono": ["JetBrains Mono"],
+                        "body-md": ["Space Grotesk"],
+                        "tactical-lg": ["Space Grotesk"],
+                        "monumental-display": ["Syne"],
+                        "headline-xl": ["Syne"]
+                    },
+                    "fontSize": {
+                        "headline-xl-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                        "label-mono": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "tactical-lg": ["20px", {"lineHeight": "28px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "monumental-display": ["84px", {"lineHeight": "90px", "letterSpacing": "-0.04em", "fontWeight": "800"}],
+                        "headline-xl": ["48px", {"lineHeight": "56px", "letterSpacing": "0.02em", "fontWeight": "700"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface selection:bg-primary-container selection:text-on-primary-container tactical-grid min-h-screen overflow-x-hidden">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full h-16 bg-glass-panel backdrop-blur-xl border-b border-glass-border flex justify-between items-center px-gutter z-50 shadow-[0_0_20px_rgba(152,203,255,0.15)]">
+<div class="flex items-center gap-8">
+<span class="font-headline-xl text-primary font-bold tracking-tighter text-2xl">MagnopVS</span>
+<div class="hidden md:flex items-center gap-6">
+<a class="font-body-md text-primary border-b-2 border-primary pb-1" href="#">Matrix</a>
+<a class="font-body-md text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Nexus</a>
+<a class="font-body-md text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Archive</a>
+<a class="font-body-md text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Marketplace</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative group hidden sm:block">
+<input class="bg-surface-container border-none text-primary font-label-mono text-xs rounded-full px-4 py-2 w-64 focus:ring-1 focus:ring-primary-container placeholder:text-outline-variant" placeholder="Scan Frequencies..." type="text"/>
+<span class="material-symbols-outlined absolute right-3 top-2 text-outline text-sm">search</span>
+</div>
+<button class="active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-primary text-3xl">account_circle</span>
+</button>
+</div>
+</nav>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-20 hover:w-64 transition-all duration-300 bg-glass-panel backdrop-blur-xl border-r border-glass-border flex flex-col items-center py-8 z-40 group overflow-hidden">
+<div class="w-full px-4 flex flex-col gap-6">
+<!-- Operator Identity -->
+<div class="flex items-center gap-4 px-2 mb-4">
+<div class="w-10 h-10 rounded-full border border-primary-container overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="A futuristic portrait of a high-tech system operator wearing a sleek, luminous visor and tactical neural-link gear. The character is bathed in deep cyan and magenta neon lighting, with digital holographic interfaces reflecting in the visor. The overall aesthetic is cinematic, dark, and highly detailed science fiction." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBjy4PYSF2KUmvkt5Fp0efv2JTHbxi_UGTI_wdNg5WksnU3nVrWMW_ilXoWlUYp_-66YgViGJWr4WFQrjwcdQABI1Qni9wrJZ4x29ml3BNSOrzIGNqIS82Icax0XsUUECTjLmCBisv97gUlVkJFNTuPvyDXu5IDe2117th63YEC3sQyPB-ctAI-dUtbTITKW5lLBA6g2vx_bXWO5pQvIUmjCrA0HUFEH_b4alMnpbLEM6rsnJaqMUMvJ4UMPJHZyVdtxairxCNwk7D6"/>
+</div>
+<div class="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+<div class="font-headline-xl text-primary text-sm whitespace-nowrap">OP-V1</div>
+<div class="font-label-mono text-[10px] text-primary-fixed-dim/70 uppercase">Active Session</div>
+</div>
+</div>
+<!-- Main Nav -->
+<div class="space-y-4">
+<div class="flex items-center gap-4 p-2 rounded-lg text-primary bg-primary-fixed-dim/10 hover:bg-surface-container-high transition-all cursor-pointer">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-label-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">Telemetry</span>
+</div>
+<div class="flex items-center gap-4 p-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-all cursor-pointer">
+<span class="material-symbols-outlined">hub</span>
+<span class="font-label-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">Nodes</span>
+</div>
+<div class="flex items-center gap-4 p-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-all cursor-pointer">
+<span class="material-symbols-outlined">explore</span>
+<span class="font-label-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">Mission</span>
+</div>
+<div class="flex items-center gap-4 p-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-all cursor-pointer">
+<span class="material-symbols-outlined">account_box</span>
+<span class="font-label-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">Operator</span>
+</div>
+</div>
+<hr class="border-glass-border my-2"/>
+<!-- Following Signals Section -->
+<div class="space-y-4">
+<div class="font-label-mono text-[10px] text-outline uppercase px-2 hidden group-hover:block">Following Signals</div>
+<div class="flex items-center gap-4 px-2 hover:bg-surface-container-high p-1 rounded transition-all cursor-pointer">
+<div class="relative shrink-0">
+<div class="w-8 h-8 rounded-lg bg-surface-container-highest"></div>
+<div class="absolute -bottom-1 -right-1 w-3 h-3 bg-primary rounded-full border-2 border-background activity-pulse"></div>
+</div>
+<div class="opacity-0 group-hover:opacity-100 overflow-hidden">
+<div class="text-xs font-bold text-on-surface truncate">Xero_Protocol</div>
+<div class="text-[9px] text-primary-fixed-dim uppercase tracking-tighter">Ritual</div>
+</div>
+</div>
+<div class="flex items-center gap-4 px-2 hover:bg-surface-container-high p-1 rounded transition-all cursor-pointer">
+<div class="relative shrink-0">
+<div class="w-8 h-8 rounded-lg bg-surface-container-highest"></div>
+<div class="absolute -bottom-1 -right-1 w-3 h-3 bg-secondary rounded-full border-2 border-background activity-pulse"></div>
+</div>
+<div class="opacity-0 group-hover:opacity-100 overflow-hidden">
+<div class="text-xs font-bold text-on-surface truncate">Eon_Voyager</div>
+<div class="text-[9px] text-secondary uppercase tracking-tighter">Lore</div>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-auto w-full px-4 space-y-4">
+<button class="w-full bg-primary-container/10 border border-primary-container text-primary-container font-label-mono text-[10px] py-2 rounded opacity-0 group-hover:opacity-100 transition-opacity">
+                SYNC MATRIX
+            </button>
+<div class="flex items-center gap-4 p-2 rounded-lg text-on-surface-variant hover:text-primary transition-all cursor-pointer">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-mono text-sm opacity-0 group-hover:opacity-100 transition-opacity">Settings</span>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-20 pt-20 pb-12 px-safe-margin min-h-screen">
+<!-- Header Section -->
+<header class="mb-12">
+<h1 class="font-headline-xl text-primary tracking-tighter mb-2">Signal Discovery Hub</h1>
+<p class="font-body-md text-outline max-w-2xl">Tune into the multidimensional content ecosystem. Connect with nodes of consciousness across the MagnopVS Stream.</p>
+</header>
+<!-- Trending Frequencies (Horizontal Carousel) -->
+<section class="mb-16">
+<div class="flex justify-between items-end mb-6">
+<h2 class="font-tactical-lg text-primary uppercase tracking-widest flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary">flare</span>
+                    Trending Frequencies
+                </h2>
+<div class="flex gap-2">
+<button class="w-10 h-10 rounded-full border border-glass-border flex items-center justify-center hover:bg-primary/10 transition-colors">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="w-10 h-10 rounded-full border border-glass-border flex items-center justify-center hover:bg-primary/10 transition-colors">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+<div class="flex gap-6 overflow-x-auto pb-4 no-scrollbar">
+<!-- Large Feature Card 1 -->
+<div class="min-w-[70%] lg:min-w-[60%] aspect-[21/9] rounded-xl overflow-hidden relative group cursor-pointer border border-primary/20 portal-glow-cyan">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" data-alt="A sprawling cinematic landscape of a futuristic mega-city built into a massive canyon. Colossal geometric spires glow with cyan and magenta energy, while flying transports leave long trails of light against a deep indigo twilight sky. The scene is epic, monolithic, and captured with a high-end cinematic wide-angle lens." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWtVGR7HuCXIufexAjYJQkbwu7ckW0yaD4d829kDU-Fyq-jenhugkh5dqpGmTwSrvEZZQn4axYNO1M1j8wp3hiNJQfoR-ukL5on8q8q2bGWErOBDrmlFikznktKsJnf_HHy_KNNHzjmknmfRjUtqOJXmruLPt6Lp1hxpEs_TCYck97y-rk43hIMS_V_q4CuKXirsJU8f333ySCDCQcfA2oMg9e_KNOncdEu_RrSlRtfQ9Tex93XjzfP1nCyugDwgalF5Tgi6RaYJL4"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-90"></div>
+<div class="absolute bottom-8 left-8 right-8">
+<div class="flex items-center gap-3 mb-2">
+<span class="bg-primary/20 text-primary font-label-mono text-[10px] px-2 py-1 rounded border border-primary/30">LEVEL 84 OPERATOR</span>
+<span class="bg-red-500/20 text-red-400 font-label-mono text-[10px] px-2 py-1 rounded border border-red-500/30 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse"></span> LIVE
+                            </span>
+</div>
+<h3 class="font-headline-xl text-3xl mb-1 text-on-surface">Neural Nexus: Final Convergence</h3>
+<p class="font-body-md text-outline-variant">Join Master_Archon in the ultimate ritual of data synchronization.</p>
+</div>
+</div>
+<!-- Large Feature Card 2 -->
+<div class="min-w-[70%] lg:min-w-[60%] aspect-[21/9] rounded-xl overflow-hidden relative group cursor-pointer border border-secondary/20 portal-glow-magenta opacity-70 hover:opacity-100 transition-all">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" data-alt="An ethereal, abstract digital void where floating crystalline shards catch and refract light into spectrums of violet and gold. Ancient-looking glyphs made of pure energy rotate slowly in the center of the frame. The atmosphere is mystical and quiet, suggesting a sacred digital space for deep contemplation." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBwH_D1TdwjdOM7Stag9iiQUwaZO54OzG-RJRa-G3Xvez2SSQ32N2gyCIwE9Ld5m6M23S-VYMLo_zwBgoU5-HWVmlghlr0dr86wfnQXHI-hRlOgzYxgtOY_dll28BUXa997cGc3GqrYl2G33KV27FOqtwLutOn96JmgrZndT-WBXFsa5GT1GMBmq0tD_SHvjYsgNoUqXNWQEvB2UKGk7oxAdQIvlKMDZ4OP1JApw70HvZtcvWj6Fy-98NgixXukTLQhZknCJBstzcIw"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-90"></div>
+<div class="absolute bottom-8 left-8 right-8">
+<div class="flex items-center gap-3 mb-2">
+<span class="bg-secondary/20 text-secondary font-label-mono text-[10px] px-2 py-1 rounded border border-secondary/30">LORE KEEPER</span>
+</div>
+<h3 class="font-headline-xl text-3xl mb-1 text-on-surface">The Alchemical Origins</h3>
+<p class="font-body-md text-outline-variant">Uncovering the sacred scripts buried within the core matrix.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Main Stream Grid -->
+<section>
+<div class="flex justify-between items-center mb-8">
+<h2 class="font-tactical-lg text-primary uppercase tracking-widest flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">sensors</span>
+                    Active Nodes
+                </h2>
+<div class="flex gap-4">
+<select class="bg-surface-container border-glass-border text-on-surface-variant font-label-mono text-xs rounded px-4 py-2 ring-0 focus:ring-1 focus:ring-primary">
+<option>Most Resonant</option>
+<option>Recently Synchronized</option>
+<option>High Soul Count</option>
+</select>
+</div>
+</div>
+<!-- Bento-style Stream Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+<!-- Card 1 -->
+<div class="group node-hover">
+<div class="relative aspect-video rounded-lg overflow-hidden border border-glass-border mb-4 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A POV shot from a high-speed orbital racer zooming through a glowing tech-tunnel. Neon light streaks of electric blue and sharp orange flash past as the pilot maneuvers through rotating mechanical rings. The image is dynamic, blurred at the edges for speed, and hyper-modern." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_TOCkhr93aateL93EG-_XE-Kb9qtlLmVwyzlqTcEmW-8bkxezOKCXFXnbRcxn_ZJDBTnsopnneFfagEt3OEADWm8xQ57QBwLrZ1dD2iQM3RyeS97_4RMhkmKnEzuW7yF3pV-sJAQgnw-wzY656aXY5hp43Hw_V8p8tsjVrKsR5XPAHCYVfz12hs2wld8LADTFWFWjHZlnAzQBx9hTHMaZpZ7lNRnCUMnn17cyEFQ1LY0TYy3vfBgqXhxNmdb-HZhbPBay08zSvqSG"/>
+<div class="absolute top-3 left-3 flex gap-2">
+<span class="bg-background/80 backdrop-blur-md px-2 py-1 rounded font-label-mono text-[9px] text-primary border border-primary/20">LVL 42</span>
+</div>
+<div class="absolute bottom-3 left-3 right-3 flex justify-between items-center">
+<div class="bg-background/80 backdrop-blur-md px-2 py-1 rounded font-label-mono text-[9px] text-on-surface-variant border border-glass-border">
+<span class="text-primary-container">12.4k</span> SOULS
+                            </div>
+<div class="bg-background/80 backdrop-blur-md px-2 py-1 rounded font-label-mono text-[9px] text-on-surface-variant border border-glass-border uppercase tracking-widest">
+                                RITUAL
+                            </div>
+</div>
+<div class="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+<button class="w-12 h-12 rounded-full bg-primary text-background flex items-center justify-center translate-y-4 group-hover:translate-y-0 transition-transform">
+<span class="material-symbols-outlined fill" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+</div>
+</div>
+<div class="flex gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container-high border border-glass-border shrink-0 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A close-up profile of a digital avatar with iridescent skin and glowing cybernetic markings on their cheek. The lighting is cold, emphasizing the metallic textures and the soft blue glow of the eyes." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-Qe4mtTOupiNflmwqKIt4jw9drC5uCT2F5mBibSXET4SxaaDGIRmyvKARrwr-Nvb2WtjivopWgZ1aZzRRAzS0eL5A1Mir325DJZk28Bs-awd9WLfrFTwhTXVM5jYN9UDJtOQUcDLu0NFI_IlGMBfSnHD5yh0meQLNkUgG8y0zHTqgB2OU0MSkusvnSrswkq4lo2gWM2Z3et42GfWDGBf2rAQfUUMlir94l5vZV9svKTW3pz5ZAOZvjwm5OKJNJNkRcjtSb1ifxZl3"/>
+</div>
+<div class="min-w-0">
+<h4 class="font-body-md text-on-surface font-bold truncate">Orbital Descent: Core Sector</h4>
+<p class="text-xs text-outline truncate mb-2">Ghost_Driver</p>
+<!-- Resonance Bar -->
+<div class="w-full h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-primary to-primary-container" style="width: 78%"></div>
+</div>
+<div class="flex justify-between mt-1">
+<span class="font-label-mono text-[8px] text-primary">RESONANCE</span>
+<span class="font-label-mono text-[8px] text-primary">78%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="group node-hover">
+<div class="relative aspect-video rounded-lg overflow-hidden border border-glass-border mb-4 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="An isometric view of a digital botanical garden where the plants are made of glowing fiber-optic cables and crystalline structures. The floor is a dark matte grid, reflecting the soft pink and amber light of the artificial flora. It is serene, meticulously designed, and feels like a luxury virtual space." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6RUEs6xrlbI1CAvM3hBwmU2GSziJ8EZMKYfY3rnvh7MQTPuM6bGnpRuN8P9lTGoIGGuHic4f0NpbTPQt_GQ0-LW8xP7s_czNAfSPJ8rkeyDmjqKNY4TjB84fHDyAgj4CN7dHFC_JPAssFMcHjmWxKSrKTR7Rx2xvlqNucKxzYOigszgU63wZgjWfJzhnmM8OGQpOZO9le-Rzl_PV7CS5bUwSTK4Pd7-wkqpLwGnaIICaX48I8EU3ZfaGGxN09g7PPIa3b-J4yIIMG"/>
+<div class="absolute top-3 left-3 flex gap-2">
+<span class="bg-background/80 backdrop-blur-md px-2 py-1 rounded font-label-mono text-[9px] text-primary border border-primary/20">LVL 91</span>
+</div>
+<div class="absolute bottom-3 left-3 right-3 flex justify-between items-center">
+<div class="bg-background/80 backdrop-blur-md px-2 py-1 rounded font-label-mono text-[9px] text-on-surface-variant border border-glass-border">
+<span class="text-secondary">4.1k</span> SOULS
+                            </div>
+<div class="bg-background/80 backdrop-blur-md px-2 py-1 rounded font-label-mono text-[9px] text-on-surface-variant border border-glass-border uppercase tracking-widest">
+                                CHILL
+                            </div>
+</div>
+<div class="absolute inset-0 bg-secondary/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+<button class="w-12 h-12 rounded-full bg-secondary text-background flex items-center justify-center translate-y-4 group-hover:translate-y-0 transition-transform">
+<span class="material-symbols-outlined fill" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+</div>
+</div>
+<div class="flex gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container-high border border-glass-border shrink-0 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A stylized digital portrait of an entity made of light and shadow, with a helmet resembling a polished black sphere. Subtle magenta reflections dance on the surface of the helmet." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCKXFUk-0HGDVEEcyO9MuVCDI_J2vLIu81YgBfIHFH22BQZNRn1YmiHbiT9kp7M-ChjDglj8MqbTRHPP8YdvAOF4LPO8OGW6ncT3dfCXMXAp_2PE4Hf2Bwplf2ou22EwOkHM7oGBC5yWHJQjM0p1bBnfzLwDu5XKbUrD0VjjQkCDK55DkkN4RnMTK1bwly6ENfiCwlWqU75oTnSYDlR-QIe5Hf4iblm5Qu6cSRdIj7wfhXmpLVq7IIJHdJXiEMSQ8fJhzjFBODItyNw"/>
+</div>
+<div class="min-w-0">
+<h4 class="font-body-md text-on-surface font-bold truncate">Neural Garden Maintenance</h4>
+<p class="text-xs text-outline truncate mb-2">Botanist_Zero</p>
+<div class="w-full h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-secondary to-secondary-container" style="width: 92%"></div>
+</div>
+<div class="flex justify-between mt-1">
+<span class="font-label-mono text-[8px] text-secondary">RESONANCE</span>
+<span class="font-label-mono text-[8px] text-secondary">92%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="group node-hover">
+<div class="relative aspect-video rounded-lg overflow-hidden border border-glass-border mb-4 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A wide-screen shot of a digital Colosseum where two holographic warriors composed of particle effects are clashing. Sparks of data fly as their energy swords meet. The background is a dark, infinite stadium filled with thousands of glowing spectator dots." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQkWboh66muGTlLVY-OkdCrQlnkitofG4BogyYZimcSxIeIpYALw0B4DYVGxEip_F6XG0j-ZuiDkYw3vJpmo2h1y-iSWvtIrCVBNd_fQAujXR66swW3clx8MFh0A4hl5Iqo3gvpHFmRTg01GnEQ8n79j_fwUWhhTenLaYHIvsmdTIn8aDsvKB8SB8MQib0xx2JrRm2RV3_tpRhUYe3e5fuNyGzTUbq5Nb-rFAsSfxC7ImzCcypsYMrMASNLAEHO0VmAviG79P2kGsZ"/>
+<div class="absolute top-3 left-3 flex gap-2">
+<span class="bg-background/80 backdrop-blur-md px-2 py-1 rounded font-label-mono text-[9px] text-primary border border-primary/20">LVL 12</span>
+</div>
+<div class="absolute bottom-3 left-3 right-3 flex justify-between items-center">
+<div class="bg-background/80 backdrop-blur-md px-2 py-1 rounded font-label-mono text-[9px] text-on-surface-variant border border-glass-border">
+<span class="text-primary-container">55.8k</span> SOULS
+                            </div>
+<div class="bg-background/80 backdrop-blur-md px-2 py-1 rounded font-label-mono text-[9px] text-on-surface-variant border border-glass-border uppercase tracking-widest">
+                                COMBAT
+                            </div>
+</div>
+</div>
+<div class="flex gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container-high border border-glass-border shrink-0"></div>
+<div class="min-w-0">
+<h4 class="font-body-md text-on-surface font-bold truncate">Tournament of Nodes: Finals</h4>
+<p class="text-xs text-outline truncate mb-2">Arena_Master</p>
+<div class="w-full h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-primary to-primary-container" style="width: 45%"></div>
+</div>
+<div class="flex justify-between mt-1">
+<span class="font-label-mono text-[8px] text-primary">RESONANCE</span>
+<span class="font-label-mono text-[8px] text-primary">45%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="group node-hover">
+<div class="relative aspect-video rounded-lg overflow-hidden border border-glass-border mb-4 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A macro shot of a complex circuit board where glowing gold liquid 'data' flows through the channels like blood through veins. The lighting is warm and amber, creating a sense of ancient technology meeting advanced biology. Sharp focus on the center, with a beautiful bokeh effect in the background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAVnsymyoknYy_bSIWISnGLkdYUaYmR00fenaSIIC543jSGkHcG78AoJq9zjQTs0oVgQZIOgLjzgGiIYuh8KhNrBksx3UT8_thJ_Egp7vXqb_lKFcKpSlINEdy7NcbX3vyIujPsS1VnvqKT48cvneB1irYrNYBcCtpFerytaZiLUZ9ikoi9f2x5-kP5Xkh_yHcEqE2bCYCMYw5wZCPZPe7rqzA84MX6NHWjo9SNCphHjKgxCpQ610sDA7u8n7HECKNM1ng0iGL-36Z-"/>
+<div class="absolute top-3 left-3 flex gap-2">
+<span class="bg-background/80 backdrop-blur-md px-2 py-1 rounded font-label-mono text-[9px] text-primary border border-primary/20">LVL 55</span>
+</div>
+<div class="absolute bottom-3 left-3 right-3 flex justify-between items-center">
+<div class="bg-background/80 backdrop-blur-md px-2 py-1 rounded font-label-mono text-[9px] text-on-surface-variant border border-glass-border">
+<span class="text-primary-container">892</span> SOULS
+                            </div>
+<div class="bg-background/80 backdrop-blur-md px-2 py-1 rounded font-label-mono text-[9px] text-on-surface-variant border border-glass-border uppercase tracking-widest">
+                                DEEP TECH
+                            </div>
+</div>
+</div>
+<div class="flex gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container-high border border-glass-border shrink-0"></div>
+<div class="min-w-0">
+<h4 class="font-body-md text-on-surface font-bold truncate">Circuitry & Consciousness</h4>
+<p class="text-xs text-outline truncate mb-2">The_Architect</p>
+<div class="w-full h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-primary to-primary-container" style="width: 61%"></div>
+</div>
+<div class="flex justify-between mt-1">
+<span class="font-label-mono text-[8px] text-primary">RESONANCE</span>
+<span class="font-label-mono text-[8px] text-primary">61%</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer Status Bar -->
+<footer class="fixed bottom-0 w-full h-8 bg-surface-container-lowest border-t border-glass-border bg-scanline-blue flex justify-between items-center px-gutter z-50 overflow-hidden">
+<div class="flex items-center gap-6">
+<span class="font-label-mono text-[9px] text-on-surface tracking-widest uppercase">SYSTEM STATUS: NOMINAL</span>
+<span class="font-label-mono text-[9px] text-outline tracking-widest uppercase hidden sm:inline">LATENCY: 12ms</span>
+<span class="font-label-mono text-[9px] text-outline tracking-widest uppercase hidden sm:inline">NODE: ALPHA-7</span>
+</div>
+<div class="flex items-center gap-6">
+<a class="font-label-mono text-[9px] text-outline hover:text-tertiary transition-opacity uppercase" href="#">Protocol</a>
+<a class="font-label-mono text-[9px] text-outline hover:text-tertiary transition-opacity uppercase" href="#">Security</a>
+<a class="font-label-mono text-[9px] text-outline hover:text-tertiary transition-opacity uppercase" href="#">Contact</a>
+</div>
+</footer>
+<!-- Background Atmospheric Effect -->
+<div class="fixed inset-0 pointer-events-none z-0">
+<div class="absolute top-1/4 -right-1/4 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[120px]"></div>
+<div class="absolute -bottom-1/4 -left-1/4 w-[600px] h-[600px] bg-secondary/5 rounded-full blur-[120px]"></div>
+</div>
+<script>
+        // Micro-interactions for stream cards
+        document.querySelectorAll('.node-hover').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                const resonanceBar = card.querySelector('.bg-gradient-to-r');
+                if (resonanceBar) {
+                    resonanceBar.style.filter = 'brightness(1.5) drop-shadow(0 0 5px rgba(0,219,233,0.5))';
+                }
+            });
+            card.addEventListener('mouseleave', () => {
+                const resonanceBar = card.querySelector('.bg-gradient-to-r');
+                if (resonanceBar) {
+                    resonanceBar.style.filter = 'none';
+                }
+            });
+        });
+
+        // Search bar focus effect
+        const searchInput = document.querySelector('input[type="text"]');
+        searchInput.addEventListener('focus', () => {
+            searchInput.parentElement.classList.add('portal-glow-cyan');
+        });
+        searchInput.addEventListener('blur', () => {
+            searchInput.parentElement.classList.remove('portal-glow-cyan');
+        });
+    </script>
+</body></html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FOLD_TERMINAL_V1 - Instruction Manual</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;700&amp;family=Geist:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-fixed": "#7df4ff",
+                        "surface-container-low": "#151a30",
+                        "on-tertiary-fixed-variant": "#544600",
+                        "surface-variant": "#2f344b",
+                        "on-secondary": "#570066",
+                        "tertiary-container": "#ffd602",
+                        "on-error-container": "#ffdad6",
+                        "on-secondary-container": "#fff0fb",
+                        "on-primary-container": "#006970",
+                        "outline": "#849495",
+                        "tertiary": "#fff5dc",
+                        "surface-container-highest": "#2f344b",
+                        "secondary-container": "#bd06da",
+                        "surface-container": "#191e34",
+                        "inverse-surface": "#dde1ff",
+                        "inverse-primary": "#006970",
+                        "secondary-fixed-dim": "#faabff",
+                        "on-background": "#dde1ff",
+                        "surface-dim": "#0d1227",
+                        "on-surface-variant": "#b9cacb",
+                        "error": "#ffb4ab",
+                        "surface": "#0d1227",
+                        "inverse-on-surface": "#2a2f46",
+                        "on-surface": "#dde1ff",
+                        "on-primary-fixed": "#002022",
+                        "surface-container-lowest": "#080d22",
+                        "surface-container-high": "#24293f",
+                        "on-tertiary-fixed": "#221b00",
+                        "outline-variant": "#3b494b",
+                        "error-container": "#93000a",
+                        "on-tertiary-container": "#705d00",
+                        "on-primary": "#00363a",
+                        "on-primary-fixed-variant": "#004f54",
+                        "secondary-fixed": "#ffd6fe",
+                        "on-secondary-fixed": "#35003f",
+                        "surface-bright": "#33384f",
+                        "surface-tint": "#00dbe9",
+                        "secondary": "#faabff",
+                        "tertiary-fixed": "#ffe170",
+                        "primary": "#dbfcff",
+                        "primary-fixed-dim": "#00dbe9",
+                        "background": "#0d1227",
+                        "primary-container": "#00f0ff",
+                        "on-error": "#690005",
+                        "on-secondary-fixed-variant": "#7b008f",
+                        "on-tertiary": "#3a3000",
+                        "tertiary-fixed-dim": "#e9c400"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin": "24px",
+                        "container-max": "1440px",
+                        "gutter": "16px",
+                        "unit": "4px"
+                    },
+                    "fontFamily": {
+                        "code-sm": ["jetbrainsMono", "monospace"],
+                        "headline-sm": ["spaceGrotesk", "sans-serif"],
+                        "data-lg": ["geist", "sans-serif"],
+                        "body-md": ["geist", "sans-serif"],
+                        "display-lg": ["spaceGrotesk", "sans-serif"],
+                        "headline-lg": ["spaceGrotesk", "sans-serif"],
+                        "label-caps": ["jetbrainsMono", "monospace"]
+                    },
+                    "fontSize": {
+                        "code-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+                        "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "data-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .grid-bg {
+            background-size: 32px 32px;
+            background-image: 
+                linear-gradient(to right, rgba(132, 148, 149, 0.1) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(132, 148, 149, 0.1) 1px, transparent 1px);
+        }
+        .scanline {
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2));
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+        .holo-glow {
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+        }
+        .bracket-corners {
+            position: relative;
+        }
+        .bracket-corners::before,
+        .bracket-corners::after,
+        .bracket-corners > div::before,
+        .bracket-corners > div::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-color: theme('colors.primary-container');
+            border-style: solid;
+        }
+        .bracket-corners::before { top: 0; left: 0; border-width: 2px 0 0 2px; }
+        .bracket-corners::after { top: 0; right: 0; border-width: 2px 2px 0 0; }
+        .bracket-corners > div::before { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+        .bracket-corners > div::after { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+        
+        .dash-border {
+            border: 2px dashed theme('colors.outline-variant');
+        }
+        .mountain-fold {
+            border-top: 2px solid theme('colors.primary-container');
+        }
+        .valley-fold {
+            border-top: 2px dashed theme('colors.secondary-container');
+        }
+        
+        /* Custom Scrollbar for Tactical Feel */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: theme('colors.surface-container-lowest'); }
+        ::-webkit-scrollbar-thumb { background: theme('colors.outline-variant'); }
+        ::-webkit-scrollbar-thumb:hover { background: theme('colors.primary-container'); }
+    </style>
+</head>
+<body class="bg-background text-on-surface h-screen overflow-hidden flex flex-col font-body-md grid-bg">
+<div class="scanline absolute inset-0 z-50 mix-blend-overlay"></div>
+<div class="absolute inset-0 pointer-events-none border-x-4 border-y-4 border-surface-container-lowest opacity-50 z-40"></div>
+<!-- TopAppBar -->
+<header class="bg-background/80 backdrop-blur-xl border-b border-outline-variant bg-surface-container-lowest fixed top-0 w-full z-50 rounded-none flex justify-between items-center px-6 h-16 max-w-container-max mx-auto shrink-0">
+<div class="flex items-center gap-6">
+<span class="font-display-lg text-display-lg tracking-tighter text-surface-tint text-xl uppercase">FOLD_TERMINAL_V1</span>
+<nav class="hidden md:flex gap-8">
+<a class="text-on-surface-variant font-medium font-label-caps text-label-caps hover:text-primary-container transition-colors uppercase" href="#">Unfolder</a>
+<a class="text-on-surface-variant font-medium font-label-caps text-label-caps hover:text-primary-container transition-colors uppercase" href="#">Dice Architect</a>
+<a class="text-primary border-b-2 border-primary font-bold font-label-caps text-label-caps uppercase pb-[18px] pt-[20px] scale-95 transition-transform duration-75" href="#">Manifestor</a>
+<a class="text-on-surface-variant font-medium font-label-caps text-label-caps hover:text-primary-container transition-colors uppercase" href="#">Relic Forge</a>
+</nav>
+</div>
+<div class="flex items-center gap-4 text-primary">
+<button class="hover:text-primary-container transition-colors"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">settings</span></button>
+<button class="hover:text-primary-container transition-colors"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">help</span></button>
+<button class="hover:text-primary-container transition-colors"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">account_circle</span></button>
+</div>
+</header>
+<div class="flex flex-1 pt-16 overflow-hidden max-w-container-max w-full mx-auto relative">
+<!-- Live Coordinates Margin Left -->
+<div class="w-6 shrink-0 flex flex-col justify-between py-margin items-center text-outline font-code-sm text-code-sm opacity-50 border-r border-outline-variant/30">
+<span class="rotate-90 origin-left translate-y-[20px]">Y:001</span>
+<span class="rotate-90 origin-left -translate-y-[20px]">Y:100</span>
+</div>
+<!-- Left Sidebar (SideNavBar) -->
+<aside class="bg-surface-container-low/90 backdrop-blur-md h-[calc(100vh-64px)] w-64 rounded-none border-r border-dashed border-outline-variant flex flex-col py-4 shrink-0 overflow-y-auto">
+<div class="px-4 mb-6">
+<h2 class="font-headline-sm text-headline-sm text-primary uppercase tracking-wider">CONTROL_UNIT</h2>
+<p class="font-code-sm text-code-sm text-on-surface-variant uppercase">V.04_GEOM</p>
+</div>
+<nav class="flex flex-col gap-1 flex-1">
+<a class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps hover:bg-surface-container-high transition-all uppercase" href="#">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 0;">architecture</span> Geometry
+                </a>
+<a class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps hover:bg-surface-container-high transition-all uppercase" href="#">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 0;">layers</span> Flaps
+                </a>
+<a class="bg-secondary-container/20 text-secondary border-l-4 border-secondary px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps translate-x-1 duration-150 uppercase" href="#">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 0;">straighten</span> Scale
+                </a>
+<a class="text-on-surface-variant hover:text-on-surface px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps hover:bg-surface-container-high transition-all uppercase" href="#">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 0;">join_inner</span> Edges
+                </a>
+</nav>
+<div class="px-4 mt-auto mb-4">
+<button class="w-full bg-primary-container text-on-primary-fixed font-label-caps text-label-caps py-2 hover:bg-primary-fixed transition-colors flex justify-center items-center gap-2 relative overflow-hidden group uppercase">
+                    GENERATE NET
+                    <div class="absolute inset-0 bg-white/20 -translate-x-full group-hover:translate-x-full transition-transform duration-500 skew-x-12"></div>
+</button>
+</div>
+<div class="border-t border-dashed border-outline-variant/50 pt-4 flex gap-2 px-4 justify-around">
+<button class="text-on-surface-variant hover:text-primary transition-colors flex flex-col items-center gap-1">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">ios_share</span>
+<span class="font-code-sm text-[10px] uppercase">Export</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors flex flex-col items-center gap-1">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">print</span>
+<span class="font-code-sm text-[10px] uppercase">Print</span>
+</button>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 overflow-y-auto p-gutter bg-surface/50 backdrop-blur-sm relative">
+<div class="max-w-4xl mx-auto space-y-6">
+<!-- Hero Section: Holographic Wireframe -->
+<section class="bracket-corners bg-surface-container/40 backdrop-blur-[12px] p-1 holo-glow">
+<div></div><!-- Inner corner div -->
+<div class="h-80 w-full relative border border-outline-variant/30 flex items-center justify-center bg-black/20 overflow-hidden">
+<div class="absolute inset-0 grid-bg opacity-30"></div>
+<!-- Placeholder for 3D/WebGL Shader -->
+<div class="w-full h-full absolute inset-0 flex items-center justify-center text-primary-container/20 font-code-sm text-code-sm uppercase z-10">
+                            [3D_MESH_RENDER_PORTAL_ACTIVE]
+                            <!-- Example placeholder usage for actual animation, commenting out to prevent raw text injection if not intended as placeholder text -->
+<!-- <webgl-shader src="{{DATA:ANIMATION:ANIMATION_1}}" class="absolute inset-0 w-full h-full"></webgl-shader> -->
+</div>
+<!-- Overlay data -->
+<div class="absolute top-4 left-4 font-code-sm text-code-sm text-primary-container opacity-80 uppercase">
+                            OBJ: CHRONOS_SHARD_MK_IV<br/>
+                            VERTICES: 1,024<br/>
+                            FACES: 512
+                        </div>
+<div class="absolute bottom-4 right-4 font-code-sm text-code-sm text-secondary opacity-80 text-right uppercase">
+                            SCALE: 1:1<br/>
+                            UNITS: MM
+                        </div>
+</div>
+</section>
+<!-- Instruction Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<!-- Left Col: Steps -->
+<div class="col-span-2 space-y-6">
+<h3 class="font-headline-sm text-headline-sm text-surface-tint border-b border-primary-container/30 pb-2 uppercase flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">terminal</span> Sequence Log
+                        </h3>
+<!-- Step 1 -->
+<div class="bg-surface-container-low/60 border border-outline-variant p-4 bracket-corners group hover:border-primary-container/50 transition-colors">
+<div></div>
+<div class="flex items-start gap-4">
+<div class="bg-surface-variant text-on-surface w-8 h-8 flex items-center justify-center font-data-lg text-data-lg shrink-0">01</div>
+<div class="flex-1">
+<h4 class="font-label-caps text-label-caps text-primary mb-2 uppercase">Base Resonance Calibration</h4>
+<p class="font-body-md text-body-md text-on-surface-variant mb-4 text-sm">Align the primary axis along the <span class="text-tertiary-container">Valley Folds</span> to establish structural integrity. Apply minimal pressure to prevent micro-fractures in the material matrix.</p>
+<div class="bg-black/40 border border-outline-variant/30 h-32 relative flex items-center justify-center overflow-hidden">
+<div class="absolute inset-0 grid-bg opacity-10"></div>
+<!-- Diagram -->
+<div class="relative w-3/4 h-3/4 flex items-center justify-center">
+<div class="w-full h-0 valley-fold absolute transform -rotate-12"></div>
+<div class="w-1/2 h-0 valley-fold absolute transform rotate-45 text-secondary-container text-[10px] font-code-sm flex justify-center -mt-4 uppercase">Valley</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Step 2 -->
+<div class="bg-surface-container-low/60 border border-outline-variant p-4 bracket-corners group hover:border-primary-container/50 transition-colors">
+<div></div>
+<div class="flex items-start gap-4">
+<div class="bg-surface-variant text-on-surface w-8 h-8 flex items-center justify-center font-data-lg text-data-lg shrink-0">02</div>
+<div class="flex-1">
+<h4 class="font-label-caps text-label-caps text-primary mb-2 uppercase">Apex Inversion</h4>
+<p class="font-body-md text-body-md text-on-surface-variant mb-4 text-sm">Execute sequential <span class="text-primary-container">Mountain Folds</span> along the outer perimeter. This motion forces the core geometry outward, actualizing the 3D form.</p>
+<div class="bg-black/40 border border-outline-variant/30 h-32 relative flex items-center justify-center overflow-hidden">
+<div class="absolute inset-0 grid-bg opacity-10"></div>
+<!-- Diagram -->
+<div class="relative w-3/4 h-3/4 flex items-center justify-center">
+<div class="w-full h-0 mountain-fold absolute"></div>
+<div class="w-1/2 h-0 mountain-fold absolute transform rotate-90 text-primary-container text-[10px] font-code-sm flex justify-center ml-12 uppercase">Mountain</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Col: Tools & Legend -->
+<div class="space-y-6">
+<!-- Legend Widget -->
+<div class="bg-surface-container-high/80 border-t-2 border-primary p-4 shadow-[4px_4px_0_theme('colors.surface-container-lowest')]">
+<h3 class="font-label-caps text-label-caps text-on-surface mb-4 uppercase flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">legend_toggle</span> Fold Legend
+                            </h3>
+<ul class="space-y-3 font-code-sm text-code-sm text-on-surface-variant">
+<li class="flex items-center justify-between border-b border-dashed border-outline-variant/50 pb-2">
+<span class="uppercase">Mountain</span>
+<div class="w-16 h-0 mountain-fold"></div>
+</li>
+<li class="flex items-center justify-between border-b border-dashed border-outline-variant/50 pb-2">
+<span class="uppercase">Valley</span>
+<div class="w-16 h-0 valley-fold"></div>
+</li>
+<li class="flex items-center justify-between pb-2">
+<span class="uppercase">Cut Line</span>
+<div class="w-16 h-0 border-t border-error"></div>
+</li>
+</ul>
+</div>
+<!-- Tool Loadout -->
+<div class="bg-surface-container-high/80 border border-outline-variant p-4 bracket-corners">
+<div></div>
+<h3 class="font-label-caps text-label-caps text-tertiary mb-4 uppercase flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">home_repair_service</span> Hardware Loadout
+                            </h3>
+<ul class="space-y-2 font-body-md text-sm text-on-surface-variant">
+<li class="flex items-start gap-2">
+<span class="text-tertiary-container font-code-sm">&gt;</span>
+<span>X-Acto / Scalpel Matrix</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="text-tertiary-container font-code-sm">&gt;</span>
+<span>Self-Healing Grid Mat</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="text-tertiary-container font-code-sm">&gt;</span>
+<span>Bone Folder / Scoring Stylus</span>
+</li>
+<li class="flex items-start gap-2">
+<span class="text-tertiary-container font-code-sm">&gt;</span>
+<span>Cyanoacrylate Resin (PVA)</span>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Right Sidebar (Telemetry Data Feed) -->
+<aside class="bg-surface-container-low/90 backdrop-blur-md h-[calc(100vh-64px)] w-72 rounded-none border-l border-solid border-outline-variant flex flex-col py-4 shrink-0 overflow-y-auto">
+<div class="px-4 mb-6">
+<h2 class="font-headline-sm text-headline-sm text-tertiary uppercase tracking-wider">DATA_FEED</h2>
+<p class="font-code-sm text-code-sm text-on-surface-variant uppercase flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-error animate-pulse"></span> LIVE_TELEMETRY
+                </p>
+</div>
+<nav class="flex flex-col gap-1 mb-8 border-b border-outline-variant/30 pb-4 mx-4">
+<a class="text-tertiary-container border-r-4 border-tertiary-container bg-surface-container-high px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps opacity-80 uppercase" href="#">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 0;">monitoring</span> Telemetry
+                </a>
+<a class="text-on-surface-variant px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps hover:bg-surface-variant uppercase" href="#">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 0;">precision_manufacturing</span> Complexity
+                </a>
+<a class="text-on-surface-variant px-4 py-3 flex items-center gap-3 font-label-caps text-label-caps hover:bg-surface-variant uppercase" href="#">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 0;">timer</span> Assembly
+                </a>
+</nav>
+<!-- Analytics Blocks -->
+<div class="px-4 space-y-6">
+<div class="space-y-2">
+<div class="flex justify-between font-label-caps text-label-caps text-on-surface uppercase">
+<span>Sync Progress</span>
+<span class="text-primary-container">42%</span>
+</div>
+<div class="h-2 w-full bg-surface-container-highest border border-outline-variant overflow-hidden">
+<div class="h-full bg-primary-container w-[42%] relative">
+<div class="absolute inset-0 bg-white/20 -translate-x-full animate-[slide_2s_infinite]"></div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container/50 border border-outline-variant p-3 font-code-sm text-code-sm text-on-surface-variant flex flex-col gap-2 uppercase">
+<span class="text-secondary opacity-70 border-b border-outline-variant/50 pb-1">Complexity Rating</span>
+<span class="text-lg text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">warning</span>
+                        OMEGA-CLASS
+                    </span>
+</div>
+<div class="bg-surface-container/50 border border-outline-variant p-3 font-code-sm text-code-sm text-on-surface-variant flex flex-col gap-2 uppercase">
+<span class="text-tertiary opacity-70 border-b border-outline-variant/50 pb-1">Est. Manifestation</span>
+<span class="text-lg text-on-surface font-data-lg text-data-lg">4.5 HRS</span>
+</div>
+<div class="pt-4 mt-auto">
+<div class="text-[10px] font-code-sm text-on-surface-variant/50 uppercase break-words leading-tight">
+                        LOG: INITIALIZING NEURAL LINK...<br/>
+                        LOG: SYNCING GEOMETRY V.04...<br/>
+                        LOG: AWAITING USER INPUT.
+                    </div>
+</div>
+</div>
+</aside>
+<!-- Live Coordinates Margin Right -->
+<div class="w-6 shrink-0 flex flex-col justify-between py-margin items-center text-outline font-code-sm text-code-sm opacity-50 border-l border-outline-variant/30">
+<span class="rotate-90 origin-right translate-y-[20px]">X:001</span>
+<span class="rotate-90 origin-right -translate-y-[20px]">X:100</span>
+</div>
+</div>
+<style>
+        @keyframes slide {
+            0% { transform: translateX(-100%) skewX(12deg); }
+            100% { transform: translateX(200%) skewX(12deg); }
+        }
+    </style>
+</body></html>

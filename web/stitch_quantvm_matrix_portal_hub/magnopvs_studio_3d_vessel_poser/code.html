@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPVS | 3D Vessel Poser</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&amp;family=Hanken+Grotesk:wght@400;600&amp;family=Space+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-dim": "#131314",
+                    "secondary": "#dcb8ff",
+                    "surface-container-high": "#2a2a2a",
+                    "surface-container": "#1f2020",
+                    "secondary-container": "#7701d0",
+                    "surface": "#131314",
+                    "error": "#ffb4ab",
+                    "on-primary-fixed": "#001849",
+                    "secondary-fixed": "#efdbff",
+                    "on-secondary-fixed-variant": "#6700b5",
+                    "surface-tint": "#b3c5ff",
+                    "on-tertiary": "#5b005b",
+                    "on-surface": "#e4e2e2",
+                    "on-secondary": "#480081",
+                    "inverse-primary": "#0054d6",
+                    "tertiary-container": "#ca00ca",
+                    "on-primary": "#002b75",
+                    "inverse-surface": "#e4e2e2",
+                    "error-container": "#93000a",
+                    "secondary-fixed-dim": "#dcb8ff",
+                    "inverse-on-surface": "#303030",
+                    "tertiary": "#ffabf3",
+                    "on-surface-variant": "#c2c6d8",
+                    "on-error": "#690005",
+                    "surface-container-highest": "#343535",
+                    "tertiary-fixed": "#ffd7f5",
+                    "outline-variant": "#424656",
+                    "primary-fixed": "#dae1ff",
+                    "on-primary-container": "#f8f7ff",
+                    "background": "#131314",
+                    "on-secondary-fixed": "#2c0051",
+                    "surface-variant": "#343535",
+                    "surface-container-lowest": "#0e0e0e",
+                    "outline": "#8c90a1",
+                    "primary-container": "#0066ff",
+                    "on-error-container": "#ffdad6",
+                    "tertiary-fixed-dim": "#ffabf3",
+                    "primary-fixed-dim": "#b3c5ff",
+                    "on-tertiary-fixed-variant": "#810081",
+                    "on-secondary-container": "#dcb7ff",
+                    "on-background": "#e4e2e2",
+                    "on-tertiary-container": "#fff6f9",
+                    "on-tertiary-fixed": "#380038",
+                    "surface-container-low": "#1b1c1c",
+                    "surface-bright": "#393939",
+                    "primary": "#b3c5ff",
+                    "on-primary-fixed-variant": "#003fa4"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "node-gap": "24px",
+                    "unit": "4px",
+                    "gutter": "16px",
+                    "container-max": "640px"
+            },
+            "fontFamily": {
+                    "code-sm": ["Space Mono"],
+                    "display-xl-mobile": ["Sora"],
+                    "display-xl": ["Sora"],
+                    "body-md": ["Hanken Grotesk"],
+                    "headline-lg": ["Sora"],
+                    "monumental-display": ["Sora"]
+            },
+            "fontSize": {
+                    "code-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "400"}],
+                    "display-xl-mobile": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "display-xl": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "letterSpacing": "0.01em", "fontWeight": "400"}],
+                    "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "label-mono": ["11px", {"lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "500"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #050505;
+            overflow: hidden;
+            color: #e4e2e2;
+        }
+        
+        .scanline-overlay {
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.2) 51%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .glitch-border {
+            position: relative;
+        }
+        .glitch-border::before, .glitch-border::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 1px;
+            background: #b3c5ff;
+        }
+        .glitch-border::before { top: -1px; left: 0; }
+        .glitch-border::after { bottom: -1px; right: 0; }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+
+        .node-glow {
+            box-shadow: 0 0 20px rgba(0, 102, 255, 0.2);
+        }
+
+        .active-glitch:active {
+            transform: translateX(2px);
+            filter: blur(1px) hue-rotate(90deg);
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+            100% { transform: scale(0.95); opacity: 0.5; }
+        }
+        .pulse-ring {
+            animation: pulse-ring 4s infinite ease-in-out;
+        }
+
+        .rotating-gizmo {
+            border: 1px dashed rgba(179, 197, 255, 0.4);
+            border-radius: 50%;
+            animation: rotate 20s linear infinite;
+        }
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="font-body-md bg-surface-lowest">
+<!-- Scanline Texture -->
+<div class="fixed inset-0 scanline-overlay opacity-10"></div>
+<!-- Side Navigation Shell -->
+<aside class="fixed left-0 top-0 h-full w-20 md:w-64 z-50 bg-surface-container/30 backdrop-blur-3xl border-r border-outline-variant/20 flex flex-col h-full py-8">
+<div class="px-6 mb-12">
+<h1 class="font-monumental-display text-headline-xl-mobile text-primary-fixed-dim tracking-tighter leading-none">MAGNOPVS</h1>
+<p class="text-[10px] font-code-sm opacity-50 mt-1 uppercase tracking-widest">Sacred Suite v1.0</p>
+</div>
+<nav class="flex-1 flex flex-col">
+<!-- Chronos Editor (Active for this 3D workspace) -->
+<a class="flex items-center gap-4 bg-primary-container/10 text-primary-fixed-dim border-r-2 border-primary-fixed-dim px-6 py-4 transition-all duration-500 ease-in-out hover:bg-primary-container/5" href="#">
+<span class="material-symbols-outlined" data-icon="timeline">timeline</span>
+<span class="hidden md:block font-body-md">Chronos Editor</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant/60 hover:text-primary-fixed-dim px-6 py-4 transition-all duration-500 ease-in-out hover:bg-primary-container/5" href="#">
+<span class="material-symbols-outlined" data-icon="auto_awesome">auto_awesome</span>
+<span class="hidden md:block font-body-md">VFX Oracle</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant/60 hover:text-primary-fixed-dim px-6 py-4 transition-all duration-500 ease-in-out hover:bg-primary-container/5" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span class="hidden md:block font-body-md">Nodal Assets</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant/60 hover:text-primary-fixed-dim px-6 py-4 transition-all duration-500 ease-in-out hover:bg-primary-container/5" href="#">
+<span class="material-symbols-outlined" data-icon="insights">insights</span>
+<span class="hidden md:block font-body-md">Aura Analytics</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant/60 hover:text-primary-fixed-dim px-6 py-4 transition-all duration-500 ease-in-out hover:bg-primary-container/5" href="#">
+<span class="material-symbols-outlined" data-icon="account_tree">account_tree</span>
+<span class="hidden md:block font-body-md">Studio Codex</span>
+</a>
+</nav>
+<div class="px-6 mt-auto">
+<button class="w-full bg-primary-container text-on-primary-container py-3 rounded-lg font-bold text-sm mb-6 flex items-center justify-center gap-2 active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-sm">add</span>
+<span class="hidden md:block">New Node</span>
+</button>
+<a class="flex items-center gap-4 text-on-surface-variant/60 hover:text-primary-fixed-dim transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="hidden md:block font-body-md">Settings</span>
+</a>
+</div>
+</aside>
+<!-- Top App Bar Shell -->
+<header class="fixed top-0 right-0 w-full md:w-[calc(100%-16rem)] h-16 z-40 backdrop-blur-xl bg-surface/10 border-b border-outline-variant/10 flex justify-between items-center px-8">
+<div class="flex items-center gap-8">
+<div class="font-monumental-display text-body-md text-primary-fixed-dim tracking-tighter">MAGNOPVS STUDIO</div>
+<nav class="hidden lg:flex items-center gap-6 font-label-mono text-[11px] uppercase tracking-[0.2em]">
+<a class="text-on-surface-variant/70 hover:text-primary-fixed-dim" href="#">Project</a>
+<a class="text-on-surface-variant/70 hover:text-primary-fixed-dim" href="#">Composition</a>
+<a class="text-primary-fixed-dim border-b border-primary-fixed-dim pb-1" href="#">Sequence</a>
+<a class="text-on-surface-variant/70 hover:text-primary-fixed-dim" href="#">Render</a>
+<a class="text-on-surface-variant/70 hover:text-primary-fixed-dim" href="#">Divine View</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden sm:block">
+<input class="bg-transparent border-b border-outline-variant/30 focus:border-tertiary outline-none text-[10px] font-code-sm px-2 py-1 w-48 transition-all" placeholder="QUERY MATRIX..." type="text"/>
+<span class="absolute right-0 top-1 text-[9px] font-code-sm text-tertiary opacity-0 group-focus-within:opacity-100 uppercase">Scanning...</span>
+</div>
+<button class="px-4 py-1.5 border border-primary text-primary font-label-mono text-[10px] uppercase hover:bg-primary/10 transition-colors">Transmit</button>
+<div class="flex items-center gap-2 ml-2">
+<span class="material-symbols-outlined text-on-surface-variant/70 cursor-pointer" data-icon="notifications">notifications</span>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest border border-outline-variant/30 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A futuristic headshot of a cybernetic character with glowing blue ocular implants and silver hair, rendered in a high-fidelity cinematic style. The background is a dark obsidian void with subtle magenta energy pulses. The character wears tactical carbon-fiber plating, reflecting the cold, ambient light of a high-tech studio environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAUGy3iXIFC2Di4ZbzfbaQGovYxcL7J3jpv8jksWeISnetuDrnza7kICOVzIce0WiXFxn3ploi2Cs9283tN-YM-0SYKcSc1L2Ao8bEQc2B2T2dFzzHCbgzNslq1rEjtzlkdg8_Oxv7nShoU6PQEVRPVeyIaXaUl5jl9u3rrhSTev1BnfT5oykXTPceUe12WBQi12XwkoN7WQgZ1kHLO3Ov3aaO0FEG1rISEZcffkAGE6P0UTsBjwcm7pw"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="relative w-full h-screen ml-0 md:ml-64 pt-16 flex overflow-hidden">
+<!-- 3D Viewport (Central Node) -->
+<div class="relative flex-1 h-full bg-[#050505] overflow-hidden">
+<!-- Background Energy Effect -->
+
+<!-- Floor Grid -->
+<div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, rgba(179, 197, 255, 0.3) 1px, transparent 0); background-size: 40px 40px;"></div>
+<!-- Central Entity / Hologram (Operator Ghost) -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<div class="relative w-[500px] h-[700px]">
+<!-- Placeholder for the 3D Character Model -->
+<div class="absolute inset-0 flex items-center justify-center scale-110">
+<img class="max-h-full object-contain drop-shadow-[0_0_30px_rgba(0,255,255,0.2)]" data-alt="A sleek, semi-transparent holographic humanoid figure standing in a heroic combat pose. The figure is composed of shimmering cyan light and wireframe outlines, with glowing magenta energy nodes at each joint. The character's armor has a matte gray texture with etched mystical runes that pulse with soft light. Captured in a dark 3D void with subtle atmospheric dust particles." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZsauQvRdLx19EyMoIL0yJ0YpBZv1dybSBNilyLLtBrGCEakw1SS1dLr2SVke9i7JeGZ6naxr72eUdgUGkeCFyd2VDMJPi2C5dd8S1P1rQ5WTdbEGA9CkWHv9Ch93_qjwv-La02L_kkJHbC7iGQ0Wv4nvN4IN-gfB3CV9mAuzL-dR4HDui6513HuwWdTBUD-Q6q7pBaHjrXLf67bNqs6L67UaKjHNW_pGmTCJXyp0HhdyVWW35BJSIxg"/>
+</div>
+<!-- Interaction Rings / Rotation Gizmos -->
+<div class="absolute top-[20%] left-1/2 -translate-x-1/2 w-32 h-32 rotating-gizmo opacity-60"></div>
+<div class="absolute top-[45%] left-1/2 -translate-x-1/2 w-48 h-48 rotating-gizmo opacity-40" style="animation-direction: reverse; border-color: #ffabf3;"></div>
+<!-- Floating Data Readouts -->
+<div class="absolute top-[15%] right-[-80px] bg-surface-container/40 backdrop-blur-md p-2 border-l-2 border-tertiary font-code-sm text-[10px]">
+<div class="text-tertiary">[ JOINT_DELTA ]</div>
+<div>ARM_L_ROT: 45.2°</div>
+<div>ARM_R_ROT: -12.8°</div>
+</div>
+<div class="absolute bottom-[20%] left-[-100px] bg-surface-container/40 backdrop-blur-md p-2 border-l-2 border-primary font-code-sm text-[10px]">
+<div class="text-primary">[ SYNC_STATUS ]</div>
+<div>LATENCY: 4ms</div>
+<div>FRAME: 02:44:12</div>
+</div>
+</div>
+</div>
+<!-- Viewport Controls -->
+<div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-4 z-20">
+<div class="flex bg-surface-container/80 backdrop-blur-xl border border-outline-variant/30 rounded-full p-1.5 gap-2">
+<button class="p-2 hover:bg-primary/20 rounded-full text-on-surface-variant transition-colors active-glitch">
+<span class="material-symbols-outlined">videocam</span>
+</button>
+<button class="p-2 bg-primary text-on-primary rounded-full shadow-[0_0_15px_rgba(0,102,255,0.4)] active-glitch">
+<span class="material-symbols-outlined">open_with</span>
+</button>
+<button class="p-2 hover:bg-primary/20 rounded-full text-on-surface-variant transition-colors active-glitch">
+<span class="material-symbols-outlined">sync</span>
+</button>
+<button class="p-2 hover:bg-primary/20 rounded-full text-on-surface-variant transition-colors active-glitch">
+<span class="material-symbols-outlined">grid_4x4</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Right Side Panel: Library & Light Rig -->
+<aside class="w-80 h-full bg-surface-container/20 backdrop-blur-2xl border-l border-outline-variant/20 flex flex-col z-30">
+<!-- Anatomy Library Section -->
+<div class="p-6 border-b border-outline-variant/10">
+<div class="flex justify-between items-center mb-6">
+<h3 class="font-headline-lg text-sm uppercase tracking-widest text-primary-fixed-dim">Anatomy Library</h3>
+<span class="text-[9px] font-code-sm text-tertiary">[ 24 POSES ]</span>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<!-- Pose Card -->
+<div class="group relative aspect-square bg-surface-container-low rounded-lg border border-outline-variant/20 overflow-hidden cursor-pointer hover:border-primary/50 transition-all active-glitch">
+<img class="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-110 transition-all" data-alt="A stylized miniature 3D model icon of a character in a dynamic sprinting pose, viewed from the side. The model is rendered in a clean, matte light blue material with dark gray shadows. Cinematic low-angle lighting highlights the form." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDeZs80TV3nPr3sMEh97XPafapEkXTFFgR1yLkLbPZVFpVIZgx4mD9zmpX1GlgGtrlau-Jub7Sp-ktEigNy2Vz1lQ6gZoEEE-aLpMn3qwq-AnDZzRCAn2DvUTzVCvwKDBRKKLF_ZsBfoU-Z387eBC_T_46OOacQwNXc3IbdHgx1d0Bub5NIge3dgTSKCOwOFmQyd2mqfDra5_5R1bT7_odz6_sdCb3kBv7gwZGxRRrCdm--yBggxYtDjg"/>
+<div class="absolute bottom-1 left-2 text-[8px] font-code-sm uppercase">Sprinting_01</div>
+</div>
+<!-- Pose Card -->
+<div class="group relative aspect-square bg-surface-container-low rounded-lg border border-outline-variant/20 overflow-hidden cursor-pointer hover:border-primary/50 transition-all active-glitch">
+<img class="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-110 transition-all" data-alt="A stylized miniature 3D model icon of a character in a meditative lotus pose, viewed from the front. The model is rendered in a soft violet-colored matte material with ethereal glow at the base." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqvzNrYFoWSF_LFT19OW6GSVWRegbIA0k4mQetZDIOP6pdOejgnrrN9F1j7Pq4Wm2KUPIeCE01aRscVHYfDdncqzQjhAS3OuJqwwH8KuhYj9V0_UmqzA3INheqdZvXEI6_KYPZIctZfysq9T4rWoXwy18oE5jWcg61YtBi4O7f-FlUwe8fRpR9ewg0GzoQTD86e-bGyaEnPLIHT2l4qu2cTOwQLT5iOvzY1Epmk2M-HwUraH84d192Kw"/>
+<div class="absolute bottom-1 left-2 text-[8px] font-code-sm uppercase">Ritual_Idle</div>
+</div>
+<!-- Pose Card -->
+<div class="group relative aspect-square bg-surface-container-low rounded-lg border border-outline-variant/20 overflow-hidden cursor-pointer hover:border-primary/50 transition-all active-glitch">
+<img class="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-110 transition-all" data-alt="A stylized miniature 3D model icon of a character in a high-kick martial arts pose. The lighting is aggressive and high-contrast, emphasizing the dynamic anatomy and balance." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCrOgHoia7ZSvfrdvLz7TWdwnMD3bqIeANukggwY5-pqwUeG9xKj5VRz3y0pIny1K-TldEjj1g0brCJ_wVLzaMhKagpmvU8Op7ZGd7Ivjloz5Y1vvpxSCzKFg9pFDVdILDcyThiNFl1T9z-ij-__y0-tean-IL3tsjas-96pqCKCMFukZBJZLBMklYpLCYyAspA3V2dVtY-3BqdZCR4yU8FA7ctsPAeBdgZr8c4KBzV3tpvI9KNLjUoDg"/>
+<div class="absolute bottom-1 left-2 text-[8px] font-code-sm uppercase">Combat_Kick</div>
+</div>
+<!-- Pose Card -->
+<div class="group relative aspect-square bg-surface-container-low rounded-lg border border-outline-variant/20 overflow-hidden cursor-pointer hover:border-primary/50 transition-all active-glitch">
+<img class="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-110 transition-all" data-alt="A stylized miniature 3D model icon of a character kneeling with one hand on the ground, a classic superhero landing pose. The lighting is cold blue, hitting the top of the head and shoulders." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_5lUpES21ZCgNC9ycmFFEGpVJR_OqnvAS124R9xjfavLRjalH7VAvZjV7XHQaaynv9MPsV56zPNVcjkIM3Yj3_KDY3VnBkZcxsmVW_XIInlfMJYnyCaQ4llWbCNNe0F1jLpYkqBsNeWZymmcuv1TnhogqRGMLFEt6LTrTsXvfvh0VQCn2Y5GrBK-DxxCEN9V_5SMpabQ1XCNgpWRMic7tLYdoiHPc9ONJdqqGhBGKOIfASYapjV0vqQ"/>
+<div class="absolute bottom-1 left-2 text-[8px] font-code-sm uppercase">Entry_Pose</div>
+</div>
+</div>
+</div>
+<!-- Light Rig Section -->
+<div class="p-6 flex-1">
+<div class="flex justify-between items-center mb-6">
+<h3 class="font-headline-lg text-sm uppercase tracking-widest text-primary-fixed-dim">Light Rig</h3>
+<span class="material-symbols-outlined text-sm cursor-pointer hover:text-primary">wb_sunny</span>
+</div>
+<div class="space-y-6">
+<!-- Light Parameter -->
+<div>
+<div class="flex justify-between mb-2">
+<span class="text-[10px] font-label-mono text-on-surface-variant uppercase">Celestial Intensity</span>
+<span class="text-[10px] font-code-sm text-primary">82%</span>
+</div>
+<div class="h-1 bg-surface-container-highest w-full rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[82%] shadow-[0_0_10px_#0066ff]"></div>
+</div>
+</div>
+<!-- Light Parameter -->
+<div>
+<div class="flex justify-between mb-2">
+<span class="text-[10px] font-label-mono text-on-surface-variant uppercase">Abyssal Shadow Depth</span>
+<span class="text-[10px] font-code-sm text-tertiary">45%</span>
+</div>
+<div class="h-1 bg-surface-container-highest w-full rounded-full overflow-hidden">
+<div class="h-full bg-tertiary w-[45%] shadow-[0_0_10px_#ca00ca]"></div>
+</div>
+</div>
+<!-- Light Positioner (2D Proxy) -->
+<div class="mt-8">
+<span class="text-[10px] font-label-mono text-on-surface-variant uppercase block mb-4">Spatial Alignment</span>
+<div class="relative aspect-square border border-outline-variant/30 rounded-lg flex items-center justify-center">
+<div class="w-full h-px bg-outline-variant/20 absolute"></div>
+<div class="h-full w-px bg-outline-variant/20 absolute"></div>
+<!-- Movable Light Source Node -->
+<div class="w-6 h-6 rounded-full border border-primary bg-primary/20 absolute top-1/4 left-3/4 flex items-center justify-center cursor-move pulse-ring">
+<div class="w-1 h-1 bg-primary rounded-full"></div>
+</div>
+<span class="absolute top-2 left-2 text-[8px] font-code-sm text-outline">X: 142.0</span>
+<span class="absolute bottom-2 right-2 text-[8px] font-code-sm text-outline">Z: -28.5</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Action -->
+<div class="p-6 mt-auto">
+<button class="w-full flex items-center justify-center gap-3 bg-surface-container-highest/50 border border-outline-variant/30 py-3 font-code-sm text-xs hover:bg-primary/10 transition-all active-glitch uppercase tracking-widest">
+<span class="material-symbols-outlined text-sm">download</span>
+                    Export Sequence
+                </button>
+</div>
+</aside>
+</main>
+<!-- Floating System Status (Bottom Right) -->
+<div class="fixed bottom-6 right-6 z-50 flex items-center gap-4">
+<div class="bg-surface-container/60 backdrop-blur-xl border border-outline-variant/20 px-4 py-2 rounded-full flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-[#00ff00] shadow-[0_0_10px_#00ff00] animate-pulse"></div>
+<span class="text-[10px] font-code-sm uppercase tracking-tighter">System_Online</span>
+</div>
+<div class="bg-surface-container/60 backdrop-blur-xl border border-outline-variant/20 px-4 py-2 rounded-full flex items-center gap-2">
+<span class="material-symbols-outlined text-xs">memory</span>
+<span class="text-[10px] font-code-sm uppercase tracking-tighter">GPU_LOAD: 22%</span>
+</div>
+</div>
+<!-- Micro-Interactions Script -->
+<script>
+        // Simple glitch interaction effect on clicks
+        document.querySelectorAll('.active-glitch').forEach(button => {
+            button.addEventListener('mousedown', () => {
+                const audio = new Audio('https://www.soundjay.com/buttons/button-20.mp3'); // Mock audio intent
+                audio.volume = 0.1;
+                // audio.play(); // Disabled for clean UX
+            });
+        });
+
+        // Hover energy expansion for pose cards
+        const cards = document.querySelectorAll('.group');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.classList.add('node-glow');
+            });
+            card.addEventListener('mouseleave', () => {
+                card.classList.remove('node-glow');
+            });
+        });
+    </script>
+</body></html>

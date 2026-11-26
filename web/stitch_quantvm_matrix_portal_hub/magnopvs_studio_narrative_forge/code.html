@@ -1,0 +1,549 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>MagnopVS Studio | Narrative Forge</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+    :root {
+      --glass-bg: rgba(15, 19, 30, 0.7);
+      --glass-border: rgba(201, 190, 255, 0.2);
+    }
+    body {
+      background-color: #0f131e;
+      color: #dfe2f2;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+    }
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+    .neural-grid {
+      background-image: 
+        radial-gradient(circle at 2px 2px, rgba(201, 190, 255, 0.05) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+    .energy-line {
+      position: absolute;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #c9beff, transparent);
+      animation: flow 3s infinite linear;
+    }
+    @keyframes flow {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .node-pulse {
+      animation: pulse 2s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.1); opacity: 1; filter: brightness(1.5); }
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+    }
+  </style>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-primary": "#5e34f2",
+            "on-surface": "#dfe2f2",
+            "on-tertiary": "#3a3000",
+            "on-error": "#690005",
+            "outline": "#938ea2",
+            "on-tertiary-fixed-variant": "#544600",
+            "on-tertiary-fixed": "#221b00",
+            "surface-bright": "#353945",
+            "primary": "#c9beff",
+            "on-primary-fixed": "#1b0063",
+            "on-background": "#dfe2f2",
+            "on-primary": "#2f009b",
+            "tertiary": "#e9c400",
+            "secondary-fixed-dim": "#3cd7ff",
+            "inverse-on-surface": "#2c303c",
+            "on-secondary-container": "#005669",
+            "on-error-container": "#ffdad6",
+            "secondary": "#a2e7ff",
+            "surface-variant": "#313441",
+            "background": "#0f131e",
+            "tertiary-fixed": "#ffe16d",
+            "surface-container-high": "#262a36",
+            "on-primary-fixed-variant": "#4500d8",
+            "surface": "#0f131e",
+            "primary-fixed-dim": "#c9beff",
+            "tertiary-container": "#c9a900",
+            "on-secondary-fixed-variant": "#004e5f",
+            "surface-tint": "#c9beff",
+            "outline-variant": "#484556",
+            "error": "#ffb4ab",
+            "primary-fixed": "#e5deff",
+            "tertiary-fixed-dim": "#e9c400",
+            "surface-dim": "#0f131e",
+            "on-primary-container": "#f0eaff",
+            "error-container": "#93000a",
+            "on-secondary-fixed": "#001f27",
+            "surface-container-lowest": "#0a0e19",
+            "secondary-container": "#00d2fd",
+            "surface-container": "#1b1f2b",
+            "inverse-surface": "#dfe2f2",
+            "secondary-fixed": "#b4ebff",
+            "primary-container": "#6b46ff",
+            "surface-container-low": "#171b27",
+            "on-surface-variant": "#c9c3d9",
+            "on-tertiary-container": "#4c3f00",
+            "surface-container-highest": "#313441",
+            "on-secondary": "#003642"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "xs": "4px",
+            "grid-margin": "32px",
+            "unit": "4px",
+            "lg": "24px",
+            "xl": "48px",
+            "grid-gutter": "20px",
+            "md": "16px",
+            "sm": "8px"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "display-lg": ["Space Grotesk"],
+            "headline-lg": ["Space Grotesk"],
+            "label-sm": ["Space Mono"],
+            "headline-lg-mobile": ["Space Grotesk"],
+            "body-lg": ["Inter"],
+            "technical-data": ["Space Mono"]
+          },
+          "fontSize": {
+            "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+            "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+            "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+            "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "700"}],
+            "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+            "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+            "technical-data": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "500"}]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface text-on-surface h-screen flex flex-col overflow-hidden">
+<!-- TopNavBar (Fixed) -->
+<header class="bg-surface/80 backdrop-blur-xl border-b border-outline-variant/30 shadow-[0_0_15px_rgba(201,190,255,0.15)] flex justify-between items-center w-full px-grid-margin py-sm fixed top-0 z-50 h-16">
+<div class="flex items-center gap-md">
+<span class="text-headline-lg font-headline-lg text-primary tracking-tight">MagnopVS Studio</span>
+<div class="hidden md:flex items-center bg-surface-variant/50 rounded-full px-md py-xs border border-outline-variant/20 ml-lg">
+<span class="material-symbols-outlined text-on-surface-variant mr-sm" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-technical-data font-technical-data text-on-surface w-48" placeholder="Scan archives..." type="text">
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="bg-primary-container text-on-primary-container text-label-sm font-label-sm px-md py-sm rounded-full flex items-center gap-xs hover:brightness-110 active:scale-95 duration-150">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+        Quick Create
+      </button>
+<div class="flex items-center gap-sm">
+<button class="text-on-surface-variant hover:bg-surface-variant/50 hover:text-primary transition-all p-sm rounded-full">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:bg-surface-variant/50 hover:text-primary transition-all p-sm rounded-full">
+<span class="material-symbols-outlined" data-icon="settings_suggest">settings_suggest</span>
+</button>
+</div>
+<div class="w-8 h-8 rounded-full border border-primary/30 overflow-hidden">
+<img alt="Director Profile" class="w-full h-full object-cover" data-alt="A professional headshot of a creative director with a tech-focused aesthetic, wearing dark sophisticated clothing, set against a blurred futuristic studio background with soft purple and blue holographic lighting effects." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBrmyJkkboqVRWKgYnmEM9vTRYPDKV91R7ucmbkzovk7LQXbcw19v495pGNR5AzKcuW5o7C5ewyREYpTrbWrdrW_KQO4BQdDyjRoQBFj5h0om0WXQenYhtIzUcwXIQWAv5o-r_iOWwBB8k5jdXnRCq3zmCsmU_IgYhbiobxJamDSrspjglVgn3NvswFA5wlKcr1Uq3wKPyTTzM4waWfFAr_8PpjVnU5SMuel8eZryBSia6HQn4ByQkUDBbA7XohjMNM8fEgMaRZqzeN">
+</div>
+</div>
+</header>
+<div class="flex flex-1 pt-16 h-full overflow-hidden">
+<!-- SideNavBar (Fixed Left) -->
+<aside class="bg-surface-container-low/60 backdrop-blur-2xl border-r border-outline-variant/20 shadow-[5px_0_20px_rgba(0,210,253,0.05)] w-64 h-full flex flex-col py-lg shrink-0 overflow-y-auto">
+<div class="px-md mb-lg">
+<div class="flex items-center gap-md px-sm py-md">
+<div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="auto_stories">auto_stories</span>
+</div>
+<div>
+<div class="text-headline-lg-mobile font-headline-lg-mobile text-primary">Narrative Forge</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant opacity-60">Lore Engine v2.4</div>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-xs px-md">
+<a class="text-on-surface-variant flex items-center gap-md px-md py-sm hover:bg-surface-variant/40 hover:text-secondary-fixed-dim transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="text-label-sm font-label-sm">Dashboard</span>
+</a>
+<a class="bg-primary-container text-on-primary-container rounded-full border-r-2 border-secondary flex items-center gap-md px-md py-sm translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="auto_stories">auto_stories</span>
+<span class="text-label-sm font-label-sm">Narrative Forge</span>
+</a>
+<a class="text-on-surface-variant flex items-center gap-md px-md py-sm hover:bg-surface-variant/40 hover:text-secondary-fixed-dim transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="public">public</span>
+<span class="text-label-sm font-label-sm">World Builder</span>
+</a>
+<a class="text-on-surface-variant flex items-center gap-md px-md py-sm hover:bg-surface-variant/40 hover:text-secondary-fixed-dim transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="psychology">psychology</span>
+<span class="text-label-sm font-label-sm">Character Lab</span>
+</a>
+<a class="text-on-surface-variant flex items-center gap-md px-md py-sm hover:bg-surface-variant/40 hover:text-secondary-fixed-dim transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="smart_toy">smart_toy</span>
+<span class="text-label-sm font-label-sm">AI Agents</span>
+</a>
+<a class="text-on-surface-variant flex items-center gap-md px-md py-sm hover:bg-surface-variant/40 hover:text-secondary-fixed-dim transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="movie_filter">movie_filter</span>
+<span class="text-label-sm font-label-sm">Media Studio</span>
+</a>
+<div class="h-px bg-outline-variant/20 my-md"></div>
+<a class="text-on-surface-variant flex items-center gap-md px-md py-sm hover:bg-surface-variant/40 hover:text-secondary-fixed-dim transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+<span class="text-label-sm font-label-sm">Knowledge Vault</span>
+</a>
+<a class="text-on-surface-variant flex items-center gap-md px-md py-sm hover:bg-surface-variant/40 hover:text-secondary-fixed-dim transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="reorder">reorder</span>
+<span class="text-label-sm font-label-sm">Production Pipeline</span>
+</a>
+</nav>
+<div class="px-md mt-lg">
+<button class="w-full bg-secondary text-on-secondary py-sm rounded-lg text-label-sm font-label-sm hover:opacity-90 active:scale-95 duration-150">
+          New Pipeline
+        </button>
+</div>
+<div class="mt-auto px-md space-y-xs">
+<a class="text-on-surface-variant flex items-center gap-md px-md py-sm hover:bg-surface-variant/40 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+<span class="text-label-sm font-label-sm">Support</span>
+</a>
+<a class="text-on-surface-variant flex items-center gap-md px-md py-sm hover:bg-surface-variant/40 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="description">description</span>
+<span class="text-label-sm font-label-sm">Documentation</span>
+</a>
+</div>
+</aside>
+<!-- MAIN CANVAS -->
+<main class="flex-1 overflow-hidden flex flex-col relative neural-grid">
+<!-- Background Animation Layer -->
+
+<div class="p-grid-margin h-full flex flex-col gap-lg z-10 overflow-hidden">
+<!-- Header & Action Row -->
+<div class="flex justify-between items-end shrink-0">
+<div>
+<h1 class="text-display-lg font-display-lg text-primary">Lore Architecture</h1>
+<p class="text-body-lg font-body-lg text-on-surface-variant">Forging transmedia narratives across the Caosphere.</p>
+</div>
+<div class="flex gap-md">
+<div class="bg-surface-container-high/80 border border-outline-variant/30 rounded-xl px-md py-sm flex items-center gap-md backdrop-blur-md">
+<span class="text-label-sm font-label-sm text-on-surface-variant">SYNC STATUS:</span>
+<span class="flex items-center gap-xs text-secondary font-technical-data text-technical-data">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+                STABLE
+              </span>
+</div>
+<button class="bg-tertiary text-on-tertiary px-lg py-sm rounded-lg text-label-sm font-label-sm font-bold uppercase tracking-widest hover:brightness-110">
+              Commit Changes
+            </button>
+</div>
+</div>
+<!-- Upper Grid: Story Graph & Canon Manager -->
+<div class="grid grid-cols-12 gap-lg flex-1 min-h-0">
+<!-- Story Graph Visualizer -->
+<section class="col-span-8 glass-panel rounded-xl overflow-hidden flex flex-col relative">
+<div class="p-md border-b border-outline-variant/20 flex justify-between items-center bg-surface-container-highest/20 shrink-0">
+<span class="text-label-sm font-label-sm text-primary flex items-center gap-sm">
+<span class="material-symbols-outlined" data-icon="hub">hub</span>
+                STORY GRAPH VISUALIZER
+              </span>
+<div class="flex gap-sm">
+<button class="p-xs hover:bg-surface-variant/40 rounded"><span class="material-symbols-outlined text-on-surface-variant" data-icon="zoom_in">zoom_in</span></button>
+<button class="p-xs hover:bg-surface-variant/40 rounded"><span class="material-symbols-outlined text-on-surface-variant" data-icon="filter_center_focus">filter_center_focus</span></button>
+</div>
+</div>
+<div class="flex-1 relative overflow-hidden bg-black/20">
+<!-- Animated connections & Nodes (Simulated) -->
+<div class="absolute inset-0">
+<svg class="w-full h-full opacity-40">
+<path class="energy-line-path" d="M100,100 Q250,150 400,120" fill="none" stroke="url(#lineGrad)" stroke-width="1" style="transition: stroke-dashoffset 5s linear; stroke-dashoffset: 0;"></path>
+<path d="M400,120 Q550,80 700,200" fill="none" stroke="url(#lineGrad)" stroke-width="1"></path>
+<path d="M400,120 Q300,300 200,450" fill="none" stroke="url(#lineGrad)" stroke-width="1"></path>
+<path d="M700,200 Q600,400 450,500" fill="none" stroke="url(#lineGrad)" stroke-width="1"></path>
+<defs>
+<linearGradient id="lineGrad" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" style="stop-color:transparent"></stop>
+<stop offset="50%" style="stop-color:#c9beff"></stop>
+<stop offset="100%" style="stop-color:transparent"></stop>
+</linearGradient>
+</defs>
+</svg>
+<!-- Floating Interactive Nodes -->
+<div class="absolute top-24 left-24 group cursor-pointer">
+<div class="w-4 h-4 bg-primary rounded-full node-pulse shadow-[0_0_15px_#c9beff]"></div>
+<div class="absolute top-6 left-0 bg-surface-container-highest/90 p-sm rounded border border-primary/40 hidden group-hover:block whitespace-nowrap z-20 backdrop-blur-md">
+<p class="text-label-sm font-label-sm text-primary">The Shattered Gate</p>
+<p class="text-technical-data font-technical-data text-on-surface-variant text-[10px]">LORE BLOCK: #A-7712</p>
+</div>
+</div>
+<div class="absolute top-32 left-96 group cursor-pointer">
+<div class="w-6 h-6 bg-secondary rounded-full node-pulse shadow-[0_0_20px_#3cd7ff]"></div>
+<div class="absolute top-8 left-0 bg-surface-container-highest/90 p-sm rounded border border-secondary/40 backdrop-blur-md z-20">
+<p class="text-label-sm font-label-sm text-secondary">Aethelgard Core</p>
+<span class="text-technical-data text-[10px] bg-secondary/10 text-secondary px-sm rounded">ACTIVE NEXUS</span>
+</div>
+</div>
+<div class="absolute bottom-48 left-48 group cursor-pointer">
+<div class="w-3 h-3 bg-tertiary rounded-full node-pulse shadow-[0_0_10px_#e9c400]"></div>
+</div>
+<div class="absolute top-48 right-32 group cursor-pointer">
+<div class="w-5 h-5 bg-primary/50 border border-primary rounded-full node-pulse"></div>
+</div>
+</div>
+<!-- HUD Overlays -->
+<div class="absolute bottom-md left-md flex flex-col gap-sm">
+<div class="bg-surface-container/60 backdrop-blur-sm p-sm border border-outline-variant/20 rounded">
+<div class="text-[10px] text-on-surface-variant font-technical-data mb-xs">NARRATIVE BRANCHES</div>
+<div class="flex gap-sm">
+<div class="h-12 w-1 bg-primary/40"></div>
+<div class="h-8 w-1 bg-secondary/40"></div>
+<div class="h-10 w-1 bg-tertiary/40"></div>
+<div class="h-6 w-1 bg-primary/40"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Canon Manager Sidebar -->
+<aside class="col-span-4 glass-panel rounded-xl flex flex-col overflow-hidden">
+<div class="p-md border-b border-outline-variant/20 bg-surface-container-highest/20 shrink-0">
+<span class="text-label-sm font-label-sm text-tertiary flex items-center gap-sm uppercase tracking-widest">
+<span class="material-symbols-outlined" data-icon="verified">verified</span>
+                Canon Manager
+              </span>
+</div>
+<div class="p-md flex-1 overflow-y-auto space-y-md">
+<div class="bg-surface-container-low border-l-2 border-tertiary p-md">
+<p class="text-label-sm font-label-sm text-on-surface mb-xs">Conflict Detected</p>
+<p class="text-technical-data font-technical-data text-on-surface-variant text-[12px] mb-md">Origin point of 'The Great Surge' overlaps with Archive 7-B.</p>
+<div class="flex gap-sm">
+<button class="flex-1 bg-surface-variant hover:bg-surface-container-highest py-xs text-technical-data text-[10px] border border-outline-variant/30 rounded uppercase font-bold">Merge Branch</button>
+<button class="flex-1 bg-error-container/30 text-error hover:bg-error-container/50 py-xs text-technical-data text-[10px] border border-error/30 rounded uppercase font-bold">Quarantine</button>
+</div>
+</div>
+<div class="space-y-sm">
+<div class="text-label-sm font-label-sm text-on-surface-variant opacity-60 uppercase text-[10px] tracking-tighter">Version Control</div>
+<div class="space-y-xs">
+<div class="flex items-center justify-between p-sm bg-surface-variant/20 border border-outline-variant/10 rounded">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-[16px] text-primary" data-icon="history">history</span>
+<span class="text-technical-data font-technical-data text-[11px]">Core_Timeline_v4.2</span>
+</div>
+<span class="text-[9px] text-on-surface-variant">2m ago</span>
+</div>
+<div class="flex items-center justify-between p-sm bg-surface-variant/20 border border-outline-variant/10 rounded">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant" data-icon="history">history</span>
+<span class="text-technical-data font-technical-data text-[11px]">Nexus_Protocol_v1.0</span>
+</div>
+<span class="text-[9px] text-on-surface-variant">1h ago</span>
+</div>
+</div>
+</div>
+<div class="mt-md">
+<div class="text-label-sm font-label-sm text-on-surface mb-sm">Lore Stability Indices</div>
+<div class="space-y-sm">
+<div>
+<div class="flex justify-between text-[10px] font-technical-data mb-xs text-on-surface-variant">
+<span>CAOSFERA COHESION</span>
+<span>88%</span>
+</div>
+<div class="w-full h-1 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[88%] shadow-[0_0_10px_#c9beff]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-[10px] font-technical-data mb-xs text-on-surface-variant">
+<span>CHRONO-LINK ACCURACY</span>
+<span>94%</span>
+</div>
+<div class="w-full h-1 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-secondary w-[94%] shadow-[0_0_10px_#3cd7ff]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="p-md border-t border-outline-variant/20 bg-surface-container-highest/10">
+<button class="w-full bg-transparent border border-tertiary/40 text-tertiary text-label-sm font-label-sm py-sm rounded hover:bg-tertiary/10 transition-colors uppercase tracking-widest">
+                Force Re-Sync
+              </button>
+</div>
+</aside>
+</div>
+<!-- Lower Grid: Timeline & Lore Database & AI Assistant -->
+<div class="grid grid-cols-12 gap-lg h-1/3 shrink-0">
+<!-- Timeline Editor -->
+<section class="col-span-5 glass-panel rounded-xl overflow-hidden flex flex-col">
+<div class="p-sm px-md border-b border-outline-variant/20 flex justify-between items-center bg-surface-container-highest/20 shrink-0">
+<span class="text-label-sm font-label-sm text-secondary flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary" data-icon="timeline">timeline</span>
+                TACTICAL TIMELINE
+              </span>
+<span class="text-technical-data text-[10px] text-on-surface-variant">ERA: LATE CAOSFERA</span>
+</div>
+<div class="flex-1 p-md flex flex-col gap-sm overflow-x-auto overflow-y-hidden">
+<!-- Timeline Tracks -->
+<div class="flex-1 flex flex-col justify-around min-w-[600px] border-l border-outline-variant/30 pl-sm">
+<div class="relative h-6 bg-surface-variant/10 rounded border border-outline-variant/10">
+<div class="absolute left-[10%] w-32 h-full bg-primary/20 border-x border-primary rounded-sm flex items-center px-sm">
+<span class="text-[9px] font-technical-data text-primary truncate">Genesis Event</span>
+</div>
+<div class="absolute left-[40%] w-24 h-full bg-primary/20 border-x border-primary rounded-sm flex items-center px-sm">
+<span class="text-[9px] font-technical-data text-primary truncate">The Great Surge</span>
+</div>
+</div>
+<div class="relative h-6 bg-surface-variant/10 rounded border border-outline-variant/10">
+<div class="absolute left-[30%] w-48 h-full bg-secondary/20 border-x border-secondary rounded-sm flex items-center px-sm">
+<span class="text-[9px] font-technical-data text-secondary truncate">Techno-Arcane Merger</span>
+</div>
+</div>
+<div class="relative h-6 bg-surface-variant/10 rounded border border-outline-variant/10">
+<div class="absolute left-[70%] w-16 h-full bg-tertiary/20 border-x border-tertiary rounded-sm flex items-center px-sm">
+<span class="text-[9px] font-technical-data text-tertiary truncate">Era Zero</span>
+</div>
+</div>
+</div>
+<div class="flex justify-between text-[10px] font-technical-data text-on-surface-variant/40 border-t border-outline-variant/20 pt-xs">
+<span>10,000 BCE</span>
+<span>5,000 BCE</span>
+<span>0 CE</span>
+<span>CURRENT</span>
+</div>
+</div>
+</section>
+<!-- Lore Database -->
+<section class="col-span-4 glass-panel rounded-xl overflow-hidden flex flex-col">
+<div class="p-sm px-md border-b border-outline-variant/20 flex justify-between bg-surface-container-highest/20 shrink-0">
+<span class="text-label-sm font-label-sm text-on-surface-variant flex items-center gap-sm">
+<span class="material-symbols-outlined" data-icon="storage">storage</span>
+                LORE DATABASE
+              </span>
+<button class="text-primary text-[11px] font-label-sm">VIEW ALL</button>
+</div>
+<div class="flex-1 overflow-y-auto">
+<table class="w-full text-left">
+<tbody class="divide-y divide-outline-variant/10">
+<tr class="hover:bg-surface-variant/30 transition-colors group">
+<td class="p-md">
+<div class="flex items-center gap-md">
+<div class="w-8 h-8 rounded bg-surface-container-highest flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]" data-icon="article">article</span>
+</div>
+<div>
+<div class="text-label-sm font-label-sm">The Origin Pulse</div>
+<div class="flex items-center gap-sm">
+<span class="text-technical-data text-[10px] text-on-surface-variant">ID: 001-A</span>
+<span class="flex items-center gap-xs px-sm py-0.5 bg-tertiary/10 text-tertiary rounded text-[8px] border border-tertiary/20">
+<span class="material-symbols-outlined text-[8px]" data-icon="verified" style="font-variation-settings: 'FILL' 1;">verified</span>
+                              CERTIFIED CANON
+                            </span>
+</div>
+</div>
+</div>
+</td>
+</tr>
+<tr class="hover:bg-surface-variant/30 transition-colors group">
+<td class="p-md">
+<div class="flex items-center gap-md">
+<div class="w-8 h-8 rounded bg-surface-container-highest flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]" data-icon="public">public</span>
+</div>
+<div>
+<div class="text-label-sm font-label-sm">Aethelgard Plains</div>
+<div class="flex items-center gap-sm">
+<span class="text-technical-data text-[10px] text-on-surface-variant">ID: 044-G</span>
+<span class="flex items-center gap-xs px-sm py-0.5 bg-primary/10 text-primary rounded text-[8px] border border-primary/20">
+<span class="material-symbols-outlined text-[8px]" data-icon="update">update</span>
+                              DRAFTED
+                            </span>
+</div>
+</div>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Narrative AI Assistant -->
+<section class="col-span-3 glass-panel rounded-xl overflow-hidden flex flex-col border-primary/40">
+<div class="p-sm px-md border-b border-primary/20 flex items-center justify-between bg-primary/5 shrink-0">
+<span class="text-label-sm font-label-sm text-primary flex items-center gap-sm">
+<span class="material-symbols-outlined" data-icon="smart_toy">smart_toy</span>
+                AI ASSISTANT
+              </span>
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+</div>
+<div class="flex-1 p-md flex flex-col gap-md overflow-y-auto text-technical-data text-[12px]">
+<div class="flex gap-sm">
+<span class="text-primary font-bold">MAGNOP-AI:</span>
+<p class="text-on-surface-variant">I've analyzed your story node connections. Would you like me to simulate the long-term impact of the 'Shattered Gate' event on character motivations in Era Zero?</p>
+</div>
+<div class="flex gap-sm justify-end">
+<p class="bg-primary/10 p-sm rounded border border-primary/20 text-primary">Yes, run a conflict analysis for Character Node #9.</p>
+</div>
+</div>
+<div class="p-sm border-t border-outline-variant/20 bg-surface-container-lowest">
+<div class="relative">
+<input class="w-full bg-surface-variant/30 border border-outline-variant/30 rounded px-md py-sm text-technical-data text-[12px] focus:ring-1 focus:ring-primary focus:border-primary pr-12" placeholder="Type prompt..." type="text">
+<button class="absolute right-2 top-1/2 -translate-y-1/2 text-primary">
+<span class="material-symbols-outlined" data-icon="send">send</span>
+</button>
+</div>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+<!-- Micro-interactions Script -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Add subtle random glows to energy lines
+      const paths = document.querySelectorAll('.energy-line-path');
+      paths.forEach(path => {
+        const length = path.getTotalLength();
+        path.style.strokeDasharray = `${length / 4} ${length / 4}`;
+        path.style.strokeDashoffset = length;
+        
+        setInterval(() => {
+          path.style.transition = 'stroke-dashoffset 5s linear';
+          path.style.strokeDashoffset = '0';
+          setTimeout(() => {
+            path.style.transition = 'none';
+            path.style.strokeDashoffset = length;
+          }, 5000);
+        }, 6000);
+      });
+    });
+
+    // Custom Scrollbar styling handled in global CSS or here for precision
+    const mainCanvas = document.querySelector('main');
+    mainCanvas.addEventListener('mousemove', (e) => {
+        // Subtle parallex effect or lighting follow
+    });
+  </script>
+</body></html>

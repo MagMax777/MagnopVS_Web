@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnoEvents | Tactical Calendar Command</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Space+Grotesk:wght@300;400;500&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Orbitron:wght@400;700;900&amp;family=Audiowide&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --hex-opacity: 0.05;
+        }
+
+        body {
+            background-color: #0b0e16;
+            color: #e1e1ee;
+            overflow-x: hidden;
+        }
+
+        .hex-grid {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='104' viewBox='0 0 60 104' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l30 17.32v34.64L30 69.28 0 51.96V17.32L30 0zM0 103.92V86.6l30-17.32 30 17.32v17.32' fill='none' stroke='%23a2e0ff' stroke-width='1' stroke-opacity='0.05'/%3E%3C/svg%3E");
+            background-attachment: fixed;
+        }
+
+        .energy-stroke {
+            border: 1px solid transparent;
+            background-image: linear-gradient(#11131c, #11131c), linear-gradient(90deg, transparent, #a2e0ff, transparent);
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+        }
+
+        .magenta-energy-stroke {
+            border: 1px solid transparent;
+            background-image: linear-gradient(#11131c, #11131c), linear-gradient(90deg, transparent, #fec5ff, transparent);
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+        }
+
+        .glass-panel {
+            background: rgba(17, 19, 28, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .scanline {
+            background: linear-gradient(to bottom, rgba(162, 224, 255, 0.03) 50%, rgba(0, 0, 0, 0) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+
+        .chamfer-clip {
+            clip-path: polygon(10% 0, 100% 0, 100% 90%, 90% 100%, 0 100%, 0 10%);
+        }
+
+        .glow-hover:hover {
+            box-shadow: 0 0 20px rgba(162, 224, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .font-technical-ui { font-family: 'JetBrains Mono', monospace; }
+        .font-display-lg { font-family: 'Audiowide', cursive; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-secondary-fixed": "#002118",
+                        "on-surface": "#e1e1ee",
+                        "on-secondary": "#00382b",
+                        "inverse-on-surface": "#2e3039",
+                        "error": "#ffb4ab",
+                        "on-secondary-container": "#00725a",
+                        "surface-bright": "#373942",
+                        "surface": "#11131c",
+                        "outline-variant": "#3e484e",
+                        "outline": "#889299",
+                        "secondary": "#ffffff",
+                        "tertiary-fixed-dim": "#faabff",
+                        "surface-container-low": "#191b24",
+                        "on-primary-fixed": "#001f2a",
+                        "surface-container-lowest": "#0b0e16",
+                        "primary-fixed": "#bee9ff",
+                        "tertiary-fixed": "#ffd6fe",
+                        "on-error-container": "#ffdad6",
+                        "tertiary-container": "#f69aff",
+                        "surface-tint": "#6bd3ff",
+                        "on-primary-container": "#00526b",
+                        "surface-dim": "#11131c",
+                        "inverse-surface": "#e1e1ee",
+                        "secondary-container": "#24ffcd",
+                        "background": "#11131c",
+                        "primary": "#a2e0ff",
+                        "secondary-fixed-dim": "#00e0b3",
+                        "tertiary": "#fec5ff",
+                        "on-secondary-fixed-variant": "#00513f",
+                        "on-primary": "#003546",
+                        "inverse-primary": "#006685",
+                        "error-container": "#93000a",
+                        "on-surface-variant": "#bdc8cf",
+                        "secondary-fixed": "#24ffcd",
+                        "on-tertiary-container": "#820097",
+                        "surface-container-high": "#272a33",
+                        "primary-fixed-dim": "#6bd3ff",
+                        "surface-variant": "#32343e",
+                        "primary-container": "#5bc8f5",
+                        "on-primary-fixed-variant": "#004d65",
+                        "on-tertiary-fixed-variant": "#7b008f",
+                        "on-tertiary-fixed": "#35003f",
+                        "on-error": "#690005",
+                        "surface-container-highest": "#32343e",
+                        "surface-container": "#1d1f28",
+                        "on-background": "#e1e1ee",
+                        "on-tertiary": "#570066"
+                    },
+                    fontFamily: {
+                        "headline-lg": ["Audiowide"],
+                        "body-lg": ["Space Grotesk"],
+                        "label-caps": ["JetBrains Mono"],
+                        "technical-data": ["JetBrains Mono"],
+                        "orbitron": ["Orbitron"]
+                    },
+                    spacing: {
+                        "margin-desktop": "64px",
+                        "margin-mobile": "16px"
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="hex-grid min-h-screen">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-surface/10 backdrop-blur-xl border-b border-primary/20 flex justify-between items-center px-margin-desktop py-4 shadow-[0_0_20px_rgba(107,211,255,0.15)]">
+<div class="flex items-center gap-8">
+<span class="font-display-lg text-headline-md text-primary tracking-widest drop-shadow-[0_0_15px_rgba(162,224,255,0.3)]">MagnopVS</span>
+<div class="hidden md:flex items-center gap-6 font-technical-ui text-data-label">
+<a class="text-on-surface-variant hover:text-primary transition-all duration-300 hover:drop-shadow-[0_0_8px_rgba(162,224,255,0.5)]" href="#">Hub</a>
+<a class="text-on-surface-variant hover:text-primary transition-all duration-300" href="#">Roadmap</a>
+<a class="text-primary border-b-2 border-primary pb-1" href="#">Expeditions</a>
+<a class="text-on-surface-variant hover:text-primary transition-all duration-300" href="#">Logs</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden lg:block relative">
+<input class="bg-surface-container-low/40 border border-primary/20 rounded-none px-4 py-1 text-xs font-technical-ui text-primary focus:ring-1 focus:ring-primary focus:border-primary placeholder-primary/30 w-64 uppercase" placeholder="QUERY MULTIVERSE..." type="text"/>
+</div>
+<button class="material-symbols-outlined text-primary scale-95 active:scale-90 transition-transform">sync</button>
+<div class="w-8 h-8 rounded-full border border-primary/40 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A futuristic portrait of a high-tech gamer wearing a glowing neon headset and visor. The aesthetic is digital cyberpunk with reflections of interface data scrolling across the glass. The color scheme is dominated by deep blues and vibrant cyans, with high-energy backlighting that suggests a data-rich cockpit environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBuTDvc2yjcCVyW_nkF518MHmfYZxcRVigWme2QVHcf_bkrKRnhNlahq83vTpaib5X_4V8jQuyOVYDqZlZkp4SZ0nE2fVOwCbtoHcl3MHuEjRKJqsMohQMpEUvLNPR33hGBtH4z87ueD9YlU3ZJWsHLUFtIhaYXgtmutob7gQnlepi8D7FBdaOH_NifnMesQt6Mand4C3AxU74EJl0w7F7EInWwznkKDZtsN7e7YgQvMFIxHe-k3MCTvJcgh1JbTowV4fZl007G-Wey"/>
+</div>
+</div>
+</nav>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full w-64 z-40 bg-surface-container-low/20 backdrop-blur-md border-r border-primary/20 flex flex-col pt-24 pb-8 px-4">
+<div class="mb-8">
+<h2 class="font-orbitron text-primary text-xs tracking-widest uppercase mb-1">Navigation Console</h2>
+<p class="font-technical-ui text-[10px] text-secondary-fixed-dim">Signal Status: <span class="animate-pulse">Stable</span></p>
+</div>
+<nav class="flex-1 space-y-2">
+<div class="group cursor-pointer bg-secondary-container/30 text-secondary-fixed-dim border-r-2 border-secondary p-3 flex items-center gap-3 transition-colors duration-200">
+<span class="material-symbols-outlined text-xl">radar</span>
+<span class="font-technical-ui text-sm uppercase">Difficulty</span>
+</div>
+<div class="group cursor-pointer text-on-surface-variant p-3 flex items-center gap-3 hover:bg-surface-variant/40 hover:text-primary transition-colors duration-200">
+<span class="material-symbols-outlined text-xl">rocket_launch</span>
+<span class="font-technical-ui text-sm uppercase">Saga</span>
+</div>
+<div class="group cursor-pointer text-on-surface-variant p-3 flex items-center gap-3 hover:bg-surface-variant/40 hover:text-primary transition-colors duration-200">
+<span class="material-symbols-outlined text-xl">category</span>
+<span class="font-technical-ui text-sm uppercase">Category</span>
+</div>
+<div class="group cursor-pointer text-on-surface-variant p-3 flex items-center gap-3 hover:bg-surface-variant/40 hover:text-primary transition-colors duration-200">
+<span class="material-symbols-outlined text-xl">change_history</span>
+<span class="font-technical-ui text-sm uppercase">Geometry</span>
+</div>
+</nav>
+<div class="mt-auto space-y-4">
+<button class="w-full py-2 bg-primary text-on-primary font-orbitron font-bold text-xs uppercase chamfer-clip hover:bg-secondary-fixed transition-colors">Sync Log</button>
+<div class="flex flex-col gap-2 pt-4 border-t border-primary/10">
+<div class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-sm">settings</span>
+<span class="font-technical-ui text-[10px] uppercase">Settings</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-sm">terminal</span>
+<span class="font-technical-ui text-[10px] uppercase">Terminal</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="ml-64 pt-24 pb-16 px-margin-desktop grid grid-cols-12 gap-gutter">
+<!-- Header Section -->
+<header class="col-span-12 flex flex-col md:flex-row justify-between items-end mb-8">
+<div>
+<h1 class="font-display-lg text-display-lg text-primary uppercase leading-tight">Event Horizon</h1>
+<p class="font-orbitron text-sm text-secondary-fixed-dim tracking-[0.3em] uppercase opacity-70">Temporal Phase: Cycle 8.14.9</p>
+</div>
+<div class="flex gap-4 mt-4 md:mt-0 font-technical-ui text-xs">
+<div class="flex items-center gap-2 px-4 py-2 border border-primary/20 bg-surface/40 backdrop-blur-sm">
+<span class="w-2 h-2 bg-primary rounded-full animate-pulse shadow-[0_0_8px_#a2e0ff]"></span>
+<span class="text-on-surface uppercase">Live Tournament</span>
+</div>
+<div class="flex items-center gap-2 px-4 py-2 border border-tertiary/20 bg-surface/40 backdrop-blur-sm">
+<span class="w-2 h-2 bg-tertiary rounded-full animate-pulse shadow-[0_0_8px_#fec5ff]"></span>
+<span class="text-on-surface uppercase">Ritual Active</span>
+</div>
+</div>
+</header>
+<!-- Calendar Main Grid -->
+<div class="col-span-12 lg:col-span-8 space-y-gutter">
+<div class="glass-panel p-6 border border-primary/20 relative overflow-hidden">
+<div class="scanline absolute inset-0 opacity-10"></div>
+<!-- Calendar Controls -->
+<div class="flex justify-between items-center mb-6">
+<button class="p-2 text-primary hover:bg-primary/10 transition-colors"><span class="material-symbols-outlined">chevron_left</span></button>
+<h2 class="font-orbitron text-2xl text-secondary font-black tracking-widest uppercase">October 2024</h2>
+<button class="p-2 text-primary hover:bg-primary/10 transition-colors"><span class="material-symbols-outlined">chevron_right</span></button>
+</div>
+<!-- Days Header -->
+<div class="grid grid-cols-7 gap-[1px] bg-primary/20 mb-[1px]">
+<div class="bg-surface-container-lowest p-2 text-center font-technical-ui text-[10px] text-primary/60 uppercase">Mon</div>
+<div class="bg-surface-container-lowest p-2 text-center font-technical-ui text-[10px] text-primary/60 uppercase">Tue</div>
+<div class="bg-surface-container-lowest p-2 text-center font-technical-ui text-[10px] text-primary/60 uppercase">Wed</div>
+<div class="bg-surface-container-lowest p-2 text-center font-technical-ui text-[10px] text-primary/60 uppercase">Thu</div>
+<div class="bg-surface-container-lowest p-2 text-center font-technical-ui text-[10px] text-primary/60 uppercase">Fri</div>
+<div class="bg-surface-container-lowest p-2 text-center font-technical-ui text-[10px] text-primary/60 uppercase">Sat</div>
+<div class="bg-surface-container-lowest p-2 text-center font-technical-ui text-[10px] text-primary/60 uppercase">Sun</div>
+</div>
+<!-- Calendar Content -->
+<div class="grid grid-cols-7 gap-[1px] bg-primary/20">
+<!-- Week 1 - Partial -->
+<div class="bg-surface-container-lowest h-32 opacity-20 p-2 font-technical-ui text-xs">28</div>
+<div class="bg-surface-container-lowest h-32 opacity-20 p-2 font-technical-ui text-xs">29</div>
+<div class="bg-surface-container-lowest h-32 opacity-20 p-2 font-technical-ui text-xs">30</div>
+<div class="bg-surface-container-lowest h-32 p-2 font-technical-ui text-xs text-primary/40 relative">
+                        01
+                    </div>
+<div class="bg-surface-container-lowest h-32 p-2 font-technical-ui text-xs text-primary/40">02</div>
+<!-- Event Node -->
+<div class="bg-surface-container-lowest h-32 p-2 font-technical-ui text-xs text-primary/40 relative group cursor-pointer hover:bg-surface-variant/30 transition-colors overflow-hidden">
+                        03
+                        <div class="absolute bottom-2 left-2 right-2 bg-tertiary/10 border-l-2 border-tertiary p-1 text-[9px] text-tertiary uppercase leading-tight font-bold">
+                            Ritual of Flux
+                            <div class="text-[7px] opacity-60">18:00 UTC</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest h-32 p-2 font-technical-ui text-xs text-primary/40">04</div>
+<!-- Week 2 -->
+<div class="bg-surface-container-lowest h-32 p-2 font-technical-ui text-xs text-primary/40">05</div>
+<div class="bg-surface-container-lowest h-32 p-2 font-technical-ui text-xs text-primary/40">06</div>
+<div class="bg-surface-container-lowest h-32 p-2 font-technical-ui text-xs text-primary/40">07</div>
+<div class="bg-surface-container-lowest h-32 p-2 font-technical-ui text-xs text-primary/40 relative group cursor-pointer bg-primary/5">
+<span class="text-primary font-bold">08</span>
+<div class="absolute top-2 right-2 flex gap-1">
+<span class="w-1.5 h-1.5 bg-primary rounded-full animate-ping"></span>
+</div>
+<div class="mt-4 flex flex-col gap-1">
+<div class="bg-primary/20 border-l-2 border-primary p-1 text-[9px] text-primary uppercase font-bold">MagnoBall Qualifiers</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest h-32 p-2 font-technical-ui text-xs text-primary/40">09</div>
+<div class="bg-surface-container-lowest h-32 p-2 font-technical-ui text-xs text-primary/40">10</div>
+<div class="bg-surface-container-lowest h-32 p-2 font-technical-ui text-xs text-primary/40">11</div>
+<!-- Week 3 with big event -->
+<div class="bg-surface-container-lowest h-32 p-2 font-technical-ui text-xs text-primary/40">12</div>
+<div class="bg-surface-container-lowest h-32 p-2 font-technical-ui text-xs text-primary/40">13</div>
+<div class="bg-surface-container-lowest h-32 p-2 font-technical-ui text-xs text-primary/40 relative col-span-3 overflow-hidden group">
+<div class="absolute inset-0 z-0 opacity-40 group-hover:scale-110 transition-transform">
+<img class="w-full h-full object-cover" data-alt="A sprawling sci-fi mega-city vista with multiple planetary rings visible in a violet and cyan night sky. Glowing infrastructure and streams of light from flying vehicles create a dense, cinematic atmosphere of a highly advanced digital civilization." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBM1vZZeyABCkhRdHizQDUcOAFsyq84tiKRNxjNwJyLtTHWG_P7yM3432plLI7_umvYs9kjmXNhxejWZFQVJH7vsM6jDJ8f1kelt7cIPGelzp7crHuphWCmtL7zF9Jsaspj-XnH7O-XZsEh__HVRwi2rBGxyHlaxK8JLeladOUbjXXogBoQBmT7Czdysp0kot2lJ-msN_Ztl4iKn-3mjq_B_E5RK8_eRUaJoWidjzaWUgHPvHQx3-899nBJhoQ2hr8QAWZ9XVaxcvFU"/>
+</div>
+<div class="relative z-10 p-2 bg-surface/60 backdrop-blur-md h-full flex flex-col justify-between">
+<span class="text-primary">14-16</span>
+<div class="bg-secondary-container/20 border-l-2 border-secondary-fixed-dim p-2">
+<p class="text-[10px] font-orbitron font-bold text-secondary-fixed-dim uppercase">Chronos Saga Launch</p>
+<p class="text-[8px] text-on-surface-variant font-technical-ui uppercase">Expedition #092 Open</p>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest h-32 p-2 font-technical-ui text-xs text-primary/40">17</div>
+<div class="bg-surface-container-lowest h-32 p-2 font-technical-ui text-xs text-primary/40">18</div>
+</div>
+</div>
+<!-- Detailed Event Blade -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<div class="energy-stroke p-5 glass-panel flex gap-4 hover:shadow-[0_0_20px_#a2e0ff22] transition-all cursor-pointer group">
+<div class="w-20 h-20 shrink-0 overflow-hidden chamfer-clip border border-primary/20">
+<img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all" data-alt="A macro shot of a complex circuit board with glowing blue energy conduits. The light flows like liquid through the paths, creating a shimmering, high-tech pattern that suggests active data processing and futuristic hardware design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHbznR9hHGcpIfc1fTgApGzB7L5QlVBG66uNcWGSyV_w6K2uzuv80B5wfJ6qlQE-4gibJEvHqe0BdDGyIiIPfaat5lFxr_9YABODokMZGKs3W5fdGxesUGkQqGsdpp0lTIP6rueYjvTlQ1k9KkPGatGEQwTH7YQ7SnBabxUON3f85CQeSt-80ExQ2DzHd8xu9sK64IzJcj5bHDO-0lBDNs-XjxjvOBQy-RVf1QZuu_HAyXtLWYmegxs4urNREyOTSeCOlGOmVyKa5k"/>
+</div>
+<div>
+<span class="text-[10px] font-technical-ui text-primary uppercase">Oct 14 // 09:00</span>
+<h3 class="font-orbitron font-bold text-lg text-secondary group-hover:text-primary transition-colors">CHRONOS GATE</h3>
+<p class="text-xs text-on-surface-variant font-body-md line-clamp-2">The tear in the fabric of the multiverse is expanding. Join the first vanguard units for data extraction.</p>
+</div>
+</div>
+<div class="magenta-energy-stroke p-5 glass-panel flex gap-4 hover:shadow-[0_0_20px_#fec5ff22] transition-all cursor-pointer group">
+<div class="w-20 h-20 shrink-0 overflow-hidden chamfer-clip border border-tertiary/20">
+<img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all" data-alt="Abstract digital geometry featuring shifting crystalline structures glowing with a deep magenta and violet light. The shapes intersect in a chaotic but beautiful array, reminiscent of a digital ritual or sacred geometry from a high-tech future." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_p7U5QS4vbr2cTo6nNv3dDe5V2gIXoesbRGC1dhi44vMcxRdblS8RLfYMRcEt--v_hC8IX3MEcoP1PqNjWuTKIdjmYaAE_kY_bSP-69jn3Hyedew89pEOr6eqbHZ6Y9eWLhez5iZsfQzLL-ORFwkojYU4klBCHaZ-jfXx5R0nu9QoIZxQZmZ8EWfR0q18mRZbeaXSLAKkTSQaMwR5H2PhtCakL_jtuoa15VR2Y1W3zERomHm2IY8t0XApPQyB6RkaaGdYugK-pjCA"/>
+</div>
+<div>
+<span class="text-[10px] font-technical-ui text-tertiary uppercase">Oct 22 // 21:00</span>
+<h3 class="font-orbitron font-bold text-lg text-secondary group-hover:text-tertiary transition-colors">NEON RITUAL</h3>
+<p class="text-xs text-on-surface-variant font-body-md line-clamp-2">Mass collective resonance event. Sync your cores at the main hub for global distribution rewards.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Telemetry Sidebar -->
+<aside class="col-span-12 lg:col-span-4 space-y-gutter">
+<!-- Next Signal Widget -->
+<div class="glass-panel border border-primary/30 p-6 relative">
+<div class="absolute top-0 right-0 px-2 py-1 bg-primary text-on-primary font-technical-ui text-[8px] font-bold uppercase">Critical Priority</div>
+<h3 class="font-orbitron text-sm text-primary uppercase tracking-widest mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">sensors</span>
+                    Next Signal
+                </h3>
+<div class="text-center py-4 border-y border-primary/10 mb-4">
+<div class="font-orbitron text-4xl font-black text-secondary tracking-tighter">04:12:35</div>
+<div class="font-technical-ui text-[10px] text-primary/60 uppercase">until T-Zero extraction</div>
+</div>
+<div class="space-y-3">
+<div class="flex justify-between items-center text-[10px] font-technical-ui uppercase">
+<span class="text-on-surface-variant">Origin</span>
+<span class="text-primary">Nebula Sector 7</span>
+</div>
+<div class="flex justify-between items-center text-[10px] font-technical-ui uppercase">
+<span class="text-on-surface-variant">Intensity</span>
+<span class="text-primary">88.4 mHz</span>
+</div>
+<div class="w-full bg-surface-container-highest h-1">
+<div class="bg-primary h-full w-[88%] shadow-[0_0_10px_#a2e0ff]"></div>
+</div>
+</div>
+</div>
+<!-- Event Resonance (Bento Style) -->
+<div class="grid grid-cols-2 gap-4">
+<div class="col-span-2 energy-stroke glass-panel p-4 flex flex-col gap-2">
+<span class="material-symbols-outlined text-primary text-xl">insights</span>
+<h4 class="font-orbitron text-xs font-bold text-secondary uppercase">Global Resonance</h4>
+<div class="h-24 w-full relative">
+<!-- Simulated Waveform -->
+<div class="absolute inset-0 flex items-center justify-around">
+<div class="w-1 bg-primary/20 h-4 animate-bounce" style="animation-delay: 0.1s"></div>
+<div class="w-1 bg-primary/40 h-8 animate-bounce" style="animation-delay: 0.3s"></div>
+<div class="w-1 bg-primary h-16 animate-bounce" style="animation-delay: 0.2s"></div>
+<div class="w-1 bg-primary/60 h-10 animate-bounce" style="animation-delay: 0.5s"></div>
+<div class="w-1 bg-primary h-20 animate-bounce" style="animation-delay: 0.4s"></div>
+<div class="w-1 bg-primary/30 h-6 animate-bounce" style="animation-delay: 0.6s"></div>
+<div class="w-1 bg-primary/10 h-12 animate-bounce" style="animation-delay: 0.2s"></div>
+<div class="w-1 bg-primary/40 h-14 animate-bounce" style="animation-delay: 0.7s"></div>
+</div>
+</div>
+</div>
+<div class="glass-panel border border-primary/10 p-4">
+<span class="font-technical-ui text-[8px] text-on-surface-variant uppercase">Current Expedition</span>
+<div class="font-orbitron text-xl text-primary font-bold">14,209</div>
+<span class="text-[8px] font-technical-ui text-secondary-fixed-dim uppercase">Units Online</span>
+</div>
+<div class="glass-panel border border-tertiary/10 p-4">
+<span class="font-technical-ui text-[8px] text-on-surface-variant uppercase">Ball Tourney Pool</span>
+<div class="font-orbitron text-xl text-tertiary font-bold">1.2M</div>
+<span class="text-[8px] font-technical-ui text-secondary-fixed-dim uppercase">Credits Locked</span>
+</div>
+</div>
+<!-- Mini Terminal -->
+<div class="bg-surface-container-lowest border border-primary/20 p-4 font-technical-ui text-[10px] text-secondary-fixed-dim/80 space-y-1">
+<p>&gt; [SYSTEM]: SYNCING TEMPORAL COORDINATES...</p>
+<p>&gt; [SYSTEM]: FETCHING LATEST SAGA DATA...</p>
+<p class="text-primary">&gt; [LOG]: 12 NEW TOURNAMENTS DETECTED IN SECTOR 4</p>
+<p>&gt; [SYSTEM]: SCANNING FOR ANOMALIES...</p>
+<p class="animate-pulse">&gt; [WAIT]: LISTENING FOR SIGNAL...</p>
+</div>
+</aside>
+</main>
+<!-- Footer -->
+<footer class="fixed bottom-0 w-full z-50 bg-surface-container-lowest/80 backdrop-blur-sm border-t border-primary/10 flex justify-between items-center px-margin-desktop py-2">
+<div class="font-technical-data text-data-label text-primary">
+            Stability: 99.9% | Latency: 12ms
+        </div>
+<div class="flex gap-6 font-technical-data text-data-label text-outline uppercase">
+<a class="hover:text-secondary transition-colors opacity-80 hover:opacity-100" href="#">Telemetry</a>
+<a class="hover:text-secondary transition-colors opacity-80 hover:opacity-100" href="#">Multiversal Ops</a>
+<a class="hover:text-secondary transition-colors opacity-80 hover:opacity-100" href="#">Support</a>
+</div>
+</footer>
+<!-- Modal Mockup (Micro-interaction example) -->
+<div class="fixed inset-0 z-[60] bg-surface/90 backdrop-blur-md hidden flex items-center justify-center p-6" id="eventDetail">
+<div class="w-full max-w-2xl glass-panel energy-stroke p-8 relative">
+<button class="absolute top-4 right-4 text-primary material-symbols-outlined hover:rotate-90 transition-transform" onclick="document.getElementById('eventDetail').classList.add('hidden')">close</button>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="chamfer-clip h-64 border border-primary/30">
+<img class="w-full h-full object-cover" data-alt="A highly detailed close-up of a digital artifact or energy core. The core is spherical, made of dark obsidian glass with interior glowing fractures of electric blue and neon magenta light. Smoke or plasma-like energy curls around the core, which is suspended in a sleek mechanical rig." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAuHmzazKWCEZ45yGs3hRDfz_BkwMemWkstoD6uLUmvupgYoApDwXmDZ8z2loGbZbRu2VB94Hyr5tiUsz0r7nKmy5aAiPcj8ogXsN1_RxyYwlB8xNcEGBlzKOhYTx5UOmESb6HNeiWA3drsAA-727-sig5KeEmJxuTz3YeOKHvI7tyBSLbD_tiY8gCp9n4Gc-DCymbzQVv9Mc2T5rul9TpQqIu1WF1eC2-XZcq806Y2R5V7DXVHjaqgpW7jGFTjVa9NEcxIXKHMMXpv"/>
+</div>
+<div class="space-y-4">
+<span class="font-technical-ui text-primary text-xs uppercase tracking-widest">Ritual Event // Level 05</span>
+<h2 class="font-display-lg text-headline-lg text-secondary uppercase">Sacred Singularity</h2>
+<p class="font-body-md text-on-surface-variant text-sm">Join the convergence at the Void Gate. Participating accounts will receive the "Void-Walker" cosmetic badge and 500 MagnoCredits.</p>
+<div class="pt-4 flex gap-4">
+<button class="flex-1 bg-primary text-on-primary py-3 font-orbitron font-bold text-xs uppercase chamfer-clip">Commence Entry</button>
+<button class="px-4 py-3 border border-primary/30 text-primary hover:bg-primary/10 chamfer-clip material-symbols-outlined">share</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+        // Simple micro-interaction for calendar nodes
+        document.querySelectorAll('.cursor-pointer').forEach(el => {
+            el.addEventListener('click', () => {
+                const modal = document.getElementById('eventDetail');
+                if(modal) modal.classList.remove('hidden');
+            });
+        });
+    </script>
+</body></html>

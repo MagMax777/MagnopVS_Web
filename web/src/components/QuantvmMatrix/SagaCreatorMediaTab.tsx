@@ -466,7 +466,7 @@ export const SagaCreatorMediaTab: React.FC<SagaCreatorMediaTabProps> = ({
                         />
                       </div>
                       <div className="flex items-center gap-1.5 bg-[#121726] border border-[#252d40] rounded-lg px-2.5 py-1.5">
-                        <span className="text-[10px] font-mono text-amber-300">USD $</span>
+                        <span className="text-[10px] font-mono text-amber-300" title="Referencia histórica; el checkout fiat no está disponible.">USD ref.</span>
                         <input
                           type="number"
                           min={0}
@@ -629,6 +629,7 @@ export const SagaCreatorMediaTab: React.FC<SagaCreatorMediaTabProps> = ({
                         className="w-20 bg-[#121726] border border-[#252d40] rounded px-2 py-1 text-[11px] font-mono text-[#15ffd1]"
                         title="Precio MP"
                       />
+                      <span className="text-[9px] font-mono text-amber-300" title="Referencia histórica; el checkout fiat no está disponible.">USD hist.</span>
                       <input
                         type="number"
                         value={m.priceUsd}
@@ -638,7 +639,7 @@ export const SagaCreatorMediaTab: React.FC<SagaCreatorMediaTabProps> = ({
                           )
                         }
                         className="w-16 bg-[#121726] border border-[#252d40] rounded px-2 py-1 text-[11px] font-mono text-amber-300"
-                        title="Precio USD"
+                        title="USD histórico; no es una cotización vigente y no habilita checkout fiat"
                       />
                     </div>
                   </div>

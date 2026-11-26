@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS Studio - Streamer Command Terminal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&amp;family=Space+Grotesk:wght@300;400;500;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Orbitron:wght@400;700&amp;family=Audiowide&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --glass-bg: rgba(20, 20, 20, 0.7);
+            --glass-border: rgba(132, 148, 149, 0.2);
+            --glow-cyan: rgba(0, 219, 233, 0.3);
+            --glow-magenta: rgba(254, 0, 254, 0.2);
+        }
+
+        body {
+            background-color: #131313;
+            color: #e5e2e1;
+            overflow: hidden;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .bg-glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(30px) saturate(150%);
+            border: 1px solid var(--glass-border);
+        }
+
+        .bg-scanline-blue {
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 219, 233, 0.02) 50%);
+            background-size: 100% 4px;
+        }
+
+        .font-audiowide { font-family: 'Audiowide', sans-serif; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+        .glow-pulse-cyan {
+            animation: pulse-cyan 4s infinite ease-in-out;
+        }
+
+        @keyframes pulse-cyan {
+            0%, 100% { box-shadow: inset 0 0 10px var(--glow-cyan); border-color: rgba(0, 219, 233, 0.4); }
+            50% { box-shadow: inset 0 0 25px var(--glow-cyan); border-color: rgba(0, 219, 233, 0.8); }
+        }
+
+        .node-hover-trigger:hover .node-content {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #00dbe9;
+            border-radius: 2px;
+        }
+
+        .divine-button {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .divine-button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(0, 219, 233, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+        .divine-button:hover::after {
+            width: 300%;
+            height: 300%;
+        }
+    </style>
+<!-- Shared Component Styling Hook -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-variant": "#353534",
+                        "surface-container": "#201f1f",
+                        "primary-fixed": "#7df4ff",
+                        "outline": "#849495",
+                        "primary": "#dbfcff",
+                        "tertiary": "#fdf3ff",
+                        "secondary": "#ffabf3",
+                        "background": "#131313",
+                        "primary-fixed-dim": "#00dbe9",
+                        "glass-panel": "rgba(20, 20, 20, 0.7)",
+                        "glass-border": "rgba(132, 148, 149, 0.2)"
+                    },
+                    spacing: {
+                        "internal-padding": "1.5rem",
+                        "gutter": "2rem",
+                        "safe-margin": "5vw",
+                        "node-gap": "4rem",
+                        "gutter-desktop": "2.5rem",
+                        "component-gap": "2rem"
+                    },
+                    fontFamily: {
+                        "title-lg": ["Syne", "sans-serif"],
+                        "body-md": ["Space Grotesk", "sans-serif"],
+                        "label-nav": ["Space Grotesk", "sans-serif"],
+                        "label-tiny": ["JetBrains Mono", "monospace"]
+                    },
+                    fontSize: {
+                        "title-lg": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "24px" }],
+                        "label-nav": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+                        "label-tiny": ["10px", { "lineHeight": "12px" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background selection:bg-primary-fixed-dim selection:text-on-primary-fixed">
+<!-- TOP NAV BAR (SHARED COMPONENT) -->
+<header class="fixed top-0 w-full h-16 flex justify-between items-center px-gutter-desktop w-full z-50 bg-glass-panel backdrop-blur-xl border-b border-glass-border shadow-[0_0_20px_rgba(152,203,255,0.15)]">
+<div class="flex items-center gap-4">
+<span class="font-title-lg text-title-lg font-bold tracking-tighter text-primary">MagnopVS Studio</span>
+<div class="h-6 w-px bg-glass-border"></div>
+<nav class="hidden md:flex gap-6">
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Matrix</a>
+<a class="font-label-nav text-label-nav text-primary border-b-2 border-primary pb-1" href="#">Nexus</a>
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Archive</a>
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Marketplace</a>
+</nav>
+</div>
+<div class="flex items-center gap-6">
+<div class="relative flex items-center bg-surface-container-low px-4 py-1.5 rounded-full border border-glass-border">
+<span class="material-symbols-outlined text-outline text-sm mr-2">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-label-tiny font-mono w-48 placeholder:text-outline/50" placeholder="QUERY SIGNAL..." type="text"/>
+</div>
+<div class="flex items-center gap-3 active:scale-95 transition-transform cursor-pointer">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">account_circle</span>
+<span class="font-label-nav text-label-nav hidden lg:block">OPERATOR-V1</span>
+</div>
+</div>
+</header>
+<!-- SIDE NAV BAR (SHARED COMPONENT) -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-20 hover:w-64 transition-all duration-300 flex flex-col items-center py-component-gap z-40 bg-glass-panel backdrop-blur-xl border-r border-glass-border shadow-[0_0_20px_rgba(152,203,255,0.1)] group">
+<div class="flex flex-col items-center gap-1 mb-8 group-hover:px-6 w-full">
+<div class="w-12 h-12 rounded-full border-2 border-primary-fixed-dim p-0.5 overflow-hidden">
+<img class="w-full h-full object-cover rounded-full" data-alt="A portrait of a futuristic cyborg operator with glowing cyan eyes and intricate silver circuitry embedded in their skin, set against a dark, tech-filled laboratory background with soft magenta lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_3Sepfm23eEP8caSbgDuv7shAOZvbCNuqkNrnC9DkIZnW9IyBuSMyTB9wE32FH-jr2zo5y7JuFXdGAYgr2qlvj3p3pmeIt8T8vgQDa7H8kxJE-b9vJhnWuVK7QfwEluEQQGxWrHb5Hv0v6YvVF7bVWiyg79j-kEoZ-hPnbgh3HTTTNZOoNot5thr9VLUcV4s6-wNGvCSQVmrprxkO9t4LJZzrSp_whsAWUK7ncJFQ2qK0Aw7nHP-yRKQDelVjPKUE5AVH3XHCr3p0"/>
+</div>
+<div class="hidden group-hover:block text-center mt-2">
+<div class="font-title-lg text-sm text-primary uppercase tracking-widest">OP-V1</div>
+<div class="text-[10px] text-outline font-mono">ACTIVE SESSION</div>
+</div>
+</div>
+<nav class="flex flex-col w-full gap-2 px-2">
+<a class="flex items-center gap-4 p-3 rounded-lg text-primary bg-primary-fixed-dim/10 group/item" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="hidden group-hover:block font-label-nav whitespace-nowrap transition-all">Telemetry</span>
+</a>
+<a class="flex items-center gap-4 p-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all group/item" href="#">
+<span class="material-symbols-outlined">hub</span>
+<span class="hidden group-hover:block font-label-nav whitespace-nowrap">Nodes</span>
+</a>
+<a class="flex items-center gap-4 p-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all group/item" href="#">
+<span class="material-symbols-outlined">explore</span>
+<span class="hidden group-hover:block font-label-nav whitespace-nowrap">Mission</span>
+</a>
+<a class="flex items-center gap-4 p-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all group/item" href="#">
+<span class="material-symbols-outlined">account_box</span>
+<span class="hidden group-hover:block font-label-nav whitespace-nowrap">Operator</span>
+</a>
+</nav>
+<div class="mt-auto w-full px-4 hidden group-hover:block">
+<button class="w-full bg-primary-container text-on-primary-container py-3 rounded-sm font-mono text-[10px] font-bold tracking-tighter divine-button">SYNC MATRIX</button>
+</div>
+<nav class="flex flex-col w-full gap-2 px-2 mt-8 border-t border-glass-border pt-8">
+<a class="flex items-center gap-4 p-3 rounded-lg text-on-surface-variant hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="hidden group-hover:block font-label-nav">Settings</span>
+</a>
+<a class="flex items-center gap-4 p-3 rounded-lg text-on-surface-variant hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="hidden group-hover:block font-label-nav">Support</span>
+</a>
+</nav>
+</aside>
+<!-- MAIN DASHBOARD CONTENT -->
+<main class="ml-20 mr-0 pt-20 pb-12 px-gutter min-h-screen grid grid-cols-12 gap-6 relative">
+<!-- Background Shader -->
+
+<!-- Left: Active Signals -->
+<section class="col-span-12 lg:col-span-2 flex flex-col gap-6">
+<div class="bg-glass-panel rounded-xl p-4 glow-pulse-cyan">
+<h3 class="font-audiowide text-xs text-primary mb-4 tracking-widest uppercase">Active Signals</h3>
+<div class="space-y-4">
+<div class="flex flex-col gap-1 p-3 bg-surface-container rounded border border-glass-border cursor-pointer hover:border-primary/50 transition-all">
+<span class="text-[10px] font-mono text-outline uppercase">Broadcast State</span>
+<div class="flex items-center justify-between">
+<span class="text-sm font-bold text-on-surface">LIVE PORTAL</span>
+<div class="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_8px_red] animate-pulse"></div>
+</div>
+</div>
+<div class="flex flex-col gap-1 p-3 bg-surface-container rounded border border-glass-border cursor-pointer hover:border-primary/50 transition-all">
+<span class="text-[10px] font-mono text-outline uppercase">Essence Stability</span>
+<div class="flex items-center gap-2">
+<div class="flex-1 h-1.5 bg-black/40 rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[88%] shadow-[0_0_10px_#00dbe9]"></div>
+</div>
+<span class="text-[10px] font-mono">88%</span>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-glass-panel rounded-xl p-4 flex-1">
+<h3 class="font-audiowide text-xs text-secondary mb-4 tracking-widest uppercase">Stream Manifest</h3>
+<nav class="space-y-2">
+<button class="w-full flex items-center gap-3 p-2 text-sm text-on-surface-variant hover:text-primary hover:bg-white/5 rounded transition-all">
+<span class="material-symbols-outlined text-lg">edit_note</span> Stream Info
+                    </button>
+<button class="w-full flex items-center gap-3 p-2 text-sm text-on-surface-variant hover:text-primary hover:bg-white/5 rounded transition-all">
+<span class="material-symbols-outlined text-lg">groups</span> Community
+                    </button>
+<button class="w-full flex items-center gap-3 p-2 text-sm text-on-surface-variant hover:text-primary hover:bg-white/5 rounded transition-all">
+<span class="material-symbols-outlined text-lg">emoji_events</span> Goals
+                    </button>
+<button class="w-full flex items-center gap-3 p-2 text-sm text-on-surface-variant hover:text-primary hover:bg-white/5 rounded transition-all">
+<span class="material-symbols-outlined text-lg">shield</span> Moderation
+                    </button>
+<button class="w-full flex items-center gap-3 p-2 text-sm text-on-surface-variant hover:text-primary hover:bg-white/5 rounded transition-all">
+<span class="material-symbols-outlined text-lg">extension</span> Extensions
+                    </button>
+</nav>
+</div>
+</section>
+<!-- Center: Live Manifestation -->
+<section class="col-span-12 lg:col-span-7 flex flex-col gap-6">
+<!-- Video Preview Node -->
+<div class="relative bg-black rounded-2xl aspect-video overflow-hidden border border-glass-border shadow-2xl group">
+<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none z-10"></div>
+<!-- Main Visual -->
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover" data-alt="A highly detailed cinematic scene of a massive glowing data crystal suspended in the center of a void. Shimmering cyan energy ribbons spiral around the crystal, illuminating particles of digital dust. The aesthetic is sacred science fiction, combining ancient geometric motifs with cutting-edge holographic interfaces." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBlck55M_lejkcOAmmOSg755Y3S2KQKRYpl4OsayFVf0eZAiNZjPOFTt9WRz9-iQNcv6dYoVkauCuuuBjfgSbBDHwc403poJrLK4HO9zZDjIDbXluF9_ZIWpcJ_YZq7LhHE5_Bb5v88h8fJ_v69IOkUfmlC78WyH2_rrSzywhNR_BNS9Ku-XQ0gl-gGRuGeMynoR4-4sjg3U_LZOCrox6DZ3Qjm82_CtfKMr6NWepFKEG4JWgqxta6n8SrTUbeVeZXPW0tDpc5hrr8T"/>
+</div>
+<!-- Overlay Telemetry -->
+<div class="absolute top-6 left-6 z-20 space-y-2">
+<div class="px-3 py-1 bg-black/60 backdrop-blur-md rounded border border-primary/40 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+<span class="font-audiowide text-[10px] text-white tracking-widest uppercase">LIVE PREVIEW</span>
+</div>
+<div class="flex items-center gap-4">
+<div class="bg-black/60 backdrop-blur-md px-3 py-1 rounded border border-glass-border">
+<span class="text-[10px] font-mono text-outline">UPTIME:</span>
+<span class="text-[10px] font-mono text-primary ml-1">04:12:33</span>
+</div>
+<div class="bg-black/60 backdrop-blur-md px-3 py-1 rounded border border-glass-border">
+<span class="text-[10px] font-mono text-outline">LATENCY:</span>
+<span class="text-[10px] font-mono text-primary ml-1">12ms</span>
+</div>
+</div>
+</div>
+<!-- Technical Scopes -->
+<div class="absolute bottom-6 left-6 right-6 z-20 flex justify-between items-end">
+<div class="flex flex-col gap-2">
+<h2 class="font-audiowide text-2xl text-white drop-shadow-lg">MANIFESTATION ENGINE</h2>
+<p class="text-xs text-primary/80 font-mono">QUANTVM SECTOR: 09-ALPHA</p>
+</div>
+<div class="flex gap-4">
+<div class="w-32 h-16 bg-black/40 backdrop-blur-sm rounded-lg border border-glass-border p-2 overflow-hidden flex items-end">
+<div class="flex-1 flex items-end gap-0.5 h-full">
+<div class="w-full bg-primary/40 h-[40%] animate-pulse"></div>
+<div class="w-full bg-primary/40 h-[60%]" style="animation-delay: 0.2s"></div>
+<div class="w-full bg-primary/40 h-[30%]" style="animation-delay: 0.4s"></div>
+<div class="w-full bg-primary/40 h-[80%]" style="animation-delay: 0.1s"></div>
+<div class="w-full bg-primary/40 h-[50%]" style="animation-delay: 0.5s"></div>
+</div>
+</div>
+<div class="w-16 h-16 rounded-full border-2 border-primary/20 flex items-center justify-center relative">
+<div class="absolute inset-0 border-t-2 border-primary rounded-full animate-spin"></div>
+<span class="text-[10px] font-mono">SYNC</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Stats & Quick Controls -->
+<div class="grid grid-cols-3 gap-6">
+<div class="bg-glass-panel p-4 rounded-xl flex items-center gap-4 hover:border-primary/30 transition-all cursor-pointer">
+<div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">wifi_tethering</span>
+</div>
+<div>
+<div class="text-[10px] font-mono text-outline uppercase">Soul Sync</div>
+<div class="font-orbitron text-lg font-bold">12,402</div>
+</div>
+</div>
+<div class="bg-glass-panel p-4 rounded-xl flex items-center gap-4 hover:border-primary/30 transition-all cursor-pointer">
+<div class="w-10 h-10 rounded-lg bg-secondary/10 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined">electric_bolt</span>
+</div>
+<div>
+<div class="text-[10px] font-mono text-outline uppercase">Bitrate Resonance</div>
+<div class="font-orbitron text-lg font-bold">6,500 <span class="text-[10px] text-outline">KBPS</span></div>
+</div>
+</div>
+<div class="bg-glass-panel p-4 rounded-xl flex items-center gap-4 hover:border-primary/30 transition-all cursor-pointer">
+<div class="w-10 h-10 rounded-lg bg-tertiary/10 flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined">query_stats</span>
+</div>
+<div>
+<div class="text-[10px] font-mono text-outline uppercase">Matrix FPS</div>
+<div class="font-orbitron text-lg font-bold">60.0</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Right: Resonance Chat -->
+<section class="col-span-12 lg:col-span-3 flex flex-col gap-6 h-[calc(100vh-140px)]">
+<div class="bg-glass-panel flex-1 rounded-2xl flex flex-col overflow-hidden border border-glass-border">
+<!-- Chat Header -->
+<div class="p-4 border-b border-glass-border flex items-center justify-between bg-scanline-blue">
+<h3 class="font-audiowide text-xs text-primary tracking-widest">RESONANCE CHAT</h3>
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-outline text-lg cursor-pointer hover:text-white">settings</span>
+<span class="material-symbols-outlined text-outline text-lg cursor-pointer hover:text-white">close</span>
+</div>
+</div>
+<!-- Alert Placeholder -->
+<div class="bg-secondary/10 px-4 py-2 flex items-center gap-3 border-b border-secondary/20">
+<span class="material-symbols-outlined text-secondary text-sm">stars</span>
+<p class="text-[10px] font-mono text-secondary-fixed uppercase tracking-tighter">NEW SACRED OFFERING: X_AE_A12 gifted 10 subs!</p>
+</div>
+<!-- Chat Feed -->
+<div class="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar bg-black/20">
+<!-- Chat Item -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="text-[10px] px-1.5 py-0.5 bg-primary/20 text-primary border border-primary/30 rounded font-mono">LVL 45</span>
+<span class="text-[10px] px-1.5 py-0.5 bg-secondary/20 text-secondary border border-secondary/30 rounded font-mono">VOID</span>
+<span class="font-bold text-sm text-primary">NexusPrime:</span>
+</div>
+<p class="text-xs text-on-surface-variant leading-relaxed">The reality stability is flickering. Anyone else seeing the cyan fractals? <span class="material-symbols-outlined text-[12px] align-middle text-primary">celebration</span></p>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="text-[10px] px-1.5 py-0.5 bg-tertiary/20 text-tertiary border border-tertiary/30 rounded font-mono">VIP</span>
+<span class="font-bold text-sm text-secondary">Ethereal_Knight:</span>
+</div>
+<p class="text-xs text-on-surface-variant leading-relaxed">Manifestation sequence looks optimal tonight. Praise the Matrix!</p>
+</div>
+<div class="flex flex-col gap-1 border-l-2 border-primary/40 pl-3 py-1 bg-primary/5">
+<div class="flex items-center gap-2">
+<span class="font-bold text-sm text-primary-fixed">SystemNode:</span>
+</div>
+<p class="text-xs italic text-outline">Operator V1 has initiated a sub-goal synchronization. Prepare essence.</p>
+</div>
+<!-- Poll Widget -->
+<div class="p-4 bg-surface-container rounded-lg border border-glass-border">
+<div class="text-[10px] font-mono text-outline mb-2 uppercase flex items-center gap-2">
+<span class="material-symbols-outlined text-xs">poll</span> Aether Poll: Current Vibration?
+                        </div>
+<div class="space-y-2">
+<div class="relative h-8 w-full bg-black/40 rounded overflow-hidden cursor-pointer group/poll">
+<div class="absolute inset-0 bg-primary/20 w-[65%] transition-all duration-500"></div>
+<div class="absolute inset-0 flex items-center justify-between px-3 text-[10px] font-bold">
+<span>CELESTIAL</span>
+<span>65%</span>
+</div>
+</div>
+<div class="relative h-8 w-full bg-black/40 rounded overflow-hidden cursor-pointer group/poll">
+<div class="absolute inset-0 bg-white/5 w-[35%] transition-all duration-500"></div>
+<div class="absolute inset-0 flex items-center justify-between px-3 text-[10px] font-bold">
+<span>ABYSSAL</span>
+<span>35%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- More Chat -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="text-[10px] px-1.5 py-0.5 bg-primary/20 text-primary border border-primary/30 rounded font-mono">LVL 12</span>
+<span class="font-bold text-sm text-on-surface">EchoWalker:</span>
+</div>
+<p class="text-xs text-on-surface-variant leading-relaxed">How do I upgrade my faction resonance?</p>
+</div>
+</div>
+<!-- Chat Input -->
+<div class="p-4 bg-surface-container-low border-t border-glass-border">
+<div class="relative">
+<input class="w-full bg-black/40 border border-glass-border focus:border-primary rounded-lg py-2 pl-3 pr-12 text-xs font-mono text-on-surface focus:ring-0 placeholder:text-outline/40" placeholder="SEND MESSAGE TO MATRIX..." type="text"/>
+<div class="absolute right-2 top-1.5 flex gap-1">
+<span class="material-symbols-outlined text-outline hover:text-primary cursor-pointer">sentiment_satisfied</span>
+<span class="material-symbols-outlined text-primary cursor-pointer">send</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- FOOTER (SHARED COMPONENT) -->
+<footer class="fixed bottom-0 w-full h-8 flex justify-between items-center px-gutter-desktop w-full z-50 overflow-hidden border-t border-glass-border bg-scanline-blue bg-surface-container-lowest font-label-tiny text-label-tiny tracking-widest uppercase">
+<div class="text-on-surface">SYSTEM STATUS: <span class="text-primary-fixed-dim">NOMINAL</span> | LATENCY: 12ms | NODE: ALPHA-7</div>
+<div class="flex gap-6 items-center">
+<a class="text-outline hover:text-tertiary transition-opacity" href="#">Protocol</a>
+<a class="text-outline hover:text-tertiary transition-opacity" href="#">Security</a>
+<a class="text-outline hover:text-tertiary transition-opacity" href="#">Contact</a>
+<div class="h-4 w-px bg-glass-border mx-2"></div>
+<div class="text-tertiary">© MAGNOPVS_STUDIO 2024</div>
+</div>
+</footer>
+<!-- SACRED FLOATING ACTION BUTTON (HIDDEN ON STUDIO VIEW PER UX GOALS) -->
+<!-- FAB Suppressed as this is a task-focused dashboard -->
+<script>
+        // Micro-interactions for dashboard elements
+        document.querySelectorAll('.hover\\:border-primary\\/30').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'scale(1.02) translateY(-2px)';
+                card.style.transition = 'all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'scale(1) translateY(0)';
+            });
+        });
+
+        // Chat auto-scroll simulation
+        const chatFeed = document.querySelector('.custom-scrollbar');
+        if (chatFeed) {
+            chatFeed.scrollTop = chatFeed.scrollHeight;
+        }
+
+        // Random flickering effect on "live" indicators
+        setInterval(() => {
+            const liveMarker = document.querySelector('.animate-pulse');
+            if (liveMarker) {
+                liveMarker.style.opacity = Math.random() > 0.95 ? '0.3' : '1';
+            }
+        }, 100);
+    </script>
+</body></html>

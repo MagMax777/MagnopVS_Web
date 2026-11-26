@@ -2,17 +2,10 @@
  * ==============================================================================
  * MagnopVS FINANCIAL SYSTEM (MFS) V1.1 - DOMAIN MODELS & FINANCIAL TYPES
  * ==============================================================================
- * Official economic invariants:
- * 1. 1 MagnoPoint (MP) = 1 USD (Accounting Reference Parity).
- * 2. MagnoCoins (MC) convert dynamically to MagnoPoints (MC -> MP) via quote engine.
- * 3. MicroCoins (µC) are internal non-convertible participation units.
- *    STRICTLY PROHIBITED: µC -> MP, µC -> MC, µC -> Real Money / Withdrawals.
- * 4. Withdrawals require VERIFIED KYC identity status.
- * 5. Double-entry accounting ledger & full idempotency.
+ * Legacy UI/domain shape only. Economic conversion and fiat valuation rules
+ * are not approved or active in Wallet Core.
  * ==============================================================================
  */
-
-export const MAGNOPOINTS_USD_PARITY = 1.0; // 1 MP = 1 USD reference parity
 
 export type MagnoCurrency = 'MP' | 'MC' | 'MICROCOIN' | 'FIAT_USD';
 
@@ -34,13 +27,14 @@ export interface FiatCurrency {
   code: FiatCurrencyCode;
   name: string;
   symbol: string;
-  exchangeRateToUsd: number; // e.g. COP = 4150, EUR = 0.92
+  /** Legacy historical value only; not an approved current FX quote. */
+  exchangeRateToUsd: number;
   flag: string;
   isPopular?: boolean;
 }
 
 export interface MfsBalances {
-  // MagnoPoints (MP - 1 MP = 1 USD)
+  // MagnoPoints (MP)
   magnoPointsAvailable: number;
   magnoPointsPending: number;
   magnoPointsLocked: number;
@@ -88,16 +82,16 @@ export interface KycProfile {
 
 export interface ConversionRule {
   id: string;
-  fromCurrency: 'MC';
-  toCurrency: 'MP';
-  currentRateMpPerMc: number; // e.g., 0.01 (meaning 100 MC = 1 MP)
-  minConvertibleMc: number;
-  maxDailyMc: number;
-  feePercentage: number; // e.g., 0.02 (2%)
-  quoteValiditySeconds: number; // e.g., 60s
+  fromCurrency: 'MP';
+  toCurrency: 'MC';
+  currentRateMpPerMc?: number;
+  minConvertibleMc?: number;
+  maxDailyMc?: number;
+  feePercentage?: number;
+  quoteValiditySeconds?: number;
   isActive: boolean;
-  version: number;
-  updatedAt: string;
+  version?: number;
+  updatedAt?: string;
 }
 
 export interface ConversionQuote {
@@ -108,7 +102,7 @@ export interface ConversionQuote {
   grossMpAmount: number;
   feeMp: number;
   netMpAmount: number;
-  fiatValueUsd: number; // Since 1 MP = 1 USD, netMpAmount * 1.0
+  fiatValueUsd: number;
   expiresAt: string; // ISO string
   secondsRemaining: number;
   status: 'PENDING' | 'EXECUTED' | 'EXPIRED' | 'CANCELLED';
@@ -153,7 +147,7 @@ export interface TopUpIntentResult {
   fiatAmount: number;
   fiatFee: number;
   totalFiatToPay: number;
-  magnoPointsToCredit: number; // 1 MP = 1 USD equivalent of net USD
+  magnoPointsToCredit: number;
   exchangeRateUsed: number;
   status: 'PENDING' | 'PROCESSING' | 'SUCCEEDED' | 'FAILED';
   providerReference: string;

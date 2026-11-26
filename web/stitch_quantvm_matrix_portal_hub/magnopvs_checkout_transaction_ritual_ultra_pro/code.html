@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS | Economic Ritual</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..900&family=Sora:wght@100..900&family=Space+Grotesk:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(1000%); }
+        }
+        .scanline-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent, rgba(162, 224, 255, 0.1), transparent);
+            height: 10%;
+            width: 100%;
+            animation: scanline 8s linear infinite;
+            pointer-events: none;
+        }
+        .hex-grid {
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0l17.32 10v20L20 40 2.68 30V10z' fill='none' stroke='%23a2e0ff' stroke-width='0.5' stroke-opacity='0.05'/%3E%3C/svg%3E");
+        }
+        .chamfer-clip {
+            clip-path: polygon(10% 0, 100% 0, 100% 90%, 90% 100%, 0 100%, 0 10%);
+        }
+        .energy-border {
+            border: 1px solid transparent;
+            border-image: linear-gradient(90deg, transparent, #a2e0ff, transparent) 1;
+        }
+        .shimmer-text {
+            background: linear-gradient(90deg, #a2e0ff, #24ffcd, #a2e0ff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 4s linear infinite;
+        }
+        @keyframes shimmer {
+            to { background-position: 200% center; }
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed-variant": "#00513f",
+                        "on-primary-fixed-variant": "#004d65",
+                        "surface-variant": "#32343e",
+                        "outline-variant": "#3e484e",
+                        "on-primary-container": "#00526b",
+                        "tertiary-fixed-dim": "#faabff",
+                        "surface-bright": "#373942",
+                        "surface-container-lowest": "#0b0e16",
+                        "inverse-surface": "#e1e1ee",
+                        "on-primary-fixed": "#001f2a",
+                        "primary": "#a2e0ff",
+                        "secondary-fixed": "#24ffcd",
+                        "on-background": "#e1e1ee",
+                        "primary-fixed-dim": "#6bd3ff",
+                        "tertiary-container": "#f69aff",
+                        "inverse-primary": "#006685",
+                        "secondary": "#ffffff",
+                        "tertiary": "#fec5ff",
+                        "inverse-on-surface": "#2e3039",
+                        "on-secondary": "#00382b",
+                        "primary-container": "#5bc8f5",
+                        "on-tertiary-fixed": "#35003f",
+                        "on-surface-variant": "#bdc8cf",
+                        "on-primary": "#003546",
+                        "outline": "#889299",
+                        "error": "#ffb4ab",
+                        "error-container": "#93000a",
+                        "tertiary-fixed": "#ffd6fe",
+                        "surface": "#11131c",
+                        "on-tertiary": "#570066",
+                        "on-secondary-fixed": "#002118",
+                        "surface-dim": "#11131c",
+                        "surface-container-high": "#272a33",
+                        "primary-fixed": "#bee9ff",
+                        "background": "#11131c",
+                        "surface-tint": "#6bd3ff",
+                        "secondary-container": "#24ffcd",
+                        "secondary-fixed-dim": "#00e0b3",
+                        "on-tertiary-container": "#820097",
+                        "on-secondary-container": "#00725a",
+                        "on-error": "#690005",
+                        "surface-container-highest": "#32343e",
+                        "on-tertiary-fixed-variant": "#7b008f",
+                        "on-surface": "#e1e1ee",
+                        "on-error-container": "#ffdad6",
+                        "surface-container": "#1d1f28",
+                        "surface-container-low": "#191b24"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "container-max": "1440px",
+                        "gutter": "24px",
+                        "margin-mobile": "16px",
+                        "margin-desktop": "64px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Space Grotesk"],
+                        "headline-lg": ["Sora"],
+                        "headline-md": ["Sora"],
+                        "body-lg": ["Space Grotesk"],
+                        "label-caps": ["JetBrains Mono"],
+                        "technical-data": ["JetBrains Mono"],
+                        "display-lg": ["Sora"]
+                    },
+                    "fontSize": {
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "1", "fontWeight": "700"}],
+                        "technical-data": ["14px", {"lineHeight": "1.5", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                        "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background font-body-md selection:bg-primary/30 overflow-x-hidden min-h-screen">
+<div class="fixed inset-0 hex-grid opacity-10 pointer-events-none z-0"></div>
+<!-- TopNavBar -->
+<header class="bg-surface/70 dark:bg-surface/70 backdrop-blur-xl flex justify-between items-center w-full px-margin-desktop h-20 fixed z-50 docked full-width top-0 border-b border-primary/20 backdrop-blur-md shadow-[0_0_20px_rgba(0,102,133,0.3)]">
+<div class="flex items-center gap-8">
+<span class="font-display-lg text-display-lg font-extrabold text-primary drop-shadow-[0_0_10px_rgba(107,211,255,0.5)]">MagnopVS</span>
+<nav class="hidden md:flex gap-6 items-center">
+<a class="font-headline-md text-headline-md tracking-tight text-on-surface-variant hover:text-primary transition-colors hover:bg-primary/10 transition-all duration-300 ease-out active:scale-95" href="#">Store</a>
+<a class="font-headline-md text-headline-md tracking-tight text-on-surface-variant hover:text-primary transition-colors hover:bg-primary/10 transition-all duration-300 ease-out active:scale-95" href="#">Cart</a>
+<a class="font-headline-md text-headline-md tracking-tight text-secondary-fixed border-b-2 border-secondary-fixed pb-1" href="#">Orders</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 bg-surface-container px-4 py-2 rounded-lg border border-outline-variant">
+<span class="material-symbols-outlined text-primary" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span class="font-technical-data text-technical-data text-primary">4.208 MAG</span>
+</div>
+<button class="bg-primary px-6 py-2 rounded-lg text-on-primary font-bold hover:shadow-[0_0_15px_rgba(107,211,255,0.4)] transition-all duration-300 active:scale-95">Matrix Access</button>
+</div>
+</header>
+<main class="relative z-10 pt-32 pb-24 px-margin-mobile md:px-margin-desktop max-w-screen-xl mx-auto">
+<!-- Breadcrumbs / Steps -->
+<div class="flex items-center justify-between mb-12">
+<div class="flex flex-col">
+<h1 class="font-display-lg text-display-lg uppercase tracking-widest text-primary drop-shadow-sm">Economic Ritual</h1>
+<p class="font-technical-data text-technical-data text-outline-variant uppercase">Terminal ID: XC-909 // Latency: 4ms</p>
+</div>
+<div class="hidden lg:flex items-center gap-4">
+<div class="flex flex-col items-end">
+<span class="font-label-caps text-label-caps text-secondary-fixed">Status: Secured</span>
+<div class="flex gap-1 mt-1">
+<div class="w-2 h-2 bg-secondary-fixed shadow-[0_0_5px_#24ffcd]"></div>
+<div class="w-2 h-2 bg-secondary-fixed shadow-[0_0_5px_#24ffcd]"></div>
+<div class="w-2 h-2 bg-secondary-fixed shadow-[0_0_5px_#24ffcd]"></div>
+<div class="w-2 h-2 bg-outline-variant"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Left Panel: Transaction Data -->
+<div class="lg:col-span-8 flex flex-col gap-8">
+<!-- Order Summary Glass Card -->
+<section class="bg-surface-container-low/80 backdrop-blur-lg border border-primary/20 p-8 rounded-xl relative overflow-hidden">
+<div class="scanline-overlay"></div>
+<div class="flex justify-between items-start mb-6 border-b border-outline-variant pb-4">
+<h2 class="font-headline-md text-headline-md text-primary flex items-center gap-2">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+                            TRANSACTION_MANIFEST
+                        </h2>
+<span class="font-technical-data text-technical-data text-outline">REF: #MVS-7729-QX</span>
+</div>
+<div class="space-y-6">
+<div class="flex items-center gap-6 p-4 bg-white/5 border-l-4 border-secondary-fixed">
+<img class="w-24 h-24 object-cover rounded-lg" data-alt="A macro photograph of a glowing purple quantum cube suspended in a dark glass display case, surrounded by cosmic nebulae. The lighting is dramatic and moody, with high-tech glowing accents in violet and blue, creating a high-end AAA gaming UI asset aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCDIKhbEjHJeGs0IOS4KSqm-rvUyVgLzWRGat9kYwceaDodc4S6ntk1cp8Vovl901PviJ_Yr_BDVWRG3apSLAsvFLK22Ku347QV4NQHsCpoDkRCRcGc2tYFaPO6gUklcBWwFVmnLpFyHZcqPmxMIyyQFb42p179sK7ofS8TyomtxvN6gqrrb_P60ZhuTR9dWuN2AIOWhPT3n9hqd__3Zs-6K1oEspAX-0nlRhzAZXJylKiILPSvrQawcZjgjYiftNJyhNULWJVakyO"/>
+<div class="flex-1">
+<p class="font-label-caps text-label-caps text-primary mb-1">ASSET_CLASS: RELIC</p>
+<h3 class="font-headline-md text-headline-md">MagnoPoint Core [LVL 4]</h3>
+<p class="font-body-md text-on-surface-variant">Quantum-encrypted storage module for multi-verse shard accumulation.</p>
+</div>
+<div class="text-right">
+<p class="font-headline-md text-headline-md text-secondary-fixed">2.450 MAG</p>
+<p class="font-technical-data text-technical-data text-outline-variant">Qty: 01</p>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-4 mt-8">
+<div class="p-4 border border-outline-variant bg-surface-container rounded-lg">
+<p class="font-label-caps text-label-caps text-outline uppercase mb-2">Quantum Latency (Gas)</p>
+<div class="flex justify-between items-end">
+<span class="font-technical-data text-technical-data text-secondary-fixed">Optimal (32 gwei)</span>
+<span class="font-body-lg text-body-lg text-primary">0.004 MAG</span>
+</div>
+</div>
+<div class="p-4 border border-outline-variant bg-surface-container rounded-lg">
+<p class="font-label-caps text-label-caps text-outline uppercase mb-2">Protocol Tax</p>
+<div class="flex justify-between items-end">
+<span class="font-technical-data text-technical-data text-secondary-fixed">System Standard</span>
+<span class="font-body-lg text-body-lg text-primary">0.012 MAG</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Biometric Authorization Section -->
+<section class="bg-surface-container-low/80 backdrop-blur-lg border border-primary/20 p-8 rounded-xl relative">
+<div class="flex items-center gap-4 mb-8">
+<div class="w-12 h-12 bg-primary/20 flex items-center justify-center rounded-full border border-primary">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="fingerprint">fingerprint</span>
+</div>
+<div>
+<h2 class="font-headline-md text-headline-md text-secondary-fixed">SOUL_SIGNATURE_REQUIRED</h2>
+<p class="font-body-md text-on-surface-variant">Verifying pilot identity with MagnoBank Biometric Protocol...</p>
+</div>
+</div>
+<div class="flex flex-col md:flex-row gap-8 items-center">
+<div class="relative group cursor-pointer">
+<div class="absolute -inset-1 bg-primary/40 rounded-full blur opacity-25 group-hover:opacity-75 transition duration-1000 group-hover:duration-200"></div>
+<div class="relative w-48 h-48 rounded-full border-4 border-dashed border-primary/40 flex items-center justify-center animate-[spin_20s_linear_infinite]">
+<div class="absolute inset-4 rounded-full border-2 border-secondary-fixed/30 flex items-center justify-center animate-[spin_15s_linear_infinite_reverse]"></div>
+</div>
+<div class="absolute inset-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-6xl text-primary drop-shadow-[0_0_15px_rgba(162,224,255,0.8)]" data-icon="lens_blur">lens_blur</span>
+</div>
+</div>
+<div class="flex-1 space-y-4">
+<div class="p-4 bg-surface-container border-l-2 border-primary">
+<p class="font-technical-data text-technical-data text-outline mb-1">IDENTITY_HASH</p>
+<p class="font-technical-data text-technical-data text-primary break-all">0x71C9415843E07225140235e5920D91696D09a9C2</p>
+</div>
+<button class="w-full h-16 chamfer-clip bg-primary text-on-primary font-headline-md text-headline-md uppercase font-bold tracking-widest hover:bg-primary-container transition-all active:scale-95 shadow-[0_0_30px_rgba(162,224,255,0.4)]">
+                                Confirm Soul Signature
+                            </button>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Panel: Side Actions & Totals -->
+<aside class="lg:col-span-4 flex flex-col gap-8">
+<!-- Final Totals Card -->
+<div class="bg-surface-container-high p-8 rounded-xl border border-secondary-fixed/30 relative overflow-hidden">
+<div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-secondary-fixed to-transparent"></div>
+<p class="font-label-caps text-label-caps text-outline uppercase mb-4">Final Ritual Total</p>
+<div class="flex items-baseline gap-2 mb-2">
+<span class="font-display-lg text-display-lg font-extrabold text-secondary-fixed">2.466</span>
+<span class="font-headline-md text-headline-md text-primary">MAG</span>
+</div>
+<p class="font-technical-data text-technical-data text-outline-variant border-b border-outline-variant pb-6">≈ $12,842.11 USD at current Matrix Rate</p>
+<div class="mt-6 space-y-4">
+<div class="flex justify-between">
+<span class="text-on-surface-variant">Asset Cost</span>
+<span class="text-primary font-bold">2.450 MAG</span>
+</div>
+<div class="flex justify-between">
+<span class="text-on-surface-variant">Network Energy</span>
+<span class="text-primary font-bold">0.016 MAG</span>
+</div>
+</div>
+</div>
+<!-- QR Sync Card -->
+<div class="bg-surface-container-low border border-outline-variant p-8 rounded-xl">
+<div class="flex items-center gap-3 mb-6">
+<span class="material-symbols-outlined text-secondary-fixed" data-icon="phonelink_setup">phonelink_setup</span>
+<h3 class="font-headline-md text-headline-md text-secondary-fixed">MOBILE_SYNC</h3>
+</div>
+<div class="bg-white/10 p-4 rounded-lg flex items-center justify-center group relative cursor-pointer">
+<img class="w-full aspect-square object-contain group-hover:scale-105 transition-transform" data-alt="A stylized, neon-glowing high-tech QR code designed with cyan and magenta connecting nodes against a dark hexagonal background. The QR code looks like a complex circuit board or a data visualization pattern, glowing with electric energy in a dark sci-fi setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBH39h5QsBaCAPVePCPs09ojUYsiPMV4Xq0DJdswAZyOy8PdtY3Yc35xmZa9dztY-LV6sPqorymvaV3pRFaoNosmJ8fi_4OydWrYIZemEUKxZOAW-xW_dM-Adt_0-mnpu_GxxQhMtOA7_qxJi4aNg6RuO8HQulZhiWfPEuS7RyMmBLhHlFvK3Hu367fSgxbKa7p8s5PhB44ucKWLVzAMN5QKeHvTWHRau4gbCPyAY-pGu1J05jIxUPb_jH_3JKJyKAMpdFFSqlq0Mjy"/>
+<div class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
+<p class="font-label-caps text-label-caps text-on-primary bg-primary px-4 py-2 rounded">SCAN TO AUTHENTICATE</p>
+</div>
+</div>
+<p class="font-body-md text-outline-variant text-center mt-4 text-sm">Scan with MagnopVS Mobile App to bypass biometric terminal.</p>
+</div>
+<!-- Security Advisory -->
+<div class="p-6 border border-error/20 bg-error/5 rounded-xl">
+<div class="flex items-center gap-2 mb-2 text-error">
+<span class="material-symbols-outlined" data-icon="gpp_maybe">gpp_maybe</span>
+<h4 class="font-label-caps text-label-caps uppercase">Security Warning</h4>
+</div>
+<p class="text-xs font-technical-data text-on-surface-variant">Do not share your private ritual seed. Transaction is irreversible once committed to the Matrix. Your IP (0.0.0.0) has been logged for this terminal session.</p>
+</div>
+</aside>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-lowest dark:bg-surface-container-lowest flex justify-between items-center w-full px-margin-desktop h-12 fixed bottom-0 z-50 bg-opacity-90 border-t border-outline-variant docked full-width">
+<div class="flex gap-8">
+<span class="font-technical-data text-technical-data text-on-surface-variant uppercase">Latency: 4ms</span>
+<span class="font-technical-data text-technical-data text-on-surface-variant uppercase">Uptime: 99.9%</span>
+<span class="font-technical-data text-technical-data text-on-surface-variant uppercase">Signal: AES-256</span>
+</div>
+<div class="font-label-caps text-label-caps text-outline uppercase">
+            © 2142 MagnopVS Multi-Verse. All Signals Encrypted.
+        </div>
+</footer>
+<!-- Interactive script for terminal feel -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const terminalLines = [
+                "> INITIALIZING TRANSACTION...",
+                "> SYNCING WITH MAGNOBANK CORE...",
+                "> IDENTITY HASH VALIDATED",
+                "> QUANTUM CHANNELS OPENED",
+                "> AWAITING SOUL SIGNATURE..."
+            ];
+            
+            let lineIndex = 0;
+            const logLine = () => {
+                if (lineIndex < terminalLines.length) {
+                    console.log(`%c ${terminalLines[lineIndex]}`, "color: #a2e0ff; font-family: monospace;");
+                    lineIndex++;
+                    setTimeout(logLine, 800);
+                }
+            };
+            logLine();
+
+            // Simple button interaction
+            const authBtn = document.querySelector('button.chamfer-clip');
+            authBtn?.addEventListener('click', function() {
+                this.innerHTML = "AUTHORIZING...";
+                this.classList.add('animate-pulse');
+                setTimeout(() => {
+                    alert("PROTOCOL ESTABLISHED. ASSET TRANSMISSION INITIATED.");
+                    this.innerHTML = "TRANSACTION COMMITTED";
+                    this.classList.remove('animate-pulse');
+                    this.classList.replace('bg-primary', 'bg-secondary-fixed');
+                    this.classList.replace('text-on-primary', 'text-on-secondary');
+                }, 2000);
+            });
+        });
+    </script>
+</body></html>

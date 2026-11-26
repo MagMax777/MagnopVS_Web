@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --celestial-blue: #00ccff;
+            --aquamarine: #5ed4ff;
+            --magenta-pulse: #fe00fe;
+        }
+
+        body {
+            background-color: #131314;
+            color: #e5e2e3;
+            overflow-x: hidden;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .hex-grid {
+            background-image: radial-gradient(circle, rgba(0, 245, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+        }
+
+        .scan-line {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, var(--celestial-blue), transparent);
+            position: fixed;
+            top: 0;
+            left: 0;
+            opacity: 0.3;
+            animation: scan 8s linear infinite;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(-100vh); }
+            100% { transform: translateY(100vh); }
+        }
+
+        .glow-pulse {
+            animation: pulse-glow 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 15px rgba(0, 245, 255, 0.2); border-color: rgba(0, 245, 255, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(0, 245, 255, 0.5); border-color: rgba(0, 245, 255, 0.8); }
+        }
+
+        .glass-module {
+            backdrop-filter: blur(12px);
+            background: rgba(20, 20, 22, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .active-tab-glow {
+            text-shadow: 0 0 10px rgba(0, 245, 255, 0.8);
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .tactical-border {
+            position: relative;
+        }
+        .tactical-border::before {
+            content: "";
+            position: absolute;
+            top: -1px; left: -1px; width: 10px; height: 10px;
+            border-top: 2px solid var(--celestial-blue);
+            border-left: 2px solid var(--celestial-blue);
+        }
+        .tactical-border::after {
+            content: "";
+            position: absolute;
+            bottom: -1px; right: -1px; width: 10px; height: 10px;
+            border-bottom: 2px solid var(--celestial-blue);
+            border-right: 2px solid var(--celestial-blue);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-tertiary-fixed": "#2c0051",
+                      "secondary-fixed": "#ffd7f5",
+                      "outline-variant": "#3c494e",
+                      "on-primary-fixed": "#001f29",
+                      "on-tertiary-container": "#6e00c0",
+                      "secondary-fixed-dim": "#ffabf3",
+                      "on-secondary": "#5b005b",
+                      "on-secondary-fixed-variant": "#810081",
+                      "tertiary-fixed": "#efdbff",
+                      "on-surface": "#e5e2e3",
+                      "outline": "#869399",
+                      "error": "#ffb4ab",
+                      "tertiary-fixed-dim": "#dcb8ff",
+                      "surface-variant": "#353436",
+                      "surface-container-low": "#1c1b1c",
+                      "on-tertiary": "#480081",
+                      "on-error": "#690005",
+                      "on-secondary-fixed": "#380038",
+                      "background": "#131314",
+                      "surface-dim": "#131314",
+                      "on-tertiary-fixed-variant": "#6700b5",
+                      "primary-container": "#00ccff",
+                      "primary-fixed-dim": "#5ed4ff",
+                      "surface-container": "#201f20",
+                      "primary-fixed": "#bbe9ff",
+                      "primary": "#9de2ff",
+                      "on-secondary-container": "#500050",
+                      "on-error-container": "#ffdad6",
+                      "surface-container-highest": "#353436",
+                      "surface-container-lowest": "#0e0e0f",
+                      "on-primary-fixed-variant": "#004d63",
+                      "error-container": "#93000a",
+                      "surface": "#131314",
+                      "on-primary": "#003545",
+                      "inverse-primary": "#006782",
+                      "inverse-on-surface": "#313031",
+                      "surface-tint": "#5ed4ff",
+                      "surface-container-high": "#2a2a2b",
+                      "secondary-container": "#fe00fe",
+                      "on-primary-container": "#005369",
+                      "on-surface-variant": "#bbc8d0",
+                      "tertiary": "#e8ceff",
+                      "surface-bright": "#3a393a",
+                      "secondary": "#ffabf3",
+                      "on-background": "#e5e2e3",
+                      "inverse-surface": "#e5e2e3",
+                      "tertiary-container": "#d5abff",
+                      "celestial-blue": "#00ccff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "2px",
+                      "lg": "4px",
+                      "xl": "8px",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "gutter": "24px",
+                      "grid-cols": "12",
+                      "margin-mobile": "24px",
+                      "margin-desktop": "64px",
+                      "unit": "4px"
+              },
+              "fontFamily": {
+                      "body-lg": ["Orbitron"],
+                      "display-lg": ["Audiowide"],
+                      "headline-md": ["Orbitron"],
+                      "label-sm": ["Orbitron"],
+                      "body-md": ["Orbitron"],
+                      "display-xl": ["Audiowide"],
+                      "display-lg-mobile": ["Audiowide"],
+                      "brand-logo": ["Audiowide"],
+                      "label-caps": ["Orbitron"]
+              },
+              "fontSize": {
+                      "body-lg": ["18px", {"lineHeight": "1.6", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                      "display-lg": ["48px", {"lineHeight": "1.2", "letterSpacing": "0.02em", "fontWeight": "400"}],
+                      "headline-md": ["24px", {"lineHeight": "1.4", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                      "label-sm": ["12px", {"lineHeight": "1", "letterSpacing": "0.2em", "fontWeight": "500"}],
+                      "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                      "display-xl": ["72px", {"lineHeight": "1.1", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                      "display-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "400"}],
+                      "brand-logo": ["20px", {"letterSpacing": "0.15em", "fontWeight": "700"}],
+                      "label-caps": ["10px", {"letterSpacing": "0.15em", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="flex flex-col min-h-screen">
+<div class="hex-grid"></div>
+<div class="scan-line"></div>
+<!-- Top AppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface-glass backdrop-blur-2xl border-b border-celestial-blue/15 shadow-[0_0_30px_rgba(0,245,255,0.05)] flex items-center justify-between px-margin-mobile h-16">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container border border-celestial-blue/30 overflow-hidden flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="A futuristic circular portrait of a pilot initiate with glowing cyan ocular implants and tactical gear, rendered in a sharp, cinematic sci-fi style with dark moody lighting and holographic interfaces in the background. The aesthetic is clean, mysterious, and highly detailed." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA8iE1pibIjfUqwHsAkKkuoH3c5L8HZr8scq7mhifWoybKpbEXAxjClFd6_kTuE81imgUqFfWR23fDOhQth4WRG8cVl-3BbfKUDa-X8moZRxi2YeeRmVSvInicOCyFdTvWlO7Xs-je1A21Alx8fy54tTLhZqDvFmGnkWNMgIrgLlFotHn3Opn8Lv5KmNNfrxVGFpQbid2NoRTwRzuDgwxovFAaQ596QuASAQtVBNXRQTh_lFAU22gCAeIVGCWXm1n8lSIL4Xnn_XHJk"/>
+</div>
+<span class="font-brand-logo text-brand-logo text-celestial-blue drop-shadow-[0_0_10px_rgba(0,245,255,0.5)]">MAGNOP_VS</span>
+</div>
+<button class="text-celestial-blue active:scale-95 transition-transform">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</header>
+<main class="flex-1 mt-20 mb-24 px-margin-mobile flex flex-col gap-6">
+<!-- Section Title (Hidden but for context) -->
+<div class="flex flex-col">
+<h1 class="font-display-lg-mobile text-display-lg-mobile text-on-surface uppercase tracking-tighter">Señales</h1>
+<p class="font-label-sm text-label-sm text-celestial-blue opacity-70">TERMINAL_HUB // MULTIVERSO_LIVE</p>
+</div>
+<!-- 1. Top Featured Lore Alert -->
+<section class="relative">
+<div class="glass-module glow-pulse rounded-xl p-5 tactical-border overflow-hidden relative group">
+<div class="absolute top-2 right-2 flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-celestial-blue animate-pulse"></span>
+<span class="font-label-sm text-[8px] text-celestial-blue">CRÍTICO</span>
+</div>
+<h2 class="font-headline-md text-body-lg text-celestial-blue mb-2 uppercase tracking-widest">Alerta de Lore: El Vacío</h2>
+<p class="font-body-md text-on-surface-variant text-sm leading-relaxed">
+                    Se han detectado fluctuaciones en el Sector 7. Los registros de los Archivistas sugieren el despertar de una entidad pre-cósmica.
+                </p>
+<div class="mt-4 flex justify-between items-center">
+<span class="text-[10px] font-label-sm text-outline">UID: LORE-99X-ALPHA</span>
+<button class="bg-celestial-blue/10 border border-celestial-blue/40 px-3 py-1 rounded-sm font-label-sm text-[10px] text-celestial-blue hover:bg-celestial-blue/20 transition-all">DESCIFRAR</button>
+</div>
+</div>
+</section>
+<!-- 3. Quick Filters -->
+<section class="flex flex-col gap-3">
+<span class="font-label-sm text-label-sm text-outline-variant uppercase">Filtros de Facción</span>
+<div class="flex gap-2 overflow-x-auto scrollbar-hide pb-2">
+<button class="flex-shrink-0 px-4 py-2 bg-celestial-blue text-on-primary-fixed font-label-sm text-[11px] rounded-full shadow-[0_0_15px_rgba(0,245,255,0.3)]">TODO</button>
+<button class="flex-shrink-0 px-4 py-2 border border-outline/30 text-outline font-label-sm text-[11px] rounded-full hover:border-celestial-blue/50 transition-colors">ARCHIVISTAS</button>
+<button class="flex-shrink-0 px-4 py-2 border border-outline/30 text-outline font-label-sm text-[11px] rounded-full hover:border-celestial-blue/50 transition-colors">BROTHERHOOD</button>
+<button class="flex-shrink-0 px-4 py-2 border border-outline/30 text-outline font-label-sm text-[11px] rounded-full hover:border-celestial-blue/50 transition-colors">CORP</button>
+</div>
+</section>
+<!-- 2. Vertical Feed of News Cards -->
+<section class="flex flex-col gap-4">
+<!-- Tactical Alert Card -->
+<div class="glass-module rounded-lg p-0 overflow-hidden flex flex-col group">
+<div class="h-32 relative">
+<div class="absolute inset-0 bg-gradient-to-t from-[#131314] to-transparent z-10"></div>
+<img class="w-full h-full object-cover" data-alt="A sprawling futuristic city at night viewed from a high altitude, featuring neon blue glowing circuits on the buildings and flying tactical drones patrolling the airspace. The atmosphere is thick with rain and dark shadows, rendered with cinematic depth and sharp glowing highlights in a cosmic sci-fi style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB__FG1huHUdbUzuDZER_PVOgdYppNTcY6sY-x3TnHNuEBzFvZPkrMTQxeSwviao5oXftM7L4KDdp1zbXO6nXomOZxqMwsifRwwUciJkOqR8bPWlPUDEPzjx1RBHVdMdKibE8SJXAywRxWVHabWw3ywRqkpXnZuDTSeym7FKMnQ99FKRg9BG0qtKRaooudYmSS-HMox8tan_wAPY1Wiscr7ObfA6i2mnZqx7VYZ8DG44A0bI7_GenCzjPDGFV1otdBQZQr4WBqoCr6c"/>
+<div class="absolute top-3 left-3 z-20 px-2 py-0.5 bg-secondary-container text-on-secondary-container font-label-sm text-[9px] rounded">TACTICAL ALERT</div>
+</div>
+<div class="p-4 border-t border-celestial-blue/10">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-headline-md text-md text-on-surface">Operación: Ghost Drift</h3>
+<span class="text-[10px] text-outline">Hace 2h</span>
+</div>
+<p class="font-body-md text-on-surface-variant text-xs mb-4">Incursión masiva en los servidores de la Corp. Se requiere despliegue inmediato de pilotos clase A.</p>
+<div class="h-px w-full bg-gradient-to-r from-celestial-blue/50 via-transparent to-transparent mb-4"></div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1 text-celestial-blue text-[10px]">
+<span class="material-symbols-outlined text-sm">visibility</span>
+<span>4.2k</span>
+</div>
+<div class="flex items-center gap-1 text-celestial-blue text-[10px]">
+<span class="material-symbols-outlined text-sm">share</span>
+<span>TRANSmitir</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Patch Notes Card -->
+<div class="glass-module rounded-lg p-4 border-l-4 border-tertiary-container/50">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-tertiary-container text-lg">build</span>
+<span class="font-label-sm text-[10px] text-tertiary-container uppercase tracking-widest">Patch Notes v2.4.1</span>
+</div>
+<h3 class="font-headline-md text-sm text-on-surface mb-2">Optimización de Enlace Neuronal</h3>
+<ul class="space-y-1">
+<li class="flex items-center gap-2 text-[11px] text-on-surface-variant">
+<span class="w-1 h-1 rounded-full bg-tertiary-container"></span>
+                        Reducción de latencia en 15ms.
+                    </li>
+<li class="flex items-center gap-2 text-[11px] text-on-surface-variant">
+<span class="w-1 h-1 rounded-full bg-tertiary-container"></span>
+                        Nuevos módulos de encriptación Archivista.
+                    </li>
+</ul>
+</div>
+<!-- Data Stream Card -->
+<div class="glass-module rounded-lg p-4 relative overflow-hidden">
+<div class="absolute -right-8 -top-8 w-24 h-24 bg-celestial-blue/5 blur-3xl rounded-full"></div>
+<div class="flex justify-between items-center mb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-celestial-blue text-lg">sensors</span>
+<span class="font-label-sm text-[10px] text-celestial-blue uppercase">Stream de Datos</span>
+</div>
+<span class="text-[10px] text-outline font-label-sm">LIVE</span>
+</div>
+<p class="font-body-md text-on-surface-variant text-xs italic">"No estamos solos en la frecuencia. El silencio es solo una ilusión de los sentidos..."</p>
+<div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between">
+<div class="flex -space-x-2">
+<div class="w-6 h-6 rounded-full border border-background bg-surface-variant"></div>
+<div class="w-6 h-6 rounded-full border border-background bg-surface-bright"></div>
+<div class="w-6 h-6 rounded-full border border-background bg-primary-container"></div>
+</div>
+<span class="text-[9px] text-outline-variant">ARCHIVADO POR: NODE_041</span>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 w-full z-50 bg-surface-glass backdrop-blur-2xl border-t border-celestial-blue/15 shadow-[0_-10px_30px_rgba(0,0,0,0.5)] flex justify-around items-center h-20 pb-safe px-4">
+<button class="flex flex-col items-center justify-center text-outline opacity-60 hover:opacity-100 transition-opacity active:scale-90 duration-200">
+<span class="material-symbols-outlined">grid_view</span>
+<span class="font-label-caps text-label-caps mt-1">CORE</span>
+</button>
+<button class="flex flex-col items-center justify-center text-celestial-blue drop-shadow-[0_0_8px_rgba(0,245,255,0.6)] active:scale-90 transition-all duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">insights</span>
+<span class="font-label-caps text-label-caps mt-1 active-tab-glow">SIGNALS</span>
+</button>
+<button class="flex flex-col items-center justify-center text-outline opacity-60 hover:opacity-100 transition-opacity active:scale-90 duration-200">
+<span class="material-symbols-outlined">account_circle</span>
+<span class="font-label-caps text-label-caps mt-1">PILOT</span>
+</button>
+</nav>
+<!-- Background Atmospheric Elements -->
+<script>
+        // Subtle interaction for glass cards
+        document.querySelectorAll('.glass-module').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+                card.style.background = `radial-gradient(400px circle at ${x}px ${y}px, rgba(0, 245, 255, 0.05), rgba(20, 20, 22, 0.7))`;
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.background = 'rgba(20, 20, 22, 0.7)';
+            });
+        });
+
+        // Simulating loading data streams
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log("MagnopVS: Terminal Synchronized.");
+        });
+    </script>
+</body></html>

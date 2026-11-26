@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS | Quantvm Matrix Hub</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&amp;family=Space+Grotesk:wght@400;500&amp;family=Space+Mono:wght@400;700&amp;family=Audiowide&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-surface": "#e5e2e1",
+                    "on-tertiary": "#003829",
+                    "outline-muted": "#808080",
+                    "on-error": "#690005",
+                    "on-secondary-fixed": "#380038",
+                    "secondary-container": "#fe00fe",
+                    "surface-container": "#201f1f",
+                    "void-black": "#0A0A0B",
+                    "surface": "#131313",
+                    "on-primary-fixed-variant": "#004d63",
+                    "primary-container": "#00ccff",
+                    "secondary-fixed": "#ffd7f5",
+                    "error-container": "#93000a",
+                    "surface-container-highest": "#353534",
+                    "surface-bright": "#393939",
+                    "outline-variant": "#3c494e",
+                    "celestial-blue": "#00CCFF",
+                    "on-background": "#e5e2e1",
+                    "secondary": "#ffabf3",
+                    "inverse-on-surface": "#313030",
+                    "on-primary-container": "#005369",
+                    "violet-plasma": "#8A2BE2",
+                    "on-tertiary-fixed": "#002117",
+                    "surface-container-low": "#1c1b1b",
+                    "surface-variant": "#353534",
+                    "pearl-white": "rgba(255, 255, 255, 0.8)",
+                    "on-tertiary-fixed-variant": "#00513d",
+                    "surface-container-lowest": "#0e0e0e",
+                    "surface-dim": "#131313",
+                    "outline": "#869399",
+                    "secondary-fixed-dim": "#ffabf3",
+                    "on-secondary-fixed-variant": "#810081",
+                    "on-error-container": "#ffdad6",
+                    "primary-fixed": "#bbe9ff",
+                    "magenta-portal": "#FF00FF",
+                    "tertiary": "#6eefc5",
+                    "on-primary-fixed": "#001f29",
+                    "tertiary-fixed": "#79f9ce",
+                    "on-tertiary-container": "#005742",
+                    "on-secondary-container": "#500050",
+                    "tertiary-container": "#4ed2aa",
+                    "glass-surface": "rgba(18, 18, 18, 0.8)",
+                    "inverse-primary": "#006782",
+                    "background": "#131313",
+                    "error": "#ffb4ab",
+                    "on-primary": "#003545",
+                    "tertiary-fixed-dim": "#5adcb3",
+                    "on-secondary": "#5b005b",
+                    "on-surface-variant": "#bbc8d0",
+                    "surface-tint": "#5ed4ff",
+                    "primary-fixed-dim": "#5ed4ff",
+                    "surface-container-high": "#2a2a2a",
+                    "inverse-surface": "#e5e2e1",
+                    "aquamarine": "#7FFFD4",
+                    "primary": "#9de2ff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "unit": "8px",
+                    "container-max": "1280px",
+                    "margin-desktop": "64px",
+                    "margin-mobile": "16px",
+                    "gutter": "24px"
+            },
+            "fontFamily": {
+                    "headline-display": ["Audiowide", "Sora"],
+                    "label-micro": ["Space Mono"],
+                    "label-mono": ["Space Mono"],
+                    "body-md": ["Space Grotesk"],
+                    "headline-sm": ["Audiowide", "Sora"],
+                    "headline-display-mobile": ["Audiowide", "Sora"]
+            },
+            "fontSize": {
+                    "headline-display": ["36px", {"lineHeight": "1.2", "letterSpacing": "0.25em", "fontWeight": "400"}],
+                    "label-micro": ["9px", {"lineHeight": "1", "letterSpacing": "0px", "fontWeight": "400"}],
+                    "label-mono": ["10px", {"lineHeight": "1.2", "letterSpacing": "0.15em", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "headline-sm": ["20px", {"lineHeight": "1.4", "fontWeight": "400"}],
+                    "headline-display-mobile": ["24px", {"lineHeight": "1.2", "letterSpacing": "0.2em", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #0A0A0B;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(0, 204, 255, 0.05) 0%, transparent 70%),
+                linear-gradient(rgba(18, 18, 18, 0.2) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(18, 18, 18, 0.2) 1px, transparent 1px);
+            background-size: 100% 100%, 60px 60px, 60px 60px;
+            color: #e5e2e1;
+            overflow-x: hidden;
+        }
+
+        .portal-glass {
+            background: rgba(18, 18, 18, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .portal-glass:hover {
+            border-color: #00CCFF;
+            box-shadow: 0 0 40px rgba(0, 204, 255, 0.15);
+            transform: translateY(-4px);
+        }
+
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 204, 255, 0.1);
+            position: absolute;
+            top: 0;
+            z-index: 10;
+            animation: scan 4s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        .ping-glow {
+            animation: ping-custom 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+
+        @keyframes ping-custom {
+            75%, 100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        .hexagon-grid {
+            clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+        }
+
+        .spinning-ring {
+            border: 2px dashed #00CCFF;
+            animation: spin 20s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.2);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #00CCFF;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="font-body-md custom-scrollbar">
+<!-- TopNavBar -->
+<nav class="bg-glass-surface backdrop-blur-xl border-b border-outline-variant/20 shadow-[0_0_20px_rgba(0,204,255,0.1)] docked full-width top-0 sticky flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop h-16 z-50">
+<div class="flex items-center gap-4">
+<span class="text-headline-display-mobile font-headline-display text-on-surface tracking-widest">MagnopVS</span>
+<div class="hidden md:flex ml-8 gap-6 h-full items-center">
+<a class="text-celestial-blue font-bold border-b-2 border-celestial-blue h-full flex items-center px-2" href="#">Matrix Hub</a>
+<a class="text-on-surface-variant font-medium hover:text-magenta-portal hover:bg-surface-variant/30 transition-all duration-500 px-2 rounded h-8 flex items-center" href="#">Archive</a>
+<a class="text-on-surface-variant font-medium hover:text-magenta-portal hover:bg-surface-variant/30 transition-all duration-500 px-2 rounded h-8 flex items-center" href="#">Nodes</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden md:flex items-center bg-surface-container-low px-4 py-1.5 rounded-full border border-outline-variant/30">
+<span class="material-symbols-outlined text-celestial-blue text-[18px]">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-label-mono text-on-surface-variant w-48 ml-2 placeholder:text-outline-muted" placeholder="Search Quantvm Reality..." type="text"/>
+</div>
+<div class="flex gap-4">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-celestial-blue transition-colors">notifications</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-celestial-blue transition-colors">person</button>
+</div>
+</div>
+</nav>
+<!-- SideNavBar (Desktop Only) -->
+<aside class="hidden md:flex bg-surface-container-lowest fixed left-0 top-16 h-[calc(100vh-64px)] w-64 border-r border-outline-variant/10 backdrop-blur-2xl flex-col py-8 px-4 gap-y-4 z-40">
+<div class="flex items-center gap-3 px-2 mb-4">
+<div class="w-10 h-10 rounded bg-celestial-blue/20 border border-celestial-blue/40 flex items-center justify-center relative">
+<span class="material-symbols-outlined text-celestial-blue">hub</span>
+<div class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-aquamarine rounded-full ping-glow"></div>
+</div>
+<div>
+<p class="font-headline-sm text-[12px] text-celestial-blue leading-tight">System Uplink</p>
+<p class="font-label-mono text-[9px] text-on-surface-variant/70">Protocol Active</p>
+</div>
+</div>
+<nav class="flex flex-col gap-1">
+<a class="text-celestial-blue bg-primary-container/10 border-r-4 border-celestial-blue shadow-[0_0_15px_rgba(0,255,255,0.2)] flex items-center gap-3 py-3 px-4 rounded-l-lg group transition-all duration-300" href="#">
+<span class="material-symbols-outlined">hub</span>
+<span class="font-label-mono text-label-mono">Quantvm Matrix</span>
+</a>
+<a class="text-on-surface-variant/70 hover:text-on-surface hover:translate-x-2 flex items-center gap-3 py-3 px-4 transition-all duration-300" href="#">
+<span class="material-symbols-outlined">public</span>
+<span class="font-label-mono text-label-mono">Worlds</span>
+</a>
+<a class="text-on-surface-variant/70 hover:text-on-surface hover:translate-x-2 flex items-center gap-3 py-3 px-4 transition-all duration-300" href="#">
+<span class="material-symbols-outlined">auto_stories</span>
+<span class="font-label-mono text-label-mono">Stories</span>
+</a>
+<a class="text-on-surface-variant/70 hover:text-on-surface hover:translate-x-2 flex items-center gap-3 py-3 px-4 transition-all duration-300" href="#">
+<span class="material-symbols-outlined">sports_esports</span>
+<span class="font-label-mono text-label-mono">Games</span>
+</a>
+<a class="text-on-surface-variant/70 hover:text-on-surface hover:translate-x-2 flex items-center gap-3 py-3 px-4 transition-all duration-300" href="#">
+<span class="material-symbols-outlined">shopping_cart</span>
+<span class="font-label-mono text-label-mono">Marketplace</span>
+</a>
+<a class="text-on-surface-variant/70 hover:text-on-surface hover:translate-x-2 flex items-center gap-3 py-3 px-4 transition-all duration-300" href="#">
+<span class="material-symbols-outlined">construction</span>
+<span class="font-label-mono text-label-mono">Creator Hub</span>
+</a>
+</nav>
+<div class="mt-auto pt-6 px-2">
+<button class="w-full bg-celestial-blue/10 border border-celestial-blue text-celestial-blue py-3 font-label-mono text-label-mono rounded hover:bg-celestial-blue hover:text-void-black transition-all duration-300 uppercase tracking-widest scale-95 active:scale-90">
+                Enter Portal
+            </button>
+</div>
+</aside>
+<main class="md:ml-64 pt-8 pb-32">
+<div class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
+<!-- Universe Overview: Real-time telemetry -->
+<section class="mb-16">
+<div class="flex items-center justify-between mb-8">
+<div>
+<h2 class="font-headline-display text-headline-display-mobile md:text-headline-display text-on-surface">UNIVERSE OVERVIEW</h2>
+<div class="h-1 w-24 bg-gradient-to-r from-celestial-blue to-magenta-portal mt-2"></div>
+</div>
+<div class="flex items-center gap-4 font-label-mono text-label-mono text-celestial-blue border border-celestial-blue/20 px-4 py-2 bg-celestial-blue/5 backdrop-blur-sm">
+<span class="flex items-center gap-2"><span class="w-2 h-2 bg-aquamarine rounded-full ping-glow"></span> LIVE TELEMETRY</span>
+<span class="opacity-30">|</span>
+<span>ORBITRON PROTOCOL V4.2</span>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Telemetry Core Card -->
+<div class="portal-glass p-8 relative overflow-hidden md:col-span-2">
+<div class="scanline"></div>
+<div class="relative z-20 flex flex-col md:flex-row items-center gap-8">
+<!-- Energy Core Interaction -->
+<div class="relative w-48 h-48 flex items-center justify-center">
+<div class="absolute inset-0 spinning-ring opacity-40"></div>
+<div class="absolute inset-4 spinning-ring opacity-20" style="animation-direction: reverse; animation-duration: 15s;"></div>
+<div class="w-32 h-32 rounded-full overflow-hidden border border-magenta-portal/50 p-1">
+<div class="w-full h-full rounded-full bg-gradient-to-tr from-void-black to-magenta-portal/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-magenta-portal text-[48px]" style="font-variation-settings: 'FILL' 1;">vibration</span>
+</div>
+</div>
+<!-- Particles effect simulated with divs -->
+<div class="absolute w-2 h-2 bg-celestial-blue rounded-full blur-[2px] animate-ping" style="top: 20%; left: 80%;"></div>
+<div class="absolute w-1 h-1 bg-magenta-portal rounded-full blur-[1px] animate-pulse" style="bottom: 10%; right: 20%;"></div>
+</div>
+<div class="flex-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">QUANTUM CORE RESONANCE</h3>
+<p class="text-on-surface-variant font-body-md mb-6 leading-relaxed">System monitoring of cross-universal energy fluctuations. Resonance levels are currently within safe operational parameters at 98.4% coherence.</p>
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-void-black/40 border border-outline-variant/30 p-3 rounded">
+<p class="font-label-mono text-label-micro text-outline-muted uppercase">Flux Density</p>
+<p class="font-headline-sm text-celestial-blue">14.2 gΨ</p>
+</div>
+<div class="bg-void-black/40 border border-outline-variant/30 p-3 rounded">
+<p class="font-label-mono text-label-micro text-outline-muted uppercase">Latency</p>
+<p class="font-headline-sm text-magenta-portal">0.002ms</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Side Stats -->
+<div class="flex flex-col gap-4">
+<div class="portal-glass p-4 border-l-4 border-l-aquamarine">
+<p class="font-label-mono text-label-micro text-aquamarine uppercase">Active Entities</p>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-display text-[28px] text-on-surface">1,402,891</span>
+<span class="text-aquamarine text-[12px] font-label-mono">+12.4%</span>
+</div>
+</div>
+<div class="portal-glass p-4 border-l-4 border-l-violet-plasma">
+<p class="font-label-mono text-label-micro text-violet-plasma uppercase">Stabilized Nodes</p>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-display text-[28px] text-on-surface">642</span>
+<span class="text-on-surface-variant text-[12px] font-label-mono">/ 1024</span>
+</div>
+</div>
+<div class="portal-glass p-4 border-l-4 border-l-celestial-blue">
+<p class="font-label-mono text-label-micro text-celestial-blue uppercase">Matrix Throughput</p>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-display text-[28px] text-on-surface">8.4 PB/s</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- World Map: Full-screen tactical portal map -->
+<section class="mb-16">
+<div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+<div>
+<h2 class="font-headline-display text-headline-display-mobile md:text-headline-display text-on-surface">TACTICAL PORTAL MAP</h2>
+<p class="font-label-mono text-label-mono text-outline-muted mt-2 uppercase tracking-widest">Global Sector Visualization</p>
+</div>
+<div class="flex gap-2">
+<button class="bg-surface-container-high hover:bg-celestial-blue hover:text-void-black transition-all p-2 rounded border border-outline-variant/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">zoom_in</span>
+</button>
+<button class="bg-surface-container-high hover:bg-celestial-blue hover:text-void-black transition-all p-2 rounded border border-outline-variant/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">zoom_out</span>
+</button>
+<button class="bg-surface-container-high hover:bg-celestial-blue hover:text-void-black transition-all p-2 rounded border border-outline-variant/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">filter_list</span>
+</button>
+</div>
+</div>
+<div class="relative w-full aspect-[16/9] md:aspect-[1.79] overflow-hidden rounded-xl border border-celestial-blue/30 group">
+<img alt="Tactical Star Map" class="w-full h-full object-cover transition-transform duration-[10s] group-hover:scale-110" src="https://lh3.googleusercontent.com/aida/AP1WRLsBibM2F6o2dSzPOBGJScwVpr4Eh5BNbei-JpDyPIpkrWQY5UJxONAXqiWdeNPjCQlGoipmGoymneYnq9k42R7EENhAN4dzvQ3bLSh7_gs6McuS4HiswrlXcZu8CJE_7wlqFtLDYwerHJoIt66XxZUhO4o9S3M_xNkXdCmB4Nl-Sup7KHD0ggCSya-EVZbLhkH6LXlTOY2zCXmYj4ltFY_1khwvfrjLMqXZKG1aZRGxz6q9qA2EkjEWE1Fq"/>
+<!-- HUD Overlays -->
+<div class="absolute inset-0 pointer-events-none p-6 flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<div class="bg-void-black/60 backdrop-blur-md border border-celestial-blue/40 p-3 font-label-mono text-label-micro">
+<p class="text-celestial-blue">SECTOR: OMEGA-4</p>
+<p class="text-on-surface-variant">COORDS: 45.92 / -128.04</p>
+</div>
+<div class="bg-void-black/60 backdrop-blur-md border border-magenta-portal/40 p-3 font-label-mono text-label-micro text-right">
+<p class="text-magenta-portal">STATUS: BREACH DETECTED</p>
+<p class="text-on-surface-variant">LEVEL: ALPHA</p>
+</div>
+</div>
+<!-- Bottom HUD Controls -->
+<div class="flex justify-center">
+<div class="bg-void-black/80 backdrop-blur-xl border border-outline-variant/30 px-8 py-4 rounded-t-2xl flex gap-8 items-center pointer-events-auto">
+<div class="flex flex-col items-center">
+<button class="material-symbols-outlined text-celestial-blue mb-1">map</button>
+<span class="text-[8px] font-label-mono uppercase">Topology</span>
+</div>
+<div class="flex flex-col items-center opacity-40 hover:opacity-100 transition-opacity">
+<button class="material-symbols-outlined text-white mb-1">wifi_tethering</button>
+<span class="text-[8px] font-label-mono uppercase">Signal</span>
+</div>
+<div class="flex flex-col items-center opacity-40 hover:opacity-100 transition-opacity">
+<button class="material-symbols-outlined text-white mb-1">layers</button>
+<span class="text-[8px] font-label-mono uppercase">Heatmap</span>
+</div>
+<div class="w-px h-8 bg-outline-variant/30"></div>
+<div class="flex flex-col items-center group">
+<button class="w-10 h-10 rounded-full bg-magenta-portal flex items-center justify-center text-void-black hover:shadow-[0_0_20px_#FF00FF] transition-all">
+<span class="material-symbols-outlined font-bold">bolt</span>
+</button>
+<span class="text-[8px] font-label-mono text-magenta-portal mt-1 uppercase font-bold">Engage</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Grid Layout for Nodes and Timeline -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+<!-- Reality Nodes: Interactive hexagonal grid -->
+<section class="lg:col-span-2">
+<div class="flex items-center gap-4 mb-8">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">REALITY NODES</h2>
+<span class="px-2 py-0.5 bg-on-surface/10 rounded font-label-mono text-[10px]">ACTIVE SECTORS</span>
+</div>
+<div class="grid grid-cols-3 md:grid-cols-4 gap-4">
+<!-- Node Item -->
+<div class="group cursor-pointer">
+<div class="hexagon-grid portal-glass aspect-square flex flex-col items-center justify-center p-4 relative overflow-hidden">
+<div class="absolute inset-0 bg-celestial-blue/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<span class="material-symbols-outlined text-celestial-blue group-hover:scale-110 transition-transform">cloud_sync</span>
+<p class="font-label-mono text-[10px] mt-2 text-on-surface-variant group-hover:text-on-surface transition-colors text-center">SYNK-01</p>
+</div>
+</div>
+<div class="group cursor-pointer">
+<div class="hexagon-grid portal-glass aspect-square flex flex-col items-center justify-center p-4 relative overflow-hidden">
+<div class="absolute inset-0 bg-magenta-portal/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<span class="material-symbols-outlined text-magenta-portal group-hover:scale-110 transition-transform">security</span>
+<p class="font-label-mono text-[10px] mt-2 text-on-surface-variant group-hover:text-on-surface transition-colors text-center">SHIELD-9</p>
+</div>
+</div>
+<div class="group cursor-pointer">
+<div class="hexagon-grid portal-glass aspect-square flex flex-col items-center justify-center p-4 relative overflow-hidden">
+<div class="absolute inset-0 bg-aquamarine/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<span class="material-symbols-outlined text-aquamarine group-hover:scale-110 transition-transform">database</span>
+<p class="font-label-mono text-[10px] mt-2 text-on-surface-variant group-hover:text-on-surface transition-colors text-center">ARCH-VX</p>
+</div>
+</div>
+<div class="group cursor-pointer">
+<div class="hexagon-grid portal-glass aspect-square flex flex-col items-center justify-center p-4 relative overflow-hidden border-celestial-blue">
+<div class="absolute inset-0 bg-celestial-blue/20"></div>
+<span class="material-symbols-outlined text-celestial-blue scale-110">sensors</span>
+<p class="font-label-mono text-[10px] mt-2 text-on-surface font-bold text-center">SCANNING...</p>
+</div>
+</div>
+<!-- More Nodes -->
+<div class="group cursor-pointer">
+<div class="hexagon-grid portal-glass aspect-square flex flex-col items-center justify-center p-4 relative overflow-hidden">
+<span class="material-symbols-outlined text-on-surface-variant/30">lock</span>
+<p class="font-label-mono text-[10px] mt-2 text-on-surface-variant/30 text-center">LOCKED</p>
+</div>
+</div>
+<div class="group cursor-pointer">
+<div class="hexagon-grid portal-glass aspect-square flex flex-col items-center justify-center p-4 relative overflow-hidden">
+<span class="material-symbols-outlined text-on-surface-variant/30">lock</span>
+<p class="font-label-mono text-[10px] mt-2 text-on-surface-variant/30 text-center">LOCKED</p>
+</div>
+</div>
+<div class="group cursor-pointer">
+<div class="hexagon-grid portal-glass aspect-square flex flex-col items-center justify-center p-4 relative overflow-hidden">
+<span class="material-symbols-outlined text-on-surface-variant/30">lock</span>
+<p class="font-label-mono text-[10px] mt-2 text-on-surface-variant/30 text-center">LOCKED</p>
+</div>
+</div>
+<div class="group cursor-pointer">
+<div class="hexagon-grid portal-glass aspect-square flex flex-col items-center justify-center p-4 relative overflow-hidden">
+<div class="absolute inset-0 bg-violet-plasma/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<span class="material-symbols-outlined text-violet-plasma group-hover:scale-110 transition-transform">all_inclusive</span>
+<p class="font-label-mono text-[10px] mt-2 text-on-surface-variant group-hover:text-on-surface transition-colors text-center">INF-INIT</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Timeline: Vertical lore progression track -->
+<section>
+<div class="flex items-center gap-4 mb-8">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">TIMELINE</h2>
+<span class="material-symbols-outlined text-celestial-blue text-[20px]">history</span>
+</div>
+<div class="relative pl-8 border-l border-outline-variant/30 space-y-12">
+<!-- Timeline Item 1 -->
+<div class="relative">
+<div class="absolute -left-[41px] top-0 w-4 h-4 rounded-full bg-void-black border-4 border-celestial-blue z-10"></div>
+<p class="font-label-mono text-label-micro text-celestial-blue mb-1">EPOCH 04 // 20:45 UTC</p>
+<h4 class="font-headline-sm text-[16px] text-on-surface mb-2">Protocol Initialization</h4>
+<p class="text-on-surface-variant text-[14px] leading-relaxed">The Quantvm Matrix core was successfully ignited, merging 4 parallel timelines into the MagnopVS unified stream.</p>
+</div>
+<!-- Timeline Item 2 -->
+<div class="relative">
+<div class="absolute -left-[41px] top-0 w-4 h-4 rounded-full bg-void-black border-4 border-magenta-portal z-10"></div>
+<p class="font-label-mono text-label-micro text-magenta-portal mb-1">EPOCH 07 // 12:12 UTC</p>
+<h4 class="font-headline-sm text-[16px] text-on-surface mb-2">The Magenta Breach</h4>
+<p class="text-on-surface-variant text-[14px] leading-relaxed">Unstable energy leak from the Void Sector stabilized via the introduction of atmospheric glass filters.</p>
+</div>
+<!-- Timeline Item 3 -->
+<div class="relative">
+<div class="absolute -left-[41px] top-0 w-4 h-4 rounded-full bg-void-black border-4 border-outline-muted z-10"></div>
+<p class="font-label-mono text-label-micro text-outline-muted mb-1">EPOCH 12 // CURRENT</p>
+<h4 class="font-headline-sm text-[16px] text-on-surface mb-2">Matrix Synchronization</h4>
+<p class="text-on-surface-variant text-[14px] leading-relaxed">Presently aligning reality nodes SYNK-01 through ARCH-VX. Monitoring for dimensional drift.</p>
+</div>
+</div>
+</section>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-void-black border-t border-outline-variant/30 w-full z-40 relative">
+<div class="flex flex-col md:flex-row justify-between items-center py-unit-margin-mobile md:py-8 px-margin-desktop w-full max-w-container-max mx-auto">
+<div class="flex flex-col items-center md:items-start mb-6 md:mb-0">
+<span class="font-label-mono text-on-surface-variant text-label-mono uppercase tracking-widest">© 2024 MagnopVS PROTOCOL. ALL SYSTEMS OPERATIONAL.</span>
+<div class="flex gap-4 mt-2">
+<span class="w-1.5 h-1.5 bg-aquamarine rounded-full animate-pulse"></span>
+<span class="w-1.5 h-1.5 bg-aquamarine rounded-full animate-pulse" style="animation-delay: 0.2s"></span>
+<span class="w-1.5 h-1.5 bg-aquamarine rounded-full animate-pulse" style="animation-delay: 0.4s"></span>
+</div>
+</div>
+<div class="flex gap-8">
+<a class="text-on-surface-variant font-label-mono text-label-mono hover:text-magenta-portal transition-colors duration-300 uppercase" href="#">Support</a>
+<a class="text-on-surface-variant font-label-mono text-label-mono hover:text-magenta-portal transition-colors duration-300 uppercase" href="#">Download</a>
+<a class="text-on-surface-variant font-label-mono text-label-mono hover:text-magenta-portal transition-colors duration-300 uppercase" href="#">Roadmap</a>
+</div>
+</div>
+</footer>
+<!-- Bottom Nav (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 bg-void-black/95 backdrop-blur-lg h-20 flex justify-around items-center px-4 z-50">
+<div class="flex flex-col items-center text-celestial-blue drop-shadow-[0_0_10px_#00CCFF]">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">hub</span>
+<span class="text-[10px] font-label-mono mt-1">Matrix</span>
+</div>
+<div class="flex flex-col items-center text-on-surface-variant">
+<span class="material-symbols-outlined">public</span>
+<span class="text-[10px] font-label-mono mt-1">Worlds</span>
+</div>
+<div class="flex flex-col items-center text-on-surface-variant">
+<span class="material-symbols-outlined">auto_stories</span>
+<span class="text-[10px] font-label-mono mt-1">Lore</span>
+</div>
+<div class="flex flex-col items-center text-on-surface-variant">
+<span class="material-symbols-outlined">construction</span>
+<span class="text-[10px] font-label-mono mt-1">Build</span>
+</div>
+</nav>
+<script>
+        // Micro-interaction for the central energy core
+        document.addEventListener('mousemove', (e) => {
+            const glow = document.querySelector('.spinning-ring');
+            if (glow) {
+                const moveX = (e.clientX - window.innerWidth / 2) * 0.01;
+                const moveY = (e.clientY - window.innerHeight / 2) * 0.01;
+                glow.style.transform = `translate(${moveX}px, ${moveY}px) rotate(45deg)`;
+            }
+        });
+
+        // Simulating live data updates
+        setInterval(() => {
+            const telemetryValue = document.querySelector('.bg-celestial-blue/5 span:last-child');
+            if (telemetryValue) {
+                const version = (4 + Math.random() * 0.5).toFixed(1);
+                telemetryValue.innerText = `ORBITRON PROTOCOL V${version}`;
+            }
+        }, 3000);
+    </script>
+</body></html>

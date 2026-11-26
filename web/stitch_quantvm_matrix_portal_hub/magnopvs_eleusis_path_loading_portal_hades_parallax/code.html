@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Eleusis Path - Cinematic Loading</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "background": "#0e1417",
+                        "on-tertiary": "#003829",
+                        "secondary-fixed": "#ffd7f5",
+                        "on-tertiary-fixed-variant": "#00513d",
+                        "on-primary-fixed": "#001f29",
+                        "on-background": "#dee3e7",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "outline": "#879298",
+                        "surface-container-highest": "#303639",
+                        "inverse-surface": "#dee3e7",
+                        "inverse-on-surface": "#2b3135",
+                        "on-tertiary-fixed": "#002117",
+                        "surface-container-high": "#252b2e",
+                        "error": "#ffb4ab",
+                        "on-primary-container": "#005a72",
+                        "error-container": "#93000a",
+                        "surface-container-low": "#161c20",
+                        "primary-container": "#5ed4ff",
+                        "outline-variant": "#3d484e",
+                        "secondary": "#ffabf3",
+                        "surface-container-lowest": "#090f12",
+                        "primary-fixed-dim": "#5ed4ff",
+                        "secondary-container": "#fe00fe",
+                        "primary": "#bbe9ff",
+                        "primary-fixed": "#bbe9ff",
+                        "on-tertiary-container": "#005e48",
+                        "on-surface-variant": "#bdc8cf",
+                        "on-secondary-fixed": "#380038",
+                        "surface-dim": "#0e1417",
+                        "on-error-container": "#ffdad6",
+                        "surface-bright": "#343a3d",
+                        "on-secondary": "#5b005b",
+                        "tertiary-fixed": "#79f9ce",
+                        "tertiary-container": "#5adcb3",
+                        "on-secondary-fixed-variant": "#810081",
+                        "surface-container": "#1a2024",
+                        "on-secondary-container": "#500050",
+                        "surface-tint": "#5ed4ff",
+                        "tertiary-fixed-dim": "#5adcb3",
+                        "on-primary-fixed-variant": "#004d63",
+                        "on-primary": "#003545",
+                        "on-surface": "#dee3e7",
+                        "on-error": "#690005",
+                        "tertiary": "#79f9ce",
+                        "surface-variant": "#303639",
+                        "surface": "#0e1417",
+                        "inverse-primary": "#006782"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-desktop": "64px",
+                        "gutter": "24px",
+                        "margin-mobile": "20px",
+                        "container-max": "1440px",
+                        "unit": "4px"
+                    },
+                    "fontFamily": {
+                        "h2": ["Audiowide", "sans-serif"],
+                        "h3": ["Audiowide", "sans-serif"],
+                        "h1": ["Audiowide", "sans-serif"],
+                        "code-tactical": ["Orbitron", "sans-serif"],
+                        "body-md": ["Orbitron", "sans-serif"],
+                        "body-lg": ["Orbitron", "sans-serif"],
+                        "label-caps": ["Orbitron", "sans-serif"],
+                        "h1-mobile": ["Audiowide", "sans-serif"]
+                    },
+                    "fontSize": {
+                        "h2": ["32px", { "lineHeight": "1.3", "fontWeight": "400" }],
+                        "h3": ["24px", { "lineHeight": "1.3", "fontWeight": "400" }],
+                        "h1": ["48px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "400" }],
+                        "code-tactical": ["12px", { "lineHeight": "1.4", "fontWeight": "500" }],
+                        "body-md": ["14px", { "lineHeight": "1.6", "letterSpacing": "0.02em", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "letterSpacing": "0.02em", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "1", "letterSpacing": "0.15em", "fontWeight": "700" }],
+                        "h1-mobile": ["32px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "400" }]
+                    }
+                },
+            }
+        }
+    </script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #0e1417;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-panel {
+            background: rgba(14, 20, 23, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(94, 212, 255, 0.2);
+        }
+
+        .text-glow-primary {
+            text-shadow: 0 0 10px rgba(187, 233, 255, 0.6), 0 0 20px rgba(94, 212, 255, 0.4);
+        }
+
+        /* Particle System Base */
+        #particles-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .ember {
+            position: absolute;
+            background: #fe00fe;
+            border-radius: 50%;
+            opacity: 0;
+            animation: float-up linear forwards;
+            box-shadow: 0 0 8px 2px rgba(254, 0, 254, 0.6);
+        }
+
+        @keyframes float-up {
+            0% {
+                transform: translateY(100vh) scale(0.5);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Scanline Overlay */
+        .scanlines {
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+        
+        /* Progress Bar Animation */
+        .progress-bar-fill {
+            transition: width 0.1s linear;
+        }
+        
+        .fade-in {
+            animation: fadeIn 1s ease-in forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-on-background min-h-screen flex flex-col justify-center items-center relative overflow-hidden">
+<!-- Video Background Container (Parallax Base) -->
+<div class="absolute inset-0 w-[110%] h-[110%] -left-[5%] -top-[5%] z-0 transition-transform duration-300 ease-out" id="parallax-bg">
+<video autoplay="" class="w-full h-full object-cover" id="bg-video" loop="" muted="" playsinline="" src="https://jlckakyftkzgfgkmmdmc.supabase.co/storage/v1/object/public/Biblioteca/Quantvm%20Matrix/Sagas/Golden%20Apple/Eleusis%20Path/Parallax/Hades_1.mp4">
+</video>
+<!-- Tonal Overlay -->
+<div class="absolute inset-0 bg-background/50 mix-blend-multiply"></div>
+</div>
+<!-- Scanlines -->
+<div class="absolute inset-0 scanlines z-10"></div>
+<!-- Particle Layer -->
+<div id="particles-container"></div>
+<!-- Main Content Container -->
+<div class="relative z-20 flex flex-col items-center w-full max-w-4xl px-margin-mobile md:px-gutter transition-transform duration-300 ease-out" id="parallax-fg">
+<!-- Branding Section -->
+<div class="text-center mb-16 flex flex-col items-center">
+<h2 class="font-h2 text-h2 md:font-h1 md:text-h1 text-secondary tracking-[0.2em] mb-2 opacity-80">MagnopVS</h2>
+<h1 class="font-h1-mobile text-h1-mobile md:font-h1 md:text-h1 text-primary text-glow-primary tracking-widest uppercase border-b border-primary-container/30 pb-4 mb-4">ELEUSIS PATH</h1>
+<p class="font-label-caps text-label-caps text-on-surface-variant/80 tracking-[0.3em]">"CADA DECISIÓN DESCIFRA EL DESTINO"</p>
+</div>
+<!-- Loading Telemetry Panel -->
+<div class="glass-panel w-full max-w-2xl p-6 rounded-lg relative overflow-hidden">
+<!-- Corner Brackets -->
+<div class="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-primary-container"></div>
+<div class="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-primary-container"></div>
+<div class="flex justify-between items-end mb-2">
+<div class="flex flex-col">
+<span class="font-code-tactical text-code-tactical text-on-surface-variant mb-1">SYSTEM STATUS</span>
+<span class="font-label-caps text-label-caps text-primary" id="loading-status">INITIALIZING TERMINAL...</span>
+</div>
+<span class="font-h3 text-h3 text-secondary" id="loading-percentage">0%</span>
+</div>
+<!-- Progress Track -->
+<div class="w-full h-1 bg-surface-container-highest relative mt-2">
+<div class="progress-bar-fill h-full bg-secondary-container absolute top-0 left-0 w-0 shadow-[0_0_10px_#fe00fe]" id="progress-bar"></div>
+</div>
+<!-- Terminal Log Snippets -->
+<div class="mt-4 font-code-tactical text-[10px] text-on-surface-variant/40 leading-tight h-10 overflow-hidden flex flex-col justify-end">
+<div class="flex flex-col gap-1" id="terminal-logs">
+<!-- Logs injected via JS -->
+</div>
+</div>
+</div>
+<!-- CTA Action (Hidden Initially) -->
+<div class="mt-12 opacity-0 pointer-events-none transition-opacity duration-1000 hidden" id="cta-container">
+<button class="relative group px-8 py-4 bg-background/50 border border-secondary/50 backdrop-blur-sm overflow-hidden transition-all hover:bg-secondary/10 hover:border-secondary hover:shadow-[0_0_15px_rgba(255,171,243,0.3)]">
+<span class="relative z-10 font-label-caps text-label-caps text-secondary group-hover:text-primary transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">power_settings_new</span>
+                    Enter the Underworld
+                </span>
+<!-- Inner Glow -->
+<div class="absolute inset-0 shadow-[inset_0_0_10px_rgba(255,171,243,0.2)] group-hover:shadow-[inset_0_0_20px_rgba(255,171,243,0.4)] transition-shadow"></div>
+</button>
+</div>
+</div>
+<!-- Scripts -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Video playback speed
+            const video = document.getElementById('bg-video');
+            if(video) {
+                video.playbackRate = 0.16;
+            }
+
+            // Parallax Effect
+            const bg = document.getElementById('parallax-bg');
+            const fg = document.getElementById('parallax-fg');
+            
+            document.addEventListener('mousemove', (e) => {
+                const xAxis = (window.innerWidth / 2 - e.pageX) / 50;
+                const yAxis = (window.innerHeight / 2 - e.pageY) / 50;
+                
+                bg.style.transform = `translate(${xAxis}px, ${yAxis}px)`;
+                fg.style.transform = `translate(${-xAxis * 0.5}px, ${-yAxis * 0.5}px)`;
+            });
+
+            // Particle System (Embers)
+            const particlesContainer = document.getElementById('particles-container');
+            const createParticle = () => {
+                const particle = document.createElement('div');
+                particle.classList.add('ember');
+                
+                // Random properties
+                const size = Math.random() * 3 + 1;
+                const left = Math.random() * 100;
+                const duration = Math.random() * 5 + 3;
+                const delay = Math.random() * 2;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${left}%`;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+                
+                particlesContainer.appendChild(particle);
+                
+                // Cleanup
+                setTimeout(() => {
+                    particle.remove();
+                }, (duration + delay) * 1000);
+            };
+
+            // Generate initial particles
+            for(let i=0; i<30; i++) {
+                setTimeout(createParticle, Math.random() * 3000);
+            }
+            setInterval(createParticle, 200);
+
+            // Loading Logic
+            const progressBar = document.getElementById('progress-bar');
+            const percentageText = document.getElementById('loading-percentage');
+            const statusText = document.getElementById('loading-status');
+            const terminalLogs = document.getElementById('terminal-logs');
+            const ctaContainer = document.getElementById('cta-container');
+            
+            const stages = [
+                'SYNCING SOUL SIGNATURE...',
+                'CALIBRATING VOID RESONANCE...',
+                'DECODING PROTOCOL 7-DELTA',
+                'ESTABLISHING NEURAL LINK...',
+                'BREACHING TARTARUS GATEWAY...'
+            ];
+            
+            const technicalLogs = [
+                '> root_access: granted',
+                '> loading_module: mnemosyne_core.sys',
+                '> mem_alloc: 0x8F92A',
+                '> warn: temporal_distortion_detected',
+                '> bypass_security: true',
+                '> init_render_engine: hds_v2.4'
+            ];
+
+            let progress = 0;
+            let currentStage = 0;
+            
+            const updateLogs = () => {
+                if(Math.random() > 0.5) {
+                    const log = document.createElement('div');
+                    log.textContent = technicalLogs[Math.floor(Math.random() * technicalLogs.length)] + ` [${Math.random().toString(16).substr(2, 6)}]`;
+                    terminalLogs.appendChild(log);
+                    if(terminalLogs.children.length > 3) {
+                        terminalLogs.removeChild(terminalLogs.firstChild);
+                    }
+                }
+            };
+
+            const simulateLoading = setInterval(() => {
+                // Non-linear progress increment
+                const increment = Math.random() * 2 + 0.5;
+                progress += increment;
+                
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(simulateLoading);
+                    
+                    statusText.textContent = 'SYSTEM ONLINE. AWAITING COMMAND.';
+                    statusText.classList.replace('text-primary', 'text-tertiary');
+                    progressBar.classList.replace('bg-secondary-container', 'bg-tertiary-container');
+                    progressBar.style.boxShadow = '0 0 10px #5adcb3';
+                    
+                    // Show CTA
+                    ctaContainer.classList.remove('hidden');
+                    // Slight delay to allow display:block to apply before animating opacity
+                    setTimeout(() => {
+                        ctaContainer.classList.replace('opacity-0', 'opacity-100');
+                        ctaContainer.classList.add('fade-in');
+                        ctaContainer.classList.remove('pointer-events-none');
+                    }, 50);
+                } else {
+                    // Update Stage Text based on progress
+                    const expectedStage = Math.floor((progress / 100) * stages.length);
+                    if (expectedStage > currentStage && expectedStage < stages.length) {
+                        currentStage = expectedStage;
+                        statusText.textContent = stages[currentStage];
+                    }
+                    updateLogs();
+                }
+                
+                progressBar.style.width = `${progress}%`;
+                percentageText.textContent = `${Math.floor(progress)}%`;
+                
+            }, 100);
+        });
+    </script>
+</body></html>

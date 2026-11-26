@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Experience Engine: Eleusis Node</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-tint": "#8bd0ec",
+                        "inverse-surface": "#dee3e7",
+                        "tertiary-fixed-dim": "#cdbdff",
+                        "on-primary": "#003545",
+                        "on-tertiary-fixed": "#20005f",
+                        "on-surface": "#dee3e7",
+                        "tertiary-container": "#ded2ff",
+                        "on-primary-container": "#12667f",
+                        "primary-fixed-dim": "#8bd0ec",
+                        "on-tertiary": "#370096",
+                        "on-secondary-fixed": "#380038",
+                        "primary-fixed": "#baeaff",
+                        "error-container": "#93000a",
+                        "inverse-on-surface": "#2b3135",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "surface-variant": "#303639",
+                        "surface-container-high": "#252b2e",
+                        "on-secondary-container": "#500050",
+                        "on-error": "#690005",
+                        "surface-dim": "#0e1417",
+                        "secondary-container": "#fe00fe",
+                        "on-background": "#dee3e7",
+                        "background": "#0e1417",
+                        "secondary-fixed": "#ffd7f5",
+                        "on-surface-variant": "#bfc8cd",
+                        "secondary": "#ffabf3",
+                        "on-primary-fixed-variant": "#004d62",
+                        "on-secondary": "#5b005b",
+                        "inverse-primary": "#13667f",
+                        "surface-bright": "#343a3d",
+                        "on-tertiary-container": "#6733ea",
+                        "outline": "#899297",
+                        "surface-container": "#1a2024",
+                        "surface-container-low": "#161c20",
+                        "surface-container-lowest": "#090f12",
+                        "outline-variant": "#3f484c",
+                        "tertiary-fixed": "#e8deff",
+                        "on-primary-fixed": "#001f29",
+                        "on-error-container": "#ffdad6",
+                        "primary-container": "#9de2ff",
+                        "error": "#ffb4ab",
+                        "on-tertiary-fixed-variant": "#4f00d0",
+                        "on-secondary-fixed-variant": "#810081",
+                        "surface-container-highest": "#303639",
+                        "primary": "#e8f7ff",
+                        "tertiary": "#f9f2ff",
+                        "surface": "#0e1417"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "energy-stroke-width": "1px",
+                        "section-padding": "2rem",
+                        "hud-margin": "3rem",
+                        "node-gap": "1rem"
+                    },
+                    fontFamily: {
+                        "tactical-data": ["Orbitron"],
+                        "monument-lg": ["Audiowide"],
+                        "label-xs": ["Orbitron"],
+                        "monument-xl": ["Audiowide"],
+                        "narrative-body": ["Orbitron"],
+                        "tactical-title": ["Orbitron"]
+                    },
+                    fontSize: {
+                        "tactical-data": ["14px", { lineHeight: "1.6", letterSpacing: "0.05em", fontWeight: "500" }],
+                        "monument-lg": ["32px", { lineHeight: "1.2", letterSpacing: "0.02em", fontWeight: "400" }],
+                        "label-xs": ["10px", { lineHeight: "1.2", letterSpacing: "0.2em", fontWeight: "900" }],
+                        "monument-xl": ["48px", { lineHeight: "1.1", letterSpacing: "0.05em", fontWeight: "400" }],
+                        "narrative-body": ["16px", { lineHeight: "1.8", letterSpacing: "0.02em", fontWeight: "400" }],
+                        "tactical-title": ["18px", { lineHeight: "1.4", letterSpacing: "0.1em", fontWeight: "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(14, 20, 23, 0.6);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(139, 208, 236, 0.2);
+        }
+        
+        .energy-stroke-primary {
+            border: 1px solid rgba(186, 234, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        .energy-stroke-primary:hover, .energy-stroke-primary.active {
+            border-color: rgba(186, 234, 255, 1);
+            box-shadow: 0 0 15px rgba(186, 234, 255, 0.5);
+        }
+        
+        .energy-stroke-secondary {
+            border: 1px solid rgba(255, 171, 243, 0.2);
+            transition: all 0.3s ease;
+        }
+        .energy-stroke-secondary:hover, .energy-stroke-secondary.active {
+            border-color: rgba(255, 171, 243, 1);
+            box-shadow: 0 0 15px rgba(255, 171, 243, 0.5);
+        }
+
+        .hud-connector {
+            position: relative;
+        }
+        .hud-connector::after {
+            content: '';
+            position: absolute;
+            width: 1px;
+            height: 50px;
+            background: rgba(186, 234, 255, 0.4);
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 5px rgba(255, 171, 243, 0.2); }
+            50% { box-shadow: 0 0 20px rgba(255, 171, 243, 0.8); }
+            100% { box-shadow: 0 0 5px rgba(255, 171, 243, 0.2); }
+        }
+        .animate-pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+
+        .xp-block {
+            width: 8px;
+            height: 16px;
+            background-color: rgba(139, 208, 236, 0.3);
+            margin-right: 2px;
+            display: inline-block;
+        }
+        .xp-block.filled {
+            background-color: #8bd0ec;
+            box-shadow: 0 0 8px #8bd0ec;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background h-screen w-screen overflow-hidden selection:bg-secondary/30 selection:text-secondary-fixed">
+<!-- Background Layer (The Gateway) -->
+<div class="absolute inset-0 z-0">
+<img alt="" class="w-full h-full object-cover opacity-60 mix-blend-screen" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBVq12ApnqbZAnZMuLb4IvUYlQQKDGTxHMwqB7gbEbdqixwAvpRr0Nx9bd8fjBDRjrb2sq4H60fWlftToDUoXpRwaV_vQPr3Ucr6d54o99XD8vHLZ_LLEVMz-6KrGZIeHsfRpaAa1rwBsDYZAa4Bqp2fg4hm0BEsykDjzFS7fqmfUbBlPe-DB1WmBDyA9ASdwNqaNuzxuS5SBgl-3W0y9uf7hKvnyxBDGEx5peOx5uoJEWquytnfTarzU7LXfOh5FV00Qw"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent"></div>
+</div>
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-hud-margin py-4 bg-surface-dim/80 backdrop-blur-xl border-b border-primary/20 shadow-[0_0_20px_rgba(139,208,236,0.1)]">
+<div class="flex items-center gap-6">
+<h1 class="text-monument-lg font-monument-lg text-primary uppercase tracking-widest">MagnopVS</h1>
+<nav class="hidden md:flex gap-4">
+<a class="text-primary font-bold font-tactical-title text-tactical-title hover:bg-primary/10 transition-colors px-3 py-1 rounded" href="#">Eleusis</a>
+<a class="text-on-surface-variant font-tactical-title text-tactical-title hover:bg-primary/10 transition-colors px-3 py-1 rounded" href="#">Operator: 0x7E2</a>
+</nav>
+</div>
+<div class="flex items-center gap-6 font-tactical-data text-tactical-data text-primary-fixed">
+<span>MP: 98%</span>
+<span>RES: 42%</span>
+<div class="flex gap-4 text-on-surface-variant">
+<span class="material-symbols-outlined hover:text-primary transition-colors cursor-pointer" data-icon="settings_input_antenna">settings_input_antenna</span>
+<span class="material-symbols-outlined hover:text-primary transition-colors cursor-pointer" data-icon="bolt">bolt</span>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full z-40 flex flex-col py-hud-margin bg-surface-container-low/60 backdrop-blur-2xl border-r border-secondary/20 shadow-2xl w-20 hover:w-64 transition-all duration-500 group pt-24 overflow-hidden">
+<div class="px-6 mb-8 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-secondary/20 flex items-center justify-center energy-stroke-secondary">
+<span class="material-symbols-outlined text-secondary" data-icon="rocket_launch">rocket_launch</span>
+</div>
+<div>
+<h2 class="text-tactical-title font-tactical-title text-primary tracking-wider">MAGNOP</h2>
+<p class="font-label-xs text-label-xs text-secondary opacity-80 uppercase">Protocol Active</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 flex flex-col gap-2 w-full">
+<a class="flex items-center px-6 py-4 text-on-surface-variant opacity-60 hover:bg-surface-variant/40 hover:text-primary transition-colors group/link w-full" href="#">
+<span class="material-symbols-outlined min-w-[24px]" data-icon="assignment">assignment</span>
+<span class="ml-4 font-label-xs text-label-xs uppercase whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300">Mission Log</span>
+</a>
+<a class="flex items-center px-6 py-4 text-on-surface-variant opacity-60 hover:bg-surface-variant/40 hover:text-primary transition-colors group/link w-full" href="#">
+<span class="material-symbols-outlined min-w-[24px]" data-icon="account_circle">account_circle</span>
+<span class="ml-4 font-label-xs text-label-xs uppercase whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300">Character</span>
+</a>
+<a class="flex items-center px-6 py-4 text-on-surface-variant opacity-60 hover:bg-surface-variant/40 hover:text-primary transition-colors group/link w-full" href="#">
+<span class="material-symbols-outlined min-w-[24px]" data-icon="inventory_2">inventory_2</span>
+<span class="ml-4 font-label-xs text-label-xs uppercase whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300">Inventory</span>
+</a>
+<a class="flex items-center px-6 py-4 text-on-surface-variant opacity-60 hover:bg-surface-variant/40 hover:text-primary transition-colors group/link w-full" href="#">
+<span class="material-symbols-outlined min-w-[24px]" data-icon="explore">explore</span>
+<span class="ml-4 font-label-xs text-label-xs uppercase whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300">Map</span>
+</a>
+</nav>
+<div class="px-6 mt-auto whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300 mb-6">
+<button class="w-full py-2 energy-stroke-primary font-label-xs text-label-xs text-primary uppercase hover:bg-primary/10">Sync Node</button>
+</div>
+<div class="mt-auto border-t border-secondary/10 w-full">
+<a class="flex items-center px-6 py-4 text-on-surface-variant opacity-60 hover:bg-surface-variant/40 hover:text-primary transition-colors group/link w-full" href="#">
+<span class="material-symbols-outlined min-w-[24px]" data-icon="power_settings_new">power_settings_new</span>
+<span class="ml-4 font-label-xs text-label-xs uppercase whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300">Log Out</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas (Inner Sanctum) -->
+<main class="absolute inset-0 z-10 p-hud-margin pl-[calc(theme(spacing.hud-margin)+5rem)] flex flex-col justify-end pb-24 pt-24 pointer-events-none">
+<!-- Tactical Overlays (Floating) -->
+<div class="absolute top-32 left-32 pointer-events-auto">
+<div class="glass-panel p-4 rounded-xl flex items-center gap-4 hud-connector">
+<div class="relative w-16 h-16 rounded-full overflow-hidden energy-stroke-primary">
+<div class="bg-cover bg-center w-full h-full" data-alt="A futuristic sci-fi character portrait of Kael-Umbra, a glowing cybernetic rogue in dark tactical gear with neon blue and magenta accents, intense gaze, cinematic lighting, set against a dark void." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCQcmpzfXlaFo3vRFPPgWkvZ5jtLdiBjZvSzKPdTPp-A7aSKpupRe7t02Tn3w-dLSYoiymM8Lhfe3rHmEeRsN-tPFL1kb1BRbUc1YbpiQrYME3lsvpU3ef6JNFBAyIXLJblDxjaNxoBEfRLwsEmWrK8tFaQRhOI8CMtE55-j81Egm8oeRqG-ed-b5AUDGH4_EARdOxKo9YcWcJSlwoiPx6biIQ6OMPj7JSXaGw6gIoJqk6AxP4HoCnVfA')"></div>
+<div class="absolute inset-0 border-2 border-primary-fixed rounded-full opacity-50"></div>
+</div>
+<div>
+<h3 class="font-tactical-title text-tactical-title text-primary-fixed uppercase tracking-widest">Kael-Umbra</h3>
+<div class="flex items-center gap-2 mt-1">
+<span class="font-label-xs text-label-xs text-secondary">LVL 42</span>
+<div class="flex">
+<span class="xp-block filled"></span>
+<span class="xp-block filled"></span>
+<span class="xp-block filled"></span>
+<span class="xp-block filled"></span>
+<span class="xp-block"></span>
+<span class="xp-block"></span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="absolute top-32 right-hud-margin pointer-events-auto w-72">
+<div class="glass-panel p-4 rounded-xl energy-stroke-primary">
+<h4 class="font-label-xs text-label-xs text-on-surface-variant uppercase mb-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-[14px]">track_changes</span> Active Mission
+                </h4>
+<p class="font-tactical-data text-tactical-data text-primary mb-3">Seek the Golden Apple</p>
+<div class="flex flex-col gap-2">
+<div class="flex items-center gap-2 opacity-50 line-through">
+<div class="w-2 h-2 bg-secondary rounded-sm"></div>
+<span class="font-label-xs text-label-xs text-on-surface uppercase">Enter the Underworld</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 bg-primary-fixed animate-pulse rounded-sm shadow-[0_0_8px_#baeaff]"></div>
+<span class="font-label-xs text-label-xs text-primary-fixed uppercase">Locate the Resonance Chamber</span>
+</div>
+</div>
+<div class="mt-4 pt-4 border-t border-primary/10">
+<h4 class="font-label-xs text-label-xs text-on-surface-variant uppercase mb-2">Alignment</h4>
+<div class="flex justify-between items-center text-label-xs font-label-xs">
+<span class="text-secondary">MYTHOS</span>
+<div class="flex-1 mx-4 h-1 bg-surface-variant relative">
+<div class="absolute left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 bg-primary-fixed rotate-45 ml-4"></div>
+</div>
+<span class="text-primary-fixed">LOGOS</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Choice Matrix & Dialogue (Center Bottom) -->
+<div class="w-full max-w-4xl mx-auto flex flex-col items-center gap-8 pointer-events-auto mt-auto">
+<!-- Choices -->
+<div class="flex gap-6 z-20">
+<button class="relative glass-panel px-8 py-4 uppercase font-tactical-title text-tactical-title text-secondary energy-stroke-secondary group overflow-hidden animate-pulse-glow">
+<span class="relative z-10 flex items-center gap-3">
+<span class="material-symbols-outlined">flare</span>
+                        RESonate with Demeter
+                    </span>
+<div class="absolute inset-0 bg-secondary/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+</button>
+<button class="relative glass-panel px-8 py-4 uppercase font-tactical-title text-tactical-title text-primary-fixed energy-stroke-primary group overflow-hidden">
+<span class="relative z-10 flex items-center gap-3">
+<span class="material-symbols-outlined">south</span>
+                        DESCEND with Hades
+                    </span>
+<div class="absolute inset-0 bg-primary/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+</button>
+</div>
+<!-- Dialogue Box -->
+<div class="glass-panel w-full p-8 border-t-2 border-t-primary/50 relative text-center">
+<div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-surface px-4 py-1 border border-primary/30 font-label-xs text-label-xs text-primary-fixed uppercase tracking-widest shadow-[0_0_10px_rgba(186,234,255,0.2)]">
+                    System Entity / Oracle
+                </div>
+<p class="font-narrative-body text-narrative-body text-on-surface text-lg">
+                    "Traveler, the resonances of the Underworld are fluctuating. Your choice here will echo through the <span class="text-secondary font-bold">Quantvm Matrix</span>."
+                </p>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="fixed bottom-0 left-0 w-full z-30 flex justify-between items-center px-hud-margin py-2 bg-surface-dim/40 backdrop-blur-md border-t border-tertiary/10 font-label-xs text-label-xs uppercase text-tertiary-fixed-dim cursor-crosshair">
+<div>SYSTEM STABILITY: 99.8% | LATENCY: 12ms | SYNC: OPTIMAL</div>
+<div class="flex gap-6">
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">DEBUG</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">TELEMETRY</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">COORDINATES</a>
+</div>
+</footer>
+</body></html>

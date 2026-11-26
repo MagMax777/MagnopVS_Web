@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS CONTROL - Portal Configuration</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&amp;family=Space+Grotesk:wght@400;500&amp;family=JetBrains+Mono:wght@500&amp;family=Audiowide&amp;family=Orbitron:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .font-audiowide { font-family: 'Audiowide', cursive; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        
+        .glass-obsidian {
+            background: rgba(14, 14, 14, 0.8);
+            backdrop-filter: blur(30px) saturate(150%);
+            border: 1px solid rgba(219, 252, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-obsidian::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.02;
+            pointer-events: none;
+        }
+
+        .inner-glow {
+            box-shadow: inset 0 0 20px rgba(0, 240, 255, 0.05);
+        }
+
+        .divine-input {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid rgba(132, 148, 149, 0.5);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .divine-input:focus {
+            outline: none;
+            border-bottom-color: #ffabf3; /* Magenta glow */
+            box-shadow: 0 4px 12px -4px rgba(255, 171, 243, 0.3);
+        }
+
+        .node-pulse {
+            animation: pulse-glow 4s infinite ease-in-out;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { filter: drop-shadow(0 0 2px rgba(0, 219, 233, 0.3)); }
+            50% { filter: drop-shadow(0 0 10px rgba(0, 219, 233, 0.6)); }
+        }
+
+        .scrolling-content::-webkit-scrollbar {
+            width: 4px;
+        }
+        .scrolling-content::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .scrolling-content::-webkit-scrollbar-thumb {
+            background: #00dbe9;
+            border-radius: 10px;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-highest": "#353534",
+                        "primary": "#dbfcff",
+                        "outline": "#849495",
+                        "tertiary-fixed": "#efdbff",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "surface-dim": "#131313",
+                        "on-surface": "#e5e2e1",
+                        "tertiary-container": "#e9d0ff",
+                        "surface-container": "#201f1f",
+                        "on-secondary-container": "#500050",
+                        "on-primary-fixed-variant": "#004f54",
+                        "error-container": "#93000a",
+                        "on-tertiary-fixed-variant": "#6700b5",
+                        "surface-bright": "#3a3939",
+                        "surface": "#131313",
+                        "error": "#ffb4ab",
+                        "outline-variant": "#3b494b",
+                        "on-error-container": "#ffdad6",
+                        "inverse-surface": "#e5e2e1",
+                        "on-secondary-fixed": "#380038",
+                        "secondary": "#ffabf3",
+                        "on-tertiary": "#480081",
+                        "on-secondary-fixed-variant": "#810081",
+                        "inverse-on-surface": "#313030",
+                        "on-primary-container": "#006970",
+                        "secondary-container": "#fe00fe",
+                        "on-tertiary-fixed": "#2c0051",
+                        "inverse-primary": "#006970",
+                        "surface-container-lowest": "#0e0e0e",
+                        "secondary-fixed": "#ffd7f5",
+                        "primary-fixed-dim": "#00dbe9",
+                        "tertiary": "#fdf3ff",
+                        "surface-variant": "#353534",
+                        "primary-container": "#00f0ff",
+                        "on-primary": "#00363a",
+                        "surface-container-low": "#1c1b1b",
+                        "on-tertiary-container": "#8523dd",
+                        "on-error": "#690005",
+                        "tertiary-fixed-dim": "#dcb8ff",
+                        "primary-fixed": "#7df4ff",
+                        "surface-container-high": "#2a2a2a",
+                        "on-secondary": "#5b005b",
+                        "surface-tint": "#00dbe9",
+                        "on-surface-variant": "#b9cacb",
+                        "background": "#131313",
+                        "on-primary-fixed": "#002022",
+                        "on-background": "#e5e2e1"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "node-gap": "4rem",
+                        "safe-margin": "5vw",
+                        "internal-padding": "1.5rem",
+                        "gutter": "2rem"
+                    },
+                    "fontFamily": {
+                        "headline-xl": ["Syne"],
+                        "monumental-display": ["Syne"],
+                        "body-md": ["Space Grotesk"],
+                        "tactical-lg": ["Space Grotesk"],
+                        "label-mono": ["JetBrains Mono"]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface selection:bg-primary selection:text-on-primary min-h-screen overflow-hidden">
+<!-- Global Background Shader -->
+
+<!-- Top Navigation Bar (Shared Component) -->
+<header class="flex justify-between items-center w-full px-safe-margin h-16 border-b border-outline-variant bg-surface-dim relative z-50">
+<div class="font-monumental-display text-headline-xl text-primary tracking-tighter">
+            MagnopVS CONTROL
+        </div>
+<nav class="hidden md:flex gap-8">
+<a class="font-tactical-lg text-tactical-lg text-on-surface-variant hover:text-primary transition-colors duration-500" href="#">MONITOR</a>
+<a class="font-tactical-lg text-tactical-lg text-on-surface-variant hover:text-primary transition-colors duration-500" href="#">ANALYTICS</a>
+<a class="font-tactical-lg text-tactical-lg text-on-surface-variant hover:text-primary transition-colors duration-500" href="#">ARCHIVE</a>
+</nav>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer transition-all active:scale-95" data-icon="settings">settings</span>
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer transition-all active:scale-95" data-icon="power_settings_new">power_settings_new</span>
+<img class="w-8 h-8 rounded-full border border-primary/30" data-alt="A portrait of a high-tech console operator with glowing neural implants and a sleek, iridescent interface headset. The lighting is low and atmospheric, emphasizing the cool celestial cyan glow of their cybernetic features. The background is a blurred obsidian server room." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQfaOEUyo5zsnLClz4kqso6NRIKL1mFnRgOj3dXl9qky2YGSh5uDZ8StF1WBd2dHlxNJcgMO12fbPrzYyZn23T8D0b3KF6cR0XlTW9EM71NeGQJKuUugh9QkaaMd7d1dtEr_iP_9LXOEYpC899JX58IitQA5veS1hKMIBTojBTezctmrryGnTdmKKAw-XeBeb4LKs42jC1vketrZRNo-y-rUawtOtkBZNg1hTa9MimUXfViWinRYcIM45leK-gzCOx__N1zvZszTeB"/>
+</div>
+</header>
+<!-- Main Configuration Canvas -->
+<main class="relative h-[calc(100vh-64px)] w-full flex items-center justify-center p-gutter">
+<!-- Portal Configuration Modal / Shell -->
+<div class="glass-obsidian w-full max-w-6xl h-[870px] rounded-xl flex flex-col shadow-2xl relative">
+<!-- Modal Header -->
+<div class="p-8 border-b border-outline-variant flex items-center justify-between">
+<div>
+<h1 class="font-audiowide text-4xl text-primary tracking-widest drop-shadow-[0_0_15px_rgba(219,252,255,0.4)]">PORTAL CONFIGURATION</h1>
+<p class="font-label-mono text-primary/60 mt-1 uppercase tracking-tighter">System State: Ready for Alignment</p>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-3 h-3 rounded-full bg-primary animate-pulse"></div>
+<span class="font-label-mono text-primary text-xs">QUANTUM LINK: STABLE</span>
+</div>
+</div>
+<!-- Modal Content (Sidebar + Main) -->
+<div class="flex-1 flex overflow-hidden">
+<!-- Navigation Sidebar (Shared SideNav Context) -->
+<aside class="w-64 border-r border-outline-variant bg-surface-container-low/50 py-6 flex flex-col">
+<nav class="flex-1 space-y-1">
+<!-- Navigation Items -->
+<div class="px-4 mb-4">
+<span class="font-label-mono text-[10px] text-outline uppercase tracking-[0.2em]">Modules</span>
+</div>
+<a class="flex items-center gap-4 px-6 py-3 text-on-surface-variant font-label-mono hover:bg-surface-bright hover:text-primary transition-all group" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span>General</span>
+</a>
+<!-- ACTIVE TAB: Output (as per prompt context) -->
+<a class="flex items-center gap-4 px-6 py-3 bg-primary-container text-on-primary-container font-label-mono rounded-lg mx-2 group transition-all translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="broadcast_on_home">broadcast_on_home</span>
+<span>Output</span>
+</a>
+<a class="flex items-center gap-4 px-6 py-3 text-on-surface-variant font-label-mono hover:bg-surface-bright hover:text-primary transition-all group" href="#">
+<span class="material-symbols-outlined" data-icon="graphic_eq">graphic_eq</span>
+<span>Audio</span>
+</a>
+<a class="flex items-center gap-4 px-6 py-3 text-on-surface-variant font-label-mono hover:bg-surface-bright hover:text-primary transition-all group" href="#">
+<span class="material-symbols-outlined" data-icon="videocam">videocam</span>
+<span>Video</span>
+</a>
+<a class="flex items-center gap-4 px-6 py-3 text-on-surface-variant font-label-mono hover:bg-surface-bright hover:text-primary transition-all group" href="#">
+<span class="material-symbols-outlined" data-icon="keyboard">keyboard</span>
+<span>Hotkeys</span>
+</a>
+<a class="flex items-center gap-4 px-6 py-3 text-on-surface-variant font-label-mono hover:bg-surface-bright hover:text-primary transition-all group" href="#">
+<span class="material-symbols-outlined" data-icon="terminal">terminal</span>
+<span>Advanced</span>
+</a>
+</nav>
+<div class="mt-auto px-6 py-4 opacity-30">
+<div class="h-[1px] bg-outline-variant w-full mb-4"></div>
+<div class="text-[9px] font-label-mono text-outline">NODE_ID: MAGNOP-0042-VS</div>
+</div>
+</aside>
+<!-- Configuration Canvas -->
+<div class="flex-1 p-10 scrolling-content overflow-y-auto">
+<div class="space-y-12">
+<!-- Streaming Tab Section -->
+<section>
+<h2 class="font-orbitron text-xl text-primary mb-8 flex items-center gap-3">
+<span class="w-8 h-[1px] bg-primary"></span>
+                                Streaming Interface
+                            </h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+<div class="space-y-2">
+<label class="font-label-mono text-outline text-xs uppercase tracking-widest">Sector URL</label>
+<input class="divine-input w-full py-2 font-orbitron text-on-surface" type="text" value="rtmp://reality.magnop.io/broadcast/v2"/>
+</div>
+<div class="space-y-2 relative">
+<label class="font-label-mono text-outline text-xs uppercase tracking-widest">Manifestation Key</label>
+<input class="divine-input w-full py-2 font-orbitron text-on-surface tracking-[0.5em]" type="password" value="************************"/>
+<span class="material-symbols-outlined absolute right-0 bottom-2 text-primary cursor-pointer text-sm" data-icon="visibility">visibility</span>
+</div>
+</div>
+</section>
+<!-- Bitrate Controls -->
+<section>
+<h2 class="font-orbitron text-xl text-primary mb-8 flex items-center gap-3">
+<span class="w-8 h-[1px] bg-primary"></span>
+                                Core Flux Modulation
+                            </h2>
+<div class="glass-obsidian rounded-lg p-6 flex flex-col md:flex-row gap-8 items-center justify-between border-primary/20">
+<div class="flex-1 w-full">
+<label class="font-label-mono text-outline text-xs uppercase tracking-widest mb-4 block">Soul Density (Kbps)</label>
+<div class="flex items-end gap-4">
+<input class="flex-1 h-1 bg-surface-container-highest rounded-full appearance-none cursor-pointer accent-primary" max="15000" min="2000" step="500" type="range" value="8000"/>
+<span class="font-orbitron text-2xl text-secondary min-w-[120px] text-right">8,000 <span class="text-[10px] text-outline">KBPS</span></span>
+</div>
+</div>
+<div class="w-px h-12 bg-outline-variant hidden md:block"></div>
+<div class="flex-1 w-full">
+<label class="font-label-mono text-outline text-xs uppercase tracking-widest mb-2 block">Encoder Core</label>
+<div class="flex items-center gap-2 text-primary">
+<span class="material-symbols-outlined text-lg" data-icon="memory">memory</span>
+<span class="font-orbitron">Quantum Core v2 (Hardware Acceleration)</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Canvas Resolution -->
+<section>
+<h2 class="font-orbitron text-xl text-primary mb-8 flex items-center gap-3">
+<span class="w-8 h-[1px] bg-primary"></span>
+                                Reality Matrix
+                            </h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="p-6 border border-outline-variant rounded-lg hover:border-primary transition-all group cursor-pointer">
+<label class="font-label-mono text-outline text-[10px] block mb-2">CANVAS DIMENSION</label>
+<p class="font-orbitron text-lg group-hover:text-primary">3840 x 2160</p>
+<p class="font-label-mono text-[9px] text-secondary mt-1">REALITY CANVAS [4K]</p>
+</div>
+<div class="p-6 border border-outline-variant rounded-lg opacity-40">
+<label class="font-label-mono text-outline text-[10px] block mb-2">SCALED OUTPUT</label>
+<p class="font-orbitron text-lg">1920 x 1080</p>
+<p class="font-label-mono text-[9px] text-outline mt-1">SUBSPACE OPTIMIZED</p>
+</div>
+<div class="p-6 border border-outline-variant rounded-lg opacity-40">
+<label class="font-label-mono text-outline text-[10px] block mb-2">FLUX RATE</label>
+<p class="font-orbitron text-lg">60.00 FPS</p>
+<p class="font-label-mono text-[9px] text-outline mt-1">CONSTANT TEMPORAL FLOW</p>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div>
+<!-- Modal Footer Buttons -->
+<div class="p-8 border-t border-outline-variant bg-surface-container-lowest/80 flex flex-wrap gap-4 justify-between items-center">
+<div>
+<button class="px-6 py-2 border border-outline-variant text-on-surface-variant font-label-mono text-xs uppercase tracking-widest hover:bg-surface-variant hover:text-on-surface transition-all">
+                        Default Sync
+                    </button>
+</div>
+<div class="flex gap-4">
+<button class="px-8 py-2 text-on-surface-variant font-label-mono text-xs uppercase tracking-widest hover:text-error transition-all">
+                        Cancel
+                    </button>
+<button class="px-10 py-3 border border-primary text-primary font-orbitron text-sm tracking-widest relative overflow-hidden group hover:shadow-[0_0_30px_rgba(0,240,255,0.2)] transition-all">
+<span class="relative z-10">APPLY ALIGNMENT</span>
+<div class="absolute inset-0 bg-primary translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out"></div>
+<span class="absolute inset-0 flex items-center justify-center text-on-primary font-bold opacity-0 group-hover:opacity-100 transition-opacity z-20">INITIATE</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Background Orbital Nodes -->
+<div class="absolute inset-0 pointer-events-none">
+<div class="absolute top-[20%] left-[5%] w-64 h-64 border border-primary/5 rounded-full node-pulse"></div>
+<div class="absolute bottom-[10%] right-[10%] w-96 h-96 border border-secondary/5 rounded-full node-pulse" style="animation-delay: -2s;"></div>
+<div class="absolute top-[50%] right-[5%] w-32 h-32 border border-tertiary-fixed-dim/5 rounded-full node-pulse" style="animation-delay: -1s;"></div>
+</div>
+</main>
+<!-- Bottom Navigation (Mobile View - Shared Component) -->
+<footer class="fixed bottom-0 w-full flex justify-around items-center h-20 px-4 bg-surface-container-highest border-t border-outline-variant md:hidden z-50 shadow-2xl">
+<button class="flex flex-col items-center justify-center text-on-surface-variant opacity-60 hover:opacity-100 transition-all">
+<span class="material-symbols-outlined" data-icon="visibility">visibility</span>
+<span class="font-label-mono text-[10px] mt-1">PREVIEW</span>
+</button>
+<button class="flex flex-col items-center justify-center text-secondary font-bold scale-110">
+<span class="material-symbols-outlined" data-icon="broadcast_on_home">broadcast_on_home</span>
+<span class="font-label-mono text-[10px] mt-1">PROGRAM</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant opacity-60 hover:opacity-100 transition-all">
+<span class="material-symbols-outlined" data-icon="dashboard_customize">dashboard_customize</span>
+<span class="font-label-mono text-[10px] mt-1">SCENES</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant opacity-60 hover:opacity-100 transition-all">
+<span class="material-symbols-outlined" data-icon="list_alt">list_alt</span>
+<span class="font-label-mono text-[10px] mt-1">SOURCES</span>
+</button>
+</footer>
+<script>
+        // Micro-interaction for range slider pulse
+        const range = document.querySelector('input[type="range"]');
+        const rangeText = document.querySelector('.text-2xl.text-secondary');
+        
+        range.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value).toLocaleString();
+            rangeText.innerHTML = `${val} <span class="text-[10px] text-outline">KBPS</span>`;
+            
+            // Add a temporary glow effect on change
+            rangeText.style.textShadow = '0 0 15px #ffabf3';
+            setTimeout(() => {
+                rangeText.style.textShadow = 'none';
+            }, 300);
+        });
+
+        // Hover animation for buttons
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('mousedown', () => {
+                btn.style.transform = 'scale(0.95)';
+            });
+            btn.addEventListener('mouseup', () => {
+                btn.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body></html>

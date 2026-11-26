@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS - Portal Quantvm</title>
+<!-- Google Fonts: Audiowide & Orbitron -->
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;700&amp;family=Space+Mono&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-bright": "#3a393a",
+            "on-tertiary-fixed-variant": "#00513d",
+            "surface-container": "#201f20",
+            "primary-fixed-dim": "#5ed4ff",
+            "on-tertiary": "#003829",
+            "primary-container": "#00ccff",
+            "inverse-surface": "#e5e2e3",
+            "error": "#ffb4ab",
+            "on-primary-container": "#005369",
+            "tertiary-fixed": "#79f9ce",
+            "surface": "#131314",
+            "surface-tint": "#5ed4ff",
+            "error-container": "#93000a",
+            "on-background": "#e5e2e3",
+            "on-surface-variant": "#bbc8d0",
+            "surface-variant": "#353436",
+            "on-surface": "#E5E2E1",
+            "tertiary": "#6eefc5",
+            "on-error": "#690005",
+            "tertiary-container": "#4ed2aa",
+            "surface-container-lowest": "#0e0e0f",
+            "tertiary-fixed-dim": "#5adcb3",
+            "surface-container-low": "#1c1b1c",
+            "primary": "#9de2ff",
+            "void-black": "#0A0A0B",
+            "on-error-container": "#ffdad6",
+            "on-secondary-container": "#500050",
+            "on-primary": "#003545",
+            "surface-container-high": "#2a2a2b",
+            "secondary-fixed": "#ffd7f5",
+            "on-secondary": "#5b005b",
+            "magenta-portal": "#FF00FF",
+            "inverse-on-surface": "#313031",
+            "secondary": "#ffabf3",
+            "secondary-fixed-dim": "#ffabf3",
+            "inverse-primary": "#006782",
+            "glass-border": "rgba(0, 204, 255, 0.2)",
+            "on-secondary-fixed-variant": "#810081",
+            "primary-fixed": "#bbe9ff",
+            "surface-dim": "#131314",
+            "outline-variant": "#3c494e",
+            "celestial-blue": "#00CCFF",
+            "surface-container-highest": "#353436",
+            "outline": "#869399",
+            "background": "#131314",
+            "on-secondary-fixed": "#380038",
+            "on-tertiary-fixed": "#002117",
+            "on-primary-fixed": "#001f29",
+            "secondary-container": "#fe00fe",
+            "on-tertiary-container": "#005742",
+            "on-primary-fixed-variant": "#004d63"
+          },
+          fontFamily: {
+            'audiowide': ['Audiowide', 'cursive'],
+            'orbitron': ['Orbitron', 'sans-serif'],
+            'mono': ['Space Mono', 'monospace']
+          },
+          backgroundImage: {
+            'hex-pattern': "url('https://lh3.googleusercontent.com/aida-public/AB6AXuA6PY0s0YeRHnK-DRlz5HPGBMngatG3GjFCcyy44pbLlz89Lh5ah3FWc1vBWlJ8RrS09Jz-WGHYT7XrzbKmRcV0ZqUbM3mDQox5ZbRSE0bjhidynpnRhep1J0ruHqyZ4RUdaGYweEbu7cU-mKF3d-fy-tL1Gxh3g1GW9qoCrxJKT1aK-goxFQDiCRypHc7aVIqCyszxnvmmkurkPKV3QRS8-UIZW2GZ9UiyLSiPV9k1xsQsYbOMWuRvWQC0kqhn-aag46bJD0nPcbHD')",
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    @keyframes pulse-nebula {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 0.6; }
+    }
+    .nebula-glow {
+      animation: pulse-nebula 10s ease-in-out infinite;
+      background: radial-gradient(circle at center, rgba(0, 204, 255, 0.1) 0%, transparent 70%);
+    }
+    .glass-card {
+      background: rgba(19, 19, 20, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 204, 255, 0.15);
+    }
+    .quantum-glow {
+      filter: drop-shadow(0 0 20px rgba(0, 204, 255, 0.5));
+    }
+    .magenta-glow {
+      filter: drop-shadow(0 0 15px rgba(255, 0, 255, 0.4));
+    }
+    .star-field {
+      background-image: radial-gradient(1px 1px at 20px 30px, #eee, rgba(0,0,0,0)),
+                        radial-gradient(1px 1px at 40px 70px, #fff, rgba(0,0,0,0)),
+                        radial-gradient(1px 1px at 50px 160px, #ddd, rgba(0,0,0,0)),
+                        radial-gradient(1px 1px at 90px 40px, #fff, rgba(0,0,0,0)),
+                        radial-gradient(1px 1px at 130px 80px, #fff, rgba(0,0,0,0)),
+                        radial-gradient(1px 1px at 160px 120px, #ddd, rgba(0,0,0,0));
+      background-repeat: repeat;
+      background-size: 200px 200px;
+      animation: drift 120s linear infinite;
+    }
+    @keyframes drift {
+      from { background-position: 0 0; }
+      to { background-position: 1000px 1000px; }
+    }
+    .particle-trail {
+      pointer-events: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+    }
+    .node-pulse:hover {
+      filter: drop-shadow(0 0 10px #00CCFF);
+      transform: scale(1.1);
+    }
+    .portal-throb:hover {
+      animation: throb 1.5s ease-in-out infinite;
+    }
+    @keyframes throb {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.05); filter: brightness(1.3) drop-shadow(0 0 25px rgba(0, 204, 255, 0.6)); }
+    }
+    .magnoz-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,204,255,0.1), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .magnoz-card:hover::after {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="bg-void-black text-on-surface font-orbitron selection:bg-celestial-blue selection:text-black overflow-x-hidden">
+<!-- Particle Trail Placeholder -->
+<div class="particle-trail" id="particles"></div>
+<!-- BEGIN: Navigation -->
+<nav class="fixed top-0 left-0 w-full z-[100] bg-black/80 backdrop-blur-lg border-b border-celestial-blue/20 h-16 flex items-center px-6 md:px-12 justify-between">
+<div class="flex items-center gap-8">
+<a class="hover:text-white transition-colors" href="#">
+<div class="flex items-center gap-3">
+<img alt="Favicon" class="w-8 h-8 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXTJOWCPrmYxWZsSACLXQfQfQBKlC95pxo134mg4NwKmY7FeP1x9GB1hMv7XyXQYXSgsdRjiYVaX23qLkx1J0xkUjgYG4g4KGOCjD_yxRh36vmMCHvZQzNMBxuf4RWYunOZmurQnZO3J-PxbppvQiiG-h9SRQZMFcG-VwpA3QR9oR_W2XibQfFj8tIy51HXOM3DMjVm3HnTKsDay1ZBYEFqjmerBWxLPx2di6yGA3roSnJDVA804ZJtXOCFu61KcTldyHnFuvYKOvA"/>
+<h1 class="font-audiowide text-xl tracking-tighter text-white">MAGNOPVS</h1>
+</div>
+</a>
+<div class="hidden lg:flex items-center gap-6 text-[10px] uppercase tracking-[0.3em] font-bold">
+<a class="text-celestial-blue" href="#matrix">Matrix</a>
+<a class="hover:text-celestial-blue transition-colors" href="#mundos">Mundos</a>
+<a class="hover:text-celestial-blue transition-colors" href="#cronicas">MagZine</a>
+<a class="hover:text-celestial-blue transition-colors" href="#marketplace">Reliquias</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="px-6 py-2 bg-transparent border border-celestial-blue text-celestial-blue text-[10px] font-bold uppercase tracking-widest hover:bg-celestial-blue hover:text-black transition-all duration-300 shadow-[0_0_15px_rgba(0,204,255,0.2)]">
+        UPLINK APP
+      </button>
+</div>
+</nav>
+<!-- END: Navigation -->
+<!-- BEGIN: Hero Section -->
+<section class="relative min-h-screen flex flex-col items-center justify-center pt-20 overflow-hidden bg-hex-pattern bg-fixed" id="hero">
+<div class="absolute inset-0 star-field opacity-40"></div>
+<div class="absolute inset-0 nebula-glow z-0"></div>
+<div class="absolute inset-0 bg-gradient-to-b from-void-black/80 via-transparent to-void-black z-0"></div>
+<div class="relative z-10 w-full max-w-5xl px-4 text-center">
+<div class="mb-12 relative inline-block">
+<div class="absolute inset-0 bg-celestial-blue/20 blur-[100px] rounded-full scale-150 animate-pulse"></div>
+<img alt="Quantum Core" class="w-64 h-64 md:w-96 md:h-96 object-contain quantum-glow mx-auto animate-[spin_60s_linear_infinite]" src="https://lh3.googleusercontent.com/aida/AP1WRLvKzAlSvmaktnsm_3TuDv_IBibdMpj8yDTQvxwQdHi1k3Mop-e8_g_Rg57s0yKwMCFeOgBFj99F1azYHN13QmjnD92z0XHHioCXvRwzWHI2QQVvehwSamlUAqNVY164oeVfXO82b9Ic5InIWsr6gJODBbTxtUNePAxgJS1NusiZlnOvIOqRCw4g0WdKKMMstH39o9YsRPrIgLtxLacwjPn77QthAyNFRQxkXBgFzuuPs5Jm7KGBSZeq-4A"/>
+</div>
+<h1 class="font-audiowide text-6xl md:text-9xl mb-4 tracking-tighter bg-gradient-to-b from-white via-white to-celestial-blue/50 bg-clip-text text-transparent drop-shadow-lg">
+        MAGNOPVS
+      </h1>
+<p class="text-on-surface-variant font-orbitron text-sm md:text-lg max-w-2xl mx-auto mb-12 tracking-wide leading-relaxed">
+        Juega. Explora. Evoluciona. <br class="hidden md:block"/>
+        Un universo vivo donde cada decisión altera la realidad.
+      </p>
+<div class="flex flex-col md:flex-row gap-6 justify-center items-center">
+<button class="group relative px-10 py-5 bg-celestial-blue text-black font-bold uppercase tracking-[0.2em] overflow-hidden transition-all hover:scale-105 active:scale-95 shadow-[0_0_40px_rgba(0,204,255,0.4)]">
+<span class="relative z-10">EXPLORAR EL QUANTVM MATRIX</span>
+<div class="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 skew-x-12"></div>
+</button>
+</div>
+</div>
+<!-- Technical HUD Overlay -->
+<div class="absolute bottom-12 left-12 hidden xl:block text-[9px] text-celestial-blue/40 font-mono tracking-[0.4em] space-y-2 uppercase">
+<p class="flex items-center gap-2"><span class="w-1 h-1 bg-celestial-blue animate-ping"></span> CONNECTION: STABLE</p>
+<p>LATENCY: 0.001MS (QUANTUM)</p>
+<p>SYNC_ID: QXM-0921-X</p>
+</div>
+</section>
+<!-- END: Hero Section -->
+<!-- BEGIN: ¿Qué es? (Brief Summary) -->
+<section class="py-32 bg-void-black relative overflow-hidden">
+<div class="max-w-4xl mx-auto px-6 text-center">
+<h2 class="text-celestial-blue font-mono text-[10px] tracking-[0.8em] uppercase mb-6">PROTOCOLO DE ACCESO</h2>
+<h3 class="font-audiowide text-3xl md:text-5xl mb-8 uppercase text-white">¿Qué es MagnopVS?</h3>
+<p class="text-on-surface-variant text-lg leading-relaxed font-light">
+        MagnopVS no es solo un entorno; es la primera instancia del <span class="text-white font-bold">Quantvm Matrix</span>. Un meta-universo donde las historias se entrelazan y las acciones de los jugadores forjan la narrativa colectiva de mundos persistentes. Aquí, la evolución digital es tangible.
+      </p>
+</div>
+</section>
+<!-- BEGIN: Interactive Tactical Map -->
+<section class="py-32 bg-surface-container relative" id="matrix">
+<div class="max-w-7xl mx-auto px-6">
+<div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
+<div>
+<h2 class="font-audiowide text-4xl text-white uppercase tracking-wider mb-2">Explora el Quantvm Matrix</h2>
+<p class="text-celestial-blue text-xs tracking-[0.4em] font-mono">MAPA TÁCTICO DE NODOS v4.1</p>
+</div>
+<div class="text-right text-[10px] text-on-surface-variant font-mono uppercase tracking-widest hidden md:block">
+          Sectores detectados: 128 <br/>
+          Anomalías: 03
+        </div>
+</div>
+<div class="relative glass-card rounded-xl p-4 overflow-hidden group cursor-crosshair">
+<div class="absolute inset-0 bg-black/40 z-10 pointer-events-none"></div>
+<!-- Tactical Map Reference Visual -->
+<img alt="Tactical Map" class="w-full h-auto object-cover opacity-60 group-hover:opacity-80 transition-opacity duration-1000" src="https://lh3.googleusercontent.com/aida/AP1WRLsZuwpHncUtijLut_3hqtVhFAOntW9V8i94ADrVDBPgpbi2Kr26PpiNqh9YWDCt8cSwBlMXErzk8LOOBX8zb1qmmCiPJ73XtOR847vrHRcw9WOhfe4qS0xSsQTgFywbjoDlB2Ln3ZEIDHpG4Cs5lc0ElVcSFN18ABa6URsOohu5AvzeD2ciPAFEwXB-NK782NJfBiNufIqrWqp5mOHSNE5EH8jDF9IFPEFtdtAH_t_9kKC4gRFgg5OUkW9N"/>
+<!-- Interactive Nodes Overlay (Abstracted) -->
+<div class="absolute inset-0 z-20">
+<div class="absolute top-1/4 left-1/3 w-4 h-4 rounded-full bg-celestial-blue node-pulse cursor-pointer shadow-[0_0_15px_#00CCFF]" title="Nodo Sector Primario"></div>
+<div class="absolute top-1/2 left-1/2 w-3 h-3 rounded-full bg-magenta-portal node-pulse cursor-pointer shadow-[0_0_15px_#FF00FF]" title="Anomalía Detectada"></div>
+<div class="absolute bottom-1/4 right-1/4 w-4 h-4 rounded-full bg-celestial-blue node-pulse cursor-pointer shadow-[0_0_15px_#00CCFF]" title="Punto de Enlace"></div>
+</div>
+<!-- Constellation Lines SVG -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none z-15 opacity-30" preserveaspectratio="none">
+<line stroke="#00CCFF" stroke-dasharray="5,5" stroke-width="1" x1="33%" x2="50%" y1="25%" y2="50%"></line>
+<line stroke="#00CCFF" stroke-dasharray="5,5" stroke-width="1" x1="50%" x2="75%" y1="50%" y2="75%"></line>
+</svg>
+</div>
+</div>
+</section>
+<!-- BEGIN: Escoge un Mundo -->
+<section class="py-32 bg-void-black" id="mundos">
+<div class="max-w-7xl mx-auto px-6">
+<div class="text-center mb-24">
+<h2 class="font-audiowide text-5xl md:text-7xl mb-4 tracking-tighter uppercase">Escoge un Mundo</h2>
+<p class="text-magenta-portal font-mono text-xs tracking-[0.5em] uppercase">PORTALES DIMENSIONALES ACTIVOS</p>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Mundo 1: Lords of Sumer -->
+<div class="group relative bg-surface-container-low border border-white/5 hover:border-celestial-blue/40 transition-all duration-500 overflow-hidden portal-throb">
+<div class="aspect-[4/5] relative">
+<img alt="Lords of Sumer" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBy_0lSAk6x06IVKpveRFBfwUFrRIEEsxx3N3ShO-_v2JJjMiEZgOJQSeIcXdbEaj_tDlvALsgQzqgK1j3Bl0x9-AjtOlC3mrchW_XyQGHfpIbxrN4EamtsPO727YFZeihJeoIRBWWljrMcun-LDo5MlfwPa6Dmc4kQhTSEWFX-4GIz2VyXE9mrFHkhFXGPRE-5V7metFc0iGZEaP7J9lWu_N4pX7FviacRGVYNyyQZep8WactcA-eq1mGPJmYmHUVKVCSED_666jbP"/>
+<div class="absolute inset-0 bg-gradient-to-t from-void-black via-transparent to-transparent"></div>
+<div class="absolute bottom-0 left-0 w-full p-8">
+<h4 class="font-audiowide text-2xl mb-2 text-white">Lords of Sumer</h4>
+<p class="text-xs text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity duration-300">Reclama el trono en la cuna de la civilización cuántica.</p>
+<div class="mt-4 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-celestial-blue animate-pulse"></span>
+<span class="text-[10px] font-mono text-celestial-blue uppercase tracking-widest">Estado: Online</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Mundo 2: Golden Apple -->
+<div class="group relative bg-surface-container-low border border-white/5 hover:border-magenta-portal/40 transition-all duration-500 overflow-hidden portal-throb">
+<div class="aspect-[4/5] relative">
+<img alt="Golden Apple" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXTJOWCPrmYxWZsSACLXQfQfQBKlC95pxo134mg4NwKmY7FeP1x9GB1hMv7XyXQYXSgsdRjiYVaX23qLkx1J0xkUjgYG4g4KGOCjD_yxRh36vmMCHvZQzNMBxuf4RWYunOZmurQnZO3J-PxbppvQiiG-h9SRQZMFcG-VwpA3QR9oR_W2XibQfFj8tIy51HXOM3DMjVm3HnTKsDay1ZBYEFqjmerBWxLPx2di6yGA3roSnJDVA804ZJtXOCFu61KcTldyHnFuvYKOvA"/>
+<div class="absolute inset-0 bg-gradient-to-t from-void-black via-transparent to-transparent"></div>
+<div class="absolute bottom-0 left-0 w-full p-8">
+<h4 class="font-audiowide text-2xl mb-2 text-white">Golden Apple</h4>
+<p class="text-xs text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity duration-300">El mito del conocimiento prohibido en una distopía solar.</p>
+<div class="mt-4 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-magenta-portal animate-pulse"></span>
+<span class="text-[10px] font-mono text-magenta-portal uppercase tracking-widest">Estado: Anomalía Detectada</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Mundo 3: White Brotherhood -->
+<div class="group relative bg-surface-container-low border border-white/5 hover:border-white/40 transition-all duration-500 overflow-hidden portal-throb">
+<div class="aspect-[4/5] relative">
+<img alt="White Brotherhood" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA-Dmv1GVXv26-8koP4opPoK_vQ8W1WXG6J5zaZ-XCBz6lXMXiCGrDu73e13A08C_vfjnr4FKDS8ra0rVpk6-VKhcnfY6KOvTQpqbqbSL8L2Pai6qj94dCtYgUF0bj6aI8CA71X-2uqFp2AD1fOFcMvyzR-M4rVFcoNfffK_zuDhW-ACQAnSf_bgOPq4soFMpBKlBSsjMCUYfNM23FXeLjZVaU2CnkFM-A7ZEnUS66_13znVP5Z4MjSAPcA4FgP5jAWTKUIpkvh_DwW"/>
+<div class="absolute inset-0 bg-gradient-to-t from-void-black via-transparent to-transparent"></div>
+<div class="absolute bottom-0 left-0 w-full p-8">
+<h4 class="font-audiowide text-2xl mb-2 text-white">White Brotherhood</h4>
+<p class="text-xs text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity duration-300">Orden y trascendencia en los confines de la luz blanca.</p>
+<div class="mt-4 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+<span class="text-[10px] font-mono text-white uppercase tracking-widest">Estado: Estable</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- BEGIN: Conoce tu Hero (MLH & Shiddis) -->
+<section class="py-32 bg-surface-container-lowest border-y border-white/5">
+<div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+<div class="relative">
+<div class="absolute -inset-10 bg-celestial-blue/5 blur-[120px] rounded-full"></div>
+<img alt="Hero Interface" class="relative z-10 w-full max-w-lg mx-auto drop-shadow-2xl" src="https://lh3.googleusercontent.com/aida/AP1WRLuLCzQ52fPCZpQNZdFDTYhvqE7nrGWdJfvi34Zz60dhL83M9EnSFIDSsTswaBR4SH4eJ_HvPBKTe8uiIobqQDz9V__jO5rgthsAZYbw9Fckgq-e2ZFEYxcCk_mI3v0KwjM6Wj1HfUHvKofqvS-wpUaQzbW8nQ0jIty_KbBgVnDgLER_yOmtWZnx4npzZaWb6neRwGoamG0kGNE3rnW2FFKogiO2lu3vQrK0MmsBSQcd2ZJ-yC33ge65mitP"/>
+</div>
+<div>
+<h2 class="font-audiowide text-4xl mb-6 uppercase text-white">Conoce tu Hero</h2>
+<div class="space-y-8">
+<div class="p-6 border-l-4 border-celestial-blue bg-celestial-blue/5">
+<h4 class="font-audiowide text-xl text-celestial-blue mb-2">MLH SYSTEM</h4>
+<p class="text-sm text-on-surface-variant leading-relaxed">Multi-Level Holography: Gestiona tu identidad a través de capas dimensionales. Tu Hero no es estático, es una composición de realidades.</p>
+</div>
+<div class="p-6 border-l-4 border-magenta-portal bg-magenta-portal/5">
+<h4 class="font-audiowide text-xl text-magenta-portal mb-2">SHIDDIS POWER</h4>
+<p class="text-sm text-on-surface-variant leading-relaxed">Habilidades ancestrales desbloqueadas mediante la sincronización cuántica. Despierta el potencial latente de tu avatar.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- BEGIN: Últimas Crónicas (MagZine) -->
+<section class="py-32 bg-void-black" id="cronicas">
+<div class="max-w-7xl mx-auto px-6">
+<div class="flex justify-between items-end mb-16">
+<div>
+<h2 class="font-audiowide text-4xl text-white uppercase tracking-widest">MagZine: Crónicas</h2>
+<div class="h-1 w-24 bg-magenta-portal mt-4"></div>
+</div>
+<a class="text-[10px] text-celestial-blue hover:text-white transition-colors tracking-[0.3em] font-bold uppercase" href="#">Archivo Completo →</a>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<!-- News Item 1 -->
+<article class="group bg-surface-container border border-white/5 hover:border-celestial-blue/30 transition-all duration-300">
+<div class="aspect-video overflow-hidden">
+<img alt="News 1" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC52RNmLgI4FWhqPA9FQxOzlPH8Pn_-xSU59nZP9J9Vn_mAAr8G8qp0PKfhQJZFXzpKu7TcZ5XLbBi2GjFW4PXuueW_J2xrqGTBkIXZ8_A0hR13wNiZ3XRJr7jIcFFlDE_amfSgEL1IpfXnFV6mDtd_8mb6RRIZw5yEx41TaVEDoLSj4WNm2xpPOhqPcfy5-8WbydyMSiRpAvec1TGz7-IYwDlT4Q5Atefh1DAY36W0VZBECD52zF8MXocmKuj_C3wckcCwPsRw21MO"/>
+</div>
+<div class="p-6">
+<span class="text-[10px] text-magenta-portal font-mono tracking-widest uppercase mb-4 block">TRANSCRIPCIÓN_LOG</span>
+<h3 class="font-audiowide text-lg mb-4 text-white group-hover:text-celestial-blue transition-colors">El Despertar de los Sumerios</h3>
+<p class="text-xs text-on-surface-variant leading-relaxed">Nuevos fragmentos de memoria recuperados del Sector Zero revelan la conexión con los antiguos constructores.</p>
+</div>
+</article>
+<!-- News Item 2 -->
+<article class="group bg-surface-container border border-white/5 hover:border-celestial-blue/30 transition-all duration-300">
+<div class="aspect-video overflow-hidden">
+<img alt="News 2" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAbHNvHdKZxcqlYTCXdnOZK4g4NXeo0EJp34SuKEwwIiyHT5aZ8OE0IFCAkAg9SyJyhahgNlI0pvxFAcTdn6w56vHB_lPfmuE9uvGjp8vZ-sCRSuRxpuGlin_kiK1QyShNHld9uGjTQgBIAxUw6d4xAft9shbqvaFVBn_mP_dupQSZINT7XpziEshDrX8l3iU8eZ-lsZ_e5p86t9J7NGKg2zj5LGz06BHbaWhh6d3F3QlPVNP928tldNnNHvFElB2a8s6qN9Oy5pRuC"/>
+</div>
+<div class="p-6">
+<span class="text-[10px] text-celestial-blue font-mono tracking-widest uppercase mb-4 block">PROTOCOLO_ALIANZA</span>
+<h3 class="font-audiowide text-lg mb-4 text-white group-hover:text-celestial-blue transition-colors">Nexo de Faccciones</h3>
+<p class="text-xs text-on-surface-variant leading-relaxed">Los líderes del Triunvirato convocan a una sesión de emergencia en el núcleo para decidir el curso de la expansión.</p>
+</div>
+</article>
+<!-- News Item 3 -->
+<article class="group bg-surface-container border border-white/5 hover:border-celestial-blue/30 transition-all duration-300">
+<div class="aspect-video overflow-hidden">
+<img alt="News 3" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDXSjen7dDAKVOMNxck7qPQISM3GDKCVOSoyS4TR3fuyM-YqEdvNvPzIXuA6AznR5B0Zd6D4c3-po3jXc6zchgL1m8xMmHDTEAnVvxBLcUYafvVmQm1l5FUjXIvmeDf1s-zSjExKrFcYuYTe71ocKwA9dhrE7L4mDHZptIa1OY_KB46M2srUG1wPiDtBw-pH_M8eDGryZQrYGDoVACHnwIvNlGoDACjeX-buDVaSDuyahUPTl1Y1GJ_9uXegnWyKquia89lbdE3VV9b"/>
+</div>
+<div class="p-6">
+<span class="text-[10px] text-white/40 font-mono tracking-widest uppercase mb-4 block">EVENTO_ACTIVO</span>
+<h3 class="font-audiowide text-lg mb-4 text-white group-hover:text-celestial-blue transition-colors">La Gran Caza de Reliquias</h3>
+<p class="text-xs text-on-surface-variant leading-relaxed">El Marketplace se abre para el intercambio de fragmentos raros por tiempo limitado. Sincroniza ahora.</p>
+</div>
+</article>
+</div>
+</div>
+</section>
+<!-- BEGIN: Marketplace Showcase -->
+<section class="py-32 bg-surface-container-low bg-hex-pattern bg-fixed" id="marketplace">
+<div class="max-w-7xl mx-auto px-6 text-center">
+<h2 class="font-audiowide text-4xl mb-4 text-white uppercase tracking-wider">Equipamiento Táctico</h2>
+<p class="text-celestial-blue font-mono text-[10px] tracking-[0.6em] uppercase mb-20">CATÁLOGO DE RELIQUIAS CUÁNTICAS</p>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-16">
+<!-- Item 1 -->
+<div class="flex flex-col items-center">
+<div class="relative w-full aspect-square mb-8 group cursor-pointer">
+<img alt="Pedestal" class="absolute bottom-0 left-0 w-full opacity-40 group-hover:opacity-100 transition-opacity" src="https://lh3.googleusercontent.com/aida/AP1WRLvRDI9DI9ZqodCijrJVCCbhoH7OlN0jLLB1fhdCMka0RN_kBnsqVzGv_i9wd5nyml0G4jMu5g5BxaSJHgsAGHL5ShfiAjzH1_alEuV_GTwqa0hgSWydsDAKacXq-8U5j127emibWLTasH6Zn9B0TJrCElVBu2FKPFd2alpBB7rYnYqll257sgNNtrKSYQLG-EvyVxkHNNBSRTrHUCK9GUyaUj8HPh20wlb8AB1cqLwrtTrbUGVtSKK486Y"/>
+<div class="absolute inset-0 flex items-center justify-center transform group-hover:-translate-y-8 transition-transform duration-700 ease-out">
+<img alt="Chronos Shard" class="w-48 h-48 object-contain quantum-glow" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDXSjen7dDAKVOMNxck7qPQISM3GDKCVOSoyS4TR3fuyM-YqEdvNvPzIXuA6AznR5B0Zd6D4c3-po3jXc6zchgL1m8xMmHDTEAnVvxBLcUYafvVmQm1l5FUjXIvmeDf1s-zSjExKrFcYuYTe71ocKwA9dhrE7L4mDHZptIa1OY_KB46M2srUG1wPiDtBw-pH_M8eDGryZQrYGDoVACHnwIvNlGoDACjeX-buDVaSDuyahUPTl1Y1GJ_9uXegnWyKquia89lbdE3VV9b"/>
+</div>
+</div>
+<h4 class="font-audiowide text-xl text-white mb-2">Chronos Shard</h4>
+<p class="text-celestial-blue font-mono text-xs mb-6">1,250 MVS</p>
+<button class="px-8 py-2 border border-white/20 text-[10px] font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-all">ANALIZAR</button>
+</div>
+<!-- Item 2 -->
+<div class="flex flex-col items-center">
+<div class="relative w-full aspect-square mb-8 group cursor-pointer">
+<img alt="Pedestal" class="absolute bottom-0 left-0 w-full opacity-40 group-hover:opacity-100 transition-opacity" src="https://lh3.googleusercontent.com/aida/AP1WRLvRDI9DI9ZqodCijrJVCCbhoH7OlN0jLLB1fhdCMka0RN_kBnsqVzGv_i9wd5nyml0G4jMu5g5BxaSJHgsAGHL5ShfiAjzH1_alEuV_GTwqa0hgSWydsDAKacXq-8U5j127emibWLTasH6Zn9B0TJrCElVBu2FKPFd2alpBB7rYnYqll257sgNNtrKSYQLG-EvyVxkHNNBSRTrHUCK9GUyaUj8HPh20wlb8AB1cqLwrtTrbUGVtSKK486Y"/>
+<div class="absolute inset-0 flex items-center justify-center transform group-hover:-translate-y-8 transition-transform duration-700 ease-out">
+<img alt="MagnoCoin" class="w-48 h-48 object-contain magenta-glow" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCt-5i-lj8x8-3c9-O8mSd0XSYtSx9lkSXCZHWADhiV1f1sLDI3AlhQYciiCcJnkVniQn42QCArLyrkgaEO07NfcznmS0RQ52xTbN7nIBkeNHsYdAlm4uFDqX9jMUEJyBhch20ddh45ykN8Bv6EdsyCvAho63znDHKdWScP5wVLz9_ek0jqvwpVTH4n64BOIyvWs_s-Wih30e1Bxc0JHs2sonuyGJuzaLi1bQWmdcJCD121kqP-PukxlASWN5ROJ05H34yWENP4Yfo1"/>
+</div>
+</div>
+<h4 class="font-audiowide text-xl text-white mb-2">MagnoCoins</h4>
+<p class="text-magenta-portal font-mono text-xs mb-6">DIVISA_ESTABLE</p>
+<button class="px-8 py-2 border border-magenta-portal/40 text-[10px] text-magenta-portal font-bold uppercase tracking-widest hover:bg-magenta-portal hover:text-white transition-all">ADQUIRIR</button>
+</div>
+<!-- Item 3 -->
+<div class="flex flex-col items-center">
+<div class="relative w-full aspect-square mb-8 group cursor-pointer">
+<img alt="Pedestal" class="absolute bottom-0 left-0 w-full opacity-40 group-hover:opacity-100 transition-opacity" src="https://lh3.googleusercontent.com/aida/AP1WRLvRDI9DI9ZqodCijrJVCCbhoH7OlN0jLLB1fhdCMka0RN_kBnsqVzGv_i9wd5nyml0G4jMu5g5BxaSJHgsAGHL5ShfiAjzH1_alEuV_GTwqa0hgSWydsDAKacXq-8U5j127emibWLTasH6Zn9B0TJrCElVBu2FKPFd2alpBB7rYnYqll257sgNNtrKSYQLG-EvyVxkHNNBSRTrHUCK9GUyaUj8HPh20wlb8AB1cqLwrtTrbUGVtSKK486Y"/>
+<div class="absolute inset-0 flex items-center justify-center transform group-hover:-translate-y-8 transition-transform duration-700 ease-out">
+<img alt="Void Blade" class="w-48 h-48 object-contain brightness-125" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNMht-bjWONBobzK6L9m3dh7MKByvqvD-RDNIyHBIIvXL285UBGvwguNFKIuxN3DHZvo5_aRrLyaePzb-WWnBSYMg-QpU8IEL0H4D6sVrKAW0VczrCf8J2dxaMpSdbdq8iEdSeoDROxB7ircPPq0OGKG7l_6vO6CNtN-6Eo7Ykzsz48h_Am2GfSEu7iGO4oKIrH7h2emRvhg3dRbgT2w4h3b3LkUwSPdkFyLw7yW5YpbVifaTOg1A1MoAQP27YdhlQfLruzLCdzgxK"/>
+</div>
+</div>
+<h4 class="font-audiowide text-xl text-white mb-2">Void Blade</h4>
+<p class="text-white font-mono text-xs mb-6">3,000 MVS</p>
+<button class="px-8 py-2 border border-white/20 text-[10px] font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-all">RECLAMAR</button>
+</div>
+</div>
+</div>
+</section>
+<!-- BEGIN: Comunidad Section -->
+<section class="py-24 bg-void-black border-t border-white/5">
+<div class="max-w-4xl mx-auto px-6 text-center">
+<h2 class="font-audiowide text-3xl mb-12 uppercase text-white tracking-widest">Conclaves de la Comunidad</h2>
+<div class="flex flex-wrap justify-center gap-12">
+<a class="flex flex-col items-center group" href="#">
+<div class="w-16 h-16 border border-white/10 flex items-center justify-center rounded-full group-hover:border-celestial-blue group-hover:bg-celestial-blue/10 transition-all mb-4">
+<svg class="w-8 h-8 text-on-surface-variant group-hover:text-celestial-blue transition-colors" fill="currentColor" viewbox="0 0 24 24"><path d="M19.27,5.33C17.94,4.71 16.5,4.26 15,4C14.81,4.33 14.6,4.77 14.45,5.1C12.85,4.86 11.26,4.86 9.7,5.1C9.54,4.77 9.33,4.33 9.14,4C7.64,4.26 6.2,4.71 4.87,5.33C2.18,9.33 1.45,13.23 1.81,17.08C3.6,18.4 5.32,19.2 7,19.75C7.42,19.17 7.79,18.55 8.1,17.9C7.48,17.67 6.89,17.38 6.33,17.04C6.47,16.94 6.61,16.83 6.75,16.72C10.21,18.31 13.93,18.31 17.34,16.72C17.48,16.83 17.62,16.94 17.76,17.04C17.19,17.38 16.6,17.67 15.98,17.9C16.3,18.55 16.66,19.17 17.09,19.75C18.77,19.2 20.49,18.4 22.28,17.08C22.7,12.56 21.56,8.68 19.27,5.33M8.07,14.5C7.05,14.5 6.21,13.56 6.21,12.4C6.21,11.24 7.03,10.3 8.07,10.3C9.11,10.3 9.94,11.24 9.92,12.4C9.92,13.56 9.11,14.5 8.07,14.5M15.93,14.5C14.91,14.5 14.07,13.56 14.07,12.4C14.07,11.24 14.89,10.3 15.93,10.3C16.97,10.3 17.8,11.24 17.78,12.4C17.78,13.56 16.97,14.5 15.93,14.5Z"></path></svg>
+</div>
+<span class="text-[10px] font-mono tracking-widest text-on-surface-variant group-hover:text-white transition-colors">DISCORD</span>
+</a>
+<a class="flex flex-col items-center group" href="#">
+<div class="w-16 h-16 border border-white/10 flex items-center justify-center rounded-full group-hover:border-magenta-portal group-hover:bg-magenta-portal/10 transition-all mb-4">
+<svg class="w-8 h-8 text-on-surface-variant group-hover:text-magenta-portal transition-colors" fill="currentColor" viewbox="0 0 24 24"><path d="M22.46,6C21.69,6.35 20.86,6.58 20,6.69C20.88,6.16 21.56,5.32 21.88,4.31C21.05,4.81 20.13,5.16 19.16,5.36C18.37,4.5 17.26,4 16,4C13.59,4 11.64,5.95 11.64,8.35C11.64,8.69 11.67,9.03 11.76,9.36C8.12,9.17 4.91,7.43 2.76,4.79C2.38,5.44 2.17,6.2 2.17,7C2.17,8.5 2.93,9.84 4.08,10.6C3.37,10.58 2.71,10.39 2.13,10.07V10.1C2.13,12.22 3.63,13.97 5.62,14.37C5.25,14.47 4.87,14.53 4.48,14.53C4.2,14.53 3.93,14.5 3.67,14.45C4.23,16.18 5.84,17.44 7.74,17.47C6.25,18.64 4.37,19.34 2.33,19.34C1.98,19.34 1.63,19.32 1.29,19.28C3.22,20.52 5.51,21.24 7.97,21.24C16,21.24 20.39,14.61 20.39,8.85C20.39,8.66 20.39,8.47 20.38,8.28C21.24,7.66 21.99,6.89 22.46,6Z"></path></svg>
+</div>
+<span class="text-[10px] font-mono tracking-widest text-on-surface-variant group-hover:text-white transition-colors">X_QUANTVM</span>
+</a>
+</div>
+</div>
+</section>
+<!-- BEGIN: Descargar App -->
+<section class="py-32 relative bg-void-black border-t border-celestial-blue/30">
+<div class="absolute inset-0 bg-gradient-to-t from-celestial-blue/5 to-transparent"></div>
+<div class="max-w-5xl mx-auto text-center px-6 relative z-10">
+<div class="inline-block p-4 border border-celestial-blue/20 bg-celestial-blue/5 mb-12">
+<p class="text-celestial-blue font-mono text-xs animate-pulse">ESTABLISHING QUANTUM LINK...</p>
+</div>
+<h2 class="font-audiowide text-5xl md:text-7xl mb-8 uppercase leading-tight text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.2)]">El Portal te espera</h2>
+<p class="text-on-surface-variant text-xl mb-16 max-w-2xl mx-auto leading-relaxed">Instala el Uplink y reclama tu lugar en el Matrix. Disponible para todas las interfaces de realidad.</p>
+<div class="flex flex-wrap justify-center gap-8">
+<button class="px-12 py-5 bg-celestial-blue text-black font-bold uppercase tracking-[0.2em] hover:bg-white transition-all shadow-[0_0_30px_rgba(0,204,255,0.3)] flex items-center gap-3">
+<svg class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24"><path d="M21,16.5C21,16.88 20.79,17.21 20.47,17.38L12.57,21.82C12.41,21.94 12.21,22 12,22C11.79,22 11.59,21.94 11.43,21.82L3.53,17.38C3.21,17.21 3,16.88 3,16.5V7.5C3,7.12 3.21,6.79 3.53,6.62L11.43,2.18C11.59,2.06 11.79,2 12,2C12.21,2 12.41,2.06 12.57,2.18L20.47,6.62C20.79,6.79 21,7.12 21,7.5V16.5Z"></path></svg>
+          DESCARGAR PC
+        </button>
+<button class="px-12 py-5 border-2 border-white text-white font-bold uppercase tracking-[0.2em] hover:bg-white hover:text-black transition-all flex items-center gap-3">
+<svg class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24"><path d="M17,1H7A2,2 0 0,0 5,3V21A2,2 0 0,0 7,23H17A2,2 0 0,0 19,21V3A2,2 0 0,0 17,1M17,19H7V5H17V19M12,16A1.5,1.5 0 1,1 10.5,17.5A1.5,1.5 0 0,1 12,16Z"></path></svg>
+          MOBILE APP
+        </button>
+</div>
+<div class="mt-20 flex flex-wrap justify-center gap-12 text-[10px] text-on-surface-variant font-mono uppercase tracking-[0.3em]">
+<span class="flex items-center gap-2"><span class="w-1 h-1 bg-green-500"></span> WIN_OS: READY</span>
+<span class="flex items-center gap-2"><span class="w-1 h-1 bg-green-500"></span> ANDROID: READY</span>
+<span class="flex items-center gap-2"><span class="w-1 h-1 bg-green-500"></span> IOS: READY</span>
+</div>
+</div>
+</section>
+<!-- BEGIN: Footer -->
+<footer class="bg-surface-container-lowest border-t border-white/5 pt-20 pb-12 px-6 md:px-12">
+<div class="max-w-7xl mx-auto">
+<div class="flex flex-col md:flex-row justify-between items-start gap-16 mb-20">
+<div>
+<h2 class="font-audiowide text-3xl tracking-tighter text-white mb-4">MAGNOPVS</h2>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-[0.4em] max-w-xs">
+            El primer nodo de la realidad persistente. El Quantvm Matrix es un sistema en evolución.
+          </p>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-12 text-[10px] uppercase font-bold tracking-[0.2em] text-on-surface-variant">
+<div class="space-y-4">
+<h5 class="text-white">Explorar</h5>
+<a class="block hover:text-celestial-blue" href="#">Portal</a>
+<a class="block hover:text-celestial-blue" href="#">Nodos</a>
+<a class="block hover:text-celestial-blue" href="#">MagZine</a>
+</div>
+<div class="space-y-4">
+<h5 class="text-white">Legal</h5>
+<a class="block hover:text-celestial-blue" href="#">Privacidad</a>
+<a class="block hover:text-celestial-blue" href="#">Términos</a>
+<a class="block hover:text-celestial-blue" href="#">Cookies</a>
+</div>
+<div class="space-y-4">
+<h5 class="text-white">Soporte</h5>
+<a class="block hover:text-celestial-blue" href="#">Codex</a>
+<a class="block hover:text-celestial-blue" href="#">Uplink</a>
+<a class="block hover:text-celestial-blue" href="#">Contacto</a>
+</div>
+<div class="space-y-4">
+<h5 class="text-white">Conclave</h5>
+<a class="block hover:text-celestial-blue" href="#">Discord</a>
+<a class="block hover:text-celestial-blue" href="#">Twitter</a>
+<a class="block hover:text-celestial-blue" href="#">GitHub</a>
+</div>
+</div>
+</div>
+<div class="pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-8 text-[9px] text-on-surface-variant font-mono uppercase tracking-[0.4em]">
+<p>© 2142 MAGNOPVS QUANTVM MATRIX. ALL REALITIES RESERVED.</p>
+<div class="flex gap-10">
+<span class="text-magenta-portal flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-magenta-portal animate-ping"></span>
+            Matrix Status: Optimal
+          </span>
+<span>Build: v0.99.1-BETA</span>
+</div>
+</div>
+<div class="mt-8 text-center text-[8px] text-on-surface-variant/30 uppercase tracking-[0.2em]">
+        Advertencia: La exposición prolongada al Matrix puede alterar su percepción de la causalidad lineal. MagnopVS no se responsabiliza por evoluciones espontáneas de conciencia.
+      </div>
+</div>
+</footer>
+<!-- END: Footer -->
+<script>
+    // Simple particle trail effect
+    const container = document.getElementById('particles');
+    let particles = [];
+    
+    document.addEventListener('mousemove', (e) => {
+      const particle = document.createElement('div');
+      particle.className = 'absolute w-1 h-1 bg-celestial-blue rounded-full pointer-events-none opacity-50';
+      particle.style.left = e.clientX + 'px';
+      particle.style.top = e.clientY + 'px';
+      container.appendChild(particle);
+      
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 2 + 1;
+      const vx = Math.cos(angle) * speed;
+      const vy = Math.sin(angle) * speed;
+      
+      let opacity = 0.5;
+      const animate = () => {
+        const left = parseFloat(particle.style.left);
+        const top = parseFloat(particle.style.top);
+        particle.style.left = (left + vx) + 'px';
+        particle.style.top = (top + vy) + 'px';
+        opacity -= 0.02;
+        particle.style.opacity = opacity;
+        
+        if (opacity > 0) {
+          requestAnimationFrame(animate);
+        } else {
+          particle.remove();
+        }
+      };
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body></html>

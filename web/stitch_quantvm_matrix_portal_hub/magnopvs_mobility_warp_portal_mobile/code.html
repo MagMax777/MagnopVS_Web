@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>MagnopVS Mobility: Warp Portal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&amp;family=Space+Mono:wght@400;700&amp;family=Orbitron:wght@400;700&amp;family=Audiowide&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-container": "#dcd9d8",
+                        "on-secondary-container": "#500050",
+                        "inverse-primary": "#006970",
+                        "on-tertiary-fixed": "#1c1b1b",
+                        "background": "#131314",
+                        "surface-bright": "#3a393a",
+                        "error-container": "#93000a",
+                        "on-primary-fixed": "#002022",
+                        "primary-fixed": "#7df4ff",
+                        "on-tertiary-fixed-variant": "#474746",
+                        "secondary": "#ffabf3",
+                        "on-primary-fixed-variant": "#004f54",
+                        "on-tertiary-container": "#5f5e5e",
+                        "inverse-surface": "#e5e2e3",
+                        "surface": "#131314",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "on-surface": "#e5e2e3",
+                        "surface-container-high": "#2a2a2b",
+                        "surface-container-low": "#1c1b1c",
+                        "primary-container": "#00f0ff",
+                        "primary-fixed-dim": "#00dbe9",
+                        "secondary-fixed": "#ffd7f5",
+                        "error": "#ffb4ab",
+                        "on-primary": "#00363a",
+                        "surface-container-lowest": "#0e0e0f",
+                        "primary": "#dbfcff",
+                        "outline-variant": "#3b494b",
+                        "on-background": "#e5e2e3",
+                        "outline": "#849495",
+                        "surface-variant": "#353436",
+                        "on-tertiary": "#313030",
+                        "inverse-on-surface": "#313031",
+                        "tertiary-fixed": "#e5e2e1",
+                        "on-primary-container": "#006970",
+                        "surface-container-highest": "#353436",
+                        "surface-dim": "#131314",
+                        "on-error": "#690005",
+                        "on-error-container": "#ffdad6",
+                        "on-surface-variant": "#b9cacb",
+                        "surface-container": "#201f20",
+                        "tertiary": "#f8f5f5",
+                        "on-secondary-fixed": "#380038",
+                        "tertiary-fixed-dim": "#c8c6c5",
+                        "secondary-container": "#fe00fe",
+                        "surface-tint": "#00dbe9",
+                        "on-secondary": "#5b005b",
+                        "on-secondary-fixed-variant": "#810081"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "16px",
+                        "margin-mobile": "20px",
+                        "container-max": "1440px",
+                        "unit": "4px",
+                        "margin-desktop": "64px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Space Grotesk"],
+                        "data-primary": ["Geist"],
+                        "label-mono": ["Space Mono"],
+                        "body-reg": ["Geist"],
+                        "headline-md": ["Space Grotesk"],
+                        "display-lg-mobile": ["Space Grotesk"],
+                        "orbitron": ["Orbitron"],
+                        "audiowide": ["Audiowide"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "data-primary": ["18px", {"lineHeight": "24px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "label-mono": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "400"}],
+                        "body-reg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "display-lg-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(0, 219, 233, 0.2);
+        }
+
+        .energy-stroke {
+            border: 1px solid rgba(0, 219, 233, 0.4);
+            box-shadow: 0 0 10px rgba(0, 219, 233, 0.15);
+        }
+
+        .scanning-reticle {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-top: 2px solid #00f0ff;
+            border-left: 2px solid #00f0ff;
+        }
+
+        .reticle-tr { transform: rotate(90deg); right: 0; top: 0; }
+        .reticle-bl { transform: rotate(-90deg); left: 0; bottom: 0; }
+        .reticle-br { transform: rotate(180deg); right: 0; bottom: 0; }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.85; }
+        }
+
+        .flicker-data {
+            animation: flicker 2s infinite;
+        }
+
+        .glow-active {
+            box-shadow: 0 0 15px rgba(0, 219, 233, 0.5);
+        }
+
+        /* Tactical Map Scanlines */
+        .scanlines {
+            background: linear-gradient(
+                to bottom,
+                transparent 50%,
+                rgba(0, 219, 233, 0.02) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+
+        .nav-label {
+            font-family: 'Space Mono', monospace;
+            text-transform: none; /* JSON Casing Integrity */
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-reg antialiased selection:bg-primary-container selection:text-on-primary-container overflow-hidden h-screen flex flex-col">
+<!-- Background Layer -->
+<div class="fixed inset-0 z-0">
+<img class="w-full h-full object-cover opacity-60" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOz0mEwBsLJEt7RbvaZdsrGawO-sFPymPYvxTw1j_J5vyw2X4ZnO4uVPDa0pWRfko40Iw7KmQYvnl5Q-4gfgnpb7TfoqDVefgyqgod4M15ATG3yPOomOFSHaRBp3xmRyqTQN8RiJDejc2QDXRD9v052WbNuL3MR8j-b6Vf3driIrjKp7nE1atj6Zx5NeH0UNvXg-QBsXuqHht7ALCpmLBlx8Oyajge0Yjvwa81PTix-aMBmkt1qTLmVQuoZ-5QefY9CDjYmBrooT1X"/>
+<div class="absolute inset-0 scanlines"></div>
+</div>
+<!-- Top Navigation Shell -->
+<header class="w-full top-0 sticky z-50 bg-background/80 backdrop-blur-xl border-b border-outline-variant flex justify-between items-center px-gutter py-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-3xl">cyclone</span>
+<h1 class="font-audiowide text-primary text-xl tracking-wider">Warp Portal</h1>
+</div>
+<div class="flex items-center gap-2 bg-surface-container px-3 py-1.5 rounded-lg border border-primary/20">
+<span class="font-orbitron text-primary text-sm">12.4k QNTM</span>
+</div>
+</header>
+<!-- Main Content Area (Mobile Scrollable View) -->
+<main class="relative z-10 flex-1 overflow-y-auto pb-32 px-gutter pt-4 space-y-6">
+<!-- Tactical Map Section -->
+<section class="w-full aspect-[4/3] rounded-xl overflow-hidden energy-stroke relative">
+<div class="absolute inset-0 bg-surface-container-lowest">
+<!-- Hypothetical Neo-Tokyo Tactical Map -->
+<div class="absolute inset-0 opacity-40">
+<img class="w-full h-full object-cover" data-alt="A top-down tactical neon blueprint of a futuristic city grid with glowing blue and magenta data paths, sector indicators, and floating holographic UI elements. Dark obsidian surfaces with cyan vector lines, reflecting a high-stakes cosmic mercenary hub aesthetic. 8k resolution, cinematic lighting, sharp technical details." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMSlYbtyNb8ik1YgS94AHX5fEO9dQ3WiFKe9a2HdU__ISGJt3Zz9P3bGVwsPDLfHvsqe3b4COj0967pP0ljf_c9zQWLwcvBGIwUP3oAnG2vRmBuRS_NTIT2ffhCsxgymQNVatpDW_xlihM35VMZmmitaXVk18oMdZ84qrhRfQU_SlyfAAdBCGUmd6c0TSxsNfy7EEx539umdVJRJOMFe9-FwOEZsxLkVa31OH762YY8vQFJ7Jjc_GtovW67oOF8zMpo_zXJBmbBODl"/>
+</div>
+</div>
+<!-- Map Overlays -->
+<div class="absolute top-4 left-4 glass-panel p-2 px-3 rounded-lg flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-primary glow-active animate-pulse"></div>
+<span class="font-label-mono text-xs text-primary">DESTINATION: SECTOR 7</span>
+</div>
+<div class="absolute bottom-4 right-4 glass-panel p-2 px-3 rounded-lg flex flex-col items-end">
+<span class="font-orbitron text-xs text-on-surface-variant">FLUX OFFSET</span>
+<span class="font-orbitron text-sm text-primary">0.0034 λ</span>
+</div>
+<!-- Scanning Crosshair -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<div class="relative w-24 h-24">
+<div class="scanning-reticle"></div>
+<div class="scanning-reticle reticle-tr"></div>
+<div class="scanning-reticle reticle-bl"></div>
+<div class="scanning-reticle reticle-br"></div>
+</div>
+</div>
+</section>
+<!-- Vehicle Selection Cluster (Bento Style) -->
+<section class="space-y-4">
+<div class="flex justify-between items-end">
+<h2 class="font-headline-md text-primary tracking-tighter">Transport Core</h2>
+<span class="font-label-mono text-xs text-on-surface-variant opacity-60">ID: https://lh3.googleusercontent.com/aida-public/AB6AXuBs0BYCXIRLN9C0AI15ImkksGIMYUSMBIiS0Sf-sp9vOrVjdG0YUDPu8KrkGcI9N6u-F5k1xsngyt8NRzWgPBe6ELM311Yh8Moc5anox6O-853Rq6T1t4KtxVtzZLyOApc1-tEdJ_iv9SogObgp6aP5o_T1sII7Iyj7TRXacuWhLeVoT5LHuzFS8fVIbL3IdAOPFP-MkJ5dIpZZj_SAlytDsI1irGicbRqnL4ESybCA3B-HJWOdykUF8TTBlIBngEn3Sv7aJhILFIlk</span>
+</div>
+<!-- Vehicle Class Selector Grid -->
+<div class="grid grid-cols-1 gap-4">
+<!-- Active Selection Card -->
+<div class="glass-panel rounded-xl p-4 flex gap-4 energy-stroke relative group overflow-hidden glow-active">
+<div class="absolute top-0 right-0 w-24 h-24 bg-primary/5 blur-3xl rounded-full"></div>
+<div class="w-32 h-24 bg-surface-container rounded-lg overflow-hidden border border-primary/30 flex items-center justify-center">
+<img class="w-full h-full object-contain scale-125" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBs0BYCXIRLN9C0AI15ImkksGIMYUSMBIiS0Sf-sp9vOrVjdG0YUDPu8KrkGcI9N6u-F5k1xsngyt8NRzWgPBe6ELM311Yh8Moc5anox6O-853Rq6T1t4KtxVtzZLyOApc1-tEdJ_iv9SogObgp6aP5o_T1sII7Iyj7TRXacuWhLeVoT5LHuzFS8fVIbL3IdAOPFP-MkJ5dIpZZj_SAlytDsI1irGicbRqnL4ESybCA3B-HJWOdykUF8TTBlIBngEn3Sv7aJhILFIlk" style="filter: drop-shadow(0 0 8px rgba(0, 219, 233, 0.4));"/>
+</div>
+<div class="flex-1 flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-start">
+<h3 class="font-orbitron text-lg text-primary">Nexus Lite</h3>
+<span class="bg-primary/20 text-primary px-2 py-0.5 rounded text-[10px] font-orbitron border border-primary/30 uppercase">Selected</span>
+</div>
+<p class="font-label-mono text-[10px] text-on-surface-variant mt-1 leading-tight">Short-range orbital jumps. 88% stability.</p>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-orbitron text-xl text-primary flicker-data">4.2</span>
+<span class="font-label-mono text-xs text-on-surface-variant">QNTM</span>
+</div>
+</div>
+</div>
+<!-- Secondary Option Card -->
+<div class="glass-panel rounded-xl p-4 flex gap-4 border border-outline-variant hover:border-primary/40 transition-all cursor-pointer group">
+<div class="w-32 h-24 bg-surface-container rounded-lg overflow-hidden border border-outline-variant flex items-center justify-center">
+<div class="relative w-full h-full grayscale group-hover:grayscale-0 transition-all opacity-60 group-hover:opacity-100 flex items-center justify-center">
+<!-- Simulation of the second vehicle from image 675 -->
+<img class="w-full h-full object-cover scale-[1.8] translate-x-1/4 -translate-y-1/4" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBs0BYCXIRLN9C0AI15ImkksGIMYUSMBIiS0Sf-sp9vOrVjdG0YUDPu8KrkGcI9N6u-F5k1xsngyt8NRzWgPBe6ELM311Yh8Moc5anox6O-853Rq6T1t4KtxVtzZLyOApc1-tEdJ_iv9SogObgp6aP5o_T1sII7Iyj7TRXacuWhLeVoT5LHuzFS8fVIbL3IdAOPFP-MkJ5dIpZZj_SAlytDsI1irGicbRqnL4ESybCA3B-HJWOdykUF8TTBlIBngEn3Sv7aJhILFIlk"/>
+</div>
+</div>
+<div class="flex-1 flex flex-col justify-between">
+<div>
+<h3 class="font-orbitron text-lg text-on-surface-variant group-hover:text-primary transition-colors">Quantum Prime</h3>
+<p class="font-label-mono text-[10px] text-on-surface-variant mt-1 leading-tight">Reinforced intersector hull. Maximum payload.</p>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-orbitron text-xl text-on-surface-variant group-hover:text-primary transition-colors">12.8</span>
+<span class="font-label-mono text-xs text-on-surface-variant">QNTM</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Transport Params -->
+<section class="grid grid-cols-2 gap-4">
+<div class="glass-panel p-3 rounded-xl flex flex-col gap-1 border-l-2 border-primary">
+<span class="font-label-mono text-[10px] text-on-surface-variant">ETA ARRIVAL</span>
+<span class="font-orbitron text-sm text-primary">02:45 <span class="text-[10px]">ms</span></span>
+</div>
+<div class="glass-panel p-3 rounded-xl flex flex-col gap-1 border-l-2 border-secondary">
+<span class="font-label-mono text-[10px] text-on-surface-variant">RISK FACTOR</span>
+<span class="font-orbitron text-sm text-secondary">LOW <span class="material-symbols-outlined text-xs align-middle">verified</span></span>
+</div>
+</section>
+</main>
+<!-- Bottom Action Anchor -->
+<div class="fixed bottom-0 left-0 w-full z-50 p-gutter bg-gradient-to-t from-background via-background/90 to-transparent">
+<button class="w-full bg-primary-container text-on-primary-container font-orbitron font-bold text-lg py-5 rounded-xl border border-primary/50 shadow-[0_0_30px_rgba(0,219,233,0.3)] active:scale-95 transition-transform flex items-center justify-center gap-3">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">bolt</span>
+            INITIATE WARP
+        </button>
+</div>
+<!-- Bottom Navigation Shell (JSON Defined) -->
+<nav class="fixed bottom-0 left-0 w-full z-[60] flex justify-around items-center px-4 py-3 pb-safe bg-surface-container-lowest/90 backdrop-blur-2xl border-t border-primary/30 shadow-[0_-4px_20px_rgba(0,219,233,0.1)]">
+<!-- Active Tab: Portal -->
+<a class="flex flex-col items-center justify-center bg-primary-container/20 text-primary rounded-xl px-6 py-2 border border-primary/50 shadow-[0_0_8px_rgba(0,219,233,0.4)] scale-110 transition-all duration-300" href="#">
+<span class="material-symbols-outlined text-2xl">explore</span>
+<span class="nav-label text-[10px] mt-1">Portal</span>
+</a>
+<!-- Inactive Tab: Missions -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant/70 px-6 py-2 hover:text-primary hover:bg-surface-variant/30 transition-colors" href="#">
+<span class="material-symbols-outlined text-2xl">history_edu</span>
+<span class="nav-label text-[10px] mt-1">Missions</span>
+</a>
+<!-- Inactive Tab: Conclave -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant/70 px-6 py-2 hover:text-primary hover:bg-surface-variant/30 transition-colors" href="#">
+<span class="material-symbols-outlined text-2xl">groups</span>
+<span class="nav-label text-[10px] mt-1">Conclave</span>
+</a>
+</nav>
+<!-- Global Decoration Micro-Interactions -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Pulsing reticle animation
+            const reticle = document.querySelector('.scanning-reticle').parentElement;
+            let scale = 1;
+            let growing = true;
+
+            function animate() {
+                if (growing) {
+                    scale += 0.002;
+                    if (scale >= 1.05) growing = false;
+                } else {
+                    scale -= 0.002;
+                    if (scale <= 0.95) growing = true;
+                }
+                reticle.style.transform = `scale(${scale})`;
+                requestAnimationFrame(animate);
+            }
+            animate();
+
+            // Price flicker effect simulation
+            const flickerItems = document.querySelectorAll('.flicker-data');
+            setInterval(() => {
+                flickerItems.forEach(el => {
+                    if (Math.random() > 0.95) {
+                        el.style.opacity = '0.5';
+                        setTimeout(() => el.style.opacity = '1', 50);
+                    }
+                });
+            }, 100);
+        });
+    </script>
+</body></html>

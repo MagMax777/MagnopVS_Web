@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MAGNOPVS | Multiplayer Expedition Command</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<!-- Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "glow-cyan": "rgba(0, 204, 255, 0.6)",
+                        "surface-container-high": "#252b2e",
+                        "secondary": "#5adcb3",
+                        "on-primary-fixed-variant": "#004d63",
+                        "on-background": "#dee3e7",
+                        "primary-container": "#00ccff",
+                        "on-surface": "#dee3e7",
+                        "surface-container-low": "#161c20",
+                        "on-primary-container": "#005369",
+                        "on-secondary-container": "#003326",
+                        "failed-node": "#ffb4ab",
+                        "tertiary-fixed": "#ffd7f5",
+                        "tertiary-container": "#ff99f4",
+                        "secondary-container": "#00a782",
+                        "inverse-surface": "#dee3e7",
+                        "error": "#ffb4ab",
+                        "outline": "#869399",
+                        "on-secondary-fixed": "#002117",
+                        "surface-bright": "#343a3d",
+                        "on-secondary": "#003829",
+                        "surface": "#0e1417",
+                        "secondary-fixed-dim": "#5adcb3",
+                        "surface-container": "#1a2024",
+                        "secondary-fixed": "#79f9ce",
+                        "error-container": "#93000a",
+                        "surface-variant": "#303639",
+                        "on-tertiary-container": "#890089",
+                        "background": "#0e1417",
+                        "primary-fixed-dim": "#5ed4ff",
+                        "border-primary": "rgba(0, 204, 255, 0.2)",
+                        "on-surface-variant": "#bbc8d0",
+                        "primary-fixed": "#bbe9ff",
+                        "on-secondary-fixed-variant": "#00513d",
+                        "surface-tint": "#5ed4ff",
+                        "inverse-on-surface": "#2b3135",
+                        "inverse-primary": "#006782",
+                        "on-error-container": "#ffdad6",
+                        "surface-container-highest": "#303639",
+                        "on-tertiary-fixed-variant": "#810081",
+                        "on-error": "#690005",
+                        "surface-dim": "#0e1417",
+                        "glow-magenta": "rgba(255, 0, 255, 0.6)",
+                        "outline-variant": "#3c494e",
+                        "surface-container-lowest": "#090f12",
+                        "on-tertiary-fixed": "#380038",
+                        "on-primary": "#003545",
+                        "on-tertiary": "#5b005b",
+                        "tertiary": "#ffc7f4",
+                        "tertiary-fixed-dim": "#ffabf3",
+                        "surface-glass": "rgba(26, 34, 38, 0.6)",
+                        "primary": "#9de2ff",
+                        "on-primary-fixed": "#001f29"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "gutter": "16px",
+                        "margin-desktop": "32px",
+                        "margin-mobile": "16px",
+                        "unit": "4px",
+                        "panel-padding": "20px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Audiowide"],
+                        "headline-md-mobile": ["Audiowide"],
+                        "label-sm": ["Orbitron"],
+                        "display-xl": ["Audiowide"],
+                        "display-lg": ["Audiowide"],
+                        "mono-data": ["Orbitron"],
+                        "body-md": ["Orbitron"],
+                        "body-lg": ["Orbitron"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #0e1417;
+            color: #dee3e7;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .tactical-grid {
+            background-image: 
+                linear-gradient(rgba(0, 204, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 204, 255, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .hex-overlay {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='104' viewBox='0 0 60 104' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 104l30-17.32V17.32L30 0 0 17.32v69.36L30 104zM2 18.48l28-16.16 28 16.16v67.04L30 101.68 2 85.52V18.48z' fill='%2300ccff' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.6; box-shadow: 0 0 5px rgba(0, 204, 255, 0.4); }
+            50% { opacity: 1; box-shadow: 0 0 15px rgba(0, 204, 255, 0.8); }
+        }
+
+        .pulse-active {
+            animation: pulse-glow 2s infinite ease-in-out;
+        }
+
+        .glass-panel {
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 204, 255, 0.2);
+            background: rgba(26, 34, 38, 0.6);
+        }
+
+        .stardust {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.3;
+        }
+
+        /* Material Symbols Customization */
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 200, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 204, 255, 0.2); }
+    </style>
+</head>
+<body class="font-body-md text-body-md select-none">
+<!-- Background Layers -->
+<div class="fixed inset-0 z-0 bg-[#0e1417]">
+<div class="absolute inset-0 tactical-grid"></div>
+<div class="absolute inset-0 hex-overlay"></div>
+<div class="absolute inset-0 overflow-hidden pointer-events-none" id="stardust-container"></div>
+</div>
+<!-- TopNavBar (Shared Component) -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-desktop py-unit bg-surface-glass backdrop-blur-xl border-b border-border-primary shadow-[0_0_15px_rgba(0,204,255,0.2)]">
+<div class="flex items-center gap-8">
+<span class="font-display-lg text-display-lg text-primary uppercase tracking-widest cursor-pointer">MAGNOPVS</span>
+<nav class="hidden md:flex gap-6">
+<a class="font-body-md text-body-md text-primary border-b-2 border-primary pb-1 transition-all" href="#">EXPEDITION</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary-fixed-dim transition-colors" href="#">SQUAD</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary-fixed-dim transition-colors" href="#">SENSORS</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary-fixed-dim transition-colors" href="#">COMMS</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 hover:bg-surface-variant/30 hover:text-primary transition-all active:scale-95 duration-200">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="p-2 hover:bg-surface-variant/30 hover:text-primary transition-all active:scale-95 duration-200">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="w-10 h-10 rounded-full border border-primary/40 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A futuristic portrait of a tactical commander wearing advanced neural link equipment. The headshot is illuminated by cyan neon reflections, highlighting intricate cybernetic detailing on a high-tech suit. The aesthetic is AAA game cinematic quality with a dark, moody environment and razor-sharp focus on the digital eye glowing in celestial blue." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDtAP8rAwOGxm_1BfIysm0dYK0E0fcWPn0yki7f-PJLBIbm2EBm4BgcyTdWVVn1d_Lw7gP_6vo10EsekvjzXW_pFiXLhVhu7lAmHLZ0tYhHa9wSEuwJnESI7l63bgifHc3TNN6lSptlV3EeUnWGJFv217WAugH91LDkLNzv9q4wd5YQ8ARxV75P5hWTQQ9MF93McpT0-ZE5bLSJgX9SZKcMKevWBOfzwFUMlETr3qCxf0moKsEsVEbK_RhyNMV3-QPjZ3R72O4gwu4l"/>
+</div>
+</div>
+</header>
+<!-- SideNavBar (Shared Component - Left) -->
+<aside class="fixed left-0 top-0 h-full flex flex-col pt-24 pb-8 bg-surface-glass border-r border-border-primary backdrop-blur-xl w-64 z-40">
+<div class="px-6 mb-8">
+<h2 class="font-headline-md text-headline-md text-secondary uppercase">NEXUS-01</h2>
+<p class="font-label-sm text-label-sm text-secondary/70 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary pulse-active"></span>
+                MISSION ACTIVE
+            </p>
+</div>
+<div class="flex-1 space-y-1">
+<div class="px-2">
+<button class="w-full flex items-center gap-3 px-4 py-3 border-l-4 border-secondary bg-secondary-container/20 text-secondary font-bold active:translate-x-1 transition-transform">
+<span class="material-symbols-outlined" data-icon="map">map</span>
+<span class="font-label-sm text-label-sm uppercase">Tactical Map</span>
+</button>
+<button class="w-full flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-variant/20 transition-all active:translate-x-1">
+<span class="material-symbols-outlined" data-icon="groups">groups</span>
+<span class="font-label-sm text-label-sm uppercase">Squad Bio</span>
+</button>
+<button class="w-full flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-variant/20 transition-all active:translate-x-1">
+<span class="material-symbols-outlined" data-icon="bolt">bolt</span>
+<span class="font-label-sm text-label-sm uppercase">Energy Flux</span>
+</button>
+<button class="w-full flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-variant/20 transition-all active:translate-x-1">
+<span class="material-symbols-outlined" data-icon="assignment">assignment</span>
+<span class="font-label-sm text-label-sm uppercase">Objective Log</span>
+</button>
+</div>
+<!-- Squad Bio Widget Integration -->
+<div class="mt-8 px-4">
+<div class="text-[10px] text-outline uppercase tracking-[0.2em] mb-4 px-2 font-bold">Squad Vitals</div>
+<div class="space-y-4">
+<!-- Operator Ghost -->
+<div class="p-2 border-l-2 border-glow-cyan bg-surface-container-low/40">
+<div class="flex justify-between items-center mb-1">
+<span class="font-label-sm text-[11px]">OPERATOR GHOST</span>
+<span class="text-[9px] text-secondary">ACTIVE</span>
+</div>
+<div class="w-full h-[3px] bg-surface-variant relative overflow-hidden">
+<div class="h-full bg-secondary w-[82%]"></div>
+</div>
+</div>
+<!-- Lyra-Void -->
+<div class="p-2 border-l-2 border-glow-magenta bg-surface-container-low/40">
+<div class="flex justify-between items-center mb-1">
+<span class="font-label-sm text-[11px]">LYRA-VOID</span>
+<span class="text-[9px] text-tertiary">SYNCING</span>
+</div>
+<div class="w-full h-[3px] bg-surface-variant relative overflow-hidden">
+<div class="h-full bg-tertiary w-[45%]"></div>
+</div>
+</div>
+<!-- Nexus-7 -->
+<div class="p-2 border-l-2 border-secondary bg-surface-container-low/40">
+<div class="flex justify-between items-center mb-1">
+<span class="font-label-sm text-[11px]">NEXUS-7</span>
+<span class="text-[9px] text-secondary">ACTIVE</span>
+</div>
+<div class="w-full h-[3px] bg-surface-variant relative overflow-hidden">
+<div class="h-full bg-secondary w-[91%]"></div>
+</div>
+</div>
+<!-- User Jean -->
+<div class="p-2 border-l-2 border-primary bg-surface-container-low/40">
+<div class="flex justify-between items-center mb-1">
+<span class="font-label-sm text-[11px]">JEAN (YOU)</span>
+<span class="text-[9px] text-primary">MASTER</span>
+</div>
+<div class="w-full h-[3px] bg-surface-variant relative overflow-hidden">
+<div class="h-full bg-primary w-[100%] shadow-[0_0_5px_rgba(0,204,255,0.8)]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="px-4 mt-auto">
+<button class="w-full py-4 border border-secondary text-secondary font-label-sm tracking-widest hover:bg-secondary/10 hover:shadow-[0_0_15px_rgba(90,220,179,0.3)] transition-all uppercase mb-4 active:scale-95">
+                INITIATE WARP
+            </button>
+<div class="space-y-2 border-t border-border-primary pt-4">
+<div class="flex items-center gap-3 px-2 text-on-surface-variant hover:text-secondary-fixed transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-sm" data-icon="analytics">analytics</span>
+<span class="font-label-sm text-[10px] uppercase">Diagnostics</span>
+</div>
+<div class="flex items-center gap-3 px-2 text-on-surface-variant hover:text-secondary-fixed transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-sm" data-icon="security">security</span>
+<span class="font-label-sm text-[10px] uppercase">Void Stability</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content: Tactical Canvas -->
+<main class="fixed inset-0 pl-64 pr-80 pt-20 pb-12 flex flex-col z-10">
+<!-- Dashboard Header -->
+<div class="flex justify-between items-end px-margin-desktop mb-6">
+<div>
+<h1 class="font-display-xl text-display-xl text-primary flex items-center gap-4">
+                    EXPEDITION SECTOR 09
+                    <span class="text-body-md font-mono-data opacity-50 tracking-tighter">COORD: 45.2N / 122.9W</span>
+</h1>
+</div>
+<div class="flex gap-4">
+<button class="px-6 py-2 border border-primary/40 glass-panel text-primary font-label-sm tracking-widest hover:bg-primary/10 transition-all uppercase">
+                    DEPLOY TACTICAL PULSE
+                </button>
+<button class="px-6 py-2 border border-glow-magenta/60 glass-panel text-tertiary-fixed font-label-sm tracking-widest hover:bg-glow-magenta/10 transition-all uppercase">
+                    SYNCHRONIZE WARP
+                </button>
+</div>
+</div>
+<!-- Central Tactical Map Card -->
+<div class="flex-1 relative mx-margin-desktop glass-panel overflow-hidden border-t-4 border-t-primary shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+<!-- 3D Map Placeholder / Animation -->
+
+<!-- Holographic Overlays -->
+<div class="absolute inset-0 pointer-events-none p-12">
+<!-- Squad Avatars in "3D Space" (Simulated) -->
+<div class="absolute top-1/4 left-1/3 flex flex-col items-center">
+<div class="w-12 h-12 rounded-full border-2 border-secondary bg-surface-container-high/60 backdrop-blur-sm flex items-center justify-center pulse-active">
+<span class="material-symbols-outlined text-secondary" data-icon="person">person</span>
+</div>
+<span class="mt-2 font-label-sm text-[10px] bg-black/60 px-2 py-0.5 border border-secondary/20">GHOST</span>
+</div>
+<div class="absolute bottom-1/3 right-1/4 flex flex-col items-center">
+<div class="w-12 h-12 rounded-full border-2 border-tertiary bg-surface-container-high/60 backdrop-blur-sm flex items-center justify-center">
+<span class="material-symbols-outlined text-tertiary" data-icon="person">person</span>
+</div>
+<span class="mt-2 font-label-sm text-[10px] bg-black/60 px-2 py-0.5 border border-tertiary/20">LYRA</span>
+</div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+<div class="w-16 h-16 rounded-full border-4 border-primary bg-primary/20 backdrop-blur-md flex items-center justify-center shadow-[0_0_30px_rgba(0,204,255,0.4)]">
+<span class="material-symbols-outlined text-primary scale-150" data-icon="navigation" style="transform: rotate(45deg);">navigation</span>
+</div>
+<span class="mt-2 font-headline-md text-sm text-primary drop-shadow-lg">YOU (JEAN)</span>
+</div>
+</div>
+<!-- HUD Elements on Map -->
+<div class="absolute top-6 left-6 flex flex-col gap-2">
+<div class="glass-panel px-4 py-2 flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-sm" data-icon="satellite_alt">satellite_alt</span>
+<span class="font-mono-data text-[10px] text-secondary">UPLINK STABLE - 100%</span>
+</div>
+<div class="glass-panel px-4 py-2 flex items-center gap-3">
+<span class="material-symbols-outlined text-error text-sm" data-icon="warning">warning</span>
+<span class="font-mono-data text-[10px] text-error">ENTITY DETECTED: SECTOR 4</span>
+</div>
+</div>
+<div class="absolute bottom-6 right-6 flex flex-col gap-2 items-end">
+<div class="glass-panel p-4 flex gap-6">
+<div class="text-center">
+<div class="text-[9px] text-outline uppercase font-bold">Zoom</div>
+<div class="font-mono-data text-primary text-lg">2.4x</div>
+</div>
+<div class="w-[1px] bg-border-primary"></div>
+<div class="text-center">
+<div class="text-[9px] text-outline uppercase font-bold">Azimuth</div>
+<div class="font-mono-data text-primary text-lg">192°</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Right Sidebar: Objectives & Comms -->
+<aside class="fixed right-0 top-0 h-full w-80 bg-surface-glass border-l border-border-primary backdrop-blur-xl z-40 pt-24 pb-8 px-6 flex flex-col gap-6">
+<!-- Objective Tracker -->
+<div class="flex flex-col gap-4">
+<div class="flex justify-between items-center border-b border-border-primary pb-2">
+<span class="font-label-sm text-label-sm text-primary tracking-widest">MISSION LOG</span>
+<span class="text-[10px] text-secondary font-mono-data">PHASE 02</span>
+</div>
+<div class="space-y-4">
+<div class="relative pl-6">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
+<h3 class="font-label-sm text-xs text-on-surface uppercase mb-1">Breach the Core</h3>
+<p class="text-[11px] text-on-surface-variant leading-relaxed">Penetrate the central security hub and disable the neural lockdown.</p>
+<div class="mt-2 w-full h-1 bg-surface-variant">
+<div class="h-full bg-primary w-[65%]"></div>
+</div>
+</div>
+<div class="glass-panel p-3 border-r-4 border-r-secondary">
+<div class="flex justify-between items-center mb-2">
+<span class="font-label-sm text-[10px] text-secondary">ARTIFACTS FOUND</span>
+<span class="font-mono-data text-secondary">2 / 3</span>
+</div>
+<div class="flex gap-2">
+<div class="w-full h-1 bg-secondary shadow-[0_0_5px_rgba(90,220,179,0.6)]"></div>
+<div class="w-full h-1 bg-secondary shadow-[0_0_5px_rgba(90,220,179,0.6)]"></div>
+<div class="w-full h-1 bg-surface-variant"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Chat Feed -->
+<div class="flex-1 flex flex-col min-h-0">
+<div class="flex justify-between items-center border-b border-border-primary pb-2 mb-4">
+<span class="font-label-sm text-label-sm text-primary tracking-widest">SQUAD COMMS</span>
+<span class="material-symbols-outlined text-sm text-outline" data-icon="forum">forum</span>
+</div>
+<div class="flex-1 overflow-y-auto space-y-4 pr-2" id="chat-feed">
+<!-- Msg 1 -->
+<div class="group">
+<div class="flex items-center gap-2 mb-1">
+<span class="font-label-sm text-[9px] text-secondary">GHOST</span>
+<span class="text-[8px] text-outline font-mono-data">12:44:02</span>
+</div>
+<p class="text-xs text-on-surface-variant glass-panel p-2 rounded-lg bg-surface-container/30">Scanning the west corridor. No hostiles yet.</p>
+</div>
+<!-- Msg 2 -->
+<div class="group">
+<div class="flex items-center gap-2 mb-1">
+<span class="font-label-sm text-[9px] text-tertiary">LYRA-VOID</span>
+<span class="text-[8px] text-outline font-mono-data">12:44:15</span>
+</div>
+<p class="text-xs text-on-surface-variant glass-panel p-2 rounded-lg bg-surface-container/30 border-l-2 border-l-glow-magenta">Resonance levels dropping. Requesting mana pulse.</p>
+</div>
+<!-- Msg 3 (User) -->
+<div class="flex flex-col items-end">
+<div class="flex items-center gap-2 mb-1">
+<span class="text-[8px] text-outline font-mono-data">12:45:00</span>
+<span class="font-label-sm text-[9px] text-primary">JEAN</span>
+</div>
+<p class="text-xs text-primary glass-panel p-2 rounded-lg bg-primary/10 border-r-2 border-r-primary text-right">Roger that. Synchronizing pulse now. Prepare for warp surge.</p>
+</div>
+</div>
+<!-- Chat Input -->
+<div class="mt-4 relative">
+<input class="w-full bg-surface-container-low border border-border-primary px-4 py-3 text-xs font-mono-data focus:border-primary focus:ring-0 outline-none placeholder:opacity-30" placeholder="TRANSMIT MESSAGE..." type="text"/>
+<button class="absolute right-3 top-1/2 -translate-y-1/2 text-primary">
+<span class="material-symbols-outlined text-sm" data-icon="send">send</span>
+</button>
+</div>
+</div>
+</aside>
+<!-- Footer (Shared Component) -->
+<footer class="fixed bottom-0 w-full z-40 flex justify-between items-center px-margin-desktop py-2 bg-surface-glass backdrop-blur-md border-t border-glow-magenta/30 shadow-[0_-4px_12px_rgba(255,0,255,0.1)]">
+<div class="flex items-center gap-6">
+<span class="font-label-sm text-label-sm text-on-surface-variant">MAGNOPVS MULTIVERSE CORE v4.0.2</span>
+<div class="flex gap-4 font-mono-data text-mono-data text-glow-magenta uppercase tracking-tighter">
+<span class="hover:text-glow-magenta transition-colors cursor-default">STABILITY: 99.8%</span>
+<span class="hover:text-glow-magenta transition-colors cursor-default">LATENCY: 12MS</span>
+<span class="hover:text-glow-magenta transition-colors cursor-default">ENCRYPTION: ACTIVE</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 text-on-surface-variant font-mono-data text-[10px]">
+<span class="w-2 h-2 bg-secondary rounded-full animate-pulse"></span>
+                LIVE FEED SECURE
+            </div>
+</div>
+</footer>
+<!-- Interactive Layer & Particles Script -->
+<script>
+        // Generate Star Dust Particles
+        const container = document.getElementById('stardust-container');
+        const particleCount = 100;
+        
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'stardust';
+            const size = Math.random() * 2 + 1;
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            particle.style.left = Math.random() * 100 + 'vw';
+            particle.style.top = Math.random() * 100 + 'vh';
+            particle.style.opacity = Math.random() * 0.5 + 0.1;
+            
+            // Random floating animation
+            particle.animate([
+                { transform: `translate(0, 0)` },
+                { transform: `translate(${Math.random() * 40 - 20}px, ${Math.random() * 40 - 20}px)` }
+            ], {
+                duration: Math.random() * 5000 + 5000,
+                iterations: Infinity,
+                direction: 'alternate',
+                easing: 'ease-in-out'
+            });
+            
+            container.appendChild(particle);
+        }
+
+        // Auto-scroll chat to bottom
+        const chatFeed = document.getElementById('chat-feed');
+        chatFeed.scrollTop = chatFeed.scrollHeight;
+
+        // Button Micro-interactions
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('mouseenter', () => {
+                const hoverGlow = '0 0 15px rgba(0, 204, 255, 0.4)';
+                btn.style.boxShadow = hoverGlow;
+            });
+            btn.addEventListener('mouseleave', () => {
+                btn.style.boxShadow = 'none';
+            });
+        });
+    </script>
+</body></html>

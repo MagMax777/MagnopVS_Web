@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS | Shared Components Showcase</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&amp;family=Space+Grotesk:wght@300;400;500&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Orbitron:wght@400;600;800&amp;family=Audiowide&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --celestial-blue: #a2e0ff;
+            --magenta-portal: #fec5ff;
+            --aquamarine: #24ffcd;
+        }
+
+        body {
+            background-color: #0b0e16;
+            color: #e1e1ee;
+            overflow-x: hidden;
+        }
+
+        .font-audiowide { font-family: 'Audiowide', cursive; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+
+        .hex-grid {
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0L37.32 10V30L20 40L2.68 30V10L20 0Z' fill='none' stroke='%23a2e0ff' stroke-width='0.5' stroke-opacity='0.05'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+        }
+
+        .energy-stroke {
+            border: 1px solid transparent;
+            border-image: linear-gradient(90deg, transparent, var(--celestial-blue), transparent) 1;
+        }
+
+        .energy-stroke-magenta {
+            border: 1px solid transparent;
+            border-image: linear-gradient(90deg, transparent, var(--magenta-portal), transparent) 1;
+        }
+
+        .glass-panel {
+            background: rgba(6, 8, 16, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .glow-blue {
+            box-shadow: 0 0 20px rgba(162, 224, 255, 0.15);
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        .scanline::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent, rgba(162, 224, 255, 0.05), transparent);
+            height: 10%;
+            width: 100%;
+            animation: scanline 4s linear infinite;
+        }
+
+        @keyframes pulse-energy {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+
+        .animate-energy {
+            animation: pulse-energy 2s ease-in-out infinite;
+        }
+
+        .chamfer-btn {
+            clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#a2e0ff",
+                        "secondary": "#ffffff",
+                        "tertiary": "#fec5ff",
+                        "background": "#0b0e16",
+                        "surface": "#11131c",
+                        "surface-container": "#1d1f28",
+                        "surface-container-high": "#272a33",
+                        "on-surface": "#e1e1ee",
+                        "on-surface-variant": "#bdc8cf",
+                        "outline": "#889299",
+                        "glass-panel": "rgba(6, 8, 16, 0.7)",
+                        "glass-border": "rgba(162, 224, 255, 0.2)",
+                    },
+                    spacing: {
+                        "unit": "4px",
+                        "gutter-desktop": "64px",
+                        "component-gap": "24px",
+                    },
+                    fontFamily: {
+                        "title-lg": ["Audiowide", "cursive"],
+                        "body-md": ["Space Grotesk", "sans-serif"],
+                        "label-nav": ["Orbitron", "sans-serif"],
+                        "technical": ["JetBrains Mono", "monospace"],
+                    },
+                    fontSize: {
+                        "title-lg": ["24px", "1.2"],
+                        "body-md": ["16px", "1.6"],
+                        "label-nav": ["12px", "1.5"],
+                        "label-tiny": ["10px", "1"],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-body-md text-on-surface selection:bg-primary/30">
+<div class="fixed inset-0 hex-grid pointer-events-none -z-10"></div>
+<div class="fixed inset-0 bg-scanline-blue opacity-10 pointer-events-none -z-10"></div>
+<!-- 1. TopAppBar (Header) -->
+<header class="fixed top-0 w-full h-16 bg-glass-panel backdrop-blur-xl border-b border-glass-border shadow-[0_0_20px_rgba(152,203,255,0.15)] flex justify-between items-center px-gutter-desktop z-50">
+<div class="flex items-center gap-4">
+<span class="font-title-lg text-title-lg font-bold tracking-tighter text-primary font-audiowide">MagnopVS</span>
+<div class="h-4 w-px bg-glass-border"></div>
+<div class="flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-aquamarine animate-pulse"></div>
+<span class="font-technical text-label-tiny uppercase tracking-widest text-on-surface-variant">OPERATOR: ACTIVE</span>
+</div>
+</div>
+<nav class="hidden md:flex items-center gap-8">
+<a class="font-label-nav text-label-nav text-primary border-b-2 border-primary pb-1 transition-colors" href="#">Matrix</a>
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors" href="#">Nexus</a>
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors" href="#">Archive</a>
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors" href="#">Marketplace</a>
+</nav>
+<div class="flex items-center gap-6">
+<div class="relative hidden lg:block">
+<input class="bg-surface-container/50 border-b border-outline focus:border-primary outline-none px-4 py-1 font-technical text-label-nav w-48 transition-all focus:w-64" placeholder="QUERY DATABASE..." type="text"/>
+<span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
+</div>
+<button class="material-symbols-outlined text-primary hover:scale-110 transition-transform active:scale-95" style="font-variation-settings: 'FILL' 1;">account_circle</button>
+</div>
+</header>
+<!-- 2. SideNavBar -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-20 hover:w-64 bg-glass-panel backdrop-blur-xl border-r border-glass-border shadow-[0_0_20px_rgba(152,203,255,0.1)] flex flex-col items-center py-component-gap z-40 group transition-all duration-300">
+<div class="flex flex-col items-center gap-8 w-full">
+<div class="flex flex-col items-center gap-2 px-4 w-full group-hover:items-start">
+<div class="w-10 h-10 rounded-sm bg-primary/20 border border-primary flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A futuristic portrait of a cybernetic operator with neon circuitry patterns etched onto their skin, wearing tactical gear with Celestial Blue glowing accents, set against a dark matte background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAo226hnkEV_YZHoq6iuOY-WXn7uqW27O-RXTy1E12IfcbhBJ8DHpKjxvGfi_j4L7yV4_NGqbkM7fAbpG2dtXYzyEHS9qQm9gr4rsijfn1D1r4hMyjFU6iKWlqj9KbUq2KqZHp5FNwmyEbDqscxKpPtrdecYxVkKSeuIcIVlu5OmDU3Xs_2ktSoQ7mcrQEaHqIgfjKMf6roUAJT5DyRhKdTk1Oy83y1ksEE6wtGbmcBL997I6N0KLXrMGARHKBa61Av-nVCvFKSMc_D"/>
+</div>
+<div class="hidden group-hover:block transition-opacity">
+<p class="font-title-lg text-sm text-primary font-audiowide">OP-V1</p>
+<p class="font-technical text-[10px] text-on-surface-variant">SESSION: 04:22:11</p>
+</div>
+</div>
+<nav class="flex flex-col gap-2 w-full px-2">
+<a class="flex items-center gap-4 p-3 rounded bg-primary-fixed-dim/10 text-primary transition-all" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="hidden group-hover:block font-label-nav">Telemetry</span>
+</a>
+<a class="flex items-center gap-4 p-3 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">hub</span>
+<span class="hidden group-hover:block font-label-nav">Nodes</span>
+</a>
+<a class="flex items-center gap-4 p-3 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">explore</span>
+<span class="hidden group-hover:block font-label-nav">Mission</span>
+</a>
+<a class="flex items-center gap-4 p-3 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">account_box</span>
+<span class="hidden group-hover:block font-label-nav">Operator</span>
+</a>
+</nav>
+</div>
+<div class="mt-auto flex flex-col gap-2 w-full px-2">
+<button class="hidden group-hover:flex items-center justify-center gap-2 p-3 chamfer-btn bg-primary text-background font-orbitron font-bold text-xs tracking-widest hover:brightness-110 transition-all mb-4">
+                SYNC MATRIX
+            </button>
+<a class="flex items-center gap-4 p-3 text-on-surface-variant hover:text-primary" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="hidden group-hover:block font-label-nav">Settings</span>
+</a>
+<a class="flex items-center gap-4 p-3 text-on-surface-variant hover:text-primary" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="hidden group-hover:block font-label-nav">Support</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-20 pt-24 px-gutter-desktop pb-12 min-h-screen">
+<div class="max-w-container-max mx-auto space-y-12">
+<!-- Showcase Header -->
+<section>
+<h1 class="font-audiowide text-display-lg text-primary uppercase tracking-tighter mb-2">Component Library</h1>
+<p class="font-orbitron text-tertiary text-sm tracking-[0.2em]">SYSTEM VERSION 2.0.4 // CELESTIAL STACK</p>
+</section>
+<!-- Grid Layout for Components -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+<!-- 5. Loading State: Sincronización de Alma -->
+<div class="glass-panel border border-glass-border p-8 rounded-sm relative overflow-hidden flex flex-col items-center justify-center min-h-[300px] scanline">
+<div class="relative w-24 h-24 mb-6">
+<div class="absolute inset-0 border-2 border-primary/20 animate-[spin_10s_linear_infinite]"></div>
+<div class="absolute inset-2 border-2 border-tertiary/40 animate-[spin_5s_linear_infinite_reverse]"></div>
+<div class="absolute inset-4 border-2 border-aquamarine/60 animate-energy flex items-center justify-center">
+<span class="material-symbols-outlined text-4xl text-primary" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</div>
+</div>
+<h3 class="font-audiowide text-headline-md text-primary mb-2">Sincronización de Alma</h3>
+<p class="font-technical text-xs text-on-surface-variant tracking-widest uppercase">Initializing neural link... 88%</p>
+<div class="w-full max-w-xs h-1 bg-surface-container mt-6 overflow-hidden">
+<div class="h-full bg-primary w-2/3 shadow-[0_0_10px_#a2e0ff] animate-[pulse_2s_infinite]"></div>
+</div>
+</div>
+<!-- 6. Mini-dialog: Mission Briefing -->
+<div class="glass-panel border-l-4 border-l-primary border border-glass-border p-8 rounded-sm relative scanline">
+<div class="flex justify-between items-start mb-6">
+<div>
+<span class="font-technical text-primary text-[10px] tracking-widest uppercase mb-1 block">Priority: High</span>
+<h3 class="font-audiowide text-headline-md">Mission Briefing</h3>
+</div>
+<span class="material-symbols-outlined text-outline">close</span>
+</div>
+<div class="space-y-4 font-body-md text-on-surface-variant">
+<p>Objective: Infiltrate the Nexus-7 archive and retrieve the 'Magnop' encrypted core fragment.</p>
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-surface-container/50 p-3 border border-outline/20">
+<p class="font-technical text-[10px] text-outline uppercase">Coordinates</p>
+<p class="font-orbitron text-xs text-secondary">40.7128° N, 74.0060° W</p>
+</div>
+<div class="bg-surface-container/50 p-3 border border-outline/20">
+<p class="font-technical text-[10px] text-outline uppercase">Threat Level</p>
+<p class="font-orbitron text-xs text-magenta-portal">EXTREME</p>
+</div>
+</div>
+</div>
+<button class="w-full mt-8 py-3 chamfer-btn border border-primary text-primary font-orbitron text-xs tracking-widest hover:bg-primary/10 transition-all uppercase">
+                        Accept Directive
+                    </button>
+</div>
+</div>
+<!-- 4. Centered Modal Dialog: Quantum Confirmation -->
+<section class="flex items-center justify-center py-12">
+<div class="glass-panel w-full max-w-xl p-1 shadow-[0_0_40px_rgba(162,224,255,0.2)]">
+<div class="border border-glass-border p-8 relative overflow-hidden">
+<!-- Corner Accents -->
+<div class="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-primary"></div>
+<div class="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-primary"></div>
+<div class="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-primary"></div>
+<div class="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-primary"></div>
+<div class="flex items-center gap-4 mb-6">
+<div class="w-12 h-12 rounded-full bg-magenta-portal/20 flex items-center justify-center text-magenta-portal shadow-[0_0_15px_rgba(254,197,255,0.4)]">
+<span class="material-symbols-outlined text-3xl">emergency_home</span>
+</div>
+<h2 class="font-audiowide text-headline-lg text-secondary">Quantum Confirmation</h2>
+</div>
+<p class="font-body-md text-on-surface-variant mb-8 leading-relaxed">
+                            Avert: You are about to initiate a destructive write-cycle to the Nexus Database. This action cannot be undone within this reality branch. Confirm biometric signature to proceed.
+                        </p>
+<div class="flex flex-col sm:flex-row gap-4">
+<button class="flex-1 py-4 chamfer-btn bg-primary text-background font-audiowide text-sm tracking-widest hover:brightness-110 transition-all">
+                                AUTHORIZE (BIO-SYNC)
+                            </button>
+<button class="flex-1 py-4 chamfer-btn border border-outline text-outline font-audiowide text-sm tracking-widest hover:text-on-surface hover:border-on-surface transition-all">
+                                ABORT SEQUENCE
+                            </button>
+</div>
+<div class="mt-6 flex justify-center">
+<span class="font-technical text-[10px] text-outline/50 uppercase tracking-[0.3em]">Encrypted via MAG-PORTAL v4.2</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- 3. Footer -->
+<footer class="fixed bottom-0 w-full h-8 bg-surface-container-lowest border-t border-glass-border flex justify-between items-center px-gutter-desktop z-50 overflow-hidden">
+<div class="flex items-center gap-8 h-full">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 bg-aquamarine rounded-full shadow-[0_0_5px_#24ffcd]"></span>
+<span class="font-technical text-label-tiny text-outline uppercase tracking-widest">SYSTEM STATUS: NOMINAL</span>
+</div>
+<div class="hidden sm:flex items-center gap-2">
+<span class="material-symbols-outlined text-outline text-[12px]">speed</span>
+<span class="font-technical text-label-tiny text-outline uppercase tracking-widest">LATENCY: 12ms</span>
+</div>
+<div class="hidden md:flex items-center gap-2">
+<span class="material-symbols-outlined text-outline text-[12px]">dns</span>
+<span class="font-technical text-label-tiny text-outline uppercase tracking-widest">NODE: ALPHA-7</span>
+</div>
+<div class="hidden lg:flex items-center gap-2">
+<span class="material-symbols-outlined text-aquamarine text-[12px]" style="font-variation-settings: 'FILL' 1;">lock</span>
+<span class="font-technical text-label-tiny text-aquamarine uppercase tracking-widest">ENCRYPTION: QUANTUM-9</span>
+</div>
+</div>
+<div class="flex items-center gap-6 h-full">
+<nav class="flex gap-4">
+<a class="font-technical text-label-tiny text-outline hover:text-tertiary transition-all" href="#">Protocol</a>
+<a class="font-technical text-label-tiny text-outline hover:text-tertiary transition-all" href="#">Security</a>
+<a class="font-technical text-label-tiny text-outline hover:text-tertiary transition-all" href="#">Contact</a>
+</nav>
+<div class="w-px h-3 bg-outline/30"></div>
+<span class="font-technical text-label-tiny text-on-surface uppercase tracking-tighter font-bold">© MAGNOPVS 2024</span>
+</div>
+</footer>
+<script>
+        // Micro-interactions for interactive feedback
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('mousedown', () => {
+                btn.style.transform = 'scale(0.98)';
+            });
+            btn.addEventListener('mouseup', () => {
+                btn.style.transform = 'scale(1)';
+            });
+        });
+
+        // Simulating telemetry updates
+        const latencyText = document.querySelector('.material-symbols-outlined:contains("speed") + span');
+        if (latencyText) {
+            setInterval(() => {
+                const latency = Math.floor(Math.random() * (18 - 8 + 1)) + 8;
+                latencyText.innerText = `LATENCY: ${latency}ms`;
+            }, 3000);
+        }
+    </script>
+</body></html>

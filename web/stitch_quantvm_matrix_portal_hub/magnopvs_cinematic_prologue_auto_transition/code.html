@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS | Quantvm Matrix Transmission</title>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;700&amp;family=Sora:wght@400;600;700;800&amp;family=Space+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..900&amp;family=Sora:wght@100..900&amp;family=Space+Grotesk:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-fixed": "#ffd6fe",
+                    "surface-container-low": "#191b24",
+                    "background": "#0b0e16", // Absolute Matte Black
+                    "surface-container-highest": "#32343e",
+                    "on-primary-fixed": "#001f2a",
+                    "surface-container": "#1d1f28",
+                    "on-tertiary": "#570066",
+                    "inverse-surface": "#e1e1ee",
+                    "surface-variant": "#32343e",
+                    "tertiary-container": "#f69aff",
+                    "primary-fixed": "#bee9ff",
+                    "on-surface": "#e1e1ee",
+                    "tertiary-fixed-dim": "#faabff",
+                    "primary-fixed-dim": "#6bd3ff",
+                    "on-surface-variant": "#bdc8cf",
+                    "on-error-container": "#ffdad6",
+                    "secondary-fixed": "#24ffcd",
+                    "tertiary": "#fec5ff",
+                    "error": "#ffb4ab",
+                    "surface-container-lowest": "#0b0e16",
+                    "on-secondary-fixed-variant": "#00513f",
+                    "on-tertiary-fixed": "#35003f",
+                    "on-secondary": "#00382b",
+                    "on-secondary-fixed": "#002118",
+                    "surface-tint": "#6bd3ff",
+                    "primary": "#a2e0ff",
+                    "inverse-on-surface": "#2e3039",
+                    "on-tertiary-container": "#820097",
+                    "on-secondary-container": "#00725a",
+                    "on-primary": "#003546",
+                    "primary-container": "#5bc8f5",
+                    "surface-container-high": "#272a33",
+                    "on-background": "#e1e1ee",
+                    "outline": "#889299",
+                    "on-primary-fixed-variant": "#004d65",
+                    "error-container": "#93000a",
+                    "surface-dim": "#11131c",
+                    "outline-variant": "#3e484e",
+                    "inverse-primary": "#006685",
+                    "on-tertiary-fixed-variant": "#7b008f",
+                    "secondary-container": "#24ffcd",
+                    "secondary": "#ffffff",
+                    "on-error": "#690005",
+                    "surface-bright": "#373942",
+                    "surface": "#11131c",
+                    "secondary-fixed-dim": "#00e0b3",
+                    "on-primary-container": "#00526b",
+                    "celestial-blue": "#a2e0ff",
+                    "magenta-portal": "#fec5ff",
+                    "pearl-white": "#f8f9fa",
+                    "matte-black": "#060810"
+            },
+            "borderRadius": {
+                    "DEFAULT": "4px",
+                    "lg": "8px",
+                    "xl": "12px",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "unit": "4px",
+                    "container-max": "1440px",
+                    "margin-mobile": "16px",
+                    "gutter": "24px",
+                    "margin-desktop": "64px"
+            },
+            "fontFamily": {
+                    "headline-md": ["Sora"],
+                    "headline-lg": ["Sora"],
+                    "body-lg": ["Space Grotesk"],
+                    "technical-data": ["JetBrains Mono"],
+                    "body-md": ["Space Grotesk"],
+                    "label-caps": ["JetBrains Mono"],
+                    "display-lg": ["Sora"],
+                    "audiowide": ["Audiowide"],
+                    "orbitron": ["Orbitron"]
+            },
+            "fontSize": {
+                    "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "technical-data": ["14px", {"lineHeight": "1.5", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                    "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "label-caps": ["12px", {"lineHeight": "1", "fontWeight": "700"}],
+                    "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.3; filter: drop-shadow(0 0 5px #a2e0ff); }
+            50% { opacity: 0.7; filter: drop-shadow(0 0 15px #a2e0ff); }
+        }
+        @keyframes rotate-border {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .scanline-overlay {
+            background: linear-gradient(to bottom, transparent 50%, rgba(162, 224, 255, 0.05) 51%, transparent 52%);
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+        .hex-grid {
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0L37.32 10V30L20 40L2.68 30V10L20 0Z' fill='none' stroke='white' stroke-opacity='0.03' stroke-width='1'/%3E%3C/svg%3E");
+        }
+        .chamfer-clip {
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+        .chamfer-border {
+            position: relative;
+        }
+        .chamfer-border::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            padding: 1px;
+            background: linear-gradient(135deg, transparent 40%, #a2e0ff 50%, transparent 60%);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+        .glitch-text:hover {
+            text-shadow: 2px 0 #fec5ff, -2px 0 #a2e0ff;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface overflow-hidden font-body-md select-none"><div class="fixed inset-0 z-[100] bg-white opacity-0 pointer-events-none transition-opacity duration-1000" id="quantum-dissolve-overlay"></div>
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full h-16 flex justify-between items-center px-gutter md:px-margin-desktop z-50 bg-glass-panel backdrop-blur-xl border-b border-glass-border shadow-[0_0_20px_rgba(152,203,255,0.15)]">
+<div class="flex items-center gap-4">
+<span class="font-audiowide text-headline-md tracking-tighter text-primary">MagnopVS</span>
+<div class="hidden md:flex gap-6 items-center ml-12">
+<a class="font-label-nav text-label-nav text-primary border-b-2 border-primary pb-1 font-orbitron text-xs" href="#">MATRIX</a>
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors font-orbitron text-xs" href="#">NEXUS</a>
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors font-orbitron text-xs" href="#">ARCHIVE</a>
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors font-orbitron text-xs" href="#">MARKETPLACE</a>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="hidden lg:flex items-center gap-2 text-primary font-technical-data text-[10px] uppercase">
+<span class="animate-pulse">●</span> LINK ESTABLISHED: 0x4F22...
+            </div>
+<span class="material-symbols-outlined text-primary cursor-pointer active:scale-95 transition-transform" style="font-variation-settings: 'FILL' 1;">account_circle</span>
+</div>
+</nav>
+<!-- SideNavBar (Minified) -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-16 hover:w-20 flex flex-col items-center py-8 z-40 bg-glass-panel backdrop-blur-xl border-r border-glass-border transition-all duration-300">
+<div class="flex flex-col gap-8">
+<div class="group flex flex-col items-center gap-1 cursor-pointer">
+<span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">analytics</span>
+<span class="text-[8px] font-orbitron opacity-0 group-hover:opacity-100 transition-opacity">TELEMETRY</span>
+</div>
+<div class="group flex flex-col items-center gap-1 cursor-pointer">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary text-xl">hub</span>
+<span class="text-[8px] font-orbitron opacity-0 group-hover:opacity-100 transition-opacity">NODES</span>
+</div>
+<div class="group flex flex-col items-center gap-1 cursor-pointer">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary text-xl">explore</span>
+<span class="text-[8px] font-orbitron opacity-0 group-hover:opacity-100 transition-opacity">MISSION</span>
+</div>
+<div class="group flex flex-col items-center gap-1 cursor-pointer">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary text-xl">account_box</span>
+<span class="text-[8px] font-orbitron opacity-0 group-hover:opacity-100 transition-opacity">OPERATOR</span>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="relative w-full h-screen bg-matte-black overflow-hidden hex-grid">
+<!-- Video Background Layer (Absolute matte black surrounds it) -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-40 mix-blend-screen">
+<!-- Deep atmospheric blur background behind the video -->
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background"></div>
+</div>
+<!-- Hero Container: Diegetic Interface -->
+<div class="relative z-10 w-full h-full flex flex-col items-center justify-center px-4 md:px-0">
+<!-- Global Scanning Line -->
+<div class="absolute top-0 left-0 w-full h-0.5 bg-primary/20 shadow-[0_0_10px_#a2e0ff] z-50 animate-[scanline_8s_linear_infinite]"></div>
+<div class="w-full max-w-5xl aspect-video relative group animate-in fade-in duration-1000">
+<!-- Outer Glow Frame -->
+<div class="absolute -inset-1 bg-gradient-to-r from-primary/0 via-primary/30 to-primary/0 blur-xl opacity-50 group-hover:opacity-100 transition-opacity"></div>
+<!-- The Diegetic TV/Monitor Shell -->
+<div class="relative w-full h-full bg-matte-black rounded-sm overflow-hidden chamfer-border border border-primary/20 backdrop-blur-md">
+<!-- Scanline Overlay -->
+<div class="absolute inset-0 scanline-overlay z-20"></div>
+<!-- Video Integration -->
+<div class="w-full h-full relative z-10">
+<iframe allow="autoplay; encrypted-media" allowfullscreen="" class="w-full h-full object-cover scale-[1.02]" frameborder="0" id="prologue-video" src="https://www.youtube.com/embed/5qU0TeH5V70?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=5qU0TeH5V70&amp;controls=0&amp;modestbranding=1&amp;showinfo=0&amp;rel=0">
+</iframe>
+</div>
+<!-- HUD Overlays -->
+<div class="absolute inset-0 z-30 pointer-events-none p-6 flex flex-col justify-between">
+<!-- Top HUD Bar -->
+<div class="flex justify-between items-start">
+<div class="flex flex-col">
+<div class="font-orbitron text-[10px] tracking-widest text-primary/80 mb-1 flex items-center gap-2">
+<div class="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
+                                    TRANSMISSION: QUANTVM_MATRIX.V4
+                                </div>
+<div class="font-technical-data text-[8px] text-outline">LATENCY: 12ms | SECTOR: ALPHA-7</div>
+</div>
+<div class="text-right"><button class="pointer-events-auto mb-4 px-4 py-1 border border-primary/50 text-primary font-orbitron text-[10px] tracking-widest uppercase hover:bg-primary/10 transition-all active:scale-95 shadow-[0_0_10px_rgba(162,224,255,0.2)]">Skip Intro</button>
+<div class="font-orbitron text-[10px] text-magenta-portal font-bold">DECODING IN PROGRESS...</div>
+<div class="w-32 h-1 bg-outline/20 mt-1 overflow-hidden relative">
+<div class="absolute inset-0 bg-magenta-portal w-3/4" id="decoding-progress-bar"></div>
+</div>
+</div>
+</div>
+<!-- Side Brackets -->
+<div class="absolute top-1/2 left-4 -translate-y-1/2 flex flex-col gap-4">
+<div class="w-1 h-8 bg-primary/40"></div>
+<div class="w-1 h-32 bg-primary/20"></div>
+<div class="w-1 h-8 bg-primary/40"></div>
+</div>
+<div class="absolute top-1/2 right-4 -translate-y-1/2 flex flex-col gap-4 items-end">
+<div class="w-1 h-8 bg-magenta-portal/40"></div>
+<div class="w-1 h-32 bg-magenta-portal/20"></div>
+<div class="w-1 h-8 bg-magenta-portal/40"></div>
+</div>
+<!-- Bottom Title & Slogan Area -->
+<div class="mt-auto flex flex-col items-center">
+<div class="bg-black/60 backdrop-blur-md px-12 py-6 rounded-t-xl border-x border-t border-primary/30 relative">
+<!-- Asymmetric Accent -->
+<div class="absolute -top-1 left-0 w-8 h-1 bg-primary"></div>
+<h1 class="font-audiowide text-display-lg text-pearl-white tracking-widest text-center mb-2 glitch-text transition-all duration-300">
+                                    MagnopVS
+                                </h1>
+<p class="font-orbitron text-headline-md text-magenta-portal text-center italic tracking-tight opacity-90">
+                                    "Todos tenemos un deseo secreto"
+                                </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Peripheral Floating Data Blocks -->
+<div class="hidden lg:block absolute -left-48 top-20 w-40 p-4 border-l-2 border-primary/50 bg-black/40 backdrop-blur-sm">
+<div class="font-technical-data text-[10px] text-primary/70 mb-2">OPERATOR_LOG</div>
+<div class="font-technical-data text-[8px] text-outline-variant space-y-1">
+<div>&gt; INITIALIZING...</div>
+<div>&gt; SYNCING CORES...</div>
+<div class="text-secondary-fixed">&gt; ACCESS GRANTED</div>
+<div class="animate-pulse">&gt; WAITING CMD</div>
+</div>
+</div>
+<div class="hidden lg:block absolute -right-48 bottom-20 w-40 p-4 border-r-2 border-magenta-portal/50 bg-black/40 backdrop-blur-sm text-right">
+<div class="font-technical-data text-[10px] text-magenta-portal/70 mb-2">BIO_STATUS</div>
+<div class="font-technical-data text-[10px] text-pearl-white">ADRENALINE: 12%</div>
+<div class="font-technical-data text-[10px] text-pearl-white">DOPAMINE: HIGH</div>
+</div>
+</div>
+<!-- Main CTA Area -->
+<div class="mt-12 flex flex-col items-center gap-6 z-20">
+<button class="relative group h-16 w-64 overflow-hidden chamfer-clip bg-primary text-background font-orbitron font-bold tracking-widest text-lg hover:scale-105 active:scale-95 transition-all shadow-[0_0_20px_rgba(162,224,255,0.4)]" id="enter-matrix-btn">
+<div class="absolute inset-0 bg-white/20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 skew-x-12"></div>
+                    ENTER MATRIX
+                </button>
+<div class="flex items-center gap-4 text-outline font-technical-data text-xs tracking-widest uppercase">
+<span class="w-12 h-[1px] bg-outline/30"></span>
+                    Secure Connection Verified
+                    <span class="w-12 h-[1px] bg-outline/30"></span>
+</div>
+</div>
+</div>
+<!-- Atmosphere Effects -->
+<div class="absolute bottom-0 left-0 w-full h-1/3 bg-gradient-to-t from-background to-transparent pointer-events-none"></div>
+</main>
+<!-- Footer Status Bar -->
+<footer class="fixed bottom-0 w-full h-8 flex justify-between items-center px-6 md:px-margin-desktop z-50 bg-surface-container-lowest border-t border-glass-border overflow-hidden">
+<div class="flex items-center gap-4 font-label-tiny text-label-tiny tracking-widest uppercase text-outline">
+<span class="text-secondary-fixed-dim">SYSTEM STATUS: NOMINAL</span>
+<span class="hidden md:inline">|</span>
+<span class="hidden md:inline">LATENCY: 12ms</span>
+<span class="hidden md:inline">|</span>
+<span class="hidden md:inline">NODE: ALPHA-7</span>
+</div>
+<div class="flex gap-6 font-label-tiny text-label-tiny tracking-widest uppercase text-outline">
+<a class="hover:text-tertiary transition-colors" href="#">Protocol</a>
+<a class="hover:text-tertiary transition-colors" href="#">Security</a>
+<a class="hover:text-tertiary transition-colors" href="#">Contact</a>
+</div>
+<!-- Decorative Scanline -->
+<div class="absolute top-0 left-0 w-full h-[1px] bg-primary/20 animate-pulse"></div>
+</footer>
+<script>
+        // Micro-interactions for HUD elements
+        document.addEventListener('mousemove', (e) => {
+            const amountX = (e.clientX / window.innerWidth - 0.5) * 10;
+            const amountY = (e.clientY / window.innerHeight - 0.5) * 10;
+            
+            const hero = document.querySelector('.animate-in');
+            if (hero) {
+                hero.style.transform = `perspective(1000px) rotateY(${amountX}deg) rotateX(${-amountY}deg)`;
+            }
+        });
+
+        // Initialize HUD elements with random values
+        setInterval(() => {
+            const latency = Math.floor(Math.random() * 5) + 10;
+            const elements = document.querySelectorAll('.font-technical-data');
+            elements.forEach(el => {
+                if(el.innerText.includes('LATENCY')) {
+                    el.innerText = `LATENCY: ${latency}ms | SECTOR: ALPHA-7`;
+                }
+            });
+        }, 3000);
+    </script>
+</body></html>

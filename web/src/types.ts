@@ -66,9 +66,10 @@ export interface PlayerProfile {
   level: number;
   currentXp: number;
   maxXp: number;
-  magnoPoints: number; // 1 MP = 1 USD reference parity
-  magnoCoins: number;  // MC (Convertible to MP via dynamic rate engine)
-  microCoins: number;  // µC (Internal non-convertible participation units)
+  magnoPoints: number;
+  magnoCoins: number;
+  microCoins: number;
+  microPoints?: number;
   magnoPointsPending?: number;
   magnoPointsLocked?: number;
   magnoPointsWithdrawing?: number;
@@ -95,9 +96,11 @@ export type WalletTransactionType =
   | 'PURCHASE' 
   | 'ADJUSTMENT' 
   | 'TIP' 
-  | 'REFUND';
+  | 'REFUND'
+  | 'CREDIT'
+  | 'DEBIT';
 
-export type WalletCurrency = 'MP' | 'MICROCOIN';
+export type WalletCurrency = 'MP' | 'µP' | 'MC' | 'µC' | 'MICROCOIN';
 
 export interface WalletTransaction {
   id: string;
@@ -125,7 +128,7 @@ export interface WalletSummary {
   totalConvertedMp: number;
   totalEarnedMicroCoins: number;
   totalSpentMicroCoins: number;
-  conversionRate: number; // Always 10000 (10,000 MP = 1 µC)
+  conversionRate?: number; // Optional until an approved conversion rule exists.
 }
 
 export interface LiveChatRoom {

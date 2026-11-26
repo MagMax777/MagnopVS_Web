@@ -1,0 +1,440 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>MagZine Studio | Narrative Node Architect</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        .scanline-overlay {
+            background: linear-gradient(to bottom, transparent 50%, rgba(162, 224, 255, 0.05) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+        .hex-grid-bg {
+            background-image: 
+                radial-gradient(circle at 2px 2px, rgba(162, 224, 255, 0.05) 1px, transparent 0);
+            background-size: 40px 40px;
+        }
+        .glow-cyan { filter: drop-shadow(0 0 8px rgba(162, 224, 255, 0.4)); }
+        .glow-magenta { filter: drop-shadow(0 0 8px rgba(254, 197, 255, 0.4)); }
+        
+        .node-connection {
+            stroke-dasharray: 5;
+            animation: dash 20s linear infinite;
+        }
+        @keyframes dash {
+            to { stroke-dashoffset: -1000; }
+        }
+        .glass-panel {
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(162, 224, 255, 0.1);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "error-container": "#93000a",
+                      "tertiary-fixed": "#ffd6fe",
+                      "primary": "#a2e0ff",
+                      "tertiary": "#fec5ff",
+                      "surface-bright": "#353a3d",
+                      "on-surface-variant": "#bdc8cf",
+                      "on-secondary-fixed-variant": "#00513f",
+                      "inverse-primary": "#006685",
+                      "background": "#0f1417",
+                      "on-background": "#dfe3e7",
+                      "on-tertiary-fixed-variant": "#7b008f",
+                      "on-secondary": "#00382b",
+                      "secondary-container": "#24ffcd",
+                      "on-tertiary": "#570066",
+                      "on-primary": "#003546",
+                      "inverse-on-surface": "#2c3134",
+                      "on-surface": "#dfe3e7",
+                      "surface-tint": "#6bd3ff",
+                      "surface-dim": "#0f1417",
+                      "on-secondary-container": "#00725a",
+                      "surface-container-highest": "#303538",
+                      "error": "#ffb4ab",
+                      "outline": "#889299",
+                      "surface-variant": "#303538",
+                      "on-error": "#690005",
+                      "on-primary-fixed": "#001f2a",
+                      "on-tertiary-fixed": "#35003f",
+                      "on-error-container": "#ffdad6",
+                      "surface-container": "#1b2023",
+                      "primary-fixed": "#bee9ff",
+                      "on-primary-fixed-variant": "#004d65",
+                      "surface-container-low": "#171c1f",
+                      "surface": "#0f1417",
+                      "secondary-fixed": "#24ffcd",
+                      "secondary": "#ffffff",
+                      "primary-container": "#5bc8f5",
+                      "outline-variant": "#3e484e",
+                      "on-primary-container": "#00526b",
+                      "secondary-fixed-dim": "#00e0b3",
+                      "inverse-surface": "#dfe3e7",
+                      "on-tertiary-container": "#820097",
+                      "primary-fixed-dim": "#6bd3ff",
+                      "on-secondary-fixed": "#002118",
+                      "surface-container-lowest": "#0a0f11",
+                      "surface-container-high": "#262b2e",
+                      "tertiary-fixed-dim": "#faabff",
+                      "tertiary-container": "#f69aff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "margin-safe": "24px",
+                      "hex-unit": "32px",
+                      "vignette-padding": "40px",
+                      "gutter": "16px"
+              },
+              "fontFamily": {
+                      "headline-md": ["Audiowide"],
+                      "display-lg": ["Audiowide"],
+                      "display-lg-mobile": ["Audiowide"],
+                      "ui-bold": ["Orbitron"],
+                      "label-xs": ["Orbitron"],
+                      "body-rg": ["Orbitron"]
+              },
+              "fontSize": {
+                      "headline-md": ["24px", {"lineHeight": "1.3", "letterSpacing": "0.02em", "fontWeight": "400"}],
+                      "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                      "display-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "400"}],
+                      "ui-bold": ["16px", {"lineHeight": "1.5", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                      "label-xs": ["10px", {"lineHeight": "1.2", "letterSpacing": "0.2em", "fontWeight": "500"}],
+                      "body-rg": ["14px", {"lineHeight": "1.6", "letterSpacing": "0.05em", "fontWeight": "400"}]
+              }
+            },
+          },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background font-body-rg text-body-rg overflow-hidden">
+<!-- Top Navigation Bar (Shared Shell) -->
+<header class="fixed top-0 right-0 left-72 z-50 flex justify-between items-center px-gutter h-16 bg-surface-dim/90 backdrop-blur-md border-b border-outline-variant/30 shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
+<div class="flex items-center gap-6">
+<span class="font-headline-md text-headline-md text-primary glow-cyan">MagZine Studio</span>
+<nav class="hidden md:flex gap-6 items-center">
+<a class="text-on-surface-variant hover:text-tertiary transition-colors font-label-xs text-label-xs uppercase tracking-widest" href="#">Drafts</a>
+<a class="text-on-surface-variant hover:text-tertiary transition-colors font-label-xs text-label-xs uppercase tracking-widest" href="#">Assets</a>
+<a class="text-primary border-b-2 border-primary pb-1 font-label-xs text-label-xs uppercase tracking-widest" href="#">Deploy</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="px-4 py-2 bg-primary-container/20 border border-primary text-primary font-ui-bold text-ui-bold uppercase hover:bg-primary hover:text-on-primary transition-all active:scale-95">Live Sync</button>
+<button class="px-4 py-2 bg-primary text-on-primary font-ui-bold text-ui-bold uppercase glow-cyan active:opacity-80">Execute JSON</button>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary">notifications</span>
+<div class="w-8 h-8 rounded-full border border-primary/50 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A futuristic professional avatar for a game architect, rendered in a stylized cell-shaded comic aesthetic with bioluminescent cybernetic implants and sleek obsidian eyewear. The character has silver hair and wears a high-collar technical vest with glowing cyan circuitry patterns. The background is a dark, abstract digital space with subtle floating data streams in soft magenta hues." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDklzYYpz46YRy72o3w-8fvKWSYcz5rZMe7PCGFOaakN7mfdM8tgrrXVrnLwc33LZe3n0RM_aKG9lk4M8zPuY1Yv2mExfd2D-D402ipxU3nzv4540MsEZI5C6_6TODP0CNdG9syaSyKKzXXNaO2Q6R4Iy1Z9gTCCHkx-E4ncNCUpPdhikDujMOjMFNgSaCy81l6o0jORldqxr8ZyWEib-drqs_SCPOVOCgCIjD8e9J-XBCRjI45ujwERaP3sQr12Ck99d_fdNSzi4Di">
+</div>
+</div>
+</header>
+<!-- Side Navigation Bar (Shared Shell) -->
+<aside class="fixed left-0 top-0 h-full w-72 z-40 flex flex-col bg-surface-container-lowest/80 backdrop-blur-xl border-r border-outline-variant/30 shadow-[0_0_30px_rgba(0,204,255,0.1)]">
+<div class="p-6">
+<div class="font-headline-md text-headline-md text-primary tracking-widest uppercase mb-1">MagnoScroll</div>
+<div class="text-on-surface-variant text-xs font-label-xs uppercase tracking-tighter">Engine Architect</div>
+</div>
+<div class="flex-1 overflow-y-auto py-4 space-y-1">
+<!-- Active State Logic: Graph is selected -->
+<div class="flex items-center gap-3 px-4 py-3 bg-primary-container/20 text-primary border-l-4 border-primary rounded-r-lg">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">assignment</span>
+<span class="font-ui-bold text-ui-bold">FrameMission</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-white/5 hover:text-primary transition-all duration-300 cursor-pointer">
+<span class="material-symbols-outlined">title</span>
+<span>FrameText</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-white/5 hover:text-primary transition-all duration-300 cursor-pointer">
+<span class="material-symbols-outlined">image</span>
+<span>FrameImage</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-white/5 hover:text-primary transition-all duration-300 cursor-pointer">
+<span class="material-symbols-outlined">audiotrack</span>
+<span>FrameAudio</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-white/5 hover:text-primary transition-all duration-300 cursor-pointer">
+<span class="material-symbols-outlined">videocam</span>
+<span>FrameVideo</span>
+</div>
+<div class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-white/5 hover:text-primary transition-all duration-300 cursor-pointer">
+<span class="material-symbols-outlined">quiz</span>
+<span>FrameQuiz</span>
+</div>
+</div>
+<div class="p-4 mt-auto border-t border-outline-variant/20">
+<button class="w-full py-3 bg-tertiary-container text-on-tertiary-container font-ui-bold text-ui-bold uppercase mb-4 active:scale-95 transition-transform">Compile Chapter</button>
+<div class="flex items-center gap-3 px-4 py-2 text-on-surface-variant text-sm hover:text-primary cursor-pointer transition-colors">
+<span class="material-symbols-outlined text-sm">settings</span>
+<span>Engine Settings</span>
+</div>
+</div>
+</aside>
+<!-- Main Workspace -->
+<main class="ml-72 pt-16 h-screen relative overflow-hidden flex">
+<!-- Left Sidebar: Node Library -->
+<aside class="w-64 glass-panel border-r border-outline-variant/30 h-full z-10 flex flex-col p-4">
+<h3 class="font-ui-bold text-label-xs uppercase tracking-widest text-primary mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">category</span> Node Library
+            </h3>
+<div class="space-y-3">
+<div class="p-3 bg-surface-container border border-outline-variant/50 hover:border-primary transition-colors cursor-grab active:cursor-grabbing group">
+<div class="flex items-center justify-between mb-2">
+<span class="text-xs font-ui-bold text-primary">Vignette</span>
+<span class="material-symbols-outlined text-xs">image</span>
+</div>
+<p class="text-[10px] text-on-surface-variant">Static story panel with high-fidelity cinematic frame.</p>
+</div>
+<div class="p-3 bg-surface-container border border-outline-variant/50 hover:border-tertiary transition-colors cursor-grab active:cursor-grabbing">
+<div class="flex items-center justify-between mb-2">
+<span class="text-xs font-ui-bold text-tertiary">Dialogue</span>
+<span class="material-symbols-outlined text-xs">forum</span>
+</div>
+<p class="text-[10px] text-on-surface-variant">NPC interaction node with branching choices.</p>
+</div>
+<div class="p-3 bg-surface-container border border-outline-variant/50 hover:border-secondary-fixed transition-colors cursor-grab active:cursor-grabbing">
+<div class="flex items-center justify-between mb-2">
+<span class="text-xs font-ui-bold text-secondary-fixed">98.9%</span>
+<span class="material-symbols-outlined text-xs">casino</span>
+</div>
+<p class="text-[10px] text-on-surface-variant">Skill check logic with failure/success paths.</p>
+</div>
+<div class="p-3 bg-surface-container border border-outline-variant/50 hover:border-error transition-colors cursor-grab active:cursor-grabbing">
+<div class="flex items-center justify-between mb-2">
+<span class="text-xs font-ui-bold text-error">VersusBattle</span>
+<span class="material-symbols-outlined text-xs">swords</span>
+</div>
+<p class="text-[10px] text-on-surface-variant">Tactical RPG scenario with grid-based combat.</p>
+</div>
+</div>
+<div class="mt-auto pt-4 border-t border-outline-variant/20">
+<div class="flex flex-col gap-2">
+<div class="flex justify-between text-[10px] font-label-xs text-on-surface-variant">
+<span>GRAPH HEALTH</span>
+<span class="text-secondary-fixed">98.2%</span>
+</div>
+<div class="h-1 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-secondary-fixed w-[98%] shadow-[0_0_8px_#24ffcd]"></div>
+</div>
+<div class="flex justify-between text-[10px] font-label-xs text-on-surface-variant">
+<span>MEM ALLOC</span>
+<span>4.2GB</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Visual Node Graph Canvas -->
+<section class="flex-1 relative bg-surface-container-lowest hex-grid-bg cursor-move overflow-hidden" id="canvas">
+
+<div class="absolute inset-0 scanline-overlay"></div>
+<!-- Connection Lines (SVG) -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none">
+<defs>
+<linearGradient id="cyanGradient" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" stop-color="rgba(162, 224, 255, 0.2)"></stop>
+<stop offset="50%" stop-color="rgba(162, 224, 255, 0.8)"></stop>
+<stop offset="100%" stop-color="rgba(162, 224, 255, 0.2)"></stop>
+</linearGradient>
+<linearGradient id="magentaGradient" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" stop-color="rgba(254, 197, 255, 0.2)"></stop>
+<stop offset="50%" stop-color="rgba(254, 197, 255, 0.8)"></stop>
+<stop offset="100%" stop-color="rgba(254, 197, 255, 0.2)"></stop>
+</linearGradient>
+</defs>
+<!-- Line 1 -->
+<path class="node-connection" d="M 200 250 L 500 250" fill="none" stroke="url(#cyanGradient)" stroke-width="2"></path>
+<circle class="glow-cyan" cx="500" cy="250" fill="#a2e0ff" r="4"></circle>
+<!-- Line 2 (Branch) -->
+<path class="node-connection" d="M 500 250 Q 550 250 600 150" fill="none" stroke="url(#cyanGradient)" stroke-width="2"></path>
+<path class="node-connection" d="M 500 250 Q 550 250 600 350" fill="none" stroke="url(#magentaGradient)" stroke-width="2"></path>
+</svg>
+<!-- Node: Start -->
+<div class="absolute top-[200px] left-[100px] w-48 glass-panel bg-background/60 p-3 rounded-lg border-l-4 border-primary">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-primary text-sm">play_arrow</span>
+<span class="text-[10px] font-ui-bold uppercase text-primary">Entry Point</span>
+</div>
+<div class="aspect-video bg-surface-container rounded mb-2 overflow-hidden border border-outline-variant/30">
+<img class="w-full h-full object-cover" data-alt="A cinematic 21:9 wide aspect ratio story panel illustrating a dark cyberpunk street market at night. Neon signs in vibrant cyan and magenta reflect off wet asphalt, and floating holographic advertisements cast a soft glow on mysterious figures in technical cloaks. High-key detail on the digital architecture and glowing circuitry integrated into the buildings." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAKeE4EVg6x6uyryNi04NR9M9XGwq3MtYT8_s6azk9445XOYpstFZ05VB8Fww2cMifqDMxytQOMvzhHJ4xY9-gTG5OlfMgTEd3LddYjd6EYTbsxCqdngtpcT_es-sdwdX8AvrRpcwkJXSijoiBBLAGvwcDi5ZpEJxoHHPBZRTqtKXAneqXQE4rCKYIWm1o9hdIpxtryoCFHItCQhcaI7veUio45OKuexVcYEaMOfNggvH80bVmPFRs7OjqEKQ0DA1uoOqZKPGJ54CYE">
+</div>
+<div class="text-[10px] text-on-surface-variant font-mono">vignette_intro_01</div>
+</div>
+<!-- Node: Decision -->
+<div class="absolute top-[200px] left-[400px] w-52 glass-panel bg-background/60 p-3 rounded-lg border-l-4 border-tertiary shadow-[0_0_15px_rgba(254,197,255,0.15)] ring-1 ring-tertiary/30">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-tertiary text-sm">question_mark</span>
+<span class="text-[10px] font-ui-bold uppercase text-tertiary">Dialogue Branch</span>
+</div>
+<p class="text-xs text-on-background mb-3 italic">"Do you trust the Architect's offer?"</p>
+<div class="space-y-1">
+<div class="flex items-center justify-between text-[10px] p-1 bg-surface-container/50 border border-outline-variant/20 rounded">
+<span>Option A: Accept</span>
+<span class="material-symbols-outlined text-[10px] text-secondary-fixed">chevron_right</span>
+</div>
+<div class="flex items-center justify-between text-[10px] p-1 bg-surface-container/50 border border-outline-variant/20 rounded">
+<span>Option B: Decline</span>
+<span class="material-symbols-outlined text-[10px] text-error">chevron_right</span>
+</div>
+</div>
+</div>
+<!-- Node: Result Success -->
+<div class="absolute top-[80px] left-[650px] w-48 glass-panel bg-background/60 p-3 rounded-lg border-l-4 border-secondary-fixed">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-secondary-fixed text-sm">verified</span>
+<span class="text-[10px] font-ui-bold uppercase text-secondary-fixed">Scenario: Allegiance</span>
+</div>
+<div class="h-20 bg-surface-container rounded mb-2 overflow-hidden border border-outline-variant/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-4xl text-on-surface-variant/30">handshake</span>
+</div>
+<div class="text-[10px] text-on-surface-variant font-mono">quest_path_trust</div>
+</div>
+<!-- Node: Result Failure -->
+<div class="absolute top-[320px] left-[650px] w-48 glass-panel bg-background/60 p-3 rounded-lg border-l-4 border-error">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-error text-sm">gavel</span>
+<span class="text-[10px] font-ui-bold uppercase text-error">Scenario: Confrontation</span>
+</div>
+<div class="h-20 bg-surface-container rounded mb-2 overflow-hidden border border-outline-variant/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-4xl text-on-surface-variant/30">swords</span>
+</div>
+<div class="text-[10px] text-on-surface-variant font-mono">battle_enc_04</div>
+</div>
+<!-- HUD Overlay Tools -->
+<div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-4 bg-surface-container-low/90 border border-primary/30 px-6 py-3 rounded-full backdrop-blur-md shadow-2xl z-20">
+<button class="p-2 hover:bg-primary/20 rounded-full transition-colors group">
+<span class="material-symbols-outlined text-primary group-active:scale-90 duration-100">pan_tool</span>
+</button>
+<div class="h-6 w-px bg-outline-variant/30"></div>
+<button class="p-2 hover:bg-primary/20 rounded-full transition-colors group">
+<span class="material-symbols-outlined text-primary group-active:scale-90 duration-100">add_circle</span>
+</button>
+<button class="p-2 hover:bg-primary/20 rounded-full transition-colors group">
+<span class="material-symbols-outlined text-primary group-active:scale-90 duration-100">auto_fix</span>
+</button>
+<div class="h-6 w-px bg-outline-variant/30"></div>
+<button class="p-2 hover:bg-primary/20 rounded-full transition-colors group">
+<span class="material-symbols-outlined text-on-surface-variant group-active:scale-90 duration-100">zoom_in</span>
+</button>
+<span class="text-xs font-mono text-on-surface-variant px-2">100%</span>
+<button class="p-2 hover:bg-primary/20 rounded-full transition-colors group">
+<span class="material-symbols-outlined text-on-surface-variant group-active:scale-90 duration-100">zoom_out</span>
+</button>
+</div>
+</section>
+<!-- Right Sidebar: Node Properties -->
+<aside class="w-80 glass-panel border-l border-outline-variant/30 h-full z-10 flex flex-col overflow-hidden">
+<div class="p-4 border-b border-outline-variant/20 flex justify-between items-center">
+<h3 class="font-ui-bold text-label-xs uppercase tracking-widest text-primary flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">settings_input_component</span> Node Properties
+                </h3>
+<span class="text-[10px] bg-tertiary-container text-on-tertiary-container px-2 py-0.5 rounded uppercase font-bold">DIALOGUE_04</span>
+</div>
+<div class="flex-1 overflow-y-auto p-4 space-y-6">
+<div>
+<label class="block text-[10px] font-label-xs text-on-surface-variant uppercase mb-2">Display Name</label>
+<input class="w-full bg-surface-container border border-outline-variant/30 focus:border-primary text-sm px-3 py-2 outline-none" type="text" value="The Architect's Offer">
+</div>
+<div>
+<label class="block text-[10px] font-label-xs text-on-surface-variant uppercase mb-2">Narrative Content</label>
+<textarea class="w-full h-24 bg-surface-container border border-outline-variant/30 focus:border-primary text-sm px-3 py-2 outline-none resize-none">"I can offer you the key to the source code, but the price is your memory of the previous world. Do you accept?"</textarea>
+</div>
+<div>
+<label class="block text-[10px] font-label-xs text-on-surface-variant uppercase mb-2">Data Configuration (JSON)</label>
+<div class="bg-surface-container-lowest p-3 border border-outline-variant/20 rounded font-mono text-[11px] text-primary-container leading-relaxed">
+<pre>{
+  "node_id": "D_ARCH_OFFER_04",
+  "type": "branch_choice",
+  "actor": "The_Architect",
+  "triggers": {
+    "on_enter": "play_glitch_sfx",
+    "on_choice_a": "set_flag_loyal",
+    "on_choice_b": "trigger_combat"
+  },
+  "visuals": {
+    "vignette": "v_throne_room_02",
+    "lighting": "sacred_cyber"
+  }
+}</pre>
+</div>
+</div>
+<div>
+<label class="block text-[10px] font-label-xs text-on-surface-variant uppercase mb-2">Success Conditions</label>
+<div class="space-y-2">
+<div class="flex items-center gap-2">
+<input checked="" class="rounded bg-background border-outline text-primary" type="checkbox">
+<span class="text-xs text-on-surface">Intelligence &gt; 14</span>
+</div>
+<div class="flex items-center gap-2">
+<input class="rounded bg-background border-outline text-primary" type="checkbox">
+<span class="text-xs text-on-surface">Reputation: Architect (Friendly)</span>
+</div>
+</div>
+</div>
+</div>
+<div class="p-4 bg-background/80 border-t border-outline-variant/30">
+<div class="flex gap-2">
+<button class="flex-1 py-2 border border-outline-variant text-[10px] font-ui-bold uppercase hover:bg-on-surface/5">Discard</button>
+<button class="flex-1 py-2 bg-primary text-on-primary text-[10px] font-ui-bold uppercase shadow-[0_0_15px_rgba(162,224,255,0.4)]">Apply Changes</button>
+</div>
+</div>
+</aside>
+</main>
+<!-- Background Atmospheric Elements -->
+<div class="fixed inset-0 pointer-events-none z-[-1] overflow-hidden opacity-30">
+<div class="absolute top-1/4 -left-20 w-96 h-96 bg-primary/20 blur-[120px] rounded-full"></div>
+<div class="absolute bottom-1/4 -right-20 w-96 h-96 bg-tertiary/20 blur-[120px] rounded-full"></div>
+</div>
+<script>
+        // Micro-interactions for Node Selection
+        const nodes = document.querySelectorAll('.glass-panel');
+        nodes.forEach(node => {
+            node.addEventListener('mousedown', () => {
+                node.style.transform = 'scale(0.98)';
+                node.style.transition = 'transform 0.1s ease-out';
+            });
+            node.addEventListener('mouseup', () => {
+                node.style.transform = 'scale(1)';
+            });
+        });
+
+        // Simple panning mockup behavior
+        const canvas = document.getElementById('canvas');
+        let isDragging = false;
+        let startX, startY, scrollLeft, scrollTop;
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (e.target === canvas || e.target.closest('svg')) {
+                isDragging = true;
+                canvas.classList.add('cursor-grabbing');
+                startX = e.pageX - canvas.offsetLeft;
+                startY = e.pageY - canvas.offsetTop;
+            }
+        });
+
+        window.addEventListener('mouseup', () => {
+            isDragging = false;
+            canvas.classList.remove('cursor-grabbing');
+        });
+
+        // Telemetry Heartbeat simulation
+        const healthVal = document.querySelector('.text-secondary-fixed');
+        setInterval(() => {
+            const random = (98 + Math.random() * 1.5).toFixed(1);
+            healthVal.textContent = `${random}%`;
+        }, 3000);
+    </script>
+</body></html>

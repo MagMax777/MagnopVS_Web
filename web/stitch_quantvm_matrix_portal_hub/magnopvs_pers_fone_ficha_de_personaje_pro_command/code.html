@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Persephone Pro Command</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=EB+Garamond:wght@400;500;600&amp;family=GFS+Didot&amp;family=Marcellus&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .scan-lines {
+            background: linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0),
+                rgba(255, 255, 255, 0) 50%,
+                rgba(0, 0, 0, 0.2) 50%,
+                rgba(0, 0, 0, 0.2)
+            );
+            background-size: 100% 4px;
+        }
+        
+        .energy-border {
+            border: 1px solid rgba(208, 188, 255, 0.2);
+        }
+        .energy-border-active {
+            border: 1px solid rgba(208, 188, 255, 0.8);
+            box-shadow: 0 0 4px rgba(208, 188, 255, 0.5), inset 0 0 2px rgba(208, 188, 255, 0.3);
+        }
+        .magenta-glow {
+            box-shadow: 0 0 8px rgba(251, 171, 255, 0.6);
+        }
+        
+        .corner-bracket {
+            position: relative;
+        }
+        .corner-bracket::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            width: 16px;
+            height: 16px;
+            border-top: 2px solid theme('colors.primary');
+            border-left: 2px solid theme('colors.primary');
+        }
+        .corner-bracket-br::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            right: -1px;
+            width: 16px;
+            height: 16px;
+            border-bottom: 2px solid theme('colors.primary');
+            border-right: 2px solid theme('colors.primary');
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: theme('colors.surface-container');
+        }
+        ::-webkit-scrollbar-thumb {
+            background: theme('colors.primary');
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: theme('colors.primary-fixed-dim');
+        }
+    </style>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+                "on-background": "#e5e2e1",
+                "on-tertiary-container": "#002f38",
+                "surface-container-low": "#1c1b1b",
+                "on-primary-fixed": "#23005c",
+                "surface-container": "#201f1f",
+                "surface-bright": "#3a3939",
+                "secondary": "#fbabff",
+                "primary-fixed": "#e9ddff",
+                "on-surface-variant": "#cbc3d7",
+                "on-surface": "#e5e2e1",
+                "surface-dim": "#131313",
+                "inverse-on-surface": "#313030",
+                "error": "#ffb4ab",
+                "on-primary": "#3c0091",
+                "on-error-container": "#ffdad6",
+                "surface-container-highest": "#353534",
+                "on-primary-fixed-variant": "#5516be",
+                "surface": "#131313",
+                "inverse-primary": "#6d3bd7",
+                "surface-container-lowest": "#0e0e0e",
+                "secondary-fixed": "#ffd6fd",
+                "tertiary-container": "#009eb9",
+                "primary": "#d0bcff",
+                "inverse-surface": "#e5e2e1",
+                "primary-container": "#a078ff",
+                "surface-variant": "#353534",
+                "tertiary-fixed": "#acedff",
+                "on-error": "#690005",
+                "secondary-container": "#ae05c6",
+                "secondary-fixed-dim": "#fbabff",
+                "primary-fixed-dim": "#d0bcff",
+                "on-tertiary-fixed-variant": "#004e5c",
+                "tertiary-fixed-dim": "#4cd7f6",
+                "surface-tint": "#d0bcff",
+                "on-secondary": "#580065",
+                "surface-container-high": "#2a2a2a",
+                "outline-variant": "#494454",
+                "tertiary": "#4cd7f6",
+                "on-primary-container": "#340080",
+                "outline": "#958ea0",
+                "on-tertiary": "#003640",
+                "on-secondary-fixed": "#36003e",
+                "on-tertiary-fixed": "#001f26",
+                "error-container": "#93000a",
+                "on-secondary-fixed-variant": "#7c008e",
+                "on-secondary-container": "#ffd8fd",
+                "background": "#131313"
+        },
+        "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+        },
+        "spacing": {
+                "gutter": "24px",
+                "section-gap": "80px",
+                "margin-mobile": "16px",
+                "margin-desktop": "64px",
+                "unit": "4px"
+        },
+        "fontFamily": {
+                "data-readout": [
+                        "Inter"
+                ],
+                "body-md": [
+                        "EB Garamond"
+                ],
+                "monument-xl": [
+                        "GFS Didot"
+                ],
+                "headline-lg": [
+                        "GFS Didot"
+                ],
+                "monument-xl-mobile": [
+                        "GFS Didot"
+                ],
+                "data-label": [
+                        "Marcellus"
+                ],
+                "section-header": [
+                        "Marcellus"
+                ],
+                "body-sm": [
+                        "EB Garamond"
+                ]
+        },
+        "fontSize": {
+                "data-readout": [
+                        "13px",
+                        {
+                                "lineHeight": "18px",
+                                "letterSpacing": "0.02em",
+                                "fontWeight": "500"
+                        }
+                ],
+                "body-md": [
+                        "18px",
+                        {
+                                "lineHeight": "28px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "monument-xl": [
+                        "64px",
+                        {
+                                "lineHeight": "72px",
+                                "letterSpacing": "-0.02em",
+                                "fontWeight": "400"
+                        }
+                ],
+                "headline-lg": [
+                        "48px",
+                        {
+                                "lineHeight": "56px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "monument-xl-mobile": [
+                        "40px",
+                        {
+                                "lineHeight": "44px",
+                                "letterSpacing": "-0.01em",
+                                "fontWeight": "400"
+                        }
+                ],
+                "data-label": [
+                        "14px",
+                        {
+                                "lineHeight": "20px",
+                                "letterSpacing": "0.05em",
+                                "fontWeight": "400"
+                        }
+                ],
+                "section-header": [
+                        "24px",
+                        {
+                                "lineHeight": "32px",
+                                "letterSpacing": "0.1em",
+                                "fontWeight": "400"
+                        }
+                ],
+                "body-sm": [
+                        "16px",
+                        {
+                                "lineHeight": "24px",
+                                "fontWeight": "400"
+                        }
+                ]
+        }
+},
+    },
+  }
+</script>
+</head>
+<body class="bg-background text-on-surface min-h-screen font-body-md overflow-x-hidden">
+<!-- Starfield/Void Background Element -->
+<div class="fixed inset-0 z-[-1] bg-surface-container-lowest opacity-90"></div>
+<div class="fixed inset-0 z-[-1] scan-lines pointer-events-none"></div>
+<!-- TopAppBar -->
+<header class="fixed z-50 docked full-width top-0 bg-surface-container-low/70 backdrop-blur-xl border-b border-primary/20 shadow-[0_0_15px_rgba(208,188,255,0.1)] flex justify-between items-center w-full px-margin-desktop py-4 max-w-container-max mx-auto md:px-gutter">
+<div class="flex items-center gap-4">
+<span class="font-headline-lg text-headline-lg text-primary tracking-widest uppercase">ELEUSIS PATH</span>
+<span class="hidden md:inline-block h-6 w-px bg-primary/30 mx-2"></span>
+<span class="hidden md:inline-block font-data-label text-data-label text-secondary tracking-[0.2em]">PRO COMMAND</span>
+</div>
+<nav class="hidden md:flex gap-8">
+<a class="text-on-surface-variant font-data-label hover:text-primary transition-colors duration-300" href="#">Saga</a>
+<a class="text-on-surface-variant font-data-label hover:text-primary transition-colors duration-300" href="#">Tactics</a>
+<a class="text-primary border-b-2 border-primary pb-1 font-data-label opacity-80 scale-95 transition-all duration-300" href="#">Nexus</a>
+</nav>
+<div class="flex items-center gap-6">
+<button aria-label="Notifications" class="text-primary hover:text-primary-fixed-dim transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button aria-label="Settings" class="text-primary hover:text-primary-fixed-dim transition-colors">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="w-10 h-10 rounded-full energy-border overflow-hidden bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Small avatar portrait of a celestial female entity with glowing eyes and intricate futuristic armor, set against a dark cosmic background with cyan and magenta lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZF-RIIZET6wyzGbPvSwdk4JR5KVWPEegRaDXvrHW2uGtbxKA2yyvro8v2Jsg67eIaIEaD78Ay1Alu3MBaq_WWuItakd7Iq-Y0aepXcXQ8uFlHxIK2b18JesxNplbGUhM6s3-fGqDsuKsrh3H6WwGFgasYTEFsLZi9ZP48fEXpM0i8MeCfcr4l7BEgXheBuVUfEAPAS9cnNguqyF-QxtRwh-KB6TjhxI6YAiIjBNNSnUghNPyvm0giNg"/>
+</div>
+</div>
+</header>
+<div class="flex h-screen pt-[72px]">
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col fixed left-0 top-0 h-full w-64 z-40 bg-surface-container-low/80 backdrop-blur-2xl border-r border-primary/20 shadow-2xl pt-24">
+<div class="px-6 mb-8">
+<h2 class="font-headline-lg text-[32px] leading-tight text-primary mb-2 uppercase tracking-wide">QUEEN PERSEPHONE</h2>
+<div class="font-data-readout text-data-readout text-secondary flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse magenta-glow"></span>
+                    QUANTVM MATRIX: ACTIVE
+                </div>
+</div>
+<nav class="flex-1 flex flex-col gap-2 px-2">
+<a aria-current="page" class="bg-primary/10 text-primary border-l-4 border-primary p-4 flex items-center gap-3 transition-all scale-98" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="person">person</span>
+<span class="font-data-label text-data-label">Profile</span>
+</a>
+<a class="text-on-surface-variant hover:bg-surface-variant/20 p-4 flex items-center gap-3 hover:bg-primary/5 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="shield">shield</span>
+<span class="font-data-label text-data-label">Arsenal</span>
+</a>
+<a class="text-on-surface-variant hover:bg-surface-variant/20 p-4 flex items-center gap-3 hover:bg-primary/5 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="history">history</span>
+<span class="font-data-label text-data-label">Archives</span>
+</a>
+<a class="text-on-surface-variant hover:bg-surface-variant/20 p-4 flex items-center gap-3 hover:bg-primary/5 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="auto_awesome_motion">auto_awesome_motion</span>
+<span class="font-data-label text-data-label">Starmap</span>
+</a>
+<a class="text-on-surface-variant hover:bg-surface-variant/20 p-4 flex items-center gap-3 hover:bg-primary/5 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="grid_view">grid_view</span>
+<span class="font-data-label text-data-label">Quantvm</span>
+</a>
+</nav>
+<div class="p-6 mt-auto">
+<button class="w-full py-3 energy-border text-primary font-data-label text-data-label tracking-widest hover:bg-primary/10 hover:energy-border-active transition-all duration-300 relative overflow-hidden group">
+<span class="relative z-10">DEPLOY MISSION</span>
+<div class="absolute inset-0 bg-primary/20 transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300 ease-out z-0"></div>
+</button>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 md:ml-64 p-margin-mobile md:p-margin-desktop overflow-y-auto">
+<div class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Central Holographic Chamber (Bento: Spans 7 cols on LG) -->
+<section class="lg:col-span-7 bg-surface-container/70 backdrop-blur-2xl energy-border corner-bracket corner-bracket-br p-6 relative overflow-hidden group flex flex-col min-h-[500px]">
+<div class="absolute top-4 left-4 z-10 flex items-center gap-2">
+<span class="w-3 h-3 bg-error rounded-full animate-pulse shadow-[0_0_8px_rgba(255,180,171,0.8)]"></span>
+<span class="font-data-readout text-data-readout text-error tracking-widest uppercase">REC: 0xP77</span>
+</div>
+<div class="absolute top-4 right-4 z-10 font-data-readout text-data-readout text-primary/70 text-right uppercase">
+<div>CLASS: ETERNAL</div>
+<div class="text-secondary animate-pulse mt-1">LOCKED TARGET</div>
+</div>
+<!-- Holographic Portrait Container -->
+<div class="relative flex-1 flex items-center justify-center mt-8 mb-4">
+<!-- Reticle overlays -->
+<div class="absolute inset-0 border border-primary/10 rounded-full w-[80%] max-w-[400px] aspect-square m-auto pointer-events-none"></div>
+<div class="absolute inset-0 border border-secondary/20 rounded-full w-[90%] max-w-[450px] aspect-square m-auto pointer-events-none animate-[spin_60s_linear_infinite]"></div>
+<div class="absolute inset-x-0 top-1/2 h-px bg-primary/10 w-full pointer-events-none"></div>
+<div class="absolute inset-y-0 left-1/2 w-px bg-primary/10 h-full pointer-events-none"></div>
+<div class="relative z-10 w-full max-w-[420px] aspect-[4/5] energy-border-active bg-surface-container-lowest/50 overflow-hidden shadow-[inset_0_0_20px_rgba(208,188,255,0.2)]">
+<img class="w-full h-full object-cover mix-blend-screen opacity-90 filter contrast-125 saturate-110" src="https://lh3.googleusercontent.com/aida/AP1WRLuysCadiF3MQy1SxNbdz8hlgZHtOiUdHAUL8oiCEn5ulxbSfFcds9iWJxaJdX7vOh0LmniH9ugjU9NZz33C5N4fkZ09njyakA9LfGmWUR2ajFOovdiCJHQ_Yn82GWCUQWKmRLilOEHORCUar4lunMMZKnI_nITxB3xXyuknyH2OJlkWjFW_nfQKbJYZvwSJPZBty1uZ8pZ-aIIVX1lC5z5avhTaw4tHccgCvMUFes1cXtanom9kddESzNL4"/>
+</div>
+</div>
+</section>
+<!-- Right Side Stack (Bento: Spans 5 cols on LG) -->
+<div class="lg:col-span-5 flex flex-col gap-gutter">
+<!-- Soul Statistics -->
+<section class="bg-surface-container/70 backdrop-blur-2xl energy-border p-6 corner-bracket">
+<h3 class="font-section-header text-section-header text-primary mb-6 flex items-center gap-2 border-b border-primary/20 pb-2 uppercase">
+<span class="material-symbols-outlined" data-icon="insert_chart">insert_chart</span>
+                            SOUL STATISTICS
+                        </h3>
+<div class="space-y-5">
+<!-- Stat 1 -->
+<div>
+<div class="flex justify-between font-data-readout text-data-readout mb-2 text-on-surface-variant uppercase">
+<span>VITALITY</span>
+<span class="text-primary">92%</span>
+</div>
+<div class="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden energy-border">
+<div class="h-full bg-primary shadow-[0_0_10px_rgba(208,188,255,0.8)] w-[92%] relative">
+<div class="absolute right-0 top-0 bottom-0 w-4 bg-white/50 blur-[2px]"></div>
+</div>
+</div>
+</div>
+<!-- Stat 2 -->
+<div>
+<div class="flex justify-between font-data-readout text-data-readout mb-2 text-on-surface-variant uppercase">
+<span>RESONANCE</span>
+<span class="text-tertiary">88%</span>
+</div>
+<div class="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden energy-border">
+<div class="h-full bg-tertiary shadow-[0_0_10px_rgba(76,215,246,0.8)] w-[88%] relative">
+<div class="absolute right-0 top-0 bottom-0 w-4 bg-white/50 blur-[2px]"></div>
+</div>
+</div>
+</div>
+<!-- Stat 3 -->
+<div>
+<div class="flex justify-between font-data-readout text-data-readout mb-2 text-on-surface-variant uppercase">
+<span>BLOOM POWER</span>
+<span class="text-secondary">95%</span>
+</div>
+<div class="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden energy-border">
+<div class="h-full bg-secondary shadow-[0_0_10px_rgba(251,171,255,0.8)] w-[95%] relative animate-pulse">
+<div class="absolute right-0 top-0 bottom-0 w-4 bg-white/50 blur-[2px]"></div>
+</div>
+</div>
+</div>
+<!-- Stat 4 -->
+<div>
+<div class="flex justify-between font-data-readout text-data-readout mb-2 text-on-surface-variant uppercase">
+<span>STABILITY</span>
+<span class="text-outline">74%</span>
+</div>
+<div class="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden energy-border">
+<div class="h-full bg-outline shadow-[0_0_10px_rgba(149,142,160,0.5)] w-[74%] relative">
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Historical Lore -->
+<section class="bg-surface-container/70 backdrop-blur-2xl energy-border p-6 flex-1 relative overflow-hidden">
+<div class="absolute inset-0 bg-primary/5 scan-lines pointer-events-none"></div>
+<h3 class="font-section-header text-section-header text-primary mb-4 flex items-center gap-2 border-b border-primary/20 pb-2 relative z-10 uppercase">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+                            HISTORICAL LORE
+                        </h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed relative z-10 text-justify">
+<span class="text-primary font-bold">Subject Persephone</span> was the primary botanical architect of the Demeter Array before her voluntary descent into the Underworld. Her current role as the Bridge between Realms is critical for the stability of Sector 4.
+                        </p>
+</section>
+</div>
+<!-- Tactical Abilities (Spans full width bottom) -->
+<section class="lg:col-span-12 bg-surface-container/70 backdrop-blur-2xl energy-border p-6 corner-bracket mt-gutter">
+<h3 class="font-section-header text-section-header text-primary mb-6 flex items-center gap-2 border-b border-primary/20 pb-2 uppercase">
+<span class="material-symbols-outlined" data-icon="bolt">bolt</span>
+                        TACTICAL ABILITIES
+                    </h3>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Ability 1 -->
+<div class="border-t border-primary/10 pt-4 hover:bg-primary/5 transition-colors p-4 group">
+<div class="flex items-start gap-4">
+<span class="font-data-readout text-data-readout text-primary/50 group-hover:text-primary transition-colors">01</span>
+<div>
+<h4 class="font-data-label text-data-label text-on-surface mb-2 tracking-widest group-hover:text-primary-fixed transition-colors uppercase">FLORAL RESURGENCE</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">Emits a high-frequency pulse that repairs bio-mechanical armor of nearby allies using stardust shards.</p>
+</div>
+</div>
+</div>
+<!-- Ability 2 -->
+<div class="border-t border-secondary/30 pt-4 hover:bg-secondary/10 transition-colors p-4 group relative overflow-hidden">
+<div class="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-secondary to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<div class="flex items-start gap-4 relative z-10">
+<span class="font-data-readout text-data-readout text-secondary/70 group-hover:text-secondary transition-colors">02</span>
+<div>
+<h4 class="font-data-label text-data-label text-secondary mb-2 tracking-widest uppercase">UNDERWORLD VEIL</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">Shifts her form between reality layers, becoming untargetable for 4.2 seconds while slowing local entropy.</p>
+</div>
+</div>
+</div>
+<!-- Ability 3 -->
+<div class="border-t border-primary/10 pt-4 hover:bg-primary/5 transition-colors p-4 group">
+<div class="flex items-start gap-4">
+<span class="font-data-readout text-data-readout text-tertiary/50 group-hover:text-tertiary transition-colors">03</span>
+<div>
+<h4 class="font-data-label text-data-label text-on-surface mb-2 tracking-widest group-hover:text-tertiary transition-colors uppercase">SPRING'S EMBRACE</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">Reconfigures the local grid terrain into a fertile sanctuary, granting 2x XP multiplier to all synced Operators.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+</div>
+</body></html>

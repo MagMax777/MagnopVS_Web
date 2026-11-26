@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS CONTROL - Signal Telemetry</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&amp;family=Space+Grotesk:wght@400;500&amp;family=JetBrains+Mono:wght@500&amp;family=Audiowide&amp;family=Orbitron:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-container-highest": "#353534",
+                        "primary": "#dbfcff",
+                        "outline": "#849495",
+                        "tertiary-fixed": "#efdbff",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "surface-dim": "#131313",
+                        "on-surface": "#e5e2e1",
+                        "tertiary-container": "#e9d0ff",
+                        "surface-container": "#201f1f",
+                        "on-secondary-container": "#500050",
+                        "on-primary-fixed-variant": "#004f54",
+                        "error-container": "#93000a",
+                        "on-tertiary-fixed-variant": "#6700b5",
+                        "surface-bright": "#3a3939",
+                        "surface": "#131313",
+                        "error": "#ffb4ab",
+                        "outline-variant": "#3b494b",
+                        "on-error-container": "#ffdad6",
+                        "inverse-surface": "#e5e2e1",
+                        "on-secondary-fixed": "#380038",
+                        "secondary": "#ffabf3",
+                        "on-tertiary": "#480081",
+                        "on-secondary-fixed-variant": "#810081",
+                        "inverse-on-surface": "#313030",
+                        "on-primary-container": "#006970",
+                        "secondary-container": "#fe00fe",
+                        "on-tertiary-fixed": "#2c0051",
+                        "inverse-primary": "#006970",
+                        "surface-container-lowest": "#0e0e0e",
+                        "secondary-fixed": "#ffd7f5",
+                        "primary-fixed-dim": "#00dbe9",
+                        "tertiary": "#fdf3ff",
+                        "surface-variant": "#353534",
+                        "primary-container": "#00f0ff",
+                        "on-primary": "#00363a",
+                        "surface-container-low": "#1c1b1b",
+                        "on-tertiary-container": "#8523dd",
+                        "on-error": "#690005",
+                        "tertiary-fixed-dim": "#dcb8ff",
+                        "primary-fixed": "#7df4ff",
+                        "surface-container-high": "#2a2a2a",
+                        "on-secondary": "#5b005b",
+                        "surface-tint": "#00dbe9",
+                        "on-surface-variant": "#b9cacb",
+                        "background": "#131313",
+                        "on-primary-fixed": "#002022",
+                        "on-background": "#e5e2e1"
+                    },
+                    spacing: {
+                        "node-gap": "4rem",
+                        "safe-margin": "5vw",
+                        "internal-padding": "1.5rem",
+                        "gutter": "2rem"
+                    },
+                    fontFamily: {
+                        "headline-xl": ["Syne"],
+                        "monumental-display": ["Syne"],
+                        "body-md": ["Space Grotesk"],
+                        "tactical-lg": ["Space Grotesk"],
+                        "label-mono": ["JetBrains Mono"],
+                        "audiowide": ["Audiowide"],
+                        "orbitron": ["Orbitron"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #0e0e0e;
+            color: #e5e2e1;
+            overflow-x: hidden;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .grid-bg {
+            background-image: 
+                linear-gradient(to right, rgba(219, 252, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(219, 252, 255, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .portal-node {
+            background: rgba(28, 27, 27, 0.6);
+            backdrop-filter: blur(12px) saturate(180%);
+            border: 1px solid rgba(132, 148, 149, 0.2);
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .portal-node::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, #00f0ff, transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .portal-node:hover {
+            border-color: #00f0ff;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.15);
+        }
+
+        .portal-node:hover::before {
+            opacity: 1;
+        }
+
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 240, 255, 0.1);
+            position: absolute;
+            top: 0;
+            animation: scan 8s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        .glow-cyan {
+            text-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+        }
+
+        .glow-magenta {
+            text-shadow: 0 0 8px rgba(254, 0, 254, 0.6);
+        }
+
+        .data-stream-path {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: dash 5s linear infinite;
+        }
+
+        @keyframes dash {
+            to { stroke-dashoffset: 0; }
+        }
+
+        .pulse-slow {
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+<div class="fixed inset-0 grid-bg pointer-events-none z-0"></div>
+<div class="fixed inset-0 bg-gradient-to-tr from-surface-container-lowest via-transparent to-surface-container-lowest pointer-events-none z-0"></div>
+<!-- Top Navigation Bar -->
+<header class="z-50 border-b border-outline-variant bg-surface-dim h-16 flex justify-between items-center w-full px-safe-margin sticky top-0">
+<div class="flex items-center gap-4">
+<span class="font-monumental-display text-headline-xl text-primary tracking-tighter uppercase">MagnopVS CONTROL</span>
+</div>
+<nav class="hidden md:flex items-center gap-8">
+<a class="font-tactical-lg text-tactical-lg text-on-surface-variant hover:text-primary transition-colors duration-500" href="#">MONITOR</a>
+<a class="font-tactical-lg text-tactical-lg text-primary border-b-2 border-primary pb-1" href="#">ANALYTICS</a>
+<a class="font-tactical-lg text-tactical-lg text-on-surface-variant hover:text-primary transition-colors duration-500" href="#">ARCHIVE</a>
+</nav>
+<div class="flex items-center gap-4">
+<div class="relative">
+<input class="bg-surface-container-low border border-outline-variant rounded px-4 py-1 text-label-mono focus:border-primary focus:ring-0 focus:outline-none w-48 text-primary" placeholder="QUERY SIGNAL..." type="text"/>
+</div>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">settings</button>
+<button class="material-symbols-outlined text-error hover:scale-110 transition-transform">power_settings_new</button>
+</div>
+</header>
+<div class="flex flex-1 relative z-10">
+<!-- Side Navigation Bar -->
+<aside class="hidden md:flex flex-col h-[calc(100vh-4rem)] py-internal-padding border-r border-outline-variant bg-surface-container-low w-64 sticky top-16">
+<div class="px-6 mb-8">
+<h3 class="font-headline-xl-mobile text-primary leading-tight">OPERATOR NODE</h3>
+<p class="font-label-mono text-primary/60 text-xs flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+                    STATUS: SYNCED
+                </p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-6 py-3 text-on-surface-variant hover:bg-surface-bright hover:text-primary transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:translate-x-1 duration-300">hub</span>
+<span class="font-label-mono uppercase tracking-widest">Neural Link</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 bg-primary-container text-on-primary-container rounded-lg mx-2 my-1 group" href="#">
+<span class="material-symbols-outlined">sensors</span>
+<span class="font-label-mono uppercase tracking-widest">Data Stream</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-on-surface-variant hover:bg-surface-bright hover:text-primary transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:translate-x-1 duration-300">layers</span>
+<span class="font-label-mono uppercase tracking-widest">Reality Overlay</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-on-surface-variant hover:bg-surface-bright hover:text-primary transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:translate-x-1 duration-300">grid_view</span>
+<span class="font-label-mono uppercase tracking-widest">Quantum Matrix</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-on-surface-variant hover:bg-surface-bright hover:text-primary transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:translate-x-1 duration-300">security</span>
+<span class="font-label-mono uppercase tracking-widest">Battle HUD</span>
+</a>
+</nav>
+<div class="mt-auto px-4 space-y-4">
+<button class="w-full py-3 border border-primary text-primary font-label-mono uppercase tracking-widest hover:bg-primary/10 transition-colors active:scale-95">
+                    INITIATE BROADCAST
+                </button>
+<div class="flex justify-around py-4 border-t border-outline-variant">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">graphic_eq</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">terminal</button>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 p-safe-margin overflow-y-auto">
+<div class="mb-12">
+<h1 class="font-audiowide text-4xl text-primary tracking-widest glow-cyan uppercase">Signal Telemetry</h1>
+<div class="h-1 w-32 bg-primary mt-2"></div>
+</div>
+<!-- Bento Diagnostic Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<!-- Mental Load (CPU) -->
+<div class="portal-node p-internal-padding flex flex-col md:col-span-1">
+<div class="scanline"></div>
+<div class="flex justify-between items-start mb-6">
+<span class="font-label-mono text-outline uppercase tracking-tighter">Diagnostic Node 01</span>
+<span class="material-symbols-outlined text-primary text-sm">memory</span>
+</div>
+<h2 class="font-orbitron text-lg text-primary-fixed-dim uppercase mb-1">Mental Load</h2>
+<div class="flex items-baseline gap-2 mb-4">
+<span class="font-audiowide text-5xl text-primary" id="cpu-val">24.7</span>
+<span class="font-label-mono text-on-surface-variant">%</span>
+</div>
+<div class="mt-auto h-16 w-full flex items-end gap-1 overflow-hidden">
+<!-- Simulated Graph -->
+<div class="w-full h-full bg-primary/5 relative">
+<canvas class="w-full h-full" id="cpuGraph"></canvas>
+</div>
+</div>
+</div>
+<!-- Reality Stability (FPS) -->
+<div class="portal-node p-internal-padding flex flex-col">
+<div class="scanline"></div>
+<div class="flex justify-between items-start mb-6">
+<span class="font-label-mono text-outline uppercase tracking-tighter">Stability Node 02</span>
+<span class="material-symbols-outlined text-secondary text-sm">auto_videocam</span>
+</div>
+<h2 class="font-orbitron text-lg text-primary-fixed-dim uppercase mb-1">Reality Stability</h2>
+<div class="flex items-baseline gap-2">
+<span class="font-audiowide text-5xl text-secondary">60.0</span>
+<span class="font-label-mono text-on-surface-variant">FPS</span>
+</div>
+<p class="text-on-surface-variant text-xs mt-4 uppercase tracking-widest font-label-mono">Frame Time: 16.6ms</p>
+<div class="w-full h-1 bg-surface-container-highest mt-auto">
+<div class="w-full h-full bg-secondary shadow-[0_0_10px_#ffabf3]"></div>
+</div>
+</div>
+<!-- Lost Shards (Dropped Frames) -->
+<div class="portal-node p-internal-padding flex flex-col">
+<div class="scanline"></div>
+<div class="flex justify-between items-start mb-6">
+<span class="font-label-mono text-outline uppercase tracking-tighter">Integrity Node 03</span>
+<span class="material-symbols-outlined text-primary text-sm">layers_clear</span>
+</div>
+<h2 class="font-orbitron text-lg text-primary-fixed-dim uppercase mb-1">Lost Shards</h2>
+<div class="flex items-baseline gap-2">
+<span class="font-audiowide text-5xl text-primary">0</span>
+<span class="font-label-mono text-on-surface-variant">%</span>
+</div>
+<div class="mt-4 px-3 py-1 border border-primary/20 bg-primary/5 inline-block self-start">
+<span class="text-[10px] font-label-mono text-primary uppercase tracking-[0.2em]">NOMINAL</span>
+</div>
+</div>
+<!-- Resonance Flux (Bitrate) - Wide Card -->
+<div class="portal-node p-internal-padding md:col-span-2 min-h-[250px] flex flex-col">
+<div class="scanline"></div>
+<div class="flex justify-between items-start mb-2">
+<div>
+<span class="font-label-mono text-outline uppercase tracking-tighter">Frequency Node 04</span>
+<h2 class="font-orbitron text-2xl text-secondary uppercase glow-magenta mt-1">Resonance Flux</h2>
+</div>
+<div class="text-right">
+<span class="font-audiowide text-3xl text-secondary" id="bitrate-val">6500</span>
+<span class="font-label-mono text-on-surface-variant block text-xs">Kbps</span>
+</div>
+</div>
+<div class="flex-1 w-full relative mt-4">
+<!-- Simulated Live Graph -->
+<svg class="w-full h-full" viewbox="0 0 400 100">
+<defs>
+<lineargradient id="magenta-fade" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#fe00fe" stop-opacity="0.3"></stop>
+<stop offset="100%" stop-color="#fe00fe" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+<path d="M0,80 Q50,40 100,70 T200,50 T300,75 T400,60 L400,100 L0,100 Z" fill="url(#magenta-fade)"></path>
+<path class="data-stream-path" d="M0,80 Q50,40 100,70 T200,50 T300,75 T400,60" fill="none" stroke="#fe00fe" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+<!-- Quantum Buffer (Memory) -->
+<div class="portal-node p-internal-padding flex flex-col">
+<div class="scanline"></div>
+<div class="flex justify-between items-start mb-6">
+<span class="font-label-mono text-outline uppercase tracking-tighter">Vessel Node 05</span>
+<span class="material-symbols-outlined text-primary text-sm">data_usage</span>
+</div>
+<h2 class="font-orbitron text-lg text-primary-fixed-dim uppercase mb-1">Quantum Buffer</h2>
+<div class="flex items-baseline gap-2 mb-4">
+<span class="font-audiowide text-4xl text-primary">12.4</span>
+<span class="font-label-mono text-on-surface-variant">GB</span>
+</div>
+<div class="relative h-12 w-12 self-center mt-auto">
+<svg class="w-full h-full -rotate-90">
+<circle cx="24" cy="24" fill="none" r="20" stroke="#353534" stroke-width="4"></circle>
+<circle class="pulse-slow" cx="24" cy="24" fill="none" r="20" stroke="#00f0ff" stroke-dasharray="125" stroke-dashoffset="40" stroke-width="4"></circle>
+</svg>
+</div>
+</div>
+<!-- Chronology Storage (Disk) -->
+<div class="portal-node p-internal-padding md:col-span-3">
+<div class="scanline"></div>
+<div class="flex items-center justify-between">
+<div>
+<h2 class="font-orbitron text-lg text-primary-fixed-dim uppercase">Chronology Storage</h2>
+<p class="font-label-mono text-outline text-xs mt-1 uppercase tracking-widest">E:\CHRONOS_ARCHIVE (NVMe Generation 5)</p>
+</div>
+<div class="text-right">
+<span class="font-audiowide text-xl text-primary">1.2 / 4.0 TB</span>
+<span class="font-label-mono text-on-surface-variant block text-xs">REMAINING: 720.4 HOURS (4K@60)</span>
+</div>
+</div>
+<div class="w-full h-2 bg-surface-container-highest mt-6 rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-primary/40 to-primary w-[30%]"></div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Status Bar (Bottom NavBar Style) -->
+<footer class="z-50 border-t border-outline-variant bg-surface-container-highest h-20 fixed bottom-0 w-full flex justify-between items-center px-safe-margin backdrop-blur-md">
+<div class="flex items-center gap-10">
+<div class="flex flex-col">
+<span class="font-label-mono text-on-surface-variant text-[10px] uppercase opacity-60">Session Status</span>
+<span class="font-orbitron text-secondary font-bold flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary-container animate-ping"></span>
+                    OUTPUT ACTIVE: 04:12:33
+                </span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-mono text-on-surface-variant text-[10px] uppercase opacity-60">Engine Type</span>
+<span class="font-orbitron text-primary uppercase text-sm">Encoding: Quantum NVENC</span>
+</div>
+</div>
+<div class="flex gap-6 md:hidden">
+<!-- Mobile Navigation Shortcuts -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant opacity-60">
+<span class="material-symbols-outlined">visibility</span>
+<span class="text-[8px] font-label-mono">PREVIEW</span>
+</button>
+<button class="flex flex-col items-center justify-center text-secondary font-bold scale-110">
+<span class="material-symbols-outlined">broadcast_on_home</span>
+<span class="text-[8px] font-label-mono">PROGRAM</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant opacity-60">
+<span class="material-symbols-outlined">dashboard_customize</span>
+<span class="text-[8px] font-label-mono">SCENES</span>
+</button>
+</div>
+<div class="hidden md:flex items-center gap-4 text-label-mono text-on-surface-variant text-xs">
+<span class="border-r border-outline-variant pr-4">DROPPED: 0 (0.0%)</span>
+<span class="border-r border-outline-variant pr-4">BITRATE: 6500 KBPS</span>
+<span>CPU: 24.7%</span>
+</div>
+<script>
+        // Simulated Dynamic Updates
+        const cpuVal = document.getElementById('cpu-val');
+        const bitrateVal = document.getElementById('bitrate-val');
+
+        setInterval(() => {
+            const cpu = (20 + Math.random() * 8).toFixed(1);
+            cpuVal.innerText = cpu;
+            
+            const bitrate = Math.floor(6400 + Math.random() * 200);
+            bitrateVal.innerText = bitrate;
+        }, 2000);
+
+        // Simple CPU Canvas Graph
+        const canvas = document.getElementById('cpuGraph');
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            let points = Array(20).fill(20);
+            
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.strokeStyle = '#00f0ff';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                
+                const step = canvas.width / (points.length - 1);
+                points.push(20 + Math.random() * 30);
+                points.shift();
+                
+                ctx.moveTo(0, canvas.height - points[0]);
+                for(let i=1; i<points.length; i++) {
+                    ctx.lineTo(i * step, canvas.height - points[i]);
+                }
+                ctx.stroke();
+                
+                requestAnimationFrame(() => {
+                    setTimeout(draw, 300);
+                });
+            }
+            draw();
+        }
+
+        // Clock logic
+        let startTime = Date.now() - (4 * 3600 * 1000 + 12 * 60 * 1000 + 33 * 1000);
+        function updateClock() {
+            let elapsed = Date.now() - startTime;
+            let s = Math.floor(elapsed / 1000) % 60;
+            let m = Math.floor(elapsed / 60000) % 60;
+            let h = Math.floor(elapsed / 3600000);
+            
+            const display = [h, m, s].map(v => v.toString().padStart(2, '0')).join(':');
+            document.querySelector('.font-orbitron.text-secondary.font-bold').innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-secondary-container animate-ping"></span>
+                OUTPUT ACTIVE: ${display}
+            `;
+        }
+        setInterval(updateClock, 1000);
+    </script>
+</footer>
+</body></html>

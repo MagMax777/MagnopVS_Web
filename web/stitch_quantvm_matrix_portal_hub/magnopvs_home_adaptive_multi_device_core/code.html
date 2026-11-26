@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS - Adaptive Quantum Interface</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;700&amp;family=Space+Mono:wght@400;700&amp;family=Sora:wght@400;600;800&amp;family=Space+Grotesk:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "quantum-blue": "#00F5FF",
+                "celestial-blue": "#00CCFF",
+                "aquamarine": "#7FFFD4",
+                "portal-magenta": "#FF00FF",
+                "violet-plasma": "#8A2BE2",
+                "black-mate": "#121212",
+                "void-black": "#0E0A1F",
+                "surface-glass": "rgba(14, 10, 31, 0.6)",
+                "on-surface": "#e6defc",
+                "on-background": "#e6defc"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+            },
+            "spacing": {
+                "unit": "8px",
+                "container-max": "1280px",
+                "margin-mobile": "16px",
+                "margin-desktop": "64px",
+                "gutter": "24px"
+            },
+            "fontFamily": {
+                "brand": ["Audiowide", "cursive"],
+                "body": ["Orbitron", "sans-serif"],
+                "headline": ["Audiowide", "cursive"],
+                "mono": ["Space Mono", "monospace"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        :root {
+            /* Fluid Typography Scale */
+            --font-size-display: clamp(2rem, 5vw + 1rem, 5rem);
+            --font-size-headline: clamp(1.25rem, 3vw + 0.5rem, 3rem);
+            --font-size-body: clamp(0.875rem, 1vw + 0.5rem, 1.125rem);
+        }
+
+        body {
+            background-color: #0E0A1F;
+            color: #e6defc;
+            font-family: 'Orbitron', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .bg-hex-grid {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            object-fit: cover;
+            width: 100%;
+            height: 100%;
+            opacity: 0.4;
+            filter: brightness(0.6) contrast(1.2);
+        }
+
+        .cyber-grid-overlay {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(0, 245, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 245, 255, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+            mask-image: radial-gradient(circle at 50% 50%, black, transparent 90%);
+        }
+
+        .portal-glass {
+            background: rgba(14, 10, 31, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 245, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .portal-glass:hover {
+            border-color: #00F5FF;
+            background: rgba(0, 245, 255, 0.05);
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.15);
+        }
+
+        .text-fluid-display { font-size: var(--font-size-display); }
+        .text-fluid-headline { font-size: var(--font-size-headline); }
+        .text-fluid-body { font-size: var(--font-size-body); }
+
+        .scan-line {
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to bottom, transparent, rgba(0, 245, 255, 0.1), transparent);
+            position: fixed;
+            top: -100px;
+            animation: scan 10s linear infinite;
+            z-index: 60;
+            pointer-events: none;
+        }
+        @keyframes scan { 0% { top: -5%; } 100% { top: 105%; } }
+
+        .logo-glow {
+            filter: drop-shadow(0 0 10px rgba(0, 245, 255, 0.6));
+        }
+
+        /* Side Nav Transitions */
+        .side-nav-transition {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @media (max-width: 768px) {
+            .side-nav-mobile-hidden { transform: translateX(-100%); }
+            .side-nav-mobile-visible { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body class="selection:bg-quantum-blue/30 selection:text-white">
+<!-- Adaptive Background -->
+<img alt="Quantum Grid Background" class="bg-hex-grid" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAHe1KLAHg2Zhz4YHYI5ntDXh5GJKrunohZRLofDvs1UyVMtINi8EUkPritKEmZ4ozrUoBPMeSJXyDp8aDAs8ZAoqrD0ime5jPPyQ05XUDvJq83p35g7GnV0XaP2V4ITS6T9Ph7cp-Y87BZ022ziog8Qrl9lP_vpdFTerR66kWwLov9AU4pVkJcXSmiKx1egLdoar48ljuZj_hZYww_pEMoo_THVrCUNnPGKwxlvzBKgErDS24uX6MGOYZOOrxbXuE2v-_tGZKHUSn7"/>
+<div class="cyber-grid-overlay"></div>
+<div class="scan-line"></div>
+<!-- Top Navigation Bar -->
+<nav class="fixed top-0 left-0 w-full z-50 h-20 flex justify-between items-center px-margin-mobile md:px-margin-desktop bg-surface-glass border-b border-outline-variant/30 backdrop-blur-2xl shadow-[0_0_30px_rgba(0,245,255,0.15)]">
+<div class="flex items-center gap-4">
+<button class="md:hidden text-quantum-blue" id="mobile-menu-toggle">
+<span class="material-symbols-outlined text-3xl">menu</span>
+</button>
+<a class="font-brand text-2xl text-quantum-blue logo-glow" href="https://sites.google.com/view/magnopvs/home">MagnopVS</a>
+</div>
+<div class="hidden md:flex items-center gap-8">
+<a class="text-quantum-blue font-bold border-b-2 border-quantum-blue pb-1 text-sm tracking-widest uppercase" href="#">Missions</a>
+<a class="text-on-surface-variant hover:text-quantum-blue transition-colors text-sm tracking-widest uppercase" href="#">Portal</a>
+<a class="text-on-surface-variant hover:text-quantum-blue transition-colors text-sm tracking-widest uppercase" href="#">Archive</a>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden sm:flex relative">
+<input class="bg-void-black/40 border border-quantum-blue/30 rounded-full px-4 py-1 text-xs text-quantum-blue focus:outline-none focus:border-quantum-blue w-32 md:w-48" placeholder="QUERY_SYSTEM..." type="text"/>
+<span class="material-symbols-outlined absolute right-3 top-1 text-quantum-blue/50 text-sm">search</span>
+</div>
+<span class="material-symbols-outlined text-quantum-blue cursor-pointer hover:scale-110 transition-transform">account_tree</span>
+<span class="material-symbols-outlined text-quantum-blue cursor-pointer hover:scale-110 transition-transform">notifications</span>
+</div>
+</nav>
+<!-- Side Navigation / Mobile Drawer -->
+<aside class="fixed left-0 top-0 h-full z-40 w-64 bg-surface-glass border-r border-outline-variant/30 backdrop-blur-2xl flex flex-col pt-24 side-nav-transition side-nav-mobile-hidden md:translate-x-0" id="side-nav">
+<div class="px-6 mb-8">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-quantum-blue/20 border border-quantum-blue/40 flex items-center justify-center">
+<span class="material-symbols-outlined text-quantum-blue">person</span>
+</div>
+<div>
+<p class="font-brand text-xs text-quantum-blue uppercase tracking-tighter">OPERATOR_01</p>
+<p class="text-[9px] text-aquamarine uppercase">Quantum Sync: 98%</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 bg-quantum-blue/10 text-quantum-blue border-l-4 border-quantum-blue py-3 px-6 text-xs font-bold tracking-widest" href="#">
+<span class="material-symbols-outlined text-xl">home</span> HOME
+            </a>
+<a class="flex items-center gap-3 text-on-surface-variant hover:bg-surface-variant/40 py-3 px-6 transition-all text-xs tracking-widest" href="#">
+<span class="material-symbols-outlined text-xl">terminal</span> TERMINAL
+            </a>
+<a class="flex items-center gap-3 text-on-surface-variant hover:bg-surface-variant/40 py-3 px-6 transition-all text-xs tracking-widest" href="#">
+<span class="material-symbols-outlined text-xl">door_front</span> PORTAL
+            </a>
+<a class="flex items-center gap-3 text-on-surface-variant hover:bg-surface-variant/40 py-3 px-6 transition-all text-xs tracking-widest" href="#">
+<span class="material-symbols-outlined text-xl">auto_stories</span> ARCHIVE
+            </a>
+<a class="flex items-center gap-3 text-on-surface-variant hover:bg-surface-variant/40 py-3 px-6 transition-all text-xs tracking-widest" href="#">
+<span class="material-symbols-outlined text-xl">settings</span> SETTINGS
+            </a>
+</nav>
+<div class="p-6">
+<button class="w-full py-3 bg-quantum-blue/10 border border-quantum-blue/50 text-quantum-blue text-[10px] font-bold tracking-widest hover:bg-quantum-blue/20 transition-all">
+                INITIALIZE JUMP
+            </button>
+</div>
+<div class="border-t border-outline-variant/20 p-4 space-y-2">
+<div class="flex items-center gap-2 text-on-surface-variant hover:text-quantum-blue cursor-pointer">
+<span class="material-symbols-outlined text-sm">help</span>
+<span class="text-[9px] uppercase">Support</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant hover:text-quantum-blue cursor-pointer">
+<span class="material-symbols-outlined text-sm">history</span>
+<span class="text-[9px] uppercase">Logs</span>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="md:ml-64 pt-32 pb-24 px-margin-mobile md:px-margin-desktop min-h-screen">
+<div class="max-w-[1200px] mx-auto space-y-16">
+<!-- Hero Header -->
+<header class="text-center space-y-6">
+<div class="inline-block px-4 py-1 border border-quantum-blue/30 rounded-full backdrop-blur-md mb-4">
+<span class="font-body text-[9px] tracking-[0.3em] text-quantum-blue uppercase">Nodo Activo | Versión Alpha</span>
+</div>
+<h1 class="font-headline text-fluid-display uppercase tracking-widest text-quantum-blue drop-shadow-[0_0_20px_rgba(0,245,255,0.6)]">
+                    Acceso Quantvm Matrix
+                </h1>
+<p class="font-body text-fluid-body text-on-surface/80 max-w-2xl mx-auto">
+                    Un Cosmos de juegos, historias y creación digital.
+                </p>
+<p class="font-body text-sm text-aquamarine italic h-6" id="typewriter-text"></p>
+</header>
+<!-- Adaptive Portal Section -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+<!-- Main Visual Stage -->
+<div class="lg:col-span-8 portal-glass rounded-xl overflow-hidden aspect-video relative group cursor-pointer" id="cinematic-portal">
+<div class="absolute inset-0 bg-void-black/40 z-0"></div>
+<!-- Step 1: Establishment -->
+<div class="absolute inset-0 flex flex-col items-center justify-center z-10 transition-all duration-1000 opacity-100" id="step-1">
+<div class="w-32 h-32 md:w-48 md:h-48 border-2 border-quantum-blue/30 flex items-center justify-center animate-pulse relative">
+<div class="absolute inset-0 bg-quantum-blue/10 blur-2xl"></div>
+<span class="material-symbols-outlined text-6xl text-quantum-blue" style="font-variation-settings: 'FILL' 1;">deployed_code</span>
+</div>
+<p class="mt-8 font-mono text-[10px] text-quantum-blue tracking-[0.5em] uppercase">ESTABLISHING QUANTVM LINK...</p>
+</div>
+<!-- Step 2: Expansion -->
+<div class="absolute inset-0 transition-all duration-1000 opacity-0 pointer-events-none z-10" id="step-2">
+<div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAeaqng99DU46Tv5QgjpZgBUF8HEHI4uVDiaSGT4byUiRtxI44EsmsDFy_DXDE5jYzH7ULtlgma34iHIhn-EPbhQ7czpIv2PXU3vnhDSFORwXj4NCaJ-vWvmchC8oaKKTwaOkWwNKE7AfZAwdXuRlYEoYG0QdAhGK-s-xIe6XKV8E2mA9X2csU6ZiBwC1bIGJCxga16Jo90IFpLUD7gHkUu0WSDNHe8Ch3dYY-l-Ghj-P9egCaUyU1ZZpQlfohxRC14HP6zkTYc2Buu')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-void-black via-transparent to-void-black/60"></div>
+<div class="absolute bottom-8 left-8 right-8">
+<div class="portal-glass p-6 border-l-4 border-portal-magenta max-w-lg">
+<h2 class="font-body font-bold text-lg text-portal-magenta uppercase tracking-widest mb-2">UN COSMOS DE POSIBILIDADES</h2>
+<p class="text-xs text-on-surface/70">Historias, juegos y creación digital fusionados en una única experiencia trascendental.</p>
+</div>
+</div>
+</div>
+<!-- Step 3: Action -->
+<div class="absolute inset-0 transition-all duration-1000 opacity-0 pointer-events-none z-10 flex flex-col items-center justify-center text-center p-8" id="step-3">
+<div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAwHxJJ418hcIWDa5brF879KL1RLZ3TVmCcZFsVU-GIqxqYNf82GT7lMMnWg3p5ouSazmESNNZQCSfYurcHbMep3aCOsRJ79J8ux69892w-qKobRvpbXFRC_0CN6JQciYxwxaMdJIGBVniTELgEF8gSDA0rMzIciSGdxed2vGzHFkyko9m9XJimRJuU54tn73HsAEEvJvUvF7i7woNQJvqBirbvT9Sq6N2Z3C1ZANONU8B3GPwiNB3Y_PrKKQ4JFfRqFXV-8yJS-MXZ')"></div>
+<h2 class="relative font-headline text-fluid-headline text-white mb-8 drop-shadow-2xl">TU VIAJE COMIENZA AQUÍ</h2>
+<button class="relative bg-transparent border-2 border-quantum-blue text-quantum-blue px-12 py-4 font-body font-bold text-sm hover:bg-quantum-blue/10 transition-all hover:shadow-[0_0_30px_rgba(0,245,255,0.3)] hover:scale-105 uppercase tracking-widest">
+                            INICIAR SECUENCIA
+                        </button>
+</div>
+</div>
+<!-- Stats & Primary Link -->
+<div class="lg:col-span-4 flex flex-col gap-6">
+<div class="grid grid-cols-3 gap-2 border-b border-white/5 pb-6">
+<div class="text-center">
+<p class="font-headline text-lg text-white">+120</p>
+<p class="text-[8px] uppercase tracking-widest text-on-surface/40">Historias</p>
+</div>
+<div class="text-center">
+<p class="font-headline text-lg text-white">+50</p>
+<p class="text-[8px] uppercase tracking-widest text-on-surface/40">Misiones</p>
+</div>
+<div class="text-center">
+<p class="font-headline text-lg text-white">+10</p>
+<p class="text-[8px] uppercase tracking-widest text-on-surface/40">Mundos</p>
+</div>
+</div>
+<a class="flex-1 portal-glass rounded-xl p-8 flex flex-col justify-between group border-violet-plasma/40 bg-violet-plasma/10 shadow-[0_0_40px_rgba(138,43,226,0.15)] hover:border-violet-plasma" href="https://sites.google.com/view/magnopvs/home">
+<div class="space-y-2">
+<span class="text-[10px] text-on-surface/40 uppercase tracking-[0.3em]">¿NUEVO EN MagnopVS?</span>
+<h3 class="font-headline text-2xl text-white group-hover:text-aquamarine transition-colors uppercase">🚀 Empezar Aquí</h3>
+<p class="text-xs text-on-surface/60">Tu primera misión comienza aquí</p>
+</div>
+<div class="flex justify-end">
+<span class="material-symbols-outlined text-5xl text-violet-plasma group-hover:scale-125 transition-transform duration-500">rocket_launch</span>
+</div>
+</a>
+</div>
+</section>
+<!-- Links Grid -->
+<section class="grid grid-cols-1 md:grid-cols-2 gap-6" id="portal-stack">
+<a class="portal-glass p-8 rounded-xl flex items-center justify-between group cursor-pointer" href="https://sites.google.com/view/magnopvs/home">
+<div class="flex flex-col gap-1">
+<span class="font-headline text-lg text-white group-hover:text-quantum-blue transition-colors">Sistema Matrix</span>
+<span class="font-body text-xs text-on-surface/60">Acceso al universo principal MagnopVS</span>
+</div>
+<span class="material-symbols-outlined text-3xl text-quantum-blue group-hover:rotate-12 transition-transform">language</span>
+</a>
+<a class="portal-glass p-8 rounded-xl flex items-center justify-between group cursor-pointer" href="https://sites.google.com/view/magnopvs/descarga">
+<div class="flex flex-col gap-1">
+<span class="font-headline text-lg text-white group-hover:text-quantum-blue transition-colors">Descarga Nodo</span>
+<span class="font-body text-xs text-on-surface/60">Experiencia completa sistema MLH</span>
+</div>
+<span class="material-symbols-outlined text-3xl text-quantum-blue group-hover:translate-y-1 transition-transform">install_desktop</span>
+</a>
+<a class="portal-glass p-8 rounded-xl flex items-center justify-between group cursor-pointer" href="https://sites.google.com/view/magnopvs/home">
+<div class="flex flex-col gap-1">
+<span class="font-headline text-lg text-white group-hover:text-quantum-blue transition-colors">Marketplace</span>
+<span class="font-body text-xs text-on-surface/60">Reliquias, Cartas TCG y MagnoCoins</span>
+</div>
+<span class="material-symbols-outlined text-3xl text-quantum-blue group-hover:scale-110 transition-transform">shopping_cart</span>
+</a>
+<a class="portal-glass p-8 rounded-xl flex items-center justify-between group cursor-pointer" href="https://sites.google.com/view/magnopvs/juegos">
+<div class="flex flex-col gap-1">
+<span class="font-headline text-lg text-white group-hover:text-quantum-blue transition-colors">Eventos Globales</span>
+<span class="font-body text-xs text-on-surface/60">Torneos, Misiones y Championship</span>
+</div>
+<span class="material-symbols-outlined text-3xl text-quantum-blue group-hover:animate-pulse transition-transform">electric_bolt</span>
+</a>
+</section>
+<!-- Social/Contact -->
+<footer class="flex justify-center gap-12 pt-8">
+<a class="flex flex-col items-center gap-3 group" href="https://sites.google.com/view/magnopvs/gens">
+<div class="w-16 h-16 rounded-full border border-violet-plasma/30 flex items-center justify-center group-hover:bg-violet-plasma/20 transition-all duration-300">
+<span class="material-symbols-outlined text-violet-plasma text-2xl">hub</span>
+</div>
+<span class="font-body text-[9px] text-on-surface/40 uppercase tracking-widest">Nodos_Red</span>
+</a>
+<a class="flex flex-col items-center gap-3 group" href="https://sites.google.com/view/magnopvs/staff">
+<div class="w-16 h-16 rounded-full border border-quantum-blue/30 flex items-center justify-center group-hover:bg-quantum-blue/20 transition-all duration-300">
+<span class="material-symbols-outlined text-quantum-blue text-2xl">alternate_email</span>
+</div>
+<span class="font-body text-[9px] text-on-surface/40 uppercase tracking-widest">Contacto</span>
+</a>
+</footer>
+</div>
+</main>
+<!-- Bottom Status Bar -->
+<footer class="w-full py-4 px-margin-mobile md:px-margin-desktop bg-void-black/80 border-t border-outline-variant/20 backdrop-blur-md fixed bottom-0 left-0 z-50 flex flex-col md:flex-row justify-between items-center gap-4">
+<div class="flex items-center gap-4 font-mono text-[10px] text-aquamarine uppercase">
+<span>Latency: 24ms</span>
+<span class="hidden sm:inline border-r border-white/10 h-3"></span>
+<span>Stability: NOMINAL</span>
+<span class="hidden sm:inline border-r border-white/10 h-3"></span>
+<span>Uptime: 99.9%</span>
+</div>
+<div class="font-brand text-xs text-quantum-blue tracking-widest">
+            MAGNOP_VS // MULTIVERSE_OS
+        </div>
+</footer>
+<script>
+        // 1. Mobile Navigation Toggle
+        const sideNav = document.getElementById('side-nav');
+        const mobileToggle = document.getElementById('mobile-menu-toggle');
+        
+        mobileToggle.addEventListener('click', () => {
+            sideNav.classList.toggle('side-nav-mobile-hidden');
+            sideNav.classList.toggle('side-nav-mobile-visible');
+        });
+
+        // Close on click outside (simplified)
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth < 768 && !sideNav.contains(e.target) && !mobileToggle.contains(e.target)) {
+                sideNav.classList.add('side-nav-mobile-hidden');
+                sideNav.classList.remove('side-nav-mobile-visible');
+            }
+        });
+
+        // 2. Typewriter Effect
+        const textStr = '"Cada portal es una decisión dentro del sistema vivo"';
+        const typeTarget = document.getElementById('typewriter-text');
+        let index = 0;
+        function type() {
+            if (index < textStr.length) {
+                typeTarget.textContent += textStr.charAt(index);
+                index++;
+                setTimeout(type, 50);
+            }
+        }
+        setTimeout(type, 1000);
+
+        // 3. Cinematic Banner Sequence
+        let currentStep = 1;
+        const maxSteps = 3;
+
+        function nextStep() {
+            const currentEl = document.getElementById(`step-${currentStep}`);
+            if (currentEl) {
+                currentEl.classList.add('opacity-0', 'pointer-events-none');
+                currentEl.classList.remove('opacity-100');
+            }
+            
+            currentStep++;
+            if (currentStep > maxSteps) currentStep = 1;
+
+            const nextEl = document.getElementById(`step-${currentStep}`);
+            if (nextEl) {
+                nextEl.classList.remove('opacity-0', 'pointer-events-none');
+                nextEl.classList.add('opacity-100');
+            }
+        }
+
+        setInterval(nextStep, 7000);
+        document.getElementById('cinematic-portal').addEventListener('click', nextStep);
+
+        // 4. Parallax Background Enhancement
+        window.addEventListener('mousemove', (e) => {
+            const bg = document.querySelector('.bg-hex-grid');
+            if (bg) {
+                const moveX = (e.clientX - window.innerWidth / 2) * -0.015;
+                const moveY = (e.clientY - window.innerHeight / 2) * -0.015;
+                bg.style.transform = `translate(${moveX}px, ${moveY}px) scale(1.05)`;
+            }
+        });
+    </script>
+</body></html>

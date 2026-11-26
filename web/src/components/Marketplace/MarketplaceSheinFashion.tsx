@@ -118,7 +118,7 @@ export const MarketplaceSheinFashion: React.FC = () => {
                 Chaqueta Táctica Apocalipsis Mk-VII
               </h4>
               <span className="text-xs text-[#00f0ff] font-bold font-mono block mt-0.5">
-                125.000 MP • $125 USD
+                125.000 MP · Precio fiat no disponible
               </span>
             </div>
           </div>
@@ -306,7 +306,7 @@ export const MarketplaceSheinFashion: React.FC = () => {
                       {prod.priceMp.toLocaleString()} MP
                     </span>
                     <span className="text-slate-400 text-[10px] font-mono">
-                      ~${prod.priceFiatUsd} USD
+                      Fiat no disponible
                     </span>
                   </div>
                   {prod.previousPriceMp && (

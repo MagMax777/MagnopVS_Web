@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS // Operator Database</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..900&family=Sora:wght@100..900&family=Space+Grotesk:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        :root {
+            --glass-bg: rgba(6, 8, 16, 0.7);
+            --celestial-blue: #a2e0ff;
+            --aquamarine: #24ffcd;
+        }
+        body {
+            background-color: #11131c;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(107, 211, 255, 0.05) 0%, transparent 70%),
+                linear-gradient(rgba(17, 19, 28, 0.97) 0%, rgba(11, 14, 22, 0.99) 100%);
+            overflow: hidden;
+        }
+        .hex-grid {
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0L37.32 10V30L20 40L2.68 30V10L20 0Z' fill='none' stroke='%23a2e0ff' stroke-width='0.5' stroke-opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+        .energy-stroke {
+            border: 1px solid transparent;
+            border-image: linear-gradient(90deg, transparent, var(--celestial-blue), transparent) 1;
+        }
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(162, 224, 255, 0.1);
+        }
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(162, 224, 255, 0.1);
+            position: absolute;
+            animation: scan 4s linear infinite;
+        }
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+        .chamfer {
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-primary": "#003546",
+                      "on-tertiary-fixed": "#35003f",
+                      "on-tertiary-container": "#820097",
+                      "inverse-surface": "#e1e1ee",
+                      "primary-container": "#5bc8f5",
+                      "surface-bright": "#373942",
+                      "surface-tint": "#6bd3ff",
+                      "surface-container-high": "#272a33",
+                      "background": "#11131c",
+                      "inverse-primary": "#006685",
+                      "on-secondary-container": "#00725a",
+                      "secondary-container": "#24ffcd",
+                      "inverse-on-surface": "#2e3039",
+                      "on-tertiary-fixed-variant": "#7b008f",
+                      "on-error": "#690005",
+                      "secondary": "#ffffff",
+                      "tertiary-fixed-dim": "#faabff",
+                      "on-tertiary": "#570066",
+                      "on-primary-fixed-variant": "#004d65",
+                      "on-primary-fixed": "#001f2a",
+                      "secondary-fixed": "#24ffcd",
+                      "surface-container-low": "#191b24",
+                      "on-background": "#e1e1ee",
+                      "on-surface-variant": "#bdc8cf",
+                      "primary": "#a2e0ff",
+                      "on-primary-container": "#00526b",
+                      "surface-container": "#1d1f28",
+                      "on-secondary-fixed": "#002118",
+                      "error": "#ffb4ab",
+                      "primary-fixed-dim": "#6bd3ff",
+                      "on-error-container": "#ffdad6",
+                      "tertiary-container": "#f69aff",
+                      "secondary-fixed-dim": "#00e0b3",
+                      "surface-dim": "#11131c",
+                      "primary-fixed": "#bee9ff",
+                      "on-surface": "#e1e1ee",
+                      "tertiary": "#fec5ff",
+                      "outline-variant": "#3e484e",
+                      "error-container": "#93000a",
+                      "surface-variant": "#32343e",
+                      "on-secondary-fixed-variant": "#00513f",
+                      "tertiary-fixed": "#ffd6fe",
+                      "surface-container-lowest": "#0b0e16",
+                      "surface-container-highest": "#32343e",
+                      "surface": "#11131c",
+                      "outline": "#889299",
+                      "on-secondary": "#00382b"
+              },
+              "fontFamily": {
+                      "label-caps": ["JetBrains Mono"],
+                      "body-md": ["Space Grotesk"],
+                      "display-lg": ["Sora"],
+                      "body-lg": ["Space Grotesk"],
+                      "technical-data": ["JetBrains Mono"],
+                      "headline-md": ["Sora"],
+                      "headline-lg": ["Sora"]
+              }
+            }
+          }
+        }
+    </script>
+</head>
+<body class="text-on-surface font-body-md overflow-hidden">
+<div class="hex-grid"></div>
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full h-16 bg-glass-panel backdrop-blur-xl flex justify-between items-center px-6 md:px-margin-desktop z-50 border-b border-outline-variant shadow-[0_0_20px_rgba(152,203,255,0.15)]">
+<div class="flex items-center gap-8">
+<span class="font-headline-lg text-primary font-bold tracking-tighter">MagnopVS</span>
+<nav class="hidden md:flex gap-6">
+<a class="font-label-caps text-sm text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Matrix</a>
+<a class="font-label-caps text-sm text-primary border-b-2 border-primary pb-1" href="#">Nexus</a>
+<a class="font-label-caps text-sm text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Archive</a>
+<a class="font-label-caps text-sm text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Marketplace</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative group">
+<input class="bg-surface-container-low border-b border-outline px-4 py-1 text-sm font-technical-data focus:outline-none focus:border-primary transition-all w-48 md:w-64" placeholder="QUERY OPERATOR..." type="text"/>
+<span class="material-symbols-outlined absolute right-2 top-1 text-outline-variant">search</span>
+</div>
+<button class="material-symbols-outlined text-primary active:scale-95 transition-transform" style="font-variation-settings: 'FILL' 1;">account_circle</button>
+</div>
+</header>
+<div class="flex h-screen pt-16">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-20 hover:w-64 transition-all duration-300 bg-glass-panel backdrop-blur-xl border-r border-outline-variant flex flex-col items-center py-6 z-40 group">
+<div class="flex flex-col gap-6 w-full px-4 overflow-hidden">
+<div class="flex items-center gap-4 w-full px-2 py-3 text-primary bg-primary-fixed-dim/10 rounded-lg">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-label-caps opacity-0 group-hover:opacity-100 transition-opacity">Telemetry</span>
+</div>
+<div class="flex items-center gap-4 w-full px-2 py-3 text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all cursor-pointer rounded-lg">
+<span class="material-symbols-outlined">hub</span>
+<span class="font-label-caps opacity-0 group-hover:opacity-100 transition-opacity">Nodes</span>
+</div>
+<div class="flex items-center gap-4 w-full px-2 py-3 text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all cursor-pointer rounded-lg">
+<span class="material-symbols-outlined">explore</span>
+<span class="font-label-caps opacity-0 group-hover:opacity-100 transition-opacity">Mission</span>
+</div>
+<div class="flex items-center gap-4 w-full px-2 py-3 text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all cursor-pointer rounded-lg">
+<span class="material-symbols-outlined">account_box</span>
+<span class="font-label-caps opacity-0 group-hover:opacity-100 transition-opacity">Operator</span>
+</div>
+</div>
+<div class="mt-auto w-full px-4 border-t border-outline-variant pt-6 flex flex-col gap-4 overflow-hidden">
+<div class="flex items-center gap-4 w-full px-2 py-2 text-outline hover:text-tertiary transition-all cursor-pointer">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-caps opacity-0 group-hover:opacity-100 transition-opacity">Settings</span>
+</div>
+<button class="chamfer bg-primary text-on-primary font-bold py-3 w-full hidden group-hover:block transition-all hover:brightness-110 active:scale-95">SYNC MATRIX</button>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="ml-20 flex-1 p-6 md:p-gutter overflow-y-auto scrollbar-hide mr-0 lg:mr-96">
+<div class="flex justify-between items-end mb-8">
+<div>
+<h1 class="font-display-lg text-primary mb-2">OPERATOR DATABASE</h1>
+<div class="flex gap-4 font-technical-data text-xs text-outline tracking-widest uppercase">
+<span>Active Units: 1,402</span>
+<span>|</span>
+<span>Nexus Status: STABLE</span>
+<span>|</span>
+<span>Encryption: AES-512-V</span>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="flex items-center gap-2 px-4 py-2 border border-outline-variant rounded-sm hover:bg-surface-container-high transition-colors font-technical-data text-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">filter_list</span> FILTER SECTOR
+                    </button>
+<button class="flex items-center gap-2 px-4 py-2 border border-outline-variant rounded-sm hover:bg-surface-container-high transition-colors font-technical-data text-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-sm">download</span> EXPORT LOGS
+                    </button>
+</div>
+</div>
+<!-- Tactical Table Container -->
+<div class="glass-panel relative overflow-hidden rounded-sm">
+<div class="scanline"></div>
+<table class="w-full text-left font-technical-data border-collapse">
+<thead>
+<tr class="bg-surface-container text-primary border-b border-outline-variant">
+<th class="px-6 py-4 font-label-caps text-xs">Operator ID</th>
+<th class="px-6 py-4 font-label-caps text-xs">Soul Signature</th>
+<th class="px-6 py-4 font-label-caps text-xs">Conclave Affiliation</th>
+<th class="px-6 py-4 font-label-caps text-xs">Sector Location</th>
+<th class="px-6 py-4 font-label-caps text-xs text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/30">
+<!-- Row 1 -->
+<tr class="hover:bg-primary/5 transition-colors cursor-pointer group">
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 bg-aquamarine rounded-full animate-pulse shadow-[0_0_8px_#24ffcd]"></div>
+<span class="text-on-surface">VX-0941</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="w-32 bg-surface-container-low h-1.5 rounded-full overflow-hidden">
+<div class="bg-tertiary h-full w-[85%]"></div>
+</div>
+<span class="text-[10px] text-tertiary-fixed-dim">Level 85 / OMEGA</span>
+</td>
+<td class="px-6 py-5">
+<span class="px-2 py-1 bg-on-tertiary-container/20 text-tertiary-container text-[10px] rounded border border-tertiary-container/30">VOID WEAVERS</span>
+</td>
+<td class="px-6 py-5 text-on-surface-variant">Sector 7-G / Neo-Tokyo</td>
+<td class="px-6 py-5 text-right flex gap-3 justify-end">
+<button class="p-1 hover:text-primary transition-colors" title="Audit Soul"><span class="material-symbols-outlined text-lg">visibility</span></button>
+<button class="p-1 hover:text-secondary-container transition-colors" title="Sync Identity"><span class="material-symbols-outlined text-lg">sync</span></button>
+<button class="p-1 hover:text-error transition-colors" title="Restrict Access"><span class="material-symbols-outlined text-lg">block</span></button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-primary/5 transition-colors cursor-pointer group border-l-2 border-primary bg-primary/5">
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 bg-aquamarine rounded-full shadow-[0_0_8px_#24ffcd]"></div>
+<span class="text-on-surface">KA-2192</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="w-32 bg-surface-container-low h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[42%]"></div>
+</div>
+<span class="text-[10px] text-primary">Level 42 / BETA</span>
+</td>
+<td class="px-6 py-5">
+<span class="px-2 py-1 bg-on-primary-container/20 text-primary text-[10px] rounded border border-primary/30">CHROME SENTINELS</span>
+</td>
+<td class="px-6 py-5 text-on-surface-variant">Sector 12 / Mars Colony</td>
+<td class="px-6 py-5 text-right flex gap-3 justify-end">
+<button class="p-1 hover:text-primary transition-colors"><span class="material-symbols-outlined text-lg">visibility</span></button>
+<button class="p-1 hover:text-secondary-container transition-colors"><span class="material-symbols-outlined text-lg">sync</span></button>
+<button class="p-1 hover:text-error transition-colors"><span class="material-symbols-outlined text-lg">block</span></button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-primary/5 transition-colors cursor-pointer group">
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 bg-outline-variant rounded-full"></div>
+<span class="text-on-surface-variant">ZT-7710</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="w-32 bg-surface-container-low h-1.5 rounded-full overflow-hidden">
+<div class="bg-error h-full w-[12%]"></div>
+</div>
+<span class="text-[10px] text-error">Level 12 / EPSILON</span>
+</td>
+<td class="px-6 py-5">
+<span class="px-2 py-1 bg-outline-variant/20 text-outline text-[10px] rounded border border-outline-variant/30">UNAFFILIATED</span>
+</td>
+<td class="px-6 py-5 text-on-surface-variant">Outer Rim / Unknown</td>
+<td class="px-6 py-5 text-right flex gap-3 justify-end">
+<button class="p-1 hover:text-primary transition-colors"><span class="material-symbols-outlined text-lg">visibility</span></button>
+<button class="p-1 hover:text-secondary-container transition-colors"><span class="material-symbols-outlined text-lg">sync</span></button>
+<button class="p-1 hover:text-error transition-colors"><span class="material-symbols-outlined text-lg">block</span></button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-primary/5 transition-colors cursor-pointer group">
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 bg-aquamarine rounded-full animate-pulse shadow-[0_0_8px_#24ffcd]"></div>
+<span class="text-on-surface">RE-0034</span>
+</div>
+</td>
+<td class="px-6 py-5">
+<div class="w-32 bg-surface-container-low h-1.5 rounded-full overflow-hidden">
+<div class="bg-tertiary h-full w-[98%]"></div>
+</div>
+<span class="text-[10px] text-tertiary">Level 98 / ALPHA</span>
+</td>
+<td class="px-6 py-5">
+<span class="px-2 py-1 bg-secondary-container/20 text-secondary-container text-[10px] rounded border border-secondary-container/30">NEXUS ELITE</span>
+</td>
+<td class="px-6 py-5 text-on-surface-variant">Sector 1 / Core Prime</td>
+<td class="px-6 py-5 text-right flex gap-3 justify-end">
+<button class="p-1 hover:text-primary transition-colors"><span class="material-symbols-outlined text-lg">visibility</span></button>
+<button class="p-1 hover:text-secondary-container transition-colors"><span class="material-symbols-outlined text-lg">sync</span></button>
+<button class="p-1 hover:text-error transition-colors"><span class="material-symbols-outlined text-lg">block</span></button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Action Area Footer -->
+<div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="glass-panel p-4 flex items-center gap-4 border-l-4 border-primary">
+<span class="material-symbols-outlined text-primary text-3xl">fingerprint</span>
+<div>
+<div class="text-xs font-label-caps text-outline">AUTHENTICATION FLOW</div>
+<div class="text-sm font-technical-data text-primary">MULTI-FACTOR ACTIVE</div>
+</div>
+</div>
+<div class="glass-panel p-4 flex items-center gap-4 border-l-4 border-secondary-container">
+<span class="material-symbols-outlined text-secondary-container text-3xl">shield_person</span>
+<div>
+<div class="text-xs font-label-caps text-outline">ACCESS PERMISSION</div>
+<div class="text-sm font-technical-data text-secondary-container">LEVEL 5 OPERATOR</div>
+</div>
+</div>
+<div class="glass-panel p-4 flex items-center gap-4 border-l-4 border-error">
+<span class="material-symbols-outlined text-error text-3xl">report</span>
+<div>
+<div class="text-xs font-label-caps text-outline">THREAT MONITOR</div>
+<div class="text-sm font-technical-data text-error">0 INTRUSIONS DETECTED</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Sidebar Dossier -->
+<aside class="fixed right-0 top-16 h-[calc(100vh-64px)] w-96 bg-glass-panel border-l border-outline-variant p-6 z-30 hidden lg:block overflow-y-auto scrollbar-hide">
+<div class="flex justify-between items-center mb-6">
+<span class="font-label-caps text-xs text-outline">OPERATOR DOSSIER</span>
+<span class="material-symbols-outlined text-primary">info</span>
+</div>
+<div class="flex flex-col items-center mb-8">
+<div class="relative w-32 h-32 mb-4">
+<div class="absolute inset-0 rounded-full border-2 border-dashed border-primary animate-spin-slow"></div>
+<div class="absolute inset-2 overflow-hidden rounded-full border border-primary/50">
+<img class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500" data-alt="A high-tech digital portrait of a futuristic cybernetic operator with neon glowing interfaces overlaid on their face, set against a dark, tech-filled laboratory environment with deep blue and cyan lighting. The aesthetic is clean sci-fi realism with intricate circuitry details and a sense of calm focus." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAKJQaFtqermM0vyTnF5Rf_Yp08CecUNfyd6GEJ_jy9E4v4U_qQISos79F0rYINXsAeAt2F_NOI7M7e1gxQpsupIaOUGIL9N8zn5E-dh6BsGAPqI220UtXL1Utv3oNFpI_xZQJ1GQI8m04jo15D3QWq4gsOB-BAjBBTOOUT1jEgGnrZTnZR5UT_mDJagKlqVajxvSB9bzdx32D2r1tx_DGUJhMmZZt2o5wxXXBUlPVP2ko0P7pO1LmBMG73NxfFnwNeVn5eH-uYo3Ta"/>
+</div>
+</div>
+<h2 class="font-headline-md text-primary tracking-tight">KAYLETH ALPHA</h2>
+<div class="font-technical-data text-xs text-secondary-container uppercase tracking-widest">ID: KA-2192 // ACTIVE</div>
+</div>
+<div class="space-y-6">
+<section>
+<h3 class="font-label-caps text-[10px] text-outline mb-3 border-b border-outline-variant pb-1">BIOMETRIC STATS</h3>
+<div class="grid grid-cols-2 gap-4">
+<div class="glass-panel p-2 bg-surface-container-low">
+<div class="text-[10px] text-outline-variant">SOUL SYNC</div>
+<div class="text-sm font-technical-data text-primary">94.2%</div>
+</div>
+<div class="glass-panel p-2 bg-surface-container-low">
+<div class="text-[10px] text-outline-variant">NEURAL LOAD</div>
+<div class="text-sm font-technical-data text-on-surface">12ms</div>
+</div>
+</div>
+</section>
+<section>
+<h3 class="font-label-caps text-[10px] text-outline mb-3 border-b border-outline-variant pb-1">ACHIEVEMENT LOG</h3>
+<div class="space-y-2">
+<div class="flex items-center gap-3 p-2 hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-lg" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+<div>
+<div class="text-xs font-body-md text-on-surface">Void Breaker</div>
+<div class="text-[10px] font-technical-data text-outline">First successful breach of Sector 12</div>
+</div>
+</div>
+<div class="flex items-center gap-3 p-2 hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+<div>
+<div class="text-xs font-body-md text-on-surface">Conclave Veteran</div>
+<div class="text-[10px] font-technical-data text-outline">500 Days of Loyalty: Sentinels</div>
+</div>
+</div>
+</div>
+</section>
+<section>
+<h3 class="font-label-caps text-[10px] text-outline mb-3 border-b border-outline-variant pb-1">TRANSACTION HISTORY</h3>
+<div class="space-y-2 font-technical-data">
+<div class="flex justify-between text-[11px] p-2 bg-surface-container-low border-l-2 border-aquamarine">
+<span class="text-on-surface">DATA_CORE_PURCHASE</span>
+<span class="text-aquamarine">+450 Cr</span>
+</div>
+<div class="flex justify-between text-[11px] p-2 bg-surface-container-low border-l-2 border-error">
+<span class="text-on-surface">EQUIPMENT_REPAIR</span>
+<span class="text-error">-120 Cr</span>
+</div>
+<div class="flex justify-between text-[11px] p-2 bg-surface-container-low border-l-2 border-aquamarine">
+<span class="text-on-surface">MISSION_REWARD_S7</span>
+<span class="text-aquamarine">+1200 Cr</span>
+</div>
+</div>
+</section>
+<button class="w-full chamfer py-3 bg-error/10 border border-error/50 text-error font-bold text-sm tracking-widest hover:bg-error hover:text-on-error transition-all active:scale-95">
+                    INITIATE LOCKDOWN
+                </button>
+</div>
+</aside>
+</div>
+<!-- Footer -->
+<footer class="fixed bottom-0 w-full h-8 bg-surface-container-lowest flex justify-between items-center px-6 md:px-margin-desktop z-50 border-t border-outline-variant/30 overflow-hidden">
+<div class="font-label-caps text-[10px] text-outline tracking-widest">
+            SYSTEM STATUS: <span class="text-aquamarine">NOMINAL</span> | LATENCY: 12ms | NODE: ALPHA-7
+        </div>
+<div class="flex gap-6 font-label-caps text-[10px] text-outline tracking-widest uppercase">
+<a class="hover:text-tertiary transition-opacity" href="#">Protocol</a>
+<a class="hover:text-tertiary transition-opacity" href="#">Security</a>
+<a class="hover:text-tertiary transition-opacity" href="#">Contact</a>
+</div>
+</footer>
+<script>
+        // Micro-interactions
+        document.querySelectorAll('tr').forEach(row => {
+            row.addEventListener('click', () => {
+                // Highlight the active row
+                document.querySelectorAll('tr').forEach(r => r.classList.remove('bg-primary/5', 'border-l-2', 'border-primary'));
+                row.classList.add('bg-primary/5', 'border-l-2', 'border-primary');
+                
+                // Simulate loading dossier (visual feedback)
+                const dossier = document.querySelector('aside.lg\\:block');
+                dossier.style.opacity = '0.5';
+                setTimeout(() => {
+                    dossier.style.opacity = '1';
+                }, 150);
+            });
+        });
+    </script>
+</body></html>

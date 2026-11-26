@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS - Active Combat HUD</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&amp;family=Orbitron:wght@400;500;600;700;800;900&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed-variant": "#810081",
+                        "surface-tint": "#5ed4ff",
+                        "tertiary-container": "#4ed2aa",
+                        "error": "#ffb4ab",
+                        "secondary-container": "#fe00fe",
+                        "on-background": "#e4e1e9",
+                        "surface-bright": "#39383e",
+                        "surface-container": "#1f1f25",
+                        "inverse-primary": "#006782",
+                        "on-surface-variant": "#bbc8d0",
+                        "surface-container-lowest": "#0e0e13",
+                        "primary-fixed-dim": "#5ed4ff",
+                        "on-error": "#690005",
+                        "inverse-surface": "#e4e1e9",
+                        "tertiary": "#6eefc5",
+                        "secondary": "#ffabf3",
+                        "on-tertiary-container": "#005742",
+                        "primary-container": "#00ccff",
+                        "surface-dim": "#131318",
+                        "on-primary-fixed": "#001f29",
+                        "on-primary-fixed-variant": "#004d63",
+                        "on-tertiary-fixed-variant": "#00513d",
+                        "on-tertiary": "#003829",
+                        "error-container": "#93000a",
+                        "primary": "#9de2ff",
+                        "on-tertiary-fixed": "#002117",
+                        "tertiary-fixed-dim": "#5adcb3",
+                        "outline": "#869399",
+                        "inverse-on-surface": "#303036",
+                        "surface-container-low": "#1b1b20",
+                        "tertiary-fixed": "#79f9ce",
+                        "outline-variant": "#3c494e",
+                        "on-secondary-fixed": "#380038",
+                        "background": "#131318",
+                        "on-secondary-container": "#500050",
+                        "surface": "#131318",
+                        "on-primary-container": "#005369",
+                        "on-surface": "#e4e1e9",
+                        "surface-variant": "#35343a",
+                        "secondary-fixed": "#ffd7f5",
+                        "on-error-container": "#ffdad6",
+                        "primary-fixed": "#bbe9ff",
+                        "surface-container-highest": "#35343a",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "surface-container-high": "#2a292f",
+                        "on-secondary": "#5b005b",
+                        "on-primary": "#003545"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "hud-edge": "48px",
+                        "margin-safe": "32px",
+                        "gutter": "16px",
+                        "unit": "4px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Space Grotesk"],
+                        "body-standard": ["Orbitron"],
+                        "headline-lg": ["Space Grotesk"],
+                        "data-md": ["Orbitron"],
+                        "data-lg": ["Orbitron"],
+                        "headline-display": ["Space Grotesk"],
+                        "label-mono": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "body-standard": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-lg": ["48px", { "lineHeight": "56px", "fontWeight": "700" }],
+                        "data-md": ["18px", { "lineHeight": "24px", "fontWeight": "500" }],
+                        "data-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-display": ["72px", { "lineHeight": "80px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "label-mono": ["12px", { "lineHeight": "16px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: theme('colors.background');
+            color: theme('colors.on-background');
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        .glass-panel {
+            background: rgba(19, 19, 24, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid theme('colors.surface-tint');
+            box-shadow: 0 0 15px rgba(94, 212, 255, 0.2);
+        }
+
+        .clip-edges {
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+
+        .clip-hex {
+            clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+        }
+
+        .hud-frame {
+            position: absolute;
+            inset: 0;
+            border: 1px solid theme('colors.surface-tint');
+            box-shadow: inset 0 0 20px rgba(94, 212, 255, 0.3);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .hp-bar-fill {
+            background: linear-gradient(90deg, theme('colors.tertiary-fixed-dim'), theme('colors.tertiary-fixed'));
+            box-shadow: 0 0 10px theme('colors.tertiary');
+        }
+
+        .mp-bar-fill {
+            background: linear-gradient(90deg, theme('colors.secondary-fixed-dim'), theme('colors.secondary-fixed'));
+            box-shadow: 0 0 10px theme('colors.secondary');
+        }
+
+        .scanline {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.3;
+        }
+        
+        .pulse-border {
+            animation: pulse-border 2s infinite;
+        }
+
+        @keyframes pulse-border {
+            0% { border-color: rgba(94, 212, 255, 0.3); }
+            50% { border-color: rgba(94, 212, 255, 1); box-shadow: 0 0 15px rgba(94, 212, 255, 0.5); }
+            100% { border-color: rgba(94, 212, 255, 0.3); }
+        }
+
+        .combat-log-text {
+            animation: typeIn 2s steps(40, end) infinite alternate;
+        }
+
+        @keyframes typeIn {
+            from { width: 0; opacity: 0; }
+            to { width: 100%; opacity: 1; }
+        }
+    </style>
+</head>
+<body class="relative w-screen h-screen">
+<!-- Background Image / Combat Feed (Level 0) -->
+<div class="absolute inset-0 z-0">
+<img alt="Active Combat Environment" class="w-full h-full object-cover brightness-75" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDz6lYB6H05yP_egbIJUC5SlTF91DUliOdQ1lcIamtO-TzTAZkr5M5oyC-OUsakSmw9T0LlwmKJB6LWhnx22SkxAic1UXqNpHvB4r8uIzwcJtrbwuOfRwqsnE9u69tncIzQk1G-_5VyCSDZEzhz6fmLsNQiaa397XH-HWL72GShSpjjM6cTeJvjhqqoomXfK1amGzhH2aq8xIei1IHRFdIm8LK5VqAjIGgAsCCm9hRJAPWsNvO7Jim3aBr9F60KjXrHiyg"/>
+<div class="absolute inset-0 bg-background/30 mix-blend-multiply"></div>
+<div class="scanline"></div>
+</div>
+<!-- Top Navigation / Status (Level 1 & 2) -->
+<header class="fixed top-0 left-0 w-full z-50 flex justify-between items-start px-hud-edge pt-hud-edge h-32 pointer-events-none">
+<!-- Player 1 Status -->
+<div class="flex items-center gap-4 w-1/3">
+<div class="w-24 h-24 glass-panel clip-hex flex items-center justify-center bg-surface-container-lowest/80 border-2 border-surface-tint shadow-[0_0_15px_rgba(94,212,255,0.4)] relative">
+<img class="absolute inset-0 w-full h-full object-cover clip-hex opacity-80 mix-blend-luminosity" data-alt="A striking digital portrait of a cybernetic warrior in profile, illuminated by harsh blue neon rim lighting against a deep black background. The style is hyper-detailed, futuristic, and intense." src="https://lh3.googleusercontent.com/aida-public/AB6AXuANvU6KcFmGoVJ2pa8uGkLxs-nUmzd1B2s1pi2eSlF_JXQLwVGaq5vsC719fQ4hHjo58rBzooRKoFSZM3AwdiZjnux1VBPWFth6uepmD7FRDhlEr4K--8Xxh2Ui2KSE9Cs9yJaCEt3FFmq8fIJtAD-G6kKt_eL3-Wg1Dlx0AYrUvtlH99v_LZMdBI9hPpf55FKEsorYjl7wzMUTiiuFyAsdnVPoCbbKp7ctrTCkZjPDF3luHg5HyxBY2w"/>
+<div class="absolute bottom-1 right-1 bg-surface-tint text-on-primary-fixed font-data-md px-1 rounded-sm text-xs">99</div>
+</div>
+<div class="flex-1 flex flex-col gap-2 pointer-events-auto">
+<div class="flex justify-between items-end">
+<span class="font-headline-lg-mobile text-headline-lg-mobile text-primary drop-shadow-[0_0_5px_#5ed4ff]">OP_SHIDDIS</span>
+<span class="font-data-md text-data-md text-tertiary">100%</span>
+</div>
+<!-- HP Bar -->
+<div class="h-4 w-full bg-surface-container-highest/80 border border-surface-tint/50 clip-edges overflow-hidden relative">
+<div class="absolute top-0 left-0 h-full w-full hp-bar-fill"></div>
+<!-- Segment markers -->
+<div class="absolute inset-0 flex justify-evenly pointer-events-none opacity-30">
+<div class="w-px h-full bg-black"></div><div class="w-px h-full bg-black"></div><div class="w-px h-full bg-black"></div><div class="w-px h-full bg-black"></div>
+</div>
+</div>
+<!-- MP Bar -->
+<div class="h-2 w-3/4 bg-surface-container-highest/80 border border-secondary/50 clip-edges overflow-hidden mt-1 relative">
+<div class="absolute top-0 left-0 h-full w-4/5 mp-bar-fill"></div>
+</div>
+</div>
+</div>
+<!-- Central VS Indicator -->
+<div class="flex-shrink-0 flex flex-col items-center justify-center relative mt-4">
+<div class="text-[80px] font-headline-display font-black text-surface-tint drop-shadow-[0_0_20px_rgba(94,212,255,1)] italic leading-none" style="font-family: 'Space Grotesk', sans-serif;">
+                VS
+            </div>
+<div class="font-label-mono text-label-mono text-secondary tracking-[0.3em] mt-2 animate-pulse">
+                BATTLE_TERMINAL_V1.0
+            </div>
+</div>
+<!-- Opponent Status (Mirrored) -->
+<div class="flex items-center gap-4 w-1/3 flex-row-reverse">
+<div class="w-24 h-24 glass-panel clip-hex flex items-center justify-center bg-surface-container-lowest/80 border-2 border-error shadow-[0_0_15px_rgba(255,180,171,0.4)] relative">
+<img class="absolute inset-0 w-full h-full object-cover clip-hex opacity-80 mix-blend-luminosity" data-alt="A menacing digital portrait of an alien entity, bathed in aggressive red and magenta rim lighting on a pitch-black background. High detail, aggressive, and highly stylized." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqd6ZEMLFeaE9oyPFqar_oK4FyRu5pSLZfPyA-1mn3MkfXmWnMFK2ZEJcKd5nCzOYHLOCc_1AzMTt5Y78gZ2I2-f0wN7Fpn_DIhne5qa8bUeQMC4b_Zit0fgpulktL4yLSeNcXiqEpdS3XEPzdfO2cmjuCYBPxY6A6205d0jfzMLoGffdspr8Zg8njg6oRsUDOLjlPPwxAkQ3cNaBQjQnWBPlzmPItDMYZ331Nx2YzvMTX4NipDUcBSg"/>
+<div class="absolute bottom-1 left-1 bg-error text-on-error font-data-md px-1 rounded-sm text-xs">??</div>
+</div>
+<div class="flex-1 flex flex-col gap-2 text-right pointer-events-auto">
+<div class="flex justify-between items-end flex-row-reverse">
+<span class="font-headline-lg-mobile text-headline-lg-mobile text-error drop-shadow-[0_0_5px_#ffb4ab]">UNKNOWN_ENTITY</span>
+<span class="font-data-md text-data-md text-tertiary">85%</span>
+</div>
+<!-- HP Bar -->
+<div class="h-4 w-full bg-surface-container-highest/80 border border-error/50 clip-edges overflow-hidden relative">
+<div class="absolute top-0 right-0 h-full w-[85%] hp-bar-fill" style="background: linear-gradient(270deg, theme('colors.error'), theme('colors.error-container')); box-shadow: 0 0 10px theme('colors.error');"></div>
+<div class="absolute inset-0 flex justify-evenly pointer-events-none opacity-30">
+<div class="w-px h-full bg-black"></div><div class="w-px h-full bg-black"></div><div class="w-px h-full bg-black"></div><div class="w-px h-full bg-black"></div>
+</div>
+</div>
+<!-- MP Bar -->
+<div class="h-2 w-3/4 bg-surface-container-highest/80 border border-secondary/50 clip-edges overflow-hidden mt-1 relative ml-auto">
+<div class="absolute top-0 right-0 h-full w-full mp-bar-fill"></div>
+</div>
+</div>
+</div>
+</header>
+<!-- Combat Viewport Frame -->
+<div class="hud-frame rounded-2xl m-8"></div>
+<div class="absolute top-8 left-8 w-16 h-16 border-t-2 border-l-2 border-surface-tint"></div>
+<div class="absolute top-8 right-8 w-16 h-16 border-t-2 border-r-2 border-surface-tint"></div>
+<div class="absolute bottom-8 left-8 w-16 h-16 border-b-2 border-l-2 border-surface-tint"></div>
+<div class="absolute bottom-8 right-8 w-16 h-16 border-b-2 border-r-2 border-surface-tint"></div>
+<!-- SideNavBar (Tactical Modules) - Left -->
+<nav class="fixed left-hud-edge top-48 h-[calc(100vh-300px)] z-40 flex flex-col justify-center gap-4 w-16 pointer-events-auto">
+<!-- Generated SideNav Items based on JSON -->
+<div class="w-12 h-12 glass-panel clip-hex flex items-center justify-center hover:bg-tertiary/10 hover:translate-x-1 transition-transform duration-200 cursor-pointer text-on-surface-variant/70 hover:text-tertiary pulse-border" title="SKILLS">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</div>
+<div class="w-12 h-12 glass-panel clip-hex flex items-center justify-center hover:bg-tertiary/10 hover:translate-x-1 transition-transform duration-200 cursor-pointer text-on-surface-variant/70 hover:text-tertiary" title="GEAR">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">shield</span>
+</div>
+<div class="w-12 h-12 glass-panel clip-hex flex items-center justify-center hover:bg-tertiary/10 hover:translate-x-1 transition-transform duration-200 cursor-pointer text-on-surface-variant/70 hover:text-tertiary" title="SUMMON">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">pets</span>
+</div>
+<div class="w-12 h-12 glass-panel clip-hex flex items-center justify-center hover:bg-tertiary/10 hover:translate-x-1 transition-transform duration-200 cursor-pointer bg-tertiary-container/20 text-tertiary border-r-4 border-tertiary shadow-[inset_0_0_10px_rgba(110,239,197,0.2)]" title="TACTICS (Active)">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">architecture</span>
+</div>
+<div class="w-12 h-12 glass-panel clip-hex flex items-center justify-center hover:bg-tertiary/10 hover:translate-x-1 transition-transform duration-200 cursor-pointer text-on-surface-variant/70 hover:text-tertiary" title="RESONANCE">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">hub</span>
+</div>
+</nav>
+<!-- Combat Log / Terminal (Right Side) -->
+<div class="fixed right-hud-edge top-48 w-64 h-64 glass-panel clip-edges p-4 flex flex-col gap-2 z-40 pointer-events-auto bg-surface-container-lowest/60">
+<div class="font-label-mono text-label-mono text-surface-tint border-b border-surface-tint/30 pb-1 mb-2 uppercase tracking-widest">&gt;&gt; COMBAT_LOG</div>
+<div class="flex-1 overflow-hidden font-label-mono text-label-mono text-on-surface opacity-80 flex flex-col gap-1">
+<div class="text-tertiary">&gt; SYSTEM_INITIALIZED</div>
+<div class="text-secondary">&gt; ENTITY_DETECTED</div>
+<div class="combat-log-text whitespace-nowrap overflow-hidden border-r-2 border-surface-tint">&gt; OP_SHIDDIS USES STRIKE</div>
+<div class="text-error">&gt; CRITICAL_HIT! -245 HP</div>
+<div class="animate-pulse">&gt; WAITING_INPUT_</div>
+</div>
+</div>
+<!-- Bottom Command Console (Skill Bar) -->
+<div class="fixed bottom-hud-edge left-1/2 w-auto z-50 flex flex-col items-center gap-2 pointer-events-auto -translate-x-1/2">
+<div class="font-label-mono text-label-mono text-secondary tracking-widest bg-surface/40 px-4 py-1 clip-edges border border-secondary/30">
+            &gt; SELECT_ACTION_
+        </div>
+<div class="flex gap-4 p-4 glass-panel clip-edges bg-surface-container-lowest/50 border-t border-surface-tint/30 shadow-[0_-10px_30px_rgba(94,212,255,0.15)]">
+<!-- Skill Slots -->
+<button class="w-16 h-16 bg-surface/60 border border-outline/50 clip-edges flex flex-col items-center justify-center hover:bg-primary/20 hover:border-primary transition-all duration-300 group skill-slot-hover skill-slot-active">
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors text-3xl">sports_martial_arts</span>
+<span class="font-label-mono text-[10px] text-outline group-hover:text-primary mt-1">BODY</span>
+</button>
+<button class="w-16 h-16 bg-surface/60 border border-outline/50 clip-edges flex flex-col items-center justify-center hover:bg-secondary/20 hover:border-secondary transition-all duration-300 group skill-slot-hover skill-slot-active">
+<span class="material-symbols-outlined text-outline group-hover:text-secondary transition-colors text-3xl">psychology</span>
+<span class="font-label-mono text-[10px] text-outline group-hover:text-secondary mt-1">MIND</span>
+</button>
+<button class="w-16 h-16 bg-surface/60 border border-outline/50 clip-edges flex flex-col items-center justify-center hover:bg-tertiary/20 hover:border-tertiary transition-all duration-300 group skill-slot-hover skill-slot-active">
+<span class="material-symbols-outlined text-outline group-hover:text-tertiary transition-colors text-3xl">self_improvement</span>
+<span class="font-label-mono text-[10px] text-outline group-hover:text-tertiary mt-1">SOUL</span>
+</button>
+<button class="w-16 h-16 bg-surface/60 border border-outline/50 clip-edges flex flex-col items-center justify-center hover:bg-error/20 hover:border-error transition-all duration-300 group skill-slot-hover skill-slot-active">
+<span class="material-symbols-outlined text-outline group-hover:text-error transition-colors text-3xl">local_fire_department</span>
+<span class="font-label-mono text-[10px] text-outline group-hover:text-error mt-1">SPIRIT</span>
+</button>
+<!-- Ultimate Slot (Highlighted) -->
+<button class="w-20 h-20 bg-secondary-container/20 border-2 border-secondary clip-hex flex flex-col items-center justify-center hover:bg-secondary/40 hover:scale-110 hover:shadow-[0_0_20px_rgba(254,0,254,0.5)] transition-all duration-300 group -mt-2 skill-slot-hover skill-slot-active animate-quantum">
+<span class="material-symbols-outlined text-secondary drop-shadow-[0_0_5px_#fe00fe] text-4xl" style="font-variation-settings: 'FILL' 1;">diamond</span>
+<span class="font-label-mono text-[10px] text-secondary font-bold mt-1 tracking-widest drop-shadow-[0_0_5px_#fe00fe]">ULT</span>
+</button>
+</div>
+</div>
+</body></html>

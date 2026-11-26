@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS | Social Stream Hub</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&amp;family=Space+Grotesk:wght@300;400;500;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Audiowide&amp;family=Orbitron:wght@400;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..900&amp;family=Space+Grotesk:wght@100..900&amp;family=Syne:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        
+        .glass-panel {
+            background: rgba(19, 19, 19, 0.7);
+            backdrop-filter: blur(30px) saturate(150%);
+            border: 1px solid rgba(125, 244, 255, 0.1);
+        }
+
+        .portal-glow-magenta {
+            box-shadow: 0 0 15px rgba(254, 0, 254, 0.3), inset 0 0 10px rgba(254, 0, 254, 0.2);
+        }
+
+        .portal-glow-cyan {
+            box-shadow: 0 0 15px rgba(0, 219, 233, 0.3), inset 0 0 10px rgba(0, 219, 233, 0.2);
+        }
+
+        .node-pulse {
+            animation: pulse-glow 4s infinite ease-in-out;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.6; filter: blur(2px); }
+            50% { opacity: 1; filter: blur(0px); }
+        }
+
+        .scanline {
+            background: linear-gradient(to bottom, transparent 50%, rgba(125, 244, 255, 0.05) 51%);
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+
+        .audiowide { font-family: 'Audiowide', cursive; }
+        .orbitron { font-family: 'Orbitron', sans-serif; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #0e0e0e; }
+        ::-webkit-scrollbar-thumb { background: #353534; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00dbe9; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-background": "#e5e2e1",
+                      "primary-fixed": "#7df4ff",
+                      "primary": "#dbfcff",
+                      "on-secondary-container": "#500050",
+                      "error-container": "#93000a",
+                      "inverse-surface": "#e5e2e1",
+                      "surface-container-low": "#1c1b1b",
+                      "on-surface-variant": "#b9cacb",
+                      "surface-tint": "#00dbe9",
+                      "surface-dim": "#131313",
+                      "primary-fixed-dim": "#00dbe9",
+                      "on-secondary-fixed-variant": "#810081",
+                      "tertiary-container": "#e9d0ff",
+                      "secondary-fixed-dim": "#ffabf3",
+                      "on-tertiary": "#480081",
+                      "on-surface": "#e5e2e1",
+                      "primary-container": "#00f0ff",
+                      "on-primary-fixed": "#002022",
+                      "inverse-primary": "#006970",
+                      "tertiary": "#fdf3ff",
+                      "tertiary-fixed": "#efdbff",
+                      "outline-variant": "#3b494b",
+                      "on-tertiary-container": "#8523dd",
+                      "surface-container-high": "#2a2a2a",
+                      "on-secondary": "#5b005b",
+                      "on-primary-fixed-variant": "#004f54",
+                      "on-error": "#690005",
+                      "secondary-container": "#fe00fe",
+                      "secondary": "#ffabf3",
+                      "secondary-fixed": "#ffd7f5",
+                      "outline": "#849495",
+                      "error": "#ffb4ab",
+                      "on-error-container": "#ffdad6",
+                      "surface-bright": "#3a3939",
+                      "on-tertiary-fixed-variant": "#6700b5",
+                      "surface-container": "#201f1f",
+                      "on-primary": "#00363a",
+                      "on-primary-container": "#006970",
+                      "on-secondary-fixed": "#380038",
+                      "surface-variant": "#353534",
+                      "surface-container-highest": "#353534",
+                      "on-tertiary-fixed": "#2c0051",
+                      "inverse-on-surface": "#313030",
+                      "tertiary-fixed-dim": "#dcb8ff",
+                      "surface-container-lowest": "#0e0e0e",
+                      "background": "#131313",
+                      "surface": "#131313",
+                      "glass-panel": "rgba(20, 20, 20, 0.6)",
+                      "glass-border": "rgba(125, 244, 255, 0.15)"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "gutter": "2rem",
+                      "safe-margin": "5vw",
+                      "node-gap": "4rem",
+                      "internal-padding": "1.5rem"
+              },
+              "fontFamily": {
+                      "monumental-display": ["Syne"],
+                      "headline-xl": ["Syne"],
+                      "tactical-lg": ["Space Grotesk"],
+                      "label-mono": ["JetBrains Mono"],
+                      "headline-xl-mobile": ["Syne"],
+                      "body-md": ["Space Grotesk"]
+              },
+              "fontSize": {
+                      "monumental-display": ["84px", {"lineHeight": "90px", "letterSpacing": "-0.04em", "fontWeight": "800"}],
+                      "headline-xl": ["48px", {"lineHeight": "56px", "letterSpacing": "0.02em", "fontWeight": "700"}],
+                      "tactical-lg": ["20px", {"lineHeight": "28px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                      "label-mono": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                      "headline-xl-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "label-nav": ["13px", {"lineHeight": "18px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                      "title-lg": ["22px", {"lineHeight": "28px", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+      </script>
+</head>
+<body class="bg-background text-on-background min-h-screen overflow-x-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- Ambient Shader Background -->
+
+<div class="fixed inset-0 scanline z-10 opacity-20 pointer-events-none"></div>
+<!-- TopNavBar (Shared Component) -->
+<nav class="fixed top-0 w-full h-16 bg-glass-panel backdrop-blur-xl border-b border-glass-border flex justify-between items-center px-gutter w-full z-50 shadow-[0_0_20px_rgba(152,203,255,0.15)]">
+<div class="flex items-center gap-6">
+<span class="font-title-lg text-title-lg font-bold tracking-tighter text-primary audiowide">MagnopVS</span>
+<div class="hidden md:flex items-center gap-8">
+<a class="font-label-nav text-label-nav text-primary border-b-2 border-primary pb-1 hover:text-primary transition-colors duration-300" href="#">Matrix</a>
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Nexus</a>
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Archive</a>
+<a class="font-label-nav text-label-nav text-on-surface-variant hover:text-primary transition-colors duration-300" href="#">Marketplace</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative group hidden sm:block">
+<input class="bg-surface-container-low border border-outline-variant rounded-full px-4 py-1 text-label-mono focus:outline-none focus:border-primary w-48 transition-all duration-500 focus:w-64" placeholder="QUERY NODES..." type="text"/>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
+</div>
+<button class="active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-primary-fixed-dim text-2xl" style="font-variation-settings: 'FILL' 1;">account_circle</span>
+</button>
+</div>
+</nav>
+<!-- SideNavBar (Shared Component) -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-20 hover:w-64 transition-all duration-300 bg-glass-panel backdrop-blur-xl border-r border-glass-border flex flex-col items-center py-component-gap z-40 group shadow-[0_0_20px_rgba(152,203,255,0.1)] overflow-hidden">
+<div class="w-full px-4 mb-8 flex items-center gap-4">
+<div class="w-12 h-12 rounded-full border-2 border-primary-container p-0.5 shrink-0 overflow-hidden">
+<img class="w-full h-full object-cover rounded-full" data-alt="A professional close-up portrait of a futuristic cybernetic operator with neon highlights on their face, wearing high-tech tactical gear, set against a dark, minimalist digital void background. The lighting is dominated by Celestial Cyan and Alchemical Violet, emphasizing a sacred science fiction aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6WTtDrxvWDuPQ1hwuZLP4UztJDm7PEkXZM3P9l19Q2SCpOIaz9yFYU4BXcAXqE5JWwvinznzHQbvAAwXBNO5KT0-8CcKd-gwID393YfTyYT_7DhYZzsgfA9N17Xkogcuwig9J8V8g9-eU41D5dTmqG9W9olDsPpVucdPB0HGw-ZCmEJj_zlnMpC8zj7fZ5hTwzTbPNPazsyzqwm6dE165_cbEhvtpmfqZM8zRByQhF6UlsUojeBanTiIMEyE-BU-ZD1HqDSnDc6T1"/>
+</div>
+<div class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 overflow-hidden whitespace-nowrap">
+<p class="audiowide text-primary text-sm">OP-V1</p>
+<p class="font-label-mono text-[10px] text-outline">ACTIVE SESSION</p>
+</div>
+</div>
+<div class="flex flex-col gap-2 w-full px-2">
+<button class="flex items-center gap-4 w-full p-3 rounded-xl bg-primary-fixed-dim/10 text-primary transition-all">
+<span class="material-symbols-outlined">analytics</span>
+<span class="opacity-0 group-hover:opacity-100 transition-opacity orbitron text-xs">Telemetry</span>
+</button>
+<button class="flex items-center gap-4 w-full p-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all">
+<span class="material-symbols-outlined">hub</span>
+<span class="opacity-0 group-hover:opacity-100 transition-opacity orbitron text-xs">Nodes</span>
+</button>
+<button class="flex items-center gap-4 w-full p-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all">
+<span class="material-symbols-outlined">explore</span>
+<span class="opacity-0 group-hover:opacity-100 transition-opacity orbitron text-xs">Mission</span>
+</button>
+<button class="flex items-center gap-4 w-full p-3 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-primary transition-all">
+<span class="material-symbols-outlined">account_box</span>
+<span class="opacity-0 group-hover:opacity-100 transition-opacity orbitron text-xs">Operator</span>
+</button>
+</div>
+<div class="mt-auto w-full px-4 mb-8">
+<button class="w-full py-2 bg-primary-container text-on-primary font-bold orbitron text-[10px] rounded opacity-0 group-hover:opacity-100 transition-opacity">SYNC MATRIX</button>
+</div>
+<div class="flex flex-col gap-2 w-full px-2 pb-4">
+<button class="flex items-center gap-4 w-full p-3 rounded-xl text-outline hover:text-tertiary transition-all">
+<span class="material-symbols-outlined">settings</span>
+<span class="opacity-0 group-hover:opacity-100 transition-opacity orbitron text-xs">Settings</span>
+</button>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="pl-20 pt-16 pb-8 min-h-screen relative z-20">
+<div class="max-w-[1600px] mx-auto px-safe-margin py-12">
+<!-- Hero Header -->
+<header class="mb-12">
+<h1 class="audiowide text-monumental-display text-primary leading-tight mb-4">Live Manifestations</h1>
+<div class="flex items-center gap-4 overflow-x-auto pb-4 no-scrollbar">
+<span class="px-4 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-label-mono whitespace-nowrap">ALL CHANNELS</span>
+<span class="px-4 py-1 rounded-full border border-outline-variant text-on-surface-variant text-label-mono whitespace-nowrap hover:border-primary/50 cursor-pointer transition-all">PK BATTLES</span>
+<span class="px-4 py-1 rounded-full border border-outline-variant text-on-surface-variant text-label-mono whitespace-nowrap hover:border-primary/50 cursor-pointer transition-all">MUSICAL NODES</span>
+<span class="px-4 py-1 rounded-full border border-outline-variant text-on-surface-variant text-label-mono whitespace-nowrap hover:border-primary/50 cursor-pointer transition-all">GAMING REALITIES</span>
+<span class="px-4 py-1 rounded-full border border-outline-variant text-on-surface-variant text-label-mono whitespace-nowrap hover:border-primary/50 cursor-pointer transition-all">DIVINE CHAT</span>
+</div>
+</header>
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+<!-- Stream Grid -->
+<div class="lg:col-span-3 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+<!-- Card 1: PK Battle -->
+<div class="group relative aspect-[3/4] rounded-2xl overflow-hidden glass-panel border border-glass-border hover:scale-[1.02] transition-all duration-500">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover" data-alt="A cinematic wide shot of a futuristic live streamer studio filled with holographic displays, magenta neon lighting, and high-tech broadcasting equipment. The operator is visible as a silhouette against a bright Celestial Cyan portal background, creating an atmosphere of technological mysticism and high-energy performance." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCqZ-ydo1Qyvx6FJWgwkyd_GEKGa44mh8lF5R0sudSwY8xM1AmfcU4bscKPKdRx1uSnMsYZ1Uqfi5AXpAfK4jfw8xynuIJlBuyefUe0L0oR9Oqjtp2eB2GKIQ92TKVNEUW6NzHkm7FiE4ItcnXrjXxhP8HpvO5ItiQs4i3Q1h10z9MNqChMyYKiLqWQSV1Tk8VwbZgVrldR2FQ87ViYr1FhNS5_YScGRVa4UNif7X1cFmGbHYT-w76xOzwc7B3_jrkecB_k_vkbgDPG"/>
+</div>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-90"></div>
+<!-- Top Badges -->
+<div class="absolute top-4 left-4 right-4 flex justify-between items-start z-20">
+<div class="flex flex-col gap-2">
+<span class="bg-secondary-container text-on-secondary px-2 py-0.5 rounded text-[10px] orbitron font-bold portal-glow-magenta">PK BATTLE</span>
+<div class="flex items-center gap-1 bg-black/40 backdrop-blur-md px-2 py-0.5 rounded text-[10px] orbitron text-primary">
+<span class="material-symbols-outlined text-[12px]">visibility</span>
+<span>2.4K</span>
+</div>
+</div>
+<div class="bg-primary/20 backdrop-blur-md border border-primary/30 px-2 py-1 rounded-lg text-center">
+<p class="text-[8px] orbitron text-primary leading-none">RESONANCE</p>
+<p class="text-xs orbitron font-bold text-primary">LVL 84</p>
+</div>
+</div>
+<!-- Card Footer Info -->
+<div class="absolute bottom-0 left-0 right-0 p-6 z-20 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-10 h-10 rounded-full border border-primary p-0.5">
+<img class="w-full h-full object-cover rounded-full" data-alt="Close-up avatar of a stylish cybernetic woman with purple glowing hair and intricate tech tattoos on her neck, set against a dark minimalist studio environment. High-key cyan and magenta highlights illuminate her features, embodying the sacred science fiction brand identity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDU5zq69yir9OPRNXnb4ThUwhKng_iS5SDnXJi13pITRROf3suB_CzaHSWn9NdnCFVAKRE_3o2u7MYlMcdrjb_mTpUS8pPb8DgjP5w6EYg4D0VZjxDgH2mzqMmqRx-BabqthLjDHI6qTBjprnTC9nIDIGWfSbTkSV3s3qF8wYj6Nn1jifPOLSfj3yAjjBPUN1EfOpBm2smnghjvB9WXvZkMEuCXJKEUiEmTKfpfpmEIg-5Q2pC4uHEGwR4ByNhITNfG0MM3W7e-otDM"/>
+</div>
+<div>
+<p class="audiowide text-primary text-sm">NEON_IRIS</p>
+<p class="font-label-mono text-[10px] text-primary/70">Singing | Chill Vibes</p>
+</div>
+</div>
+<div class="h-1 w-full bg-outline-variant rounded-full overflow-hidden mb-2">
+<div class="h-full bg-gradient-to-r from-secondary to-primary w-[65%] portal-glow-cyan"></div>
+</div>
+<div class="flex justify-between text-[8px] orbitron text-outline-variant group-hover:text-primary transition-colors">
+<span>RESONANCE FLOW</span>
+<span>65% COMPLETE</span>
+</div>
+</div>
+<!-- Interaction Overlay -->
+<div class="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none border-2 border-primary/20 rounded-2xl"></div>
+</div>
+<!-- Card 2: Regular Stream -->
+<div class="group relative aspect-[3/4] rounded-2xl overflow-hidden glass-panel border border-glass-border hover:scale-[1.02] transition-all duration-500">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover" data-alt="A wide, minimalist shot of a digital artist working in a vast, dark studio illuminated by floating holographic screens displaying intricate geometric patterns. The lighting is soft and atmospheric, with deep violet and cool blue tones casting long shadows, creating a serene, technological meditation space." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCv_gyebWK91TG0IMIE3qw7UE0RmQkCzyKp33DCkJYo5wuMvX7hCc7Dv4ph9MlHvE1LvfI3l1dp--SbS2mWNkIKLJmE3f7BT-cJdQMqgfEqEbXxzX-mIQtcXwkMIgTgeTnFW-1yIC2cauKoAdDCoayPEztwCGjERYxzJApSEnTG80QretFMeGu51TsqWhC9kfpG-M3xcDIdTvjwRSonw-fiDRqvg2o298nckGN3mghutr4zh2GSzOt6CGsUMV4WtWhXrLJ96DLgVDvI"/>
+</div>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-90"></div>
+<div class="absolute top-4 left-4 right-4 flex justify-between items-start z-20">
+<div class="flex items-center gap-1 bg-black/40 backdrop-blur-md px-2 py-0.5 rounded text-[10px] orbitron text-primary">
+<span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">live_tv</span>
+<span>LIVE</span>
+<span class="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse ml-1"></span>
+</div>
+<div class="bg-primary/20 backdrop-blur-md border border-primary/30 px-2 py-1 rounded-lg text-center">
+<p class="text-[8px] orbitron text-primary leading-none">RESONANCE</p>
+<p class="text-xs orbitron font-bold text-primary">LVL 12</p>
+</div>
+</div>
+<div class="absolute bottom-0 left-0 right-0 p-6 z-20 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-10 h-10 rounded-full border border-primary p-0.5">
+<img class="w-full h-full object-cover rounded-full" data-alt="Avatar portrait of a male tech monk with a sleek silver visor covering his eyes, wearing white minimalist robes with glowing cyan patterns. The background is a stark dark matte void, focusing entirely on the character's serene and advanced aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCnJI6LNDOGRbj_dJOzRnsd-C7BJJXMogTU0b-D42sgHVWzlnRtKOowr2YGpgPOGsL1tBm01SOk4MqXrYzOAp3LzEQXRmO30E_xfcdLsSa532b16gGtMTuFVy3eIm9hrcYJNdkIcf4sl57F6R2eC8eqXx13R-yVmlWN29Tq0Ute13wzIbkPvYsJ3gPCt5dvWT8WrSaud4CNkOZuiHUxvRs53R5A1-Hp314Fs2ALOuk2wsi_Uamko51p9RolP6FaXt-k3YRoSVgXiSbc"/>
+</div>
+<div>
+<p class="audiowide text-primary text-sm">VOID_WALKER</p>
+<p class="font-label-mono text-[10px] text-primary/70">Zen Coding | Lofi</p>
+</div>
+</div>
+<div class="flex items-center gap-2 mt-3">
+<span class="material-symbols-outlined text-primary text-sm">visibility</span>
+<span class="orbitron text-[10px] text-primary">412 OBSERVERS</span>
+</div>
+</div>
+</div>
+<!-- Card 3: Energy High -->
+<div class="group relative aspect-[3/4] rounded-2xl overflow-hidden glass-panel border border-glass-border hover:scale-[1.02] transition-all duration-500">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover" data-alt="A high-energy gaming arena with thousands of glowing blue screens, where a professional gamer is competing in a high-stakes digital battle. The scene is filled with light trails, particle effects, and intense magenta and cyan energy beams, conveying a sense of extreme speed and futuristic competition." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDdXHBs5SJ0SyTeL2cik7Ht0u7Bfv1q0uyBatVHPPDCb9RB0qz-XzXMZtayIHwyspu3hr4UZMFa6lBAPC4sMMIvRB0Js63ewwrud4DB5IzDNFC_J4_-0UmWLZvxonz2D0XV0piIwdv-RtuuTsS0SKMkrIpYz2ockLtAxpqb4lPrAhy_VrsCXn9-nLD3h33qeSK827N9B4Sb33zW9tivDMAyNZE-xWxMP71LT9NxFXOEr6bzfKxoysqavBHyEdwS0q3P8a5FAQyzluHz"/>
+</div>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-90"></div>
+<div class="absolute top-4 left-4 right-4 flex justify-between items-start z-20">
+<span class="bg-primary-container text-on-primary px-2 py-0.5 rounded text-[10px] orbitron font-bold portal-glow-cyan">ENERGY HIGH</span>
+<div class="bg-primary/20 backdrop-blur-md border border-primary/30 px-2 py-1 rounded-lg text-center">
+<p class="text-[8px] orbitron text-primary leading-none">RESONANCE</p>
+<p class="text-xs orbitron font-bold text-primary">LVL 402</p>
+</div>
+</div>
+<div class="absolute bottom-0 left-0 right-0 p-6 z-20 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-10 h-10 rounded-full border border-primary p-0.5">
+<img class="w-full h-full object-cover rounded-full" data-alt="Avatar of a legendary pro gamer with chrome-plated headset and a glowing tech-suit that pulses with magenta energy. The character's face is determined, framed by soft ambient light that highlights the intricate textures of the gear, set in a premium dark studio environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCxNPuK2JPLcwG-DGnewxVNViUCIPe9_g_6S01x3fAjbjT32if4Ar2j3Iv1Q-TTCjEFn5FDYNgMMa9sbiZhA3J4D8VDlFg2KwTl6Hm4brFj7wnJM01e3xXARdKKrV48qE0PvZU8LoIvcfyUSNOCe530vNC6kPnS6xPxyjsWoDxlatioqLL1i9BGyR551udZat22AExK5rW8kmYEPOWEkV1EhWM3i_rbYCm4g6dOWqQj0WkwfVLkr3I7v4mRezr7YbkZx8A9c28hDJyU"/>
+</div>
+<div>
+<p class="audiowide text-primary text-sm">CYBER_ACE</p>
+<p class="font-label-mono text-[10px] text-primary/70">Ranked Matrix | Duo</p>
+</div>
+</div>
+<div class="flex items-center gap-4 mt-3">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-secondary text-sm" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span class="orbitron text-[10px] text-secondary">MAX FLOW</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-primary text-sm">groups</span>
+<span class="orbitron text-[10px] text-primary">12.8K</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Row 2 Card 1 -->
+<div class="group relative aspect-[3/4] rounded-2xl overflow-hidden glass-panel border border-glass-border hover:scale-[1.02] transition-all duration-500">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover" data-alt="A meditative digital space where a person is performing a ritual with glowing geometric sand. The room is circular with light emanating from the floor, casting shadows that resemble celestial maps. The aesthetic is deep dark matter with brilliant pinpricks of blue and violet light, evoking ancient mystery and future tech." src="https://lh3.googleusercontent.com/aida-public/AB6AXuChZl0Iyb33RE4TRwQYqTCWvKaQ03k7qbiCabkg1NCmv_yhQx4svBhirDweANJR4Zz0SI9zoL3HzvmE7zxAxptnSVFHxAQJeMP01DfXFk8pFcDRAQJI4geZ4dukfeHghjDBk_wB3ONUJYfoWpFLy5nyYUj0_0_CQbS4lN9YWt-xb2cbB3TKgaHhD6sQ4mXxCtpgDh97EOaEiuqgxLMBV8pEfG4_6F3-7mmTiqqXwib3A3hUaH_9Tq_XhSGnTWjerNCtLYOvpCMcWEr1"/>
+</div>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-90"></div>
+<div class="absolute top-4 left-4 right-4 flex justify-between items-start z-20">
+<span class="bg-surface-variant text-primary px-2 py-0.5 rounded text-[10px] orbitron font-bold">ASCENDING</span>
+<div class="bg-primary/20 backdrop-blur-md border border-primary/30 px-2 py-1 rounded-lg text-center">
+<p class="text-[8px] orbitron text-primary leading-none">RESONANCE</p>
+<p class="text-xs orbitron font-bold text-primary">LVL 55</p>
+</div>
+</div>
+<div class="absolute bottom-0 left-0 right-0 p-6 z-20 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-10 h-10 rounded-full border border-primary p-0.5">
+<img class="w-full h-full object-cover rounded-full" data-alt="Minimalist avatar of a shamanistic figure wearing a dark tech-cowl with a single glowing magenta light on the forehead. The portrait is stark and high-contrast, focusing on the texture of the cowl and the intensity of the light, fitting the sacred science fiction design theme." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAC3oxWkiEHDA8s8A6HR2nhdOEBSCfQActRDo_7QRI_n5czzDwL6n_3FA62KalHDE_jsQK3_TvYoCuo_SZnH5BCsHbKVJllu42-wKpAYxGXnzS380MfRJ38lJVR7sV75mT3DvmM7qCfRa9S-ibZxRjkM19BEIvBCTI8bnkq0oHUiZX5waO25fHfkK8dOgQmEcDDaVxDzxruou4kMiOLkcwgEWRbo7uGImNl-jCH3QGSK_BUyhPxfF2iWxUx7Z5ze-wklS_jIrV0o7Zv"/>
+</div>
+<div>
+<p class="audiowide text-primary text-sm">ORACLE_9</p>
+<p class="font-label-mono text-[10px] text-primary/70">Divination | ASMR</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Row 2 Card 2 -->
+<div class="group relative aspect-[3/4] rounded-2xl overflow-hidden glass-panel border border-glass-border hover:scale-[1.02] transition-all duration-500">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover" data-alt="A futuristic concert stage with thousands of dancing light-figures. A DJ is performing at a console made of pure energy, with massive holographic speakers floating around them. The color palette is dominated by electric magenta and deep void black, with cinematic motion blur and high-fidelity lighting effects." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCtLhobdhb7L2oBglQE8EkaTXsZMgBbkBKm0s0oFAiXuad7bMcYwYPxjZnFVjY8nPM7bDdzMMGKkBJNkxcebfm3OimaWFNoX38FnF2sWTDmQ_zf34wC7KbrQmnpi6HVH0tUKPKKGvbQXgx5tfJVCzrW9oBu0UisN0HE0nJkQEdwhDdrSV65q_oPnO1qFvcumOla8M0S-sFAA6dcN4YLHObP3cOfGltyvZMNQjsvBDbAg5i7xEsuS7Tl4AIr0-TtieOyz-VQTDgPk2x0"/>
+</div>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-90"></div>
+<div class="absolute top-4 left-4 right-4 flex justify-between items-start z-20">
+<span class="bg-secondary-container text-on-secondary px-2 py-0.5 rounded text-[10px] orbitron font-bold portal-glow-magenta">PK BATTLE</span>
+<div class="bg-primary/20 backdrop-blur-md border border-primary/30 px-2 py-1 rounded-lg text-center">
+<p class="text-[8px] orbitron text-primary leading-none">RESONANCE</p>
+<p class="text-xs orbitron font-bold text-primary">LVL 122</p>
+</div>
+</div>
+<div class="absolute bottom-0 left-0 right-0 p-6 z-20 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-10 h-10 rounded-full border border-primary p-0.5">
+<img class="w-full h-full object-cover rounded-full" data-alt="Close-up portrait of a high-tech DJ wearing reflective metallic goggles that mirror a neon city. The lighting is cinematic, with strong cyan rim light and deep magenta shadows. The overall feel is aggressive yet premium, embodying the social stream hub's visual language." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAOrDWlR7eSHi1wvzRupGgdwaoJNGxolGwUjx_UVQvvqpFP8x9sdFyUN8l8Hm2SvFbto8QzMRUiCYcXUbTIhEaLBwkN2bOLJ_7w8jlnQEESq_Jnqs2Wh_lILmr30dLSApAHmg_iVT8gW5FK1L2SS8mMqTWc2Fr4RHrDd-_8WHN8QqiTKb8HvU5qMRnBkIUrBNB-dPRTKjWW35us-1ur8Y157Gkif5skROQfcbP3OUNHTodx9TcyhqUH1_h5fue_OstVWToBrZV5HxLP"/>
+</div>
+<div>
+<p class="audiowide text-primary text-sm">FREQ_PULSE</p>
+<p class="font-label-mono text-[10px] text-primary/70">Hardstyle | Live Set</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Row 2 Card 3 -->
+<div class="group relative aspect-[3/4] rounded-2xl overflow-hidden glass-panel border border-glass-border hover:scale-[1.02] transition-all duration-500">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover" data-alt="A cozy but high-tech living pod with large windows overlooking a rainy futuristic city. Inside, an operator is reading from an ancient-looking digital scroll while drinking glowing liquid. The atmosphere is calm and intimate, with warm orange accents contrasting against the cold blue city lights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCU8CdeL4twr85wum2xseZQcSvLMij85quZC97hUmF2KpTk_SIkZppi2_UMXr69QlE9heFb9v-D5RN7J0k8hAXlK8-f8ZHT-83UySjs_mBtVnvaapJZ0uNA0T9N81ht-UcR7sILBFHeSZQxb9wki-Vyh9R0TdK8WzSKgY9Q559YROSh9aB61axorE3T2dJOjasbNecImGSDx1OglK0ww-Dc0d-wV6-vZFKTJeWslH5roBTEA1_HFOifcpEsUTUfntiC2GmaILDnPEXg"/>
+</div>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-90"></div>
+<div class="absolute top-4 left-4 right-4 flex justify-between items-start z-20">
+<div class="bg-black/40 backdrop-blur-md px-2 py-0.5 rounded text-[10px] orbitron text-primary">
+<span class="material-symbols-outlined text-[12px]">visibility</span>
+<span>88</span>
+</div>
+<div class="bg-primary/20 backdrop-blur-md border border-primary/30 px-2 py-1 rounded-lg text-center">
+<p class="text-[8px] orbitron text-primary leading-none">RESONANCE</p>
+<p class="text-xs orbitron font-bold text-primary">LVL 4</p>
+</div>
+</div>
+<div class="absolute bottom-0 left-0 right-0 p-6 z-20 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-10 h-10 rounded-full border border-primary p-0.5">
+<img class="w-full h-full object-cover rounded-full" data-alt="A simple, clean portrait of a young man with a slight smile, wearing a minimalist dark turtleneck. His skin is illuminated by a soft, directional light that creates a professional, friendly appearance. The background is a textured grey studio wall, keeping the focus entirely on the person." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBz5h_JI5mWe8Cw9CR3lqy-eWG4TRAKoGWq4B1AFooTWUubqFEWKxP4Z_rAx-rvEO4cq0HE8zDGh_bIICziTwy68fFpGaCeY01zbrzbsfOKHn4Mw7kVt4d9f03d5q4K1V2E4Vt0DbDQUD5rRRWa_-fsQfvLeeEuiG-DbQAjh7NG2v4NocRyY-qOSQUSkpXqQtI5hY0fyPmvwTq91B3KcrOwWqXztRN9Yo9mxhCgYDkJdk8XaWxmPOvrd_xLo-Nt8OR9UsSSL1SU7aI_"/>
+</div>
+<div>
+<p class="audiowide text-primary text-sm">LORE_MASTER</p>
+<p class="font-label-mono text-[10px] text-primary/70">Storytelling | Poetry</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Sidebar: Energy & Contributors -->
+<aside class="space-y-8 sticky top-24">
+<!-- Energy Givers Section -->
+<div class="glass-panel rounded-2xl p-6 border border-primary/10">
+<h2 class="audiowide text-primary text-lg mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">favorite</span>
+                            ENERGY GIVERS
+                        </h2>
+<div class="space-y-6">
+<!-- Contributor 1 -->
+<div class="flex items-center gap-4 group cursor-pointer">
+<div class="relative">
+<div class="w-12 h-12 rounded-full border-2 border-secondary p-0.5 portal-glow-magenta">
+<img class="w-full h-full object-cover rounded-full" data-alt="A detailed digital painting of a wealthy cyber-aristocrat wearing a high-collared coat made of iridescent materials. Their eyes are replaced with glowing golden sensors. The background is an opulent futuristic lounge with gold and black architectural details, illuminated by warm, high-end lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBGJlowTpKW6abqDLVtKHTiWcGqa5HEutMGOeQEvKTQbeeb3VhmlmBw7GQE6Nnc8wilORQF44QxjBHq_jymU5f_CmvmsRbCy4XJIE454XUMLuJ5Fp8MkilgIxyi4NhMn9bUruEwpcbuO_7lERpBQixq-gQgSl9-IOAK5ISDeC6MEnRkS3OL685A1TYNKhNrMwWqX2KMYp2Axqjv38xO-58CsplW0fR7dTZiP0A060B2Oe5giFBXrweJTP0oBOFtbNk8jNPvVV4BZ6lm"/>
+</div>
+<span class="absolute -bottom-1 -right-1 bg-secondary text-on-secondary w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold orbitron">1</span>
+</div>
+<div class="flex-1">
+<p class="orbitron text-xs font-bold text-primary group-hover:text-secondary transition-colors">ARCHON_SOL</p>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[10px] text-secondary">diamond</span>
+<span class="font-label-mono text-[10px] text-outline">942.5K GIVEN</span>
+</div>
+</div>
+</div>
+<!-- Contributor 2 -->
+<div class="flex items-center gap-4 group cursor-pointer">
+<div class="relative">
+<div class="w-12 h-12 rounded-full border-2 border-primary-container p-0.5 portal-glow-cyan">
+<img class="w-full h-full object-cover rounded-full" data-alt="Portrait of a sleek high-tech robotic companion with a friendly display screen for a face, showing a heart icon. The robot's body is polished white ceramic with cyan fiber-optic cables visible through transparent panels. Set against a dark, technologically advanced workshop background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCwZfkpsFUld__9-ALcowyOzZekBrNoaPsglWAyx_UpJP2xo8ldMvoXkOrxEx4NTEBhB8Nk01sTqpHaahS_oSRbolNfiwd-o-6WRU0ZTZVXQ1cwpNoFXObLvHdCuc9SYKswQWVc4UFbB0_9bMHpNiEIHXLGhqBgdErSyRMuSG37ZaYPEe7jDsvUku5bwdi1FOispguOxXps3AY4h2qbj1JlFgi_TciPpSnJqPlBakm-46Rz6Fcww_kk6Mj702dRK4llMxKvu4bQPt7D"/>
+</div>
+<span class="absolute -bottom-1 -right-1 bg-primary text-on-primary w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold orbitron">2</span>
+</div>
+<div class="flex-1">
+<p class="orbitron text-xs font-bold text-primary group-hover:text-primary-container transition-colors">AETHER_CORE</p>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[10px] text-primary">diamond</span>
+<span class="font-label-mono text-[10px] text-outline">721.2K GIVEN</span>
+</div>
+</div>
+</div>
+<!-- Contributor 3 -->
+<div class="flex items-center gap-4 group cursor-pointer">
+<div class="relative">
+<div class="w-12 h-12 rounded-full border border-outline-variant p-0.5">
+<img class="w-full h-full object-cover rounded-full" data-alt="Close-up of a futuristic helmet with a dark polarized visor reflecting a data-stream. The helmet is matte black with subtle silver accents and a small glowing red status light. The background is blurry, suggesting a high-speed transit environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPHDzw4BGGAugLkp6RTVXbpe3HtGe6r_EmWdw6YuWzqkrLjXy0zw3820ONT_Vi6G2VIroX4nJL4g8QE9zFzvbBCd7tg8RJxXDVgDM2T9_b4nMphwIanacG8WGdfuBGKNKunPxVQunYgS-8de4D7shGLzX6XvXv31G-OUn5gw5154zP2Y4AfzN6-2rEfCA1HwtvWqhF_6Y2G1WCapBwAf9ulAlRBQkxHE-WEvcCeM_e4Bcm1I8wrKvtC23BehhPYwe8WE-_SVQLt7ph"/>
+</div>
+<span class="absolute -bottom-1 -right-1 bg-outline-variant text-on-surface w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold orbitron">3</span>
+</div>
+<div class="flex-1">
+<p class="orbitron text-xs font-bold text-primary group-hover:text-white transition-colors">STORM_01</p>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[10px] text-outline">diamond</span>
+<span class="font-label-mono text-[10px] text-outline">504.8K GIVEN</span>
+</div>
+</div>
+</div>
+</div>
+<button class="w-full mt-8 py-3 border border-primary/20 text-primary font-bold orbitron text-[10px] rounded hover:bg-primary/5 transition-all">VIEW FULL SPECTRUM</button>
+</div>
+<!-- Trending Manifestations -->
+<div class="glass-panel rounded-2xl p-6 border border-primary/10">
+<h2 class="audiowide text-primary text-lg mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container">trending_up</span>
+                            TRENDING
+                        </h2>
+<div class="space-y-4">
+<div class="flex gap-3">
+<div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="A hyper-detailed thumbnail of a high-tech laboratory where an operator is growing crystalline structures. The crystals glow with an inner bioluminescent light in shades of teal and emerald. The room is dark, with procedural generation data-code flowing on the walls." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDmz06rY4m-r2JiuZ_7jDaE0_Dw9fLUnv43DSF-mMFIM456lwbWhaNGdfdL0QQJmAIiu3Zo9yoLYYiIZdKR6MV0o2qoy4m2pAfBMVL7utI__lvY56bBfdGHHZDwDQn4Ln8z27HfEG2dYAnRG0GSrfFmLyZ3eJ-aGSLh34XepASFvOJG0NqYzOTp8MeZLnyYbQ8p3sVEKZg38Cw7oF12cnmkLoYJZ-q0pKNJ4FRy6EyqmxT_vjVIl6-akdrhmO7sGZIgnGSgt0N3v5Zc"/>
+</div>
+<div>
+<p class="orbitron text-[10px] font-bold text-primary truncate w-32">CRYSTAL_SYTH</p>
+<p class="font-label-mono text-[9px] text-outline">RESONANCE LVL 300</p>
+<p class="font-label-mono text-[9px] text-secondary mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[10px]">bolt</span> HOT NOW
+                                    </p>
+</div>
+</div>
+<div class="flex gap-3">
+<div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="Action shot thumbnail of an futuristic e-sports athlete in a dark room illuminated by several large monitors and peripheral lighting. The athlete is wearing a team jersey with glowing sponsors, focused intently on the game. The aesthetic is high-performance, dark, and competitive." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBukMIwpenT_hAgmEtU9QYpLJVQsQl0pH2P4cNtpKszd1TP22AkaPFXm4807D1XaiHnmuPjhAFUg9-VANo-qiTDR8EzjqWyDxKPpeDoKvEK1eOR7agm7MO0sxsKEZyG0JOUXEdXeSNZsseCoF21PvlOtfTBsL1266fbVU6CpEKwRjFx6yppvvg0qrGnEfWl55DnYUOvRsxoCrn4_wuYIOYxh5_LzEFAQs1uHyQ9hMCMHqlaJO8eDaog8kwzp41tzFZKF-ESZAqRkX-Q"/>
+</div>
+<div>
+<p class="orbitron text-[10px] font-bold text-primary truncate w-32">MATRIX_ELITE</p>
+<p class="font-label-mono text-[9px] text-outline">RESONANCE LVL 182</p>
+<p class="font-label-mono text-[9px] text-primary-container mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[10px]">groups</span> 5K+ WATCHING
+                                    </p>
+</div>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</div>
+</main>
+<!-- Footer (Shared Component) -->
+<footer class="fixed bottom-0 w-full h-8 bg-surface-container-lowest border-t border-glass-border flex justify-between items-center px-gutter-desktop w-full z-50 overflow-hidden">
+<div class="font-label-tiny text-label-tiny tracking-widest uppercase text-tertiary flex items-center gap-4">
+<span>SYSTEM STATUS: NOMINAL</span>
+<span class="hidden md:inline">|</span>
+<span class="hidden md:inline">LATENCY: 12ms</span>
+<span class="hidden md:inline">|</span>
+<span class="hidden md:inline">NODE: ALPHA-7</span>
+</div>
+<div class="flex gap-6">
+<a class="font-label-tiny text-label-tiny tracking-widest uppercase text-outline hover:text-tertiary transition-opacity" href="#">Protocol</a>
+<a class="font-label-tiny text-label-tiny tracking-widest uppercase text-outline hover:text-tertiary transition-opacity" href="#">Security</a>
+<a class="font-label-tiny text-label-tiny tracking-widest uppercase text-outline hover:text-tertiary transition-opacity" href="#">Contact</a>
+</div>
+</footer>
+<!-- FAB (Contextual for Home/Manifestations) -->
+<button class="fixed bottom-12 right-8 w-16 h-16 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shadow-[0_0_30px_rgba(0,219,233,0.4)] hover:scale-110 active:scale-95 transition-all z-50 group">
+<span class="material-symbols-outlined text-3xl group-hover:rotate-90 transition-transform" style="font-variation-settings: 'FILL' 1;">add</span>
+<div class="absolute right-full mr-4 bg-glass-panel border border-primary px-4 py-2 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+<p class="audiowide text-primary text-xs uppercase tracking-widest">MANIFEST LIVE</p>
+</div>
+</button>
+<script>
+        // Micro-interactions for live resonance pulsing
+        document.querySelectorAll('.portal-glow-cyan, .portal-glow-magenta').forEach(el => {
+            el.classList.add('node-pulse');
+        });
+
+        // Hover scale effects for cards
+        const cards = document.querySelectorAll('.group.relative.aspect-\\[3\\/4\\]');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.zIndex = '30';
+            });
+            card.addEventListener('mouseleave', () => {
+                setTimeout(() => card.style.zIndex = '1', 500);
+            });
+        });
+    </script>
+</body></html>

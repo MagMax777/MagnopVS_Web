@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Conclave Plaza | Aetheris Command</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Geist:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Design System Implementation -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "tertiary-fixed": "#00ffd5",
+                "outline-variant": "#414755",
+                "surface-container-highest": "#353436",
+                "on-primary-fixed": "#001a42",
+                "on-error": "#690005",
+                "surface-container-high": "#2a2a2b",
+                "primary": "#aec6ff",
+                "on-secondary-container": "#ddcdff",
+                "surface-container-low": "#1c1b1c",
+                "on-error-container": "#ffdad6",
+                "primary-fixed-dim": "#aec6ff",
+                "on-primary": "#002e6a",
+                "surface-container-lowest": "#0e0e0f",
+                "surface-bright": "#3a393a",
+                "on-surface": "#e5e2e3",
+                "surface-tint": "#aec6ff",
+                "tertiary-container": "#00a388",
+                "on-primary-container": "#00275e",
+                "secondary": "#d1bcff",
+                "error-container": "#93000a",
+                "on-secondary-fixed-variant": "#5700c9",
+                "secondary-fixed-dim": "#d1bcff",
+                "outline": "#8b90a1",
+                "secondary-container": "#7000ff",
+                "inverse-primary": "#005ac4",
+                "on-secondary": "#3c0090",
+                "surface": "#131314",
+                "on-tertiary-container": "#003027",
+                "secondary-fixed": "#e9ddff",
+                "inverse-on-surface": "#313031",
+                "background": "#131314",
+                "tertiary-fixed-dim": "#00e0bb",
+                "on-surface-variant": "#c1c6d7",
+                "on-tertiary-fixed": "#002019",
+                "on-primary-fixed-variant": "#004396",
+                "tertiary": "#00e0bb",
+                "inverse-surface": "#e5e2e3",
+                "error": "#ffb4ab",
+                "primary-container": "#4f8eff",
+                "on-tertiary": "#00382d",
+                "primary-fixed": "#d8e2ff",
+                "on-secondary-fixed": "#23005b",
+                "surface-dim": "#131314",
+                "on-background": "#e5e2e3",
+                "surface-container": "#201f20",
+                "on-tertiary-fixed-variant": "#005142",
+                "surface-variant": "#353436"
+            },
+            "fontFamily": {
+                "data-lg": ["JetBrains Mono"],
+                "headline-md": ["Space Grotesk"],
+                "label-sm": ["JetBrains Mono"],
+                "display-lg": ["Space Grotesk"],
+                "body-md": ["Geist"]
+            },
+            "spacing": {
+                "margin-mobile": "16px",
+                "gutter": "16px",
+                "margin-desktop": "40px",
+                "unit": "4px",
+                "panel-padding": "24px"
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        body { background-color: #131314; color: #e5e2e3; overflow-x: hidden; }
+        .glass-panel {
+            background: rgba(20, 20, 20, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(174, 198, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+        .energy-stroke { border: 1px solid rgba(0, 255, 213, 0.3); }
+        .energy-glow:hover { box-shadow: 0 0 12px rgba(0, 255, 213, 0.4); }
+        .chat-scroll::-webkit-scrollbar { width: 4px; }
+        .chat-scroll::-webkit-scrollbar-track { background: transparent; }
+        .chat-scroll::-webkit-scrollbar-thumb { background: rgba(174, 198, 255, 0.3); border-radius: 10px; }
+        
+        @keyframes pulse-stroke {
+            0%, 100% { border-color: rgba(0, 255, 213, 0.3); }
+            50% { border-color: rgba(0, 255, 213, 0.8); }
+        }
+        .active-pulse { animation: pulse-stroke 2s infinite; }
+        
+        .hologram-flicker {
+            animation: flicker 4s linear infinite;
+        }
+        @keyframes flicker {
+            0%, 100% { opacity: 0.9; }
+            50% { opacity: 0.7; }
+            52% { opacity: 0.95; }
+            54% { opacity: 0.6; }
+            56% { opacity: 0.9; }
+        }
+    </style>
+</head>
+<body class="font-body-md selection:bg-tertiary/30">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full h-16 border-b border-primary/20 bg-surface/10 backdrop-blur-xl z-[100] flex justify-between items-center px-margin-desktop h-16">
+<div class="flex items-center gap-6">
+<span class="font-display-lg text-[32px] tracking-tighter text-primary drop-shadow-[0_0_8px_rgba(174,198,255,0.5)]">AETHERIS COMMAND</span>
+<div class="hidden md:flex gap-8 ml-8">
+<a class="text-primary font-bold border-b-2 border-primary pb-1 font-label-sm text-label-sm uppercase tracking-widest" href="#">Diplomat</a>
+<a class="text-on-surface-variant font-medium hover:text-tertiary transition-colors duration-300 font-label-sm text-label-sm uppercase tracking-widest" href="#">Architect</a>
+<a class="text-on-surface-variant font-medium hover:text-tertiary transition-colors duration-300 font-label-sm text-label-sm uppercase tracking-widest" href="#">Bank</a>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<!-- Resource HUD -->
+<div class="hidden lg:flex gap-4 px-4 py-1.5 glass-panel rounded-full border-primary/10">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary-fixed text-sm">bolt</span>
+<span class="font-data-lg text-sm text-tertiary-fixed">14.2k</span>
+</div>
+<div class="w-px h-4 bg-outline-variant/30"></div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-sm">database</span>
+<span class="font-data-lg text-sm text-primary">8,401</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer transition-colors">notifications</span>
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer transition-colors">settings</span>
+<div class="flex items-center gap-2 pl-4 border-l border-outline-variant/30">
+<span class="font-label-sm text-primary">COMMANDER_01</span>
+<span class="material-symbols-outlined text-primary">account_circle</span>
+</div>
+</div>
+</div>
+</nav>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-64 border-r border-secondary/20 bg-surface/10 backdrop-blur-2xl z-40 flex flex-col py-panel-padding">
+<div class="px-6 mb-8">
+<h2 class="font-headline-md text-headline-md text-secondary">SECTOR 01</h2>
+<p class="font-label-sm text-[10px] text-on-surface-variant/60 tracking-[0.2em] uppercase">Dimensional Overseer</p>
+</div>
+<nav class="flex-1">
+<div class="flex flex-col">
+<a class="flex items-center gap-4 text-on-surface-variant p-4 hover:bg-surface-variant/30 hover:text-tertiary-fixed transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">domain</span>
+<span class="font-label-sm text-label-sm uppercase">Architect</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant p-4 hover:bg-surface-variant/30 hover:text-tertiary-fixed transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">explore</span>
+<span class="font-label-sm text-label-sm uppercase">General</span>
+</a>
+<a class="flex items-center gap-4 bg-secondary-container/20 text-secondary border-l-4 border-secondary p-4" href="#">
+<span class="material-symbols-outlined">handshake</span>
+<span class="font-label-sm text-label-sm uppercase">Diplomat</span>
+</a>
+<a class="flex items-center gap-4 text-on-surface-variant p-4 hover:bg-surface-variant/30 hover:text-tertiary-fixed transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">account_balance</span>
+<span class="font-label-sm text-label-sm uppercase">Bank</span>
+</a>
+</div>
+</nav>
+<div class="px-4 mt-auto">
+<button class="w-full py-3 bg-secondary-container text-on-secondary-container font-label-sm rounded-lg hover:brightness-110 active:scale-95 transition-all uppercase tracking-widest">
+                Sync Multiverse
+            </button>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-64 mt-16 p-gutter h-[calc(100vh-64px)] relative overflow-hidden">
+<!-- Background Scene (Placeholder for 3D/Map) -->
+<div class="absolute inset-0 z-0 overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-b from-surface-container-lowest to-background"></div>
+
+<div class="absolute inset-0" data-alt="A grand, high-fidelity virtual plaza in a cosmic science-fiction setting. Massively high ceilings with brutalist pearl-white arches. Lush teal and aquamarine glowing alien plants are integrated into the architecture. Volumetric light rays pierce through high windows, illuminating dust motes. In the background, dozens of translucent blue holographic silhouettes of player avatars stand in clusters, engaged in conversation or interacting with floating terminals. The atmosphere is serene, vast, and technologically advanced." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBD7Nv8oVhZDL9hTXKaaa4O9_n8yJIpJNil9QH6Av-P0jYtes8Dnl7748IGJiLdwczeAreSPNXT0KFA3bWoOCfmgmtrMCnBQFyeX-AuUK8CcvThgVNNlD7E78NQEehHc2hUzWD8PPznXurDAOa9MeVJVWz7bx9HR_4rasmZfa2QOoqvF3e2Xt_O817S2GoCBofkoz68NMCymHIi_P8IXyCyouCRs727Pnx0eDo1erkzSs8W6Z2fPuFoZaX2I9MyhSJo1uY7DxYDuWpX')"></div>
+<div class="absolute inset-0 bg-black/30 backdrop-blur-[1px]"></div>
+</div>
+<!-- Diegetic HUD Overlay -->
+<div class="relative z-10 grid grid-cols-12 gap-gutter h-full">
+<!-- Left Column: Social & Chat -->
+<div class="col-span-12 lg:col-span-3 flex flex-col gap-gutter">
+<!-- Chat Pod -->
+<div class="flex-1 glass-panel rounded-xl flex flex-col overflow-hidden energy-stroke">
+<div class="p-4 border-b border-primary/20 flex justify-between items-center bg-surface-container-low/50">
+<span class="font-label-sm text-primary uppercase">Sector Comms</span>
+<div class="flex gap-2">
+<div class="w-2 h-2 rounded-full bg-tertiary shadow-[0_0_8px_#00ffd5]"></div>
+<span class="font-label-sm text-[10px] text-tertiary">LIVE</span>
+</div>
+</div>
+<div class="flex-1 p-4 chat-scroll overflow-y-auto space-y-4">
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-[10px] text-secondary">XENON_PILOT:</span>
+<p class="font-body-md text-sm text-on-surface/80">Anyone trading MagnoEggs near Sector 04?</p>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-[10px] text-primary">D-LYNX:</span>
+<p class="font-body-md text-sm text-on-surface/80">Quantum Dice tournament starting at the North Terminal in 5 mins.</p>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-[10px] text-tertiary">VOID_STALKER:</span>
+<p class="font-body-md text-sm text-on-surface/80">Selling artifact #8841. Best offer in Energy.</p>
+</div>
+<div class="flex flex-col gap-1 opacity-50">
+<span class="font-label-sm text-[10px] text-outline">SYNT_MOD:</span>
+<p class="font-body-md text-xs italic">User 'GHOST' entered the plaza.</p>
+</div>
+</div>
+<div class="p-4 bg-surface-container-low/50 border-t border-primary/10">
+<div class="relative">
+<input class="w-full bg-transparent border-none border-b border-primary/30 focus:ring-0 font-body-md text-sm placeholder:text-outline/50 pb-2" placeholder="Transmit message..." type="text"/>
+<span class="material-symbols-outlined absolute right-0 bottom-2 text-primary text-sm cursor-pointer">send</span>
+</div>
+</div>
+</div>
+<!-- Active Factions Pod -->
+<div class="h-48 glass-panel rounded-xl p-4 energy-stroke">
+<span class="font-label-sm text-secondary uppercase mb-4 block">Faction Influence</span>
+<div class="space-y-3">
+<div class="space-y-1">
+<div class="flex justify-between text-[10px] font-label-sm">
+<span>ORION SYNDICATE</span>
+<span class="text-secondary">64%</span>
+</div>
+<div class="h-1 w-full bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-secondary w-[64%]"></div>
+</div>
+</div>
+<div class="space-y-1">
+<div class="flex justify-between text-[10px] font-label-sm">
+<span>VOID COLLECTIVE</span>
+<span class="text-tertiary">32%</span>
+</div>
+<div class="h-1 w-full bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-tertiary w-[32%]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Center Column: Interaction Area -->
+<div class="col-span-12 lg:col-span-6 flex flex-col justify-end pb-12 items-center">
+<!-- Floating Interaction Ring (Central Hub) -->
+<div class="relative group cursor-pointer active-pulse rounded-full p-8 transition-all hover:scale-110">
+<div class="absolute inset-0 bg-primary/5 blur-2xl rounded-full group-hover:bg-primary/20"></div>
+<div class="relative w-24 h-24 rounded-full border-2 border-primary/40 flex items-center justify-center bg-surface/40 backdrop-blur-md">
+<span class="material-symbols-outlined text-4xl text-primary group-hover:text-tertiary transition-colors" style="font-variation-settings: 'FILL' 1;">shutter_speed</span>
+</div>
+<!-- Orbiting Action Buttons -->
+<div class="absolute -top-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="font-label-sm text-xs text-primary bg-surface/80 px-3 py-1 rounded-full border border-primary/20">ENTER PLAZA</span>
+<div class="w-px h-8 bg-primary/40"></div>
+</div>
+</div>
+<!-- Spectating Arena Mini-Widget -->
+<div class="mt-12 w-full max-w-md glass-panel rounded-2xl p-panel-padding energy-stroke overflow-hidden relative">
+<div class="absolute top-0 right-0 w-32 h-32 bg-tertiary/10 blur-[60px] pointer-events-none"></div>
+<div class="flex justify-between items-start mb-4">
+<div>
+<h3 class="font-headline-md text-lg text-on-surface">Arena Alpha</h3>
+<p class="font-label-sm text-[10px] text-outline uppercase">Live Spectating</p>
+</div>
+<div class="px-2 py-1 bg-error/20 border border-error/40 rounded text-[10px] text-error font-bold">
+                            PHASE 4
+                        </div>
+</div>
+<div class="aspect-video w-full rounded-lg bg-black/60 relative overflow-hidden mb-4 border border-outline-variant/30">
+<div class="absolute inset-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-4xl text-primary/40">play_circle</span>
+</div>
+<div class="absolute bottom-2 left-2 flex gap-2">
+<div class="px-1.5 py-0.5 bg-black/60 rounded text-[8px] font-label-sm">CAM_03</div>
+<div class="px-1.5 py-0.5 bg-black/60 rounded text-[8px] font-label-sm">SENSORS: ON</div>
+</div>
+</div>
+<button class="w-full py-2 border border-tertiary/40 hover:bg-tertiary/10 text-tertiary font-label-sm text-xs rounded uppercase tracking-tighter transition-all">
+                        Join Grandstand
+                    </button>
+</div>
+</div>
+<!-- Right Column: Trade & Terminals -->
+<div class="col-span-12 lg:col-span-3 flex flex-col gap-gutter">
+<!-- Trade Post Card -->
+<div class="glass-panel rounded-xl p-4 energy-stroke flex flex-col gap-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">currency_exchange</span>
+</div>
+<div>
+<h4 class="font-headline-md text-sm text-on-surface">Magno Post</h4>
+<p class="font-label-sm text-[10px] text-outline uppercase">Artifact Exchange</p>
+</div>
+</div>
+<div class="space-y-3">
+<!-- Trade Item 1 -->
+<div class="p-3 bg-surface-container-high/40 rounded-lg border border-outline-variant/20 flex items-center gap-3 hover:bg-surface-variant/40 cursor-pointer transition-colors">
+<div class="w-12 h-12 bg-black rounded border border-secondary/30 flex items-center justify-center overflow-hidden">
+<div class="w-6 h-6 rounded-full bg-secondary blur-[2px] opacity-60"></div>
+</div>
+<div class="flex-1">
+<p class="font-label-sm text-xs text-secondary">MagnoEgg #102</p>
+<p class="font-body-md text-[10px] text-outline">Owner: V_COMMAND</p>
+</div>
+<span class="material-symbols-outlined text-outline text-sm">arrow_forward_ios</span>
+</div>
+<!-- Trade Item 2 -->
+<div class="p-3 bg-surface-container-high/40 rounded-lg border border-outline-variant/20 flex items-center gap-3 hover:bg-surface-variant/40 cursor-pointer transition-colors">
+<div class="w-12 h-12 bg-black rounded border border-tertiary/30 flex items-center justify-center overflow-hidden">
+<div class="w-6 h-6 bg-tertiary rotate-45 opacity-60 blur-[1px]"></div>
+</div>
+<div class="flex-1">
+<p class="font-label-sm text-xs text-tertiary">Cosmic Fragment</p>
+<p class="font-body-md text-[10px] text-outline">Owner: NEON_EYE</p>
+</div>
+<span class="material-symbols-outlined text-outline text-sm">arrow_forward_ios</span>
+</div>
+</div>
+<button class="w-full py-3 bg-tertiary/10 border border-tertiary/30 text-tertiary font-label-sm text-xs rounded hover:bg-tertiary hover:text-on-tertiary transition-all uppercase">
+                        List Your Artifact
+                    </button>
+</div>
+<!-- Diplomacy Terminal -->
+<div class="flex-1 glass-panel rounded-xl p-6 energy-stroke flex flex-col relative overflow-hidden">
+<div class="absolute -bottom-10 -right-10 w-40 h-40 bg-secondary/5 rounded-full blur-3xl"></div>
+<div class="relative z-10 flex flex-col h-full">
+<div class="mb-6">
+<h3 class="font-headline-md text-lg text-on-surface">Diplomacy Hub</h3>
+<p class="font-label-sm text-[10px] text-secondary uppercase tracking-[0.2em]">Alliance Control</p>
+</div>
+<div class="space-y-4 flex-1">
+<div class="flex items-center justify-between p-3 border-b border-outline-variant/20">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary">shield_with_heart</span>
+<span class="font-label-sm text-xs">Vanguard Pact</span>
+</div>
+<span class="text-[10px] text-tertiary font-bold">ALLIED</span>
+</div>
+<div class="flex items-center justify-between p-3 border-b border-outline-variant/20">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline">gavel</span>
+<span class="font-label-sm text-xs">Iron Decree</span>
+</div>
+<span class="text-[10px] text-outline font-bold">NEUTRAL</span>
+</div>
+<div class="flex items-center justify-between p-3 border-b border-outline-variant/20">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-error">swords</span>
+<span class="font-label-sm text-xs">Void Reapers</span>
+</div>
+<span class="text-[10px] text-error font-bold">HOSTILE</span>
+</div>
+</div>
+<div class="mt-6 p-4 bg-primary/5 rounded-lg border border-primary/20">
+<p class="font-body-md text-xs text-on-surface/70 leading-relaxed">
+                                Incoming petition from <span class="text-primary font-bold">SILVER_NODE</span> to form a resource conduit. 
+                            </p>
+<div class="flex gap-2 mt-3">
+<button class="flex-1 py-2 bg-primary/20 text-primary text-[10px] font-bold rounded hover:bg-primary/40">ACCEPT</button>
+<button class="flex-1 py-2 border border-outline-variant text-outline text-[10px] font-bold rounded hover:bg-surface-variant">DECLINE</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Mini-Game Prompt (Floating) -->
+<div class="fixed bottom-24 right- margin-desktop z-30 group">
+<div class="glass-panel rounded-full px-6 py-3 energy-stroke energy-glow flex items-center gap-4 cursor-pointer hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-tertiary animate-spin-slow">casino</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-[10px] text-tertiary uppercase">Active Table</span>
+<span class="font-headline-md text-sm text-on-surface">Quantum Dice</span>
+</div>
+<div class="flex -space-x-2 ml-4">
+<div class="w-6 h-6 rounded-full bg-primary border border-background"></div>
+<div class="w-6 h-6 rounded-full bg-secondary border border-background"></div>
+<div class="w-6 h-6 rounded-full bg-tertiary border border-background flex items-center justify-center text-[8px] font-bold text-on-tertiary">+4</div>
+</div>
+</div>
+</div>
+<!-- Bottom Navigation Shell (Mobile Only) -->
+<div class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-4 pt-2 bg-background/80 backdrop-blur-lg border-t border-tertiary/30 shadow-[0_-4px_20px_rgba(0,255,213,0.15)]">
+<div class="flex flex-col items-center justify-center text-outline p-2">
+<span class="material-symbols-outlined">domain</span>
+<span class="font-label-sm text-label-sm">Architect</span>
+</div>
+<div class="flex flex-col items-center justify-center text-outline p-2">
+<span class="material-symbols-outlined">explore</span>
+<span class="font-label-sm text-label-sm">General</span>
+</div>
+<div class="flex flex-col items-center justify-center bg-tertiary-container/30 text-tertiary-fixed rounded-xl p-2 ring-1 ring-tertiary">
+<span class="material-symbols-outlined">handshake</span>
+<span class="font-label-sm text-label-sm">Diplomat</span>
+</div>
+<div class="flex flex-col items-center justify-center text-outline p-2">
+<span class="material-symbols-outlined">account_balance</span>
+<span class="font-label-sm text-label-sm">Bank</span>
+</div>
+</div>
+</main>
+<script>
+        // Simple micro-interactions
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('mousedown', () => {
+                btn.style.transform = 'scale(0.95)';
+            });
+            btn.addEventListener('mouseup', () => {
+                btn.style.transform = 'scale(1)';
+            });
+        });
+
+        // Atmospheric flicker for "Live" status
+        const liveDot = document.querySelector('.bg-tertiary.shadow-\\[0_0_8px_\\#00ffd5\\]');
+        if(liveDot) {
+            setInterval(() => {
+                liveDot.style.opacity = liveDot.style.opacity === '0.5' ? '1' : '0.5';
+            }, 1000);
+        }
+    </script>
+</body></html>

@@ -54,7 +54,6 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
   // Price calculation with selected variant
   const unitPriceMp = product.priceMp + (selectedVariant?.priceModifierMp || 0);
   const unitPriceMicroCoins = product.priceMicroCoins + (selectedVariant?.priceModifierMicroCoins || 0);
-  const unitPriceFiat = product.priceFiatUsd + (selectedVariant?.priceModifierFiat || 0);
 
   const handleAddToCart = () => {
     playSoundEffect('click');
@@ -221,10 +220,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
                   <div className="flex items-center gap-3 text-xs font-mono text-[#a0a5b5] mt-1">
                     <span className="text-[#ff007f] font-bold flex items-center gap-1">
                       <Sparkles className="w-3.5 h-3.5" />
-                      {unitPriceMicroCoins} MicroCoins (µC)
+                      {unitPriceMicroCoins > 0 ? `${unitPriceMicroCoins} MicroCoins (µC)` : 'Precio µC no disponible'}
                     </span>
                     <span>•</span>
-                    <span className="text-white font-bold">${unitPriceFiat.toFixed(2)} USD</span>
+                    <span className="text-white font-bold">Fiat no disponible</span>
                   </div>
                 </div>
 

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MagnopVS - Real-Time Siege</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed": "#ffd7f5",
+                        "primary-container": "#9de2ff",
+                        "secondary-fixed-dim": "#5adcb3",
+                        "background": "#101416",
+                        "on-surface-variant": "#bfc8cd",
+                        "surface-dim": "#101416",
+                        "tertiary": "#fff1f8",
+                        "surface-variant": "#323537",
+                        "surface-tint": "#8bd0ec",
+                        "primary": "#e8f7ff",
+                        "on-primary-fixed-variant": "#004d62",
+                        "surface": "#101416",
+                        "secondary": "#5adcb3",
+                        "surface-container": "#1d2022",
+                        "tertiary-container": "#ffc7f4",
+                        "on-error-container": "#ffdad6",
+                        "surface-container-low": "#191c1e",
+                        "on-tertiary-fixed-variant": "#6f2c6b",
+                        "on-secondary-container": "#003326",
+                        "inverse-on-surface": "#2d3133",
+                        "surface-container-lowest": "#0b0f10",
+                        "tertiary-fixed-dim": "#ffabf3",
+                        "inverse-primary": "#13667f",
+                        "secondary-container": "#00a782",
+                        "error-container": "#93000a",
+                        "error": "#ffb4ab",
+                        "primary-fixed": "#baeaff",
+                        "on-tertiary": "#551353",
+                        "on-error": "#690005",
+                        "on-background": "#e0e3e5",
+                        "on-tertiary-fixed": "#380038",
+                        "outline-variant": "#3f484c",
+                        "on-primary-container": "#12667f",
+                        "on-tertiary-container": "#8a4484",
+                        "on-primary-fixed": "#001f29",
+                        "surface-bright": "#363a3b",
+                        "on-primary": "#003545",
+                        "on-secondary-fixed": "#002117",
+                        "secondary-fixed": "#79f9ce",
+                        "on-secondary-fixed-variant": "#00513d",
+                        "primary-fixed-dim": "#8bd0ec",
+                        "outline": "#899297",
+                        "surface-container-highest": "#323537",
+                        "on-secondary": "#003829",
+                        "on-surface": "#e0e3e5",
+                        "surface-container-high": "#272a2c",
+                        "inverse-surface": "#e0e3e5"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "16px",
+                        "grid-unit": "4px",
+                        "margin-mobile": "16px",
+                        "hex-size": "64px",
+                        "margin-desktop": "32px"
+                    },
+                    "fontFamily": {
+                        "label-xs": ["Orbitron"],
+                        "display-hero": ["Audiowide"],
+                        "body-md": ["Orbitron"],
+                        "headline-lg": ["Audiowide"],
+                        "tactical-header": ["Orbitron"],
+                        "headline-lg-mobile": ["Audiowide"]
+                    },
+                    "fontSize": {
+                        "label-xs": ["10px", { "lineHeight": "1.2", "letterSpacing": "0.15em", "fontWeight": "600" }],
+                        "display-hero": ["48px", { "lineHeight": "1.1", "letterSpacing": "0.05em", "fontWeight": "400" }],
+                        "body-md": ["14px", { "lineHeight": "1.6", "letterSpacing": "0.05em", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "0.02em", "fontWeight": "400" }],
+                        "tactical-header": ["18px", { "lineHeight": "1.4", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .hex-bg {
+            background-image: url("data:image/svg+xml,%3Csvg width='64' height='110' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M32 0l32 18.5v37L32 74 0 55.5v-37z' fill='none' stroke='rgba(139,208,236,0.05)' stroke-width='1'/%3E%3C/svg%3E");
+            background-size: 64px 110px;
+        }
+        .energy-stroke {
+            border: 1px solid rgba(139, 208, 236, 0.4);
+            box-shadow: inset 0 0 10px rgba(139, 208, 236, 0.1), 0 0 5px rgba(139, 208, 236, 0.2);
+        }
+        .energy-stroke-secondary {
+            border: 1px solid rgba(90, 220, 179, 0.4);
+            box-shadow: inset 0 0 10px rgba(90, 220, 179, 0.1), 0 0 5px rgba(90, 220, 179, 0.2);
+        }
+        .energy-stroke-error {
+            border: 1px solid rgba(255, 180, 171, 0.4);
+            box-shadow: inset 0 0 10px rgba(255, 180, 171, 0.1), 0 0 5px rgba(255, 180, 171, 0.2);
+        }
+        
+        .scanline {
+            background: linear-gradient(to bottom, transparent, rgba(139, 208, 236, 0.1) 50%, transparent);
+            background-size: 100% 4px;
+            animation: scan 2s linear infinite;
+        }
+        @keyframes scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100%; }
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md h-screen overflow-hidden hex-bg">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-desktop h-16 bg-surface-container-low/80 backdrop-blur-xl border-b border-outline-variant/30 shadow-[0_0_15px_rgba(139,208,236,0.1)]">
+<div class="flex items-center gap-8">
+<h1 class="font-display-hero text-headline-lg-mobile md:text-headline-lg text-primary tracking-widest uppercase">MAGNOPVS CMD</h1>
+<div class="hidden md:flex gap-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-sm">person</span>
+<span class="font-label-xs text-label-xs text-secondary tracking-widest uppercase">KAEL-UMBRA // ARCHON</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-sm">toll</span>
+<span class="font-label-xs text-label-xs text-tertiary-fixed-dim tracking-widest uppercase">9,420 MVS</span>
+</div>
+</div>
+</div>
+<nav class="hidden md:flex gap-6 h-full">
+<a class="h-full flex items-center text-primary font-bold border-b-2 border-secondary px-2" href="#">Siege Tactical</a>
+<a class="h-full flex items-center text-on-surface-variant font-medium hover:text-secondary hover:bg-surface-variant/50 transition-all duration-300 px-2" href="#">Logistics</a>
+<a class="h-full flex items-center text-on-surface-variant font-medium hover:text-secondary hover:bg-surface-variant/50 transition-all duration-300 px-2" href="#">Rituals</a>
+</nav>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary hover:text-secondary transition-colors cursor-crosshair active:scale-95">notifications_active</span>
+<span class="material-symbols-outlined text-primary hover:text-secondary transition-colors cursor-crosshair active:scale-95">settings_input_antenna</span>
+<span class="material-symbols-outlined text-primary hover:text-secondary transition-colors cursor-crosshair active:scale-95">account_tree</span>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="pt-16 h-screen flex">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px-40px)] w-80 bg-surface-container-lowest/90 backdrop-blur-2xl border-r border-outline-variant/20 shadow-[5px_0_20px_rgba(0,0,0,0.5)] flex flex-col justify-between py-gutter z-40">
+<div class="px-6 pb-6 border-b border-outline-variant/20">
+<div class="flex items-center gap-4 mb-4">
+<div class="w-12 h-12 rounded-full overflow-hidden energy-stroke relative group">
+<img class="w-full h-full object-cover" data-alt="A portrait of a futuristic military commander, male, wearing high-tech tactical armor with subtle glowing blue neural implants. The lighting is dramatic, illuminated by cold neon accents against a stark, dark void background. The style is advanced cosmic sacred science fiction, highly detailed, 8k resolution, evoking a sense of calculated authority and technological mastery." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBheiq6bNle3BLWJrfnFc0pROXh9xEEIStn6CF5-wY7_D_SbMfy88zku1IkwIHByxypUgsmoyUYNHJhVuFF172Ff55CCQSLOdsuYwpoMJXWXVlRfkG8drwuqCqDrH5KoFwzMMJNuH-THZXKifw4xiwVqidQVrWNgAYWxivETF6k1VfXbOkJG3jrEmMEBIV5I18DdIlc1mLnl90jw-AUUbrLWji1yI002zlSz_GNgYIXNnb23Y9KJP-3Xg"/>
+<div class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity mix-blend-overlay"></div>
+</div>
+<div>
+<h2 class="font-tactical-header text-tactical-header text-primary">ARCHON-01</h2>
+<p class="font-label-xs text-label-xs text-on-surface-variant uppercase">Sector Aethelgard</p>
+</div>
+</div>
+<button class="w-full py-2 bg-error-container/20 border border-error/50 text-error font-label-xs text-label-xs uppercase tracking-widest hover:bg-error-container/40 transition-colors energy-stroke-error flex justify-center items-center gap-2">
+<span class="material-symbols-outlined text-sm">warning</span>
+                    INITIATE SIEGE
+                </button>
+</div>
+<nav class="flex-1 overflow-y-auto py-4">
+<a class="bg-secondary-container/20 text-secondary border-l-4 border-secondary p-4 flex items-center gap-4" href="#">
+<span class="material-symbols-outlined">grid_view</span>
+<span class="font-label-xs text-label-xs uppercase">Tactical Grid</span>
+</a>
+<a class="text-on-surface-variant p-4 flex items-center gap-4 hover:bg-surface-variant/30 hover:text-primary-fixed-dim transition-all duration-200" href="#">
+<span class="material-symbols-outlined">shield_with_heart</span>
+<span class="font-label-xs text-label-xs uppercase">Sector Defense</span>
+</a>
+<a class="text-on-surface-variant p-4 flex items-center gap-4 hover:bg-surface-variant/30 hover:text-primary-fixed-dim transition-all duration-200" href="#">
+<span class="material-symbols-outlined">auto_awesome</span>
+<span class="font-label-xs text-label-xs uppercase">Ritual Override</span>
+</a>
+<a class="text-on-surface-variant p-4 flex items-center gap-4 hover:bg-surface-variant/30 hover:text-primary-fixed-dim transition-all duration-200" href="#">
+<span class="material-symbols-outlined">hub</span>
+<span class="font-label-xs text-label-xs uppercase">Conclave Comms</span>
+</a>
+</nav>
+<div class="px-6 pt-6 border-t border-outline-variant/20">
+<a class="text-on-surface-variant py-2 flex items-center gap-4 hover:text-primary-fixed-dim transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">monitoring</span>
+<span class="font-label-xs text-label-xs uppercase">System Health</span>
+</a>
+<a class="text-on-surface-variant py-2 flex items-center gap-4 hover:text-primary-fixed-dim transition-colors" href="#">
+<span class="material-symbols-outlined text-sm">speed</span>
+<span class="font-label-xs text-label-xs uppercase">Latency: 4ms</span>
+</a>
+</div>
+</aside>
+<!-- Canvas -->
+<div class="ml-80 flex-1 p-margin-desktop grid grid-cols-12 gap-6 h-[calc(100vh-64px-40px)] overflow-y-auto">
+<!-- Central Map -->
+<div class="col-span-12 lg:col-span-8 bg-surface/80 backdrop-blur-md rounded-xl energy-stroke flex flex-col relative overflow-hidden">
+<div class="p-4 border-b border-outline-variant/20 flex justify-between items-center bg-surface-container/50">
+<h3 class="font-tactical-header text-tactical-header text-primary">AETHELGARD SECTOR - LIVE</h3>
+<div class="flex gap-2">
+<span class="px-2 py-1 bg-secondary/10 text-secondary font-label-xs text-label-xs rounded border border-secondary/30">ZOOM: 140%</span>
+<span class="px-2 py-1 bg-error/10 text-error font-label-xs text-label-xs rounded border border-error/30 animate-pulse">HOSTILES DETECTED</span>
+</div>
+</div>
+<div class="flex-1 relative bg-surface-container-lowest/50 hex-bg">
+<!-- Map Placeholder -->
+<div class="absolute inset-0 flex items-center justify-center mix-blend-screen opacity-50" data-alt="A highly detailed, top-down tactical holographic map of a massive futuristic sci-fi city under siege. The map is rendered in glowing neon blues, stark reds, and vibrant violets against a deep black void, featuring complex hexagonal grids overlaid on sprawling metropolitan structures. Tactical indicators, glowing energy lines, and geometric data nodes pulse with aetheric power, conveying a high-stakes cosmic warfare environment in a dark mode, advanced glassmorphism style." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDbg13g_4f9yC_nIbBTSNo1VVqAV2L621U_itlVl2C1N5uBCT7nk3Fk6CdzDD7Ym51GGhHLPlqX9aGUlmmnt6SKPCiV-2M1f82gFKa63vPPXPwi9OYVt9_ExA-P2IfaMsiyi7-9-eyyshEJVLl6SIkLLzm0Xn7JPcMwH4qsukB5JrAMPEzeufn5bMCo7fJnPMdfneMxgXNOtR3-ZDTK7g09ho209VnJvBXwiHKo7FLBHOyJRkHqbbTrzA')">
+</div>
+<!-- Tactical Nodes -->
+<div class="absolute top-1/4 left-1/3 w-16 h-16">
+<svg class="w-full h-full animate-pulse" viewbox="0 0 100 100">
+<polygon fill="rgba(90, 220, 179, 0.2)" points="50,5 95,25 95,75 50,95 5,75 5,25" stroke="#5adcb3" stroke-width="2"></polygon>
+<circle cx="50" cy="50" fill="#5adcb3" r="10"></circle>
+</svg>
+<span class="absolute -top-6 left-1/2 -translate-x-1/2 text-secondary font-label-xs text-label-xs whitespace-nowrap bg-background/80 px-1 rounded">SHIELD GEN ALPHA</span>
+</div>
+<div class="absolute top-1/2 right-1/4 w-16 h-16">
+<svg class="w-full h-full" viewbox="0 0 100 100">
+<polygon fill="rgba(255, 180, 171, 0.2)" points="50,5 95,25 95,75 50,95 5,75 5,25" stroke="#ffb4ab" stroke-width="2"></polygon>
+<circle class="animate-ping" cx="50" cy="50" fill="#ffb4ab" r="15"></circle>
+<circle cx="50" cy="50" fill="#93000a" r="8"></circle>
+</svg>
+<span class="absolute -top-6 left-1/2 -translate-x-1/2 text-error font-label-xs text-label-xs whitespace-nowrap bg-background/80 px-1 rounded">BREACH POINT</span>
+</div>
+</div>
+</div>
+<!-- Right Column -->
+<div class="col-span-12 lg:col-span-4 flex flex-col gap-6">
+<!-- Telemetry -->
+<div class="bg-surface/80 backdrop-blur-md rounded-xl energy-stroke p-4">
+<h3 class="font-tactical-header text-tactical-header text-primary mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">donut_large</span>
+                        SECTOR TELEMETRY
+                    </h3>
+<div class="space-y-4">
+<div>
+<div class="flex justify-between font-label-xs text-label-xs mb-1">
+<span class="text-on-surface-variant">SHIELD INTEGRITY</span>
+<span class="text-secondary">92%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-secondary w-[92%] shadow-[0_0_10px_#5adcb3]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-xs text-label-xs mb-1">
+<span class="text-on-surface-variant">AETHERIC RESONANCE</span>
+<span class="text-tertiary-fixed-dim">67%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-tertiary-fixed-dim w-[67%] shadow-[0_0_10px_#ffabf3]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-xs text-label-xs mb-1">
+<span class="text-on-surface-variant">THREAT LEVEL</span>
+<span class="text-error">CRITICAL</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-error w-[85%] shadow-[0_0_10px_#ffb4ab] animate-pulse"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Strategic Override -->
+<div class="bg-surface/80 backdrop-blur-md rounded-xl energy-stroke p-4 flex-1 flex flex-col">
+<h3 class="font-tactical-header text-tactical-header text-primary mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">settings_suggest</span>
+                        STRATEGIC OVERRIDE
+                    </h3>
+<div class="grid grid-cols-2 gap-2 flex-1">
+<button class="bg-surface-container/50 border border-outline-variant/30 rounded p-3 flex flex-col items-center justify-center gap-2 hover:bg-secondary/10 hover:border-secondary/50 transition-all group">
+<span class="material-symbols-outlined text-3xl text-on-surface-variant group-hover:text-secondary group-hover:drop-shadow-[0_0_8px_#5adcb3] transition-all">shield</span>
+<span class="font-label-xs text-label-xs text-center text-on-surface-variant group-hover:text-primary">ACTIVATE SHIELD</span>
+</button>
+<button class="bg-surface-container/50 border border-outline-variant/30 rounded p-3 flex flex-col items-center justify-center gap-2 hover:bg-tertiary-fixed-dim/10 hover:border-tertiary-fixed-dim/50 transition-all group">
+<span class="material-symbols-outlined text-3xl text-on-surface-variant group-hover:text-tertiary-fixed-dim group-hover:drop-shadow-[0_0_8px_#ffabf3] transition-all">magic_button</span>
+<span class="font-label-xs text-label-xs text-center text-on-surface-variant group-hover:text-primary">INITIATE RITUAL</span>
+</button>
+<button class="col-span-2 bg-surface-container/50 border border-outline-variant/30 rounded p-3 flex flex-col items-center justify-center gap-2 hover:bg-primary-fixed/10 hover:border-primary-fixed/50 transition-all group relative overflow-hidden">
+<div class="absolute inset-0 scanline opacity-20"></div>
+<span class="material-symbols-outlined text-3xl text-on-surface-variant group-hover:text-primary-fixed group-hover:drop-shadow-[0_0_8px_#baeaff] transition-all">rocket_launch</span>
+<span class="font-label-xs text-label-xs text-center text-on-surface-variant group-hover:text-primary">DEPLOY REINFORCEMENTS</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Bottom Row: Combat Feed -->
+<div class="col-span-12 bg-surface/80 backdrop-blur-md rounded-xl energy-stroke p-4 h-48 flex flex-col">
+<h3 class="font-tactical-header text-tactical-header text-primary mb-2 flex items-center gap-2 border-b border-outline-variant/20 pb-2">
+<span class="material-symbols-outlined text-sm">history_edu</span>
+                    LIVE COMBAT FEED
+                </h3>
+<div class="flex-1 overflow-y-auto space-y-1 font-body-md text-xs text-on-surface-variant relative">
+<div class="absolute inset-0 scanline pointer-events-none mix-blend-overlay"></div>
+<div class="flex gap-4 border-b border-surface-variant/50 py-1 hover:bg-surface-variant/30">
+<span class="text-secondary w-16">[14:32:01]</span>
+<span class="text-primary-fixed">SYSTEM</span>
+<span>Shield Generator Alpha output stabilized at 92%.</span>
+</div>
+<div class="flex gap-4 border-b border-surface-variant/50 py-1 hover:bg-surface-variant/30">
+<span class="text-secondary w-16">[14:31:45]</span>
+<span class="text-error">ALERT</span>
+<span>Hostile void-craft detected in Sector 7G. Interceptors scrambled.</span>
+</div>
+<div class="flex gap-4 border-b border-surface-variant/50 py-1 hover:bg-surface-variant/30">
+<span class="text-secondary w-16">[14:31:10]</span>
+<span class="text-tertiary-fixed-dim">RITUAL</span>
+<span>Archon Kael-Umbra initiated 'Aetheric Ward' sequence. Resonance building.</span>
+</div>
+<div class="flex gap-4 border-b border-surface-variant/50 py-1 hover:bg-surface-variant/30">
+<span class="text-secondary w-16">[14:30:05]</span>
+<span class="text-primary-fixed">LOGISTICS</span>
+<span>Reinforcement convoy arrived at rally point Delta.</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="fixed bottom-0 w-full h-10 bg-surface-container-highest/95 border-t border-secondary/40 shadow-[0_-2px_10px_rgba(90,220,179,0.1)] flex justify-between items-center px-margin-desktop z-50">
+<span class="font-label-xs text-label-xs uppercase tracking-[0.2em] text-secondary-fixed-dim">MAGNOPVS QUANTUM SYNC ACTIVE</span>
+<div class="flex gap-6 font-label-xs text-label-xs uppercase tracking-[0.2em]">
+<span class="text-outline hover:text-primary transition-colors cursor-default">Neural Link Status</span>
+<span class="text-outline hover:text-primary transition-colors cursor-default">Aetheric Latency: 4ms</span>
+<span class="text-outline hover:text-primary transition-colors cursor-default">Grid Stability: 99.9%</span>
+</div>
+</footer>
+</body></html>

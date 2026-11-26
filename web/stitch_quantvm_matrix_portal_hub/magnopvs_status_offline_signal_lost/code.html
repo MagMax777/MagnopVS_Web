@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>OFFLINE // QUANTVM_MATRIX_OS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(1000%); }
+        }
+        @keyframes pulse-glow {
+            0%, 100% { filter: drop-shadow(0 0 5px rgba(162,224,255,0.4)); }
+            50% { filter: drop-shadow(0 0 15px rgba(162,224,255,0.8)); }
+        }
+        @keyframes drift {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(10px, -10px); }
+        }
+        .scanline-effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(to bottom, transparent, rgba(162,224,255,0.1), transparent);
+            animation: scanline 8s linear infinite;
+            pointer-events: none;
+        }
+        .hex-grid {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='104' viewBox='0 0 60 104' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M60 104V0h-2L30 52 2 0H0v104h2L30 52l28 52h2z' fill='%23ffffff' fill-opacity='0.02' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+        .severed-cable-glow {
+            filter: drop-shadow(0 0 8px #a2e0ff);
+        }
+        .glitch-text {
+            text-shadow: 2px 0 #bd06da, -2px 0 #a2e0ff;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-dim": "#11131c",
+                        "surface-container-low": "#191b24",
+                        "on-error": "#690005",
+                        "primary-fixed": "#bee9ff",
+                        "surface": "#11131c",
+                        "error": "#ffb4ab",
+                        "secondary": "#faabff",
+                        "tertiary-container": "#c3b1ff",
+                        "on-secondary-fixed": "#35003f",
+                        "background": "#11131c",
+                        "secondary-container": "#bd06da",
+                        "on-tertiary-fixed": "#20005f",
+                        "surface-bright": "#373942",
+                        "on-primary": "#003546",
+                        "on-tertiary-container": "#540dd7",
+                        "inverse-surface": "#e1e1ee",
+                        "on-secondary-fixed-variant": "#7b008f",
+                        "on-surface-variant": "#bdc8cf",
+                        "primary": "#a2e0ff",
+                        "on-secondary-container": "#fff0fb",
+                        "on-background": "#e1e1ee",
+                        "outline": "#889299",
+                        "on-tertiary": "#370096",
+                        "secondary-fixed": "#ffd6fe",
+                        "surface-tint": "#6bd3ff",
+                        "surface-container-highest": "#32343e",
+                        "on-surface": "#e1e1ee",
+                        "tertiary-fixed": "#e8deff",
+                        "on-primary-fixed-variant": "#004d65",
+                        "tertiary-fixed-dim": "#cdbdff",
+                        "surface-container-lowest": "#0b0e16",
+                        "on-tertiary-fixed-variant": "#4f00d0",
+                        "primary-fixed-dim": "#6bd3ff",
+                        "tertiary": "#ddd1ff",
+                        "on-secondary": "#570066",
+                        "error-container": "#93000a",
+                        "on-error-container": "#ffdad6",
+                        "on-primary-fixed": "#001f2a",
+                        "on-primary-container": "#00526b",
+                        "surface-variant": "#32343e",
+                        "surface-container": "#1d1f28",
+                        "inverse-on-surface": "#2e3039",
+                        "secondary-fixed-dim": "#faabff",
+                        "surface-container-high": "#272a33",
+                        "primary-container": "#5bc8f5",
+                        "outline-variant": "#3e484e",
+                        "inverse-primary": "#006685"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "grid-unit": "8px",
+                        "border-stroke": "1px",
+                        "margin-desktop": "64px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Audiowide"],
+                        "label-sm": ["Orbitron"],
+                        "technical-data": ["Orbitron"],
+                        "display-lg": ["Audiowide"],
+                        "display-lg-mobile": ["Audiowide"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["24px", {"lineHeight": "1.4", "letterSpacing": "0.1em", "fontWeight": "400"}],
+                        "label-sm": ["11px", {"lineHeight": "1.2", "letterSpacing": "0.2em", "fontWeight": "700"}],
+                        "technical-data": ["16px", {"lineHeight": "1.5", "letterSpacing": "0.15em", "fontWeight": "500"}],
+                        "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                        "display-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background hex-grid overflow-hidden selection:bg-primary/30">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-desktop py-grid-unit bg-surface-dim/80 backdrop-blur-xl border-b border-primary/30">
+<div class="flex items-center gap-6">
+<span class="font-headline-md text-headline-md tracking-tighter text-primary drop-shadow-[0_0_8px_rgba(162,224,255,0.5)]">QUANTVM_MATRIX_OS</span>
+<div class="hidden md:flex gap-8">
+<a class="text-on-surface-variant font-label-sm text-label-sm hover:text-primary transition-colors" href="#">Nexus</a>
+<a class="text-on-surface-variant font-label-sm text-label-sm hover:text-primary transition-colors" href="#">Operations</a>
+<a class="text-on-surface-variant font-label-sm text-label-sm hover:text-primary transition-colors" href="#">Armory</a>
+<a class="text-on-surface-variant font-label-sm text-label-sm hover:text-primary transition-colors" href="#">Telemetrics</a>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="px-4 py-1 border border-error/50 bg-error/10 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-error animate-pulse"></span>
+<span class="font-technical-data text-label-sm text-error">STATUS: OFFLINE</span>
+</div>
+<div class="flex gap-4">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">notifications_paused</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">settings_input_antenna</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">account_tree</button>
+</div>
+</div>
+</nav>
+<!-- Main Canvas Area -->
+<main class="relative h-screen w-full flex flex-col items-center justify-center pt-20 px-margin-mobile md:px-margin-desktop">
+<!-- Background Radar Animation -->
+<div class="absolute inset-0 z-0 opacity-20 pointer-events-none flex items-center justify-center">
+
+<!-- Fallback Radar Visuals -->
+<div class="absolute w-[600px] h-[600px] border border-primary/20 rounded-full animate-[ping_4s_infinite]"></div>
+<div class="absolute w-[400px] h-[400px] border border-primary/10 rounded-full animate-[ping_6s_infinite]"></div>
+</div>
+<div class="scanline-effect"></div>
+<!-- Center Content Card -->
+<div class="relative z-10 max-w-2xl w-full text-center space-y-12 backdrop-blur-md p-10 border border-primary/20 bg-surface-container-low/30">
+<!-- Severed Tether Icon -->
+<div class="relative flex justify-center py-8">
+<div class="relative w-48 h-48 flex items-center justify-center">
+<!-- Severed Ends -->
+<div class="absolute left-0 w-20 h-2 bg-gradient-to-r from-primary to-transparent rounded-full shadow-[0_0_15px_rgba(162,224,255,0.5)]"></div>
+<div class="absolute right-0 w-20 h-2 bg-gradient-to-l from-primary to-transparent rounded-full shadow-[0_0_15px_rgba(162,224,255,0.5)]"></div>
+<!-- Floating Sparks -->
+<div class="absolute inset-0 overflow-hidden">
+<div class="spark absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-4xl animate-pulse">flash_on</span>
+<span class="material-symbols-outlined text-primary text-2xl absolute animate-[flicker_0.2s_infinite] -translate-x-8 translate-y-4">bolt</span>
+<span class="material-symbols-outlined text-primary text-2xl absolute animate-[flicker_0.3s_infinite] translate-x-8 -translate-y-4">bolt</span>
+</div>
+</div>
+<!-- Geometric Decoration -->
+<svg class="absolute w-full h-full opacity-30 animate-[spin_20s_linear_infinite]" viewbox="0 0 100 100">
+<circle class="text-primary" cx="50" cy="50" fill="none" r="45" stroke="currentColor" stroke-dasharray="1 4" stroke-width="0.5"></circle>
+<path class="text-secondary" d="M50 5 L95 50 L50 95 L5 50 Z" fill="none" stroke="currentColor" stroke-width="0.5"></path>
+</svg>
+</div>
+</div>
+<!-- Error Message -->
+<div class="space-y-6">
+<h1 class="font-headline-md text-[40px] text-error glitch-text tracking-widest">OFFLINE. SIGNAL LOST.</h1>
+<div class="h-px w-32 bg-error/50 mx-auto"></div>
+<p class="font-technical-data text-on-surface-variant leading-relaxed opacity-80 max-w-lg mx-auto">
+                    Tethering to reality failed. You are currently floating in the void without a data link. 
+                    <span class="text-primary block mt-4 animate-pulse">Re-establishing connection with the Quantvm Matrix...</span>
+</p>
+</div>
+<!-- Interactive Modules -->
+<div class="flex flex-col md:flex-row gap-6 justify-center pt-8">
+<button class="px-8 py-4 border border-primary text-primary font-label-sm hover:bg-primary/10 transition-all duration-300 group relative overflow-hidden active:scale-95">
+<span class="relative z-10">TRY RE-TETHERING</span>
+<div class="absolute inset-0 bg-primary/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+</button>
+<button class="px-8 py-4 border border-outline/30 text-on-surface-variant font-label-sm hover:border-secondary hover:text-secondary transition-all duration-300 active:skew-x-2">
+                    OPERATE IN LOCAL CACHE (LIMITED)
+                </button>
+</div>
+<!-- Status Indicators -->
+<div class="grid grid-cols-3 gap-4 border-t border-outline-variant/20 pt-8 opacity-60">
+<div class="text-left">
+<p class="font-label-sm text-[9px] text-outline uppercase">Uplink</p>
+<p class="font-technical-data text-error">DISCONNECTED</p>
+</div>
+<div class="text-center">
+<p class="font-label-sm text-[9px] text-outline uppercase">Packet Loss</p>
+<p class="font-technical-data text-error">100%</p>
+</div>
+<div class="text-right">
+<p class="font-label-sm text-[9px] text-outline uppercase">Grid Node</p>
+<p class="font-technical-data text-on-surface-variant">UNKNOWN_VOID</p>
+</div>
+</div>
+</div>
+<!-- Atmospheric HUD Elements -->
+<div class="fixed top-24 left-margin-desktop font-label-sm text-[10px] text-primary/40 space-y-2 hidden lg:block">
+<p>LAT_COORD: ERR_NULL</p>
+<p>LONG_COORD: ERR_NULL</p>
+<p>VOID_DEPTH: 12.4k_METERS</p>
+</div>
+<div class="fixed top-24 right-margin-desktop font-label-sm text-[10px] text-primary/40 space-y-2 text-right hidden lg:block">
+<p>HEART_RATE: 00 BPM</p>
+<p>OXY_LEVEL: 88% [STABLE]</p>
+<p>SOUL_SIGNATURE: VERIFIED</p>
+</div>
+</main>
+<!-- SideNavBar (Suppressed for Error Focus, but structure preserved for visual anchors) -->
+<aside class="fixed left-0 top-0 h-full z-40 flex flex-col pt-24 w-16 md:w-20 border-r border-secondary/10 bg-surface-container-lowest/20 backdrop-blur-md items-center gap-8 group hover:w-64 transition-all duration-500 overflow-hidden">
+<div class="flex flex-col gap-6 items-center group-hover:items-start group-hover:px-6 w-full">
+<div class="flex items-center gap-4 text-on-secondary-container bg-secondary-container/20 p-3 rounded w-full justify-center group-hover:justify-start">
+<span class="material-symbols-outlined">psychology</span>
+<span class="hidden group-hover:block font-label-sm">Neural Link</span>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant p-3 w-full justify-center group-hover:justify-start hover:bg-surface-container-high transition-all">
+<span class="material-symbols-outlined">auto_stories</span>
+<span class="hidden group-hover:block font-label-sm">Void Archive</span>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant p-3 w-full justify-center group-hover:justify-start hover:bg-surface-container-high transition-all">
+<span class="material-symbols-outlined">hub</span>
+<span class="hidden group-hover:block font-label-sm">Squad Comms</span>
+</div>
+</div>
+</aside>
+<!-- Footer -->
+<footer class="fixed bottom-0 w-full py-4 px-margin-desktop flex justify-between items-center bg-surface-container-low/50 border-t border-outline-variant/20 z-50">
+<div class="flex items-center gap-4">
+<span class="font-technical-data text-label-sm text-on-surface-variant">© 2124 QUANTVM_MATRIX // NO_RECOGNITION_EXPECTED</span>
+<div class="flex gap-4 ml-8">
+<a class="text-outline font-label-sm text-label-sm hover:text-error transition-colors" href="#">Protocol_v4</a>
+<a class="text-outline font-label-sm text-label-sm hover:text-error transition-colors" href="#">Privacy_Void</a>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-error text-sm">wifi_off</span>
+<span class="font-technical-data text-label-sm text-error">PING: ∞ms</span>
+</div>
+<span class="font-technical-data text-label-sm text-outline">Uptime_99.9%</span>
+</div>
+</footer>
+<script>
+        // Micro-interactions for the "re-tethering" button
+        const retetherBtn = document.querySelector('button:first-of-type');
+        retetherBtn.addEventListener('click', () => {
+            retetherBtn.innerHTML = '<span class="animate-pulse">CONNECTING...</span>';
+            setTimeout(() => {
+                retetherBtn.innerHTML = '<span class="text-error">FAIL_RETRY</span>';
+                setTimeout(() => {
+                    retetherBtn.innerHTML = 'TRY RE-TETHERING';
+                }, 2000);
+            }, 1500);
+        });
+
+        // Atmospheric drifting effect for the center card
+        document.addEventListener('mousemove', (e) => {
+            const card = document.querySelector('main > div:nth-child(3)');
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 100;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 100;
+            card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg) translateZ(10px)`;
+        });
+    </script>
+</body></html>

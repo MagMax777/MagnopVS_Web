@@ -1,0 +1,377 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>QUANTVM MATRIX | MagnoBoard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&amp;family=Orbitron:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-fixed": "#bee9ff",
+                        "tertiary-fixed-dim": "#faabff",
+                        "primary-container": "#5bc8f5",
+                        "on-tertiary-fixed": "#35003f",
+                        "surface-variant": "#303538",
+                        "surface-container-highest": "#303538",
+                        "on-primary-container": "#00526b",
+                        "surface-bright": "#353a3d",
+                        "tertiary": "#fec5ff",
+                        "primary-fixed-dim": "#6bd3ff",
+                        "inverse-on-surface": "#2c3134",
+                        "on-error": "#690005",
+                        "on-surface": "#dfe3e7",
+                        "on-primary-fixed": "#001f2a",
+                        "on-tertiary-fixed-variant": "#7b008f",
+                        "on-primary-fixed-variant": "#004d65",
+                        "surface": "#0f1417",
+                        "inverse-primary": "#006685",
+                        "surface-container-low": "#171c1f",
+                        "primary": "#a2e0ff",
+                        "tertiary-container": "#f69aff",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary-container": "#820097",
+                        "tertiary-fixed": "#ffd6fe",
+                        "inverse-surface": "#dfe3e7",
+                        "secondary-container": "#24ffcd",
+                        "outline-variant": "#3e484e",
+                        "on-secondary": "#00382b",
+                        "error": "#ffb4ab",
+                        "on-secondary-container": "#00725a",
+                        "surface-container-high": "#262b2e",
+                        "surface-container": "#1b2023",
+                        "surface-tint": "#6bd3ff",
+                        "surface-dim": "#0f1417",
+                        "on-primary": "#003546",
+                        "error-container": "#93000a",
+                        "outline": "#889299",
+                        "on-secondary-fixed": "#002118",
+                        "on-tertiary": "#570066",
+                        "background": "#0f1417",
+                        "on-surface-variant": "#bdc8cf",
+                        "secondary": "#ffffff",
+                        "secondary-fixed": "#24ffcd",
+                        "surface-container-lowest": "#0a0f11",
+                        "secondary-fixed-dim": "#00e0b3",
+                        "on-background": "#dfe3e7",
+                        "on-secondary-fixed-variant": "#00513f"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "vignette-padding": "40px",
+                        "margin-safe": "24px",
+                        "hex-unit": "32px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "ui-bold": ["Orbitron"],
+                        "display-lg": ["Audiowide"],
+                        "body-rg": ["Orbitron"],
+                        "label-xs": ["Orbitron"],
+                        "headline-md": ["Audiowide"],
+                        "display-lg-mobile": ["Audiowide"]
+                    },
+                    "fontSize": {
+                        "ui-bold": ["16px", {"lineHeight": "1.5", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                        "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                        "body-rg": ["14px", {"lineHeight": "1.6", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                        "label-xs": ["10px", {"lineHeight": "1.2", "letterSpacing": "0.2em", "fontWeight": "500"}],
+                        "headline-md": ["24px", {"lineHeight": "1.3", "letterSpacing": "0.02em", "fontWeight": "400"}],
+                        "display-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.6; filter: drop-shadow(0 0 5px rgba(91, 200, 245, 0.4)); }
+            50% { opacity: 1; filter: drop-shadow(0 0 15px rgba(91, 200, 245, 0.8)); }
+        }
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        .scanline-overlay {
+            background: linear-gradient(to bottom, transparent 50%, rgba(107, 211, 255, 0.05) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+        .hex-grid {
+            background-image: radial-gradient(circle at 2px 2px, rgba(91, 200, 245, 0.15) 1px, transparent 0);
+            background-size: 40px 40px;
+        }
+        .hero-path-line {
+            background: linear-gradient(to bottom, #5bc8f5, #faabff, #5bc8f5);
+            box-shadow: 0 0 15px #5bc8f5, 0 0 30px rgba(250, 171, 255, 0.4);
+        }
+        .hard-light-border {
+            border: 1px solid rgba(91, 200, 245, 0.3);
+            background: rgba(15, 20, 23, 0.6);
+            backdrop-filter: blur(12px);
+        }
+        .node-active {
+            animation: pulse-glow 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-rg selection:bg-primary-container selection:text-on-primary-container overflow-hidden">
+<!-- Background Layer -->
+<div class="fixed inset-0 z-0">
+
+<div class="absolute inset-0 hex-grid"></div>
+<div class="absolute inset-0 scanline-overlay"></div>
+</div>
+<!-- TopNavBar (Shared Component JSON Integration) -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-edge h-16 bg-background/80 dark:bg-background/80 backdrop-blur-xl border-b border-surface-tint/30">
+<div class="flex items-center gap-4">
+<h1 class="font-display-lg-mobile text-display-lg-mobile text-surface-tint dark:text-primary-fixed-dim uppercase tracking-widest">QUANTVM MATRIX</h1>
+<div class="hidden md:flex gap-6 ml-12">
+<a class="text-on-surface-variant dark:text-on-surface-variant font-ui-bold text-label-xs hover:text-primary-fixed hover:drop-shadow-[0_0_8px_rgba(0,219,233,0.6)] transition-all duration-300" href="#">CODEX</a>
+<a class="text-primary-container dark:text-primary-container border-b-2 border-primary-container pb-1 font-ui-bold text-label-xs" href="#">NEXUS</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant font-ui-bold text-label-xs hover:text-primary-fixed hover:drop-shadow-[0_0_8px_rgba(0,219,233,0.6)] transition-all duration-300" href="#">ARCHIVE</a>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<span class="material-symbols-outlined text-surface-tint cursor-pointer hover:scale-110 transition-transform">sync</span>
+<span class="material-symbols-outlined text-surface-tint cursor-pointer hover:scale-110 transition-transform">bolt</span>
+<div class="relative">
+<span class="material-symbols-outlined text-surface-tint cursor-pointer">notifications</span>
+<span class="absolute -top-1 -right-1 w-2 h-2 bg-tertiary rounded-full"></span>
+</div>
+</div>
+</header>
+<!-- SideNavBar (Left) -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] z-40 flex flex-col bg-surface-dim/40 dark:bg-surface-dim/40 backdrop-blur-md border-r border-surface-tint/20 w-64 p-4">
+<div class="mb-8 border-b border-surface-tint/20 pb-4">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-10 h-10 rounded-lg bg-primary-container/20 flex items-center justify-center border border-primary-container/50">
+<span class="material-symbols-outlined text-primary-container">psychology</span>
+</div>
+<div>
+<h2 class="font-ui-bold text-primary-fixed text-[14px] uppercase tracking-tighter">LORE LAYERS</h2>
+<p class="font-label-xs text-label-xs text-secondary-fixed-dim">V3.0 MATRIX ACTIVE</p>
+</div>
+</div>
+</div>
+<nav class="flex-grow space-y-2">
+<div class="bg-secondary/20 text-secondary border-l-4 border-secondary p-4 flex items-center gap-4 transition-all duration-300">
+<span class="material-symbols-outlined">auto_stories</span>
+<span class="font-ui-bold text-[12px] uppercase">Viñetas</span>
+</div>
+<div class="text-on-surface-variant p-4 flex items-center gap-4 hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="material-symbols-outlined">token</span>
+<span class="font-ui-bold text-[12px] uppercase">Artefactos</span>
+</div>
+<div class="text-on-surface-variant p-4 flex items-center gap-4 hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="material-symbols-outlined">group</span>
+<span class="font-ui-bold text-[12px] uppercase">Personajes</span>
+</div>
+<div class="text-on-surface-variant p-4 flex items-center gap-4 hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="material-symbols-outlined">diversity_2</span>
+<span class="font-ui-bold text-[12px] uppercase">MagFam</span>
+</div>
+<div class="text-on-surface-variant p-4 flex items-center gap-4 hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="material-symbols-outlined">extension</span>
+<span class="font-ui-bold text-[12px] uppercase">Fragmentos</span>
+</div>
+</nav>
+<button class="mt-auto w-full py-4 border border-secondary-fixed-dim/50 text-secondary-fixed-dim font-ui-bold text-label-xs tracking-[0.2em] hover:bg-secondary-fixed-dim/10 transition-all">
+            INITIATE SCAN
+        </button>
+</aside>
+<!-- Main Content Canvas (MagnoBoard) -->
+<main class="ml-64 mt-16 h-[calc(100vh-64px-32px)] overflow-y-auto overflow-x-hidden relative p-12 scroll-smooth">
+<!-- The Monomyth Path -->
+<div class="max-w-4xl mx-auto flex flex-col items-center relative space-y-24">
+<!-- Path Connector Line -->
+<div class="absolute w-[2px] top-12 bottom-12 hero-path-line opacity-30 z-0"></div>
+<!-- Start Node: The Call -->
+<div class="relative z-10 group cursor-pointer">
+<div class="w-16 h-16 hard-light-border flex items-center justify-center rotate-45 group-hover:scale-110 transition-transform border-secondary-fixed-dim">
+<span class="material-symbols-outlined -rotate-45 text-secondary-fixed-dim">auto_stories</span>
+</div>
+<div class="absolute left-20 top-1/2 -translate-y-1/2 w-48 opacity-60 group-hover:opacity-100 transition-opacity">
+<p class="font-label-xs text-primary-container">VIGNETTE #01</p>
+<h3 class="font-ui-bold text-on-surface text-sm uppercase">THE FIRST AWAKENING</h3>
+</div>
+</div>
+<!-- Dungeon Node -->
+<div class="relative z-10 group cursor-pointer">
+<div class="w-20 h-20 bg-error/10 border-2 border-error flex items-center justify-center rotate-[30deg] group-hover:scale-110 transition-transform shadow-[0_0_20px_rgba(255,180,171,0.3)]">
+<span class="material-symbols-outlined -rotate-[30deg] text-error" style="font-variation-settings: 'FILL' 1;">hexagon</span>
+<span class="material-symbols-outlined -rotate-[30deg] text-white absolute">swords</span>
+</div>
+<div class="absolute right-24 top-1/2 -translate-y-1/2 w-48 text-right opacity-60 group-hover:opacity-100 transition-opacity">
+<p class="font-label-xs text-error">DUNGEON ALPHA</p>
+<h3 class="font-ui-bold text-on-surface text-sm uppercase">THE VOID BREACH</h3>
+</div>
+</div>
+<!-- Active Position: Jean Rogo -->
+<div class="relative z-20">
+<div class="absolute -inset-8 border border-primary-container/20 rounded-full animate-ping opacity-20"></div>
+<div class="node-active w-24 h-24 hard-light-border flex flex-col items-center justify-center border-primary-container bg-primary-container/10">
+<span class="material-symbols-outlined text-primary-container text-4xl">person_pin_circle</span>
+<div class="absolute -bottom-10 whitespace-nowrap text-center">
+<span class="px-2 py-0.5 bg-primary-container text-on-primary-container font-ui-bold text-label-xs uppercase">JEAN ROGO</span>
+<p class="font-label-xs text-primary-fixed mt-1">CURRENT LOCATION: #23</p>
+</div>
+</div>
+<!-- Vignette Node #23 -->
+<div class="absolute left-28 top-1/2 -translate-y-1/2 w-64 hard-light-border p-4">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-secondary-fixed-dim text-sm">history_edu</span>
+<p class="font-label-xs text-secondary-fixed-dim">VIGNETTE #23</p>
+</div>
+<h3 class="font-ui-bold text-on-surface text-sm uppercase mb-2">THE NEON CITADEL</h3>
+<div class="h-1 bg-surface-variant w-full overflow-hidden">
+<div class="h-full bg-secondary-fixed-dim w-[65%]"></div>
+</div>
+<p class="font-label-xs text-on-surface-variant mt-2">65% CHRONO-STABILITY</p>
+</div>
+</div>
+<!-- Interdimensional Portal -->
+<div class="relative z-10 group cursor-pointer">
+<div class="w-20 h-20 rounded-full border-2 border-dashed border-tertiary flex items-center justify-center animate-[spin_10s_linear_infinite] group-hover:scale-125 transition-transform">
+<span class="material-symbols-outlined text-tertiary-fixed-dim scale-150">fort</span>
+</div>
+<div class="absolute right-24 top-1/2 -translate-y-1/2 w-48 text-right opacity-60 group-hover:opacity-100 transition-opacity">
+<p class="font-label-xs text-tertiary">GATEWAY</p>
+<h3 class="font-ui-bold text-on-surface text-sm uppercase">CHRONO-SHIFT ZERO</h3>
+</div>
+</div>
+<!-- Future Dungeon Locked -->
+<div class="relative z-10 group cursor-not-allowed opacity-40">
+<div class="w-16 h-16 border border-on-surface-variant flex items-center justify-center rotate-45">
+<span class="material-symbols-outlined -rotate-45 text-on-surface-variant">lock</span>
+</div>
+<div class="absolute left-20 top-1/2 -translate-y-1/2 w-48">
+<p class="font-label-xs text-on-surface-variant">LOCKED SECTOR</p>
+<h3 class="font-ui-bold text-on-surface-variant text-sm uppercase">DUNGEON GAMMA</h3>
+</div>
+</div>
+<!-- Boss Node Final -->
+<div class="relative z-10 py-12">
+<div class="absolute inset-0 bg-error-container/10 blur-3xl rounded-full"></div>
+<div class="w-32 h-32 hard-light-border flex items-center justify-center border-error rotate-45 group cursor-pointer hover:rotate-[225deg] transition-all duration-700">
+<span class="material-symbols-outlined -rotate-45 text-error text-5xl" style="font-variation-settings: 'FILL' 1;">skull</span>
+</div>
+<div class="absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap text-center">
+<h3 class="font-display-lg-mobile text-error tracking-tighter uppercase">THE SINGULARITY</h3>
+<p class="font-label-xs text-error-container">ULTIMATE BOSS INTERFACE</p>
+</div>
+</div>
+</div>
+<!-- Right Side Panel: Saga Metadata -->
+<aside class="fixed right-6 top-24 bottom-12 w-80 space-y-6 pointer-events-none">
+<!-- Metadata Card 1: Stats -->
+<div class="hard-light-border p-6 pointer-events-auto transform transition-transform hover:-translate-x-2">
+<h4 class="font-ui-bold text-primary text-[12px] uppercase mb-4 flex justify-between">
+                    SAGA METADATA
+                    <span class="material-symbols-outlined text-[16px]">monitoring</span>
+</h4>
+<div class="space-y-4">
+<div class="flex justify-between items-end">
+<div>
+<p class="font-label-xs text-on-surface-variant">CHAPTERS UNLOCKED</p>
+<p class="font-headline-md text-on-surface">24/60</p>
+</div>
+<div class="text-right">
+<p class="font-label-xs text-secondary-fixed-dim">RESONANCE</p>
+<p class="font-ui-bold text-secondary-fixed-dim">44.2%</p>
+</div>
+</div>
+<div class="w-full h-1 bg-surface-container-high">
+<div class="h-full bg-primary-container" style="width: 40%"></div>
+</div>
+</div>
+</div>
+<!-- Metadata Card 2: Relics -->
+<div class="hard-light-border p-6 pointer-events-auto transform transition-transform hover:-translate-x-2">
+<h4 class="font-ui-bold text-tertiary text-[12px] uppercase mb-4">SACRED RELICS</h4>
+<div class="grid grid-cols-4 gap-2">
+<div class="aspect-square hard-light-border border-tertiary flex items-center justify-center bg-tertiary/10">
+<span class="material-symbols-outlined text-tertiary text-sm" style="font-variation-settings: 'FILL' 1;">diamond</span>
+</div>
+<div class="aspect-square hard-light-border border-tertiary flex items-center justify-center bg-tertiary/10">
+<span class="material-symbols-outlined text-tertiary text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<div class="aspect-square hard-light-border border-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-surface-variant text-sm">lock</span>
+</div>
+<div class="aspect-square hard-light-border border-surface-variant flex items-center justify-center">
+<span class="material-symbols-outlined text-surface-variant text-sm">lock</span>
+</div>
+</div>
+</div>
+<!-- Mini Map / Quick Nav -->
+<div class="hard-light-border p-4 pointer-events-auto">
+<div class="flex justify-between items-center mb-3">
+<span class="font-ui-bold text-label-xs text-on-surface-variant uppercase">TACTICAL ZOOM</span>
+<div class="flex gap-2">
+<button class="w-6 h-6 border border-primary-container/30 flex items-center justify-center hover:bg-primary-container/20">
+<span class="material-symbols-outlined text-[14px]">add</span>
+</button>
+<button class="w-6 h-6 border border-primary-container/30 flex items-center justify-center hover:bg-primary-container/20">
+<span class="material-symbols-outlined text-[14px]">remove</span>
+</button>
+</div>
+</div>
+<div class="aspect-video bg-surface-container-lowest relative overflow-hidden group">
+<img class="w-full h-full object-cover opacity-50 group-hover:scale-110 transition-transform" data-alt="A tactical holographic top-down view of a complex celestial circuit map, with glowing nodes and digital grid overlays, neon blue and magenta color palette, high-fidelity HUD style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuClT78UJWU7547783PWT09-R5BNcqPb_MgIN7RvVVlv7J23MXRhZiFc_fh_ev0B0w4d_JPg2HSE9O597vFHhOMsxvY7NskYEVyWYaZTfnNvb9Ll7Y-MXwWrx7LL0F1YgdOHWGeND093iW5McR8Avn_miDx1c7EFe7wspUtpS5wVRtlWcSVLaOb-z51vY5hwcmWxMwZ_LrznFnfdHr5vCtfx0-x0YhRAYAhc3M0uhGwTjzEys0yZsTZtm0quBFVxj36eZV8it1par863">
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="w-1/4 h-1/4 border-2 border-primary-container/50"></div>
+</div>
+</div>
+</div>
+</aside>
+</main>
+<!-- Footer Stats (Shared Component JSON Integration) -->
+<footer class="fixed bottom-0 w-full z-50 flex justify-around items-center h-8 px-4 bg-surface-container-lowest/90 dark:bg-surface-container-lowest/90 border-t border-surface-tint/40">
+<div class="flex gap-8">
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase">SYSTEM STATUS: <span class="text-secondary-fixed-dim">SACRED_LINK_ACTIVE</span></span>
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase hidden md:inline">NODE WEIGHT: <span class="text-primary-fixed">44.2mg</span></span>
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase hidden md:inline">LATENCY: <span class="text-primary-fixed">0.003ms</span></span>
+<span class="font-label-xs text-label-xs text-on-surface-variant uppercase hidden md:inline">STABILITY: <span class="text-primary-fixed">99.8%</span></span>
+</div>
+</footer>
+<!-- Interactive FAB -->
+<button class="fixed bottom-12 right-12 w-14 h-14 bg-primary-container text-on-primary-container rounded-full shadow-[0_0_20px_rgba(91,200,245,0.6)] flex items-center justify-center group z-50">
+<span class="material-symbols-outlined group-hover:rotate-180 transition-transform duration-500">gps_fixed</span>
+<div class="absolute right-16 scale-0 group-hover:scale-100 transition-transform origin-right bg-primary-container text-on-primary-container px-3 py-1 font-ui-bold text-label-xs uppercase whitespace-nowrap">
+            FOCUS PLAYER
+        </div>
+</button>
+<script>
+        // Micro-interaction: Mouse parallax on the background
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            const shader = document.querySelector('webgl-shader');
+            if (shader) {
+                shader.style.transform = `translate(${x * 20}px, ${y * 20}px) scale(1.1)`;
+            }
+        });
+
+        // Click interaction for nodes
+        document.querySelectorAll('.group.cursor-pointer').forEach(node => {
+            node.addEventListener('click', () => {
+                const title = node.querySelector('h3').innerText;
+                console.log(`Accessing Node: ${title}`);
+                // Simple flicker effect on click
+                node.style.opacity = '0.5';
+                setTimeout(() => node.style.opacity = '1', 100);
+            });
+        });
+    </script>
+</body></html>
