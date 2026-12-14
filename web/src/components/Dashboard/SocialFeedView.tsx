@@ -61,6 +61,16 @@ import {
   MapPin
 } from 'lucide-react';
 
+const readSocialState = <T,>(key: string, fallback: T): T => {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const saved = window.localStorage.getItem(key);
+    return saved ? (JSON.parse(saved) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 export type SocialFeedSubTab = 
   | 'feed' 
   | 'radar' 
@@ -87,13 +97,24 @@ export const SocialFeedView: React.FC = () => {
     openSagaSession,
     setActiveTab,
   } = usePlayer();
+  const socialStorageKey = `magnopvs_social_${player.id || 'guest'}`;
   
   // State for posts, stories, lives
   const [activeSubTab, setActiveSubTab] = useState<SocialFeedSubTab>('feed');
   const [filterByActiveSaga, setFilterByActiveSaga] = useState<boolean>(false);
-  const [posts, setPosts] = useState<SocialPost[]>(INITIAL_SOCIAL_POSTS);
-  const [stories, setStories] = useState<StoryItem[]>(INITIAL_STORIES);
-  const [liveRooms, setLiveRooms] = useState<LiveStreamRoom[]>(INITIAL_LIVE_STREAMS);
+  const [posts, setPosts] = useState<SocialPost[]>(() => readSocialState(`${socialStorageKey}_posts`, INITIAL_SOCIAL_POSTS));
+  const [stories, setStories] = useState<StoryItem[]>(() => readSocialState(`${socialStorageKey}_stories`, INITIAL_STORIES));
+  const [liveRooms, setLiveRooms] = useState<LiveStreamRoom[]>(() => readSocialState(`${socialStorageKey}_lives`, INITIAL_LIVE_STREAMS));
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(`${socialStorageKey}_posts`, JSON.stringify(posts));
+      window.localStorage.setItem(`${socialStorageKey}_stories`, JSON.stringify(stories));
+      window.localStorage.setItem(`${socialStorageKey}_lives`, JSON.stringify(liveRooms));
+    } catch (error) {
+      console.warn('No se pudo guardar el estado social en este dispositivo.', error);
+    }
+  }, [socialStorageKey, posts, stories, liveRooms]);
 
   const activeSaga = getSagaById(currentSagaId);
   const sagaTag = activeSaga ? activeSaga.title.replace(/[^a-zA-Z0-9]/g, '') : 'Quantvm';
@@ -125,14 +146,12 @@ export const SocialFeedView: React.FC = () => {
   // Story click handler
   const handleOpenStory = (index: number) => {
     setSelectedStoryIndex(index);
-    setStories((prev) =>
-      prev.map((s, idx) => (idx === index ? { ...s, isSeen: true } : s))
-    );
+    setStories((prev) => prev.map((s, idx) => (idx === index ? { ...s, isSeen: true } : s)));
     playSoundEffect('click');
   };
 
   const handleStoryCreated = (newStory: StoryItem) => {
-    setStories([newStory, ...stories]);
+    setStories((previous) => [newStory, ...previous]);
   };
 
   // Post creation handler
@@ -161,7 +180,7 @@ export const SocialFeedView: React.FC = () => {
       postType: 'status'
     };
 
-    setPosts([newPost, ...posts]);
+    setPosts((previous) => [newPost, ...previous]);
     setNewPostText('');
     setNewPostImage('');
     playSoundEffect('quest');
@@ -183,6 +202,8 @@ export const SocialFeedView: React.FC = () => {
 
   const handleAddComment = (postId: string) => {
     if (!commentInput.trim()) return;
+    const text = commentInput.trim();
+    if (!text) return;
     setPosts(prev =>
       prev.map(p => {
         if (p.id === postId) {
@@ -190,7 +211,7 @@ export const SocialFeedView: React.FC = () => {
             id: `comm-${Date.now()}`,
             authorName: player.name || 'Aetheris (Tú)',
             authorAvatar: player.avatarUrl || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=400&q=80',
-            text: commentInput,
+            text,
             timestamp: 'Ahora mismo'
           };
           return {
@@ -800,7 +821,7 @@ export const SocialFeedView: React.FC = () => {
                     { id: 'c1', senderName: 'Nyx-09', senderAvatar: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=150&q=80', text: '¡Arranca la transmisión en directo con energía!', timestamp: 'Ahora' }
                   ]
                 };
-                setLiveRooms([myStream, ...liveRooms]);
+    setLiveRooms((previous) => [myStream, ...previous]);
                 setSelectedLiveRoom(myStream);
                 playSoundEffect('portal');
                 addXpAndMp(150, 75);

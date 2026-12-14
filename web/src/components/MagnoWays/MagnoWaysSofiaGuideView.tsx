@@ -68,7 +68,11 @@ export const MagnoWaysSofiaGuideView: React.FC = () => {
       <div className="p-6 bg-[#0a0b10] border border-[#00f0ff]/50 clip-corner shadow-[0_0_40px_rgba(0,240,255,0.2)] flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="flex items-center gap-4">
           <div className="relative w-16 h-16 rounded-2xl bg-[#05060a] border-2 border-[#00f0ff] p-1 flex items-center justify-center shadow-[0_0_25px_rgba(0,240,255,0.4)]">
-            <Bot className="w-9 h-9 text-[#7fffd4] animate-pulse" />
+            <img
+              src="https://jlckakyftkzgfgkmmdmc.supabase.co/storage/v1/object/public/Biblioteca/Personajes/Sof.IA/Assets/Sof.IA_Images/Sof.IA_profile_photo.png"
+              alt="SOF.IA"
+              className="h-full w-full rounded-xl object-cover"
+            />
             <span className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#7fffd4] border-2 border-[#05060a]" />
           </div>
 
@@ -125,6 +129,14 @@ export const MagnoWaysSofiaGuideView: React.FC = () => {
             className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'} space-y-1`}
           >
             <div className="flex items-center gap-2">
+              {msg.sender === 'sofia' && (
+                <img
+                  src="https://jlckakyftkzgfgkmmdmc.supabase.co/storage/v1/object/public/Biblioteca/Personajes/Sof.IA/Assets/Sof.IA_Images/Sof.IA_profile_photo.png"
+                  alt="SOF.IA"
+                  className="h-6 w-6 rounded-full border border-[#00f0ff]/60 object-cover"
+                />
+              )}
+
               <span className={`text-[10px] font-mono uppercase font-bold ${
                 msg.sender === 'user' ? 'text-[#ff007f]' : 'text-[#00f0ff]'
               }`}>

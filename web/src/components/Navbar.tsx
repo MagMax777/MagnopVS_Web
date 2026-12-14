@@ -244,7 +244,11 @@ export const Navbar: React.FC = () => {
               className="flex items-center gap-3 cursor-pointer group"
             >
               <div className="relative w-11 h-11 bg-[#0a0b10] border border-[#00f0ff] flex items-center justify-center shadow-[0_0_15px_rgba(0,240,255,0.4)] group-hover:shadow-[0_0_25px_rgba(0,240,255,0.8)] transition-all duration-300 clip-corner">
-                <Sparkles className="w-6 h-6 text-[#7fffd4] animate-pulse" />
+                <img
+                  src="https://jlckakyftkzgfgkmmdmc.supabase.co/storage/v1/object/public/Biblioteca/Imagenes/Logos/Favicon.png"
+                  alt="MagnopVS"
+                  className="w-8 h-8 object-contain"
+                />
               </div>
               <div className="hidden sm:block">
                 <span className="text-xl sm:text-2xl font-black font-audiowide tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-[#f8f9fa] via-[#00f0ff] to-[#ff007f]">

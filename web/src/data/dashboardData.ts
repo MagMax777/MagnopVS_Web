@@ -111,66 +111,7 @@ export const INITIAL_WIDGETS: DashboardWidgetConfig[] = [
   { id: 'rpg_stats', title: 'Atributos RPG del Avatar', icon: 'Activity', isEnabled: true, category: 'core' }
 ];
 
-export const INITIAL_SOCIAL_POSTS: SocialPost[] = [
-  {
-    id: 'post-1',
-    authorName: 'Aetheris (Tú)',
-    authorAvatar: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=400&q=80',
-    authorTitle: 'Viajero Cuántico',
-    authorLevel: 12,
-    authorFaction: 'Arquitectos Quantvm',
-    timestamp: 'Hace 15 minutos',
-    content: '¡Acabo de forjar una nueva Piedra Filosofal Quantvm en el laboratorio alquímico MLH! El sistema MCDS sigue expandiéndose con MetaAssets increíblemente detallados. 🚀✨ #MagnopVS #Quantvm #MCDS',
-    mediaUrl: 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=1000&q=80',
-    mediaType: 'image',
-    resonances: 24,
-    isResonated: true,
-    commentsCount: 3,
-    comments: [
-      { id: 'c1', authorName: 'Kaelen_Star', authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80', text: '¡Increíble resplandor cromático! ¿Qué fórmula usaste?', timestamp: 'Hace 10 min' },
-      { id: 'c2', authorName: 'Sofia_AI', authorAvatar: 'https://images.unsplash.com/photo-1563089145-599997674d42?auto=format&fit=crop&w=200&q=80', text: 'Resonancia armónica detectada al 98.4%. Excelente forja.', timestamp: 'Hace 8 min' },
-      { id: 'c3', authorName: 'Lyra_Cosmos', authorAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80', text: 'Te reto a un duelo de MagnoCards esta tarde en el sector Goloka.', timestamp: 'Hace 2 min' }
-    ],
-    tags: ['MagnopVS', 'Quantvm', 'MCDS'],
-    postType: 'art'
-  },
-  {
-    id: 'post-2',
-    authorName: 'Eclipsa_V',
-    authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
-    authorTitle: 'Guardiana Estelar',
-    authorLevel: 28,
-    authorFaction: 'Tejedores Estelares',
-    timestamp: 'Hace 1 hora',
-    content: '¡El Dragón Plasmático Aether de nuestro gremio ha alcanzado la etapa de Evolución Suprema! Miren estas estadísticas de sincronización cósmica.',
-    mediaUrl: 'https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?auto=format&fit=crop&w=1000&q=80',
-    mediaType: 'card',
-    resonances: 56,
-    isResonated: false,
-    commentsCount: 7,
-    comments: [
-      { id: 'c4', authorName: 'Aetheris (Tú)', authorAvatar: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=400&q=80', text: '¡Qué evolución tan impresionante!', timestamp: 'Hace 45 min' }
-    ],
-    tags: ['MagFam', 'DragónPlasmático', 'Gremio'],
-    postType: 'achievement'
-  },
-  {
-    id: 'post-3',
-    authorName: 'Orion_Void',
-    authorAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
-    authorTitle: 'Mercader de Sombras',
-    authorLevel: 19,
-    authorFaction: 'Nómadas Cósmicos',
-    timestamp: 'Hace 3 horas',
-    content: 'Pongo en intercambio una MagnoCard "Orbe de Plasma Primigenio" por 500 MagnoPoints o un artefacto de la Casa de los Arquitectos. Mensajes directos abiertos.',
-    resonances: 18,
-    isResonated: false,
-    commentsCount: 2,
-    comments: [],
-    tags: ['Intercambio', 'MagnoCard', 'Marketplace'],
-    postType: 'trade'
-  }
-];
+export const INITIAL_SOCIAL_POSTS: SocialPost[] = [];
 
 export const INITIAL_TIMELINE: PlayerTimelineEvent[] = [
   {
@@ -310,64 +251,7 @@ export const INITIAL_ACHIEVEMENTS: AchievementItem[] = [
   }
 ];
 
-export const INITIAL_FRIENDS: FriendProfile[] = [
-  {
-    id: 'f-1',
-    name: 'Eclipsa_V',
-    alias: 'La Tejedora',
-    avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
-    title: 'Guardiana Estelar',
-    level: 28,
-    faction: 'Tejedores Estelares',
-    status: 'Explorando Goloka (Misión de Gremio)',
-    isOnline: true,
-    role: 'guildmate',
-    mutualFriends: 14,
-    reputation: 980
-  },
-  {
-    id: 'f-2',
-    name: 'Orion_Void',
-    alias: 'Sombra Cero',
-    avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
-    title: 'Mercader de Sombras',
-    level: 19,
-    faction: 'Nómadas Cósmicos',
-    status: 'Meditando en el Almanaque Cósmico',
-    isOnline: true,
-    role: 'friend',
-    mutualFriends: 8,
-    reputation: 640
-  },
-  {
-    id: 'f-3',
-    name: 'Kaelen_Star',
-    alias: 'Sintetizador',
-    avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
-    title: 'Alquimista Mayor',
-    level: 35,
-    faction: 'Arquitectos Quantvm',
-    status: 'Diseñando en MCDS MetaAssets',
-    isOnline: true,
-    role: 'mentor',
-    mutualFriends: 22,
-    reputation: 1420
-  },
-  {
-    id: 'f-4',
-    name: 'Valkyria_88',
-    alias: 'Cazadora de Plasmas',
-    avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80',
-    title: 'Recluta de la Casa',
-    level: 6,
-    faction: 'Arquitectos Quantvm',
-    status: 'Offline (Última vez hace 2h)',
-    isOnline: false,
-    role: 'apprentice',
-    mutualFriends: 3,
-    reputation: 180
-  }
-];
+export const INITIAL_FRIENDS: FriendProfile[] = [];
 
 export const DEFAULT_VITRINA: VitrinaShowcase = {
   featuredCard: {

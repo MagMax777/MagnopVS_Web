@@ -15,6 +15,7 @@ import {
   WalletCurrency
 } from '../types';
 import { WalletService } from '../services/WalletService';
+import { syncAuthenticatedProfile } from '../services/ProfileSyncService';
 import { INITIAL_PLAYER, INITIAL_QUESTS, INITIAL_INVENTORY, STORE_ITEMS, INITIAL_MAGFAM_CREATURES } from '../data/mockData';
 
 export interface NavigationHistoryEntry {
@@ -403,7 +404,11 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setAuthReady(true);
         return;
       }
-      setPlayer((prev) => ({
+    // Sincronización de perfil independiente de autenticación y wallet.
+    void syncAuthenticatedProfile().catch((error) => {
+      console.warn('[ProfileSync] No se pudo sincronizar el perfil:', error);
+    });
+    setPlayer((prev) => ({
         ...prev,
         id: fbUser.uid,
         name: fbUser.displayName || prev.name,

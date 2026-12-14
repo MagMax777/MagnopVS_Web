@@ -32,62 +32,9 @@ export const LiveStreamRealTimeChat: React.FC = () => {
   const [activeChatMode, setActiveChatMode] = useState<'stream_chat' | 'whispers'>('stream_chat');
 
   // Stream Rooms
-  const [rooms, setRooms] = useState<LiveChatRoom[]>([
-    {
-      id: 'room-global-live',
-      name: 'Transmisión Central Quantvm',
-      slug: 'global-live',
-      type: 'live',
-      description: 'Transmisión transmedia estelar del Nexo Central con Sof.IA y exploradores cósmicos.',
-      activeStreamer: 'Sof.IA & CBC',
-      streamTitle: 'Noche de Sintonía Cósmica y Revelaciones del Atlas',
-      viewerCount: 1420,
-      isLive: true,
-      bannerUrl: 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=1200&q=80',
-      category: 'Transmisión Oficial',
-    },
-    {
-      id: 'room-quantvm-arena',
-      name: 'Quantvm Arena: Batalla PK',
-      slug: 'quantvm-arena',
-      type: 'live',
-      description: 'Duelos en vivo de Arquitectos vs Nómadas. Apoya con propinas de MP o µC a tu facción.',
-      activeStreamer: 'Kaelen Voidwalker',
-      streamTitle: 'Desafío de Resonancia: Tejedores vs Nómadas',
-      viewerCount: 890,
-      isLive: true,
-      bannerUrl: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=80',
-      category: 'PK Streamers',
-    },
-    {
-      id: 'room-cyber-shibuya',
-      name: 'Cyber-Shibuya Lo-Fi Lounge',
-      slug: 'cyber-shibuya',
-      type: 'public',
-      description: 'Música sintetizada, tertulia transmedia y descanso de viajeros del multiverso.',
-      activeStreamer: 'DJ Lyra Plasmit',
-      streamTitle: 'Sintetizadores Cuánticos para Sintonizar el Alma',
-      viewerCount: 540,
-      isLive: true,
-      bannerUrl: 'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&w=1200&q=80',
-      category: 'Música & Relax',
-    },
-    {
-      id: 'room-streamers-pk',
-      name: 'Sala de Creadores MagnopVS',
-      slug: 'streamers-pk',
-      type: 'live',
-      description: 'Demostraciones de MCDS MetaAssets, cómics transmedia y diseño en vivo.',
-      activeStreamer: 'Aurelia Astra',
-      streamTitle: 'Modelando Viñetas Holográficas en Vivo',
-      viewerCount: 320,
-      isLive: true,
-      bannerUrl: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80',
-      category: 'Arte & MCDS',
-    },
-  ]);
+  const [rooms, setRooms] = useState<LiveChatRoom[]>([]);
 
-  const [selectedRoomId, setSelectedRoomId] = useState<string>('room-global-live');
+  const [selectedRoomId, setSelectedRoomId] = useState<string>('');
   const [messages, setMessages] = useState<LiveChatMessage[]>([]);
   const [inputMessage, setInputMessage] = useState<string>('');
   
@@ -112,7 +59,7 @@ export const LiveStreamRealTimeChat: React.FC = () => {
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const dmContainerRef = useRef<HTMLDivElement>(null);
 
-  const currentRoom = rooms.find((r) => r.id === selectedRoomId) || rooms[0];
+  const currentRoom = rooms.find((r) => r.id === selectedRoomId);
 
   // Fetch Rooms & Messages from backend
   const fetchMessages = async () => {

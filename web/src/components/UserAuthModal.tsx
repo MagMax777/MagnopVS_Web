@@ -1,6 +1,7 @@
 ﻿import React, { useState } from 'react';
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail, setPersistence, browserLocalPersistence, browserSessionPersistence, updateProfile } from 'firebase/auth';
 import { auth } from '../firebase';
+import { syncAuthenticatedProfile } from '../services/ProfileSyncService';
 import { usePlayer } from '../context/PlayerContext';
 import { FactionType } from '../types';
 import { 
@@ -51,13 +52,13 @@ const FACTION_OPTIONS: { type: FactionType; desc: string; color: string }[] = [
     color: '#0072ff',
   },
   {
-    type: 'NÃ³madas CÃ³smicos',
+    type: 'Nómadas Cósmicos',
     desc: 'Exploradores de la frontera, recolectores de reliquias y comerciantes.',
     color: '#ff007f',
   },
   {
     type: 'Tejedores Estelares',
-    desc: 'Guardianes de la narrativa, filÃ³sofos y artistas de la matriz.',
+    desc: 'Guardianes de la narrativa, filósofos y artistas de la matriz.',
     color: '#8a2be2',
   },
 ];
@@ -124,7 +125,7 @@ export const UserAuthModal: React.FC = () => {
 
   const getStrengthLabel = () => {
     if (!registerPassword) return { label: 'Seguridad: --', color: 'bg-white/10' };
-    if (rulesMetCount <= 1) return { label: 'Seguridad: Muy dÃ©bil', color: 'bg-red-500' };
+    if (rulesMetCount <= 1) return { label: 'Seguridad: Muy débil', color: 'bg-red-500' };
     if (rulesMetCount === 2) return { label: 'Seguridad: Media', color: 'bg-amber-500' };
     if (rulesMetCount === 3) return { label: 'Seguridad: Buena', color: 'bg-yellow-400' };
     return { label: 'Seguridad: Excelente', color: 'bg-emerald-400' };
@@ -197,6 +198,11 @@ export const UserAuthModal: React.FC = () => {
       showToast('Debes aceptar los Terminos y Condiciones.', 'error');
       return;
     }
+    const normalizedUsername = username.trim().replace(/^@/, '').toLowerCase();
+    if (!/^[a-z0-9_.]{3,24}$/.test(normalizedUsername)) {
+      showToast('El alias debe tener entre 3 y 24 caracteres: letras, numeros, punto o guion bajo.', 'error');
+      return;
+    }
     try {
       await applySessionPersistence();
       const credential = await createUserWithEmailAndPassword(
@@ -212,9 +218,23 @@ export const UserAuthModal: React.FC = () => {
       } catch (profileError) {
         console.error('[MagnopVS] Cuenta creada, pero no se pudo actualizar el perfil:', profileError);
       }
+      let profileSyncMessage = 'Cuenta creada correctamente en Firebase.';
+      try {
+        await syncAuthenticatedProfile({
+          username: normalizedUsername,
+          newsletter: acceptNews,
+        });
+      } catch (syncError) {
+        const syncCode =
+          syncError instanceof Error ? syncError.message : 'profile_sync_failed';
+        console.warn('[ProfileSync] Cuenta creada, sincronizacion pendiente:', syncCode);
+        profileSyncMessage = syncCode === 'profile_conflict'
+          ? 'Cuenta creada. Ese alias ya esta ocupado. La sincronizacion del perfil queda pendiente.'
+          : 'Cuenta creada. No se pudo sincronizar el perfil localmente.';
+      }
       loginUser(fullName.trim(), factionInput);
       updatePlayerProfile(fullName.trim(), factionInput, avatarInput);
-      finishSuccessfulAuthentication('Cuenta creada correctamente en Firebase.');
+      finishSuccessfulAuthentication(profileSyncMessage);
     } catch (error) {
       showToast(getFirebaseAuthErrorMessage(error), 'error');
     }
@@ -367,7 +387,7 @@ export const UserAuthModal: React.FC = () => {
                   : 'text-[#a0a5b5] hover:text-white hover:bg-white/5'
               }`}
             >
-              Iniciar SesiÃ³n
+              Iniciar Sesión
             </button>
           </div>
         )}
@@ -422,13 +442,13 @@ export const UserAuthModal: React.FC = () => {
                   className="w-full pl-10 pr-4 py-3 bg-[#05060a] border border-white/10 rounded-xl text-white text-xs focus:outline-none focus:border-[#00f0ff] transition-colors"
                 />
               </div>
-              <p className="text-[10px] text-[#a0a5b5]">Este nombre serÃ¡ pÃºblico dentro de MagnopVS.</p>
+              <p className="text-[10px] text-[#a0a5b5]">Este nombre será público dentro de MagnopVS.</p>
             </div>
 
             {/* Email */}
             <div className="space-y-1">
               <label className="text-xs text-[#d6dff3] font-bold uppercase tracking-wider block">
-                Correo ElectrÃ³nico
+                Correo Electrónico
               </label>
               <div className="relative flex items-center">
                 <Mail className="absolute left-3.5 w-4 h-4 text-[#76e8ff]" />
@@ -446,7 +466,7 @@ export const UserAuthModal: React.FC = () => {
             {/* Faction Selector */}
             <div className="space-y-1">
               <label className="text-xs text-[#7fffd4] font-bold uppercase tracking-wider block">
-                FacciÃ³n de InclinaciÃ³n
+                Facción de Inclinación
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {FACTION_OPTIONS.map((f) => (
@@ -472,7 +492,7 @@ export const UserAuthModal: React.FC = () => {
             {/* Password */}
             <div className="space-y-1">
               <label className="text-xs text-[#d6dff3] font-bold uppercase tracking-wider block">
-                ContraseÃ±a
+                Contraseña
               </label>
               <div className="relative flex items-center">
                 <Lock className="absolute left-3.5 w-4 h-4 text-[#76e8ff]" />
@@ -481,7 +501,7 @@ export const UserAuthModal: React.FC = () => {
                   required
                   value={registerPassword}
                   onChange={(e) => setRegisterPassword(e.target.value)}
-                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                  placeholder="••••••••••••"
                   className="w-full pl-10 pr-10 py-3 bg-[#05060a] border border-white/10 rounded-xl text-white text-xs focus:outline-none focus:border-[#00f0ff] transition-colors"
                 />
                 <button
@@ -509,16 +529,16 @@ export const UserAuthModal: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-2 gap-1 text-[9px] pt-1">
                   <div className={rules.length ? 'text-emerald-400' : 'text-gray-500'}>
-                    {rules.length ? 'âœ“' : 'â—‹'} MÃ­nimo 8 caracteres
+                    {rules.length ? '✓' : '○'} Mínimo 8 caracteres
                   </div>
                   <div className={rules.uppercase ? 'text-emerald-400' : 'text-gray-500'}>
-                    {rules.uppercase ? 'âœ“' : 'â—‹'} Una mayÃºscula
+                    {rules.uppercase ? '✓' : '○'} Una mayúscula
                   </div>
                   <div className={rules.number ? 'text-emerald-400' : 'text-gray-500'}>
-                    {rules.number ? 'âœ“' : 'â—‹'} Un nÃºmero
+                    {rules.number ? '✓' : '○'} Un número
                   </div>
                   <div className={rules.symbol ? 'text-emerald-400' : 'text-gray-500'}>
-                    {rules.symbol ? 'âœ“' : 'â—‹'} Un sÃ­mbolo
+                    {rules.symbol ? '✓' : '○'} Un símbolo
                   </div>
                 </div>
               </div>
@@ -527,7 +547,7 @@ export const UserAuthModal: React.FC = () => {
             {/* Confirm Password */}
             <div className="space-y-1">
               <label className="text-xs text-[#d6dff3] font-bold uppercase tracking-wider block">
-                Confirmar ContraseÃ±a
+                Confirmar Contraseña
               </label>
               <div className="relative flex items-center">
                 <Key className="absolute left-3.5 w-4 h-4 text-[#76e8ff]" />
@@ -536,7 +556,7 @@ export const UserAuthModal: React.FC = () => {
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                  placeholder="••••••••••••"
                   className="w-full pl-10 pr-10 py-3 bg-[#05060a] border border-white/10 rounded-xl text-white text-xs focus:outline-none focus:border-[#00f0ff] transition-colors"
                 />
                 <button
@@ -558,7 +578,7 @@ export const UserAuthModal: React.FC = () => {
                   onChange={(e) => setAcceptTerms(e.target.checked)}
                   className="mt-0.5 accent-[#00f0ff] rounded"
                 />
-                <span>Acepto los TÃ©rminos y Condiciones y la PolÃ­tica de Privacidad del Cosmos.</span>
+                <span>Acepto los Términos y Condiciones y la Política de Privacidad del Cosmos.</span>
               </label>
               <label className="flex items-start gap-2.5 cursor-pointer">
                 <input 
@@ -605,14 +625,14 @@ export const UserAuthModal: React.FC = () => {
           </form>
         )}
 
-        {/* TAB 2: INICIAR SESIÃ“N FORM */}
+        {/* TAB 2: INICIAR SESIÓN FORM */}
         {activeTab === 'login' && !player.isLoggedIn && (
           <form onSubmit={handleLoginSubmit} className="space-y-4 text-left">
             
             {/* Email */}
             <div className="space-y-1">
               <label className="text-xs text-[#d6dff3] font-bold uppercase tracking-wider block">
-                Correo ElectrÃ³nico
+                Correo Electrónico
               </label>
               <div className="relative flex items-center">
                 <Mail className="absolute left-3.5 w-4 h-4 text-[#76e8ff]" />
@@ -630,7 +650,7 @@ export const UserAuthModal: React.FC = () => {
             {/* Password */}
             <div className="space-y-1">
               <label className="text-xs text-[#d6dff3] font-bold uppercase tracking-wider block">
-                ContraseÃ±a
+                Contraseña
               </label>
               <div className="relative flex items-center">
                 <Lock className="absolute left-3.5 w-4 h-4 text-[#76e8ff]" />
@@ -639,7 +659,7 @@ export const UserAuthModal: React.FC = () => {
                   required
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
-                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                  placeholder="••••••••••••"
                   className="w-full pl-10 pr-10 py-3.5 bg-[#05060a] border border-white/10 rounded-xl text-white text-xs focus:outline-none focus:border-[#00f0ff] transition-colors"
                 />
                 <button
@@ -661,7 +681,7 @@ export const UserAuthModal: React.FC = () => {
                   onChange={(e) => setRememberSession(e.target.checked)}
                   className="accent-[#00f0ff] rounded"
                 />
-                <span>Mantener sesiÃ³n iniciada</span>
+                <span>Mantener sesión iniciada</span>
               </label>
 
               <button
@@ -672,7 +692,7 @@ export const UserAuthModal: React.FC = () => {
                 }}
                 className="text-[#00f0ff] hover:underline"
               >
-                Â¿Olvidaste tu contraseÃ±a?
+                ¿Olvidaste tu contraseña?
               </button>
             </div>
 
@@ -682,7 +702,7 @@ export const UserAuthModal: React.FC = () => {
               className="w-full py-4 rounded-xl bg-gradient-to-r from-[#00f0ff] via-[#0072ff] to-[#8a2be2] text-white font-audiowide font-bold text-xs tracking-widest uppercase hover:brightness-125 shadow-[0_0_25px_rgba(0,240,255,0.4)] transition-all cursor-pointer flex items-center justify-center gap-2 mt-4"
             >
               <Sparkles className="w-4 h-4 text-[#7fffd4]" />
-              <span>Iniciar SesiÃ³n</span>
+              <span>Iniciar Sesión</span>
             </button>
 
             {/* Divider */}
@@ -716,13 +736,13 @@ export const UserAuthModal: React.FC = () => {
             <div className="text-center space-y-2 mb-4">
               <h3 className="font-audiowide text-lg text-[#00f0ff] uppercase">Recuperar Acceso</h3>
               <p className="text-xs text-[#a0a5b5]">
-                Introduce tu correo electrÃ³nico y te enviaremos un enlace cuÃ¡ntico para restablecer tu contraseÃ±a.
+                Introduce tu correo electrónico y te enviaremos un enlace cuántico para restablecer tu contraseña.
               </p>
             </div>
 
             <div className="space-y-1">
               <label className="text-xs text-[#d6dff3] font-bold uppercase tracking-wider block">
-                Correo ElectrÃ³nico
+                Correo Electrónico
               </label>
               <div className="relative flex items-center">
                 <Mail className="absolute left-3.5 w-4 h-4 text-[#76e8ff]" />
@@ -753,7 +773,7 @@ export const UserAuthModal: React.FC = () => {
               className="w-full py-3 rounded-xl border border-white/10 bg-transparent text-[#a0a5b5] hover:text-white font-orbitron text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Volver a Iniciar SesiÃ³n</span>
+              <span>Volver a Iniciar Sesión</span>
             </button>
           </form>
         )}
@@ -766,7 +786,7 @@ export const UserAuthModal: React.FC = () => {
               <div>
                 <h3 className="font-audiowide text-lg text-white">{player.name}</h3>
                 <span className="inline-block text-xs text-[#7fffd4] font-bold">{player.faction}</span>
-                <p className="text-[10px] text-[#a0a5b5] uppercase mt-0.5">Nivel {player.level} â€¢ {player.exp} EXP</p>
+                <p className="text-[10px] text-[#a0a5b5] uppercase mt-0.5">Nivel {player.level} • {player.exp} EXP</p>
               </div>
             </div>
 
@@ -781,7 +801,7 @@ export const UserAuthModal: React.FC = () => {
                 className="px-5 py-3 border border-[#ff007f]/40 text-[#ff007f] hover:bg-[#ff007f]/10 text-xs font-audiowide uppercase flex items-center gap-2 transition-all cursor-pointer rounded-xl"
               >
                 <LogOut className="w-4 h-4" />
-                <span>Cerrar SesiÃ³n</span>
+                <span>Cerrar Sesión</span>
               </button>
 
               <button

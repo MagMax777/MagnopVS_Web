@@ -181,7 +181,11 @@ export const SofiaAssistant: React.FC = () => {
         <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
           <div className="flex items-center gap-4">
             <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-cyan-300/40 bg-cyan-400/10 text-cyan-200 shadow-[0_0_22px_rgba(0,240,255,0.12)]">
-              <Bot size={30} />
+              <img
+                src="https://jlckakyftkzgfgkmmdmc.supabase.co/storage/v1/object/public/Biblioteca/Personajes/Sof.IA/Assets/Sof.IA_Images/Sof.IA_profile_photo.png"
+                alt="SOF.IA"
+                className="h-full w-full rounded-2xl object-cover"
+              />
               <span className="absolute -bottom-1 -right-1 h-3.5 w-3.5 rounded-full border-2 border-[#0a0b10] bg-emerald-400" />
             </div>
             <div>
@@ -281,7 +285,11 @@ export const SofiaAssistant: React.FC = () => {
                 }`}
               >
                 {message.role === "sofia" ? (
-                  <Bot size={18} />
+                  <img
+                    src="https://jlckakyftkzgfgkmmdmc.supabase.co/storage/v1/object/public/Biblioteca/Personajes/Sof.IA/Assets/Sof.IA_Images/Sof.IA_profile_photo.png"
+                    alt="SOF.IA"
+                    className="h-full w-full rounded-xl object-cover"
+                  />
                 ) : (
                   <UserRound size={18} />
                 )}
@@ -323,7 +331,11 @@ export const SofiaAssistant: React.FC = () => {
           {isLoading && (
             <div className="flex items-center gap-3" role="status">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-300/25 bg-cyan-300/10 text-cyan-200">
-                <Bot size={18} />
+                <img
+                  src="https://jlckakyftkzgfgkmmdmc.supabase.co/storage/v1/object/public/Biblioteca/Personajes/Sof.IA/Assets/Sof.IA_Images/Sof.IA_profile_photo.png"
+                  alt="SOF.IA"
+                  className="h-full w-full rounded-xl object-cover"
+                />
               </div>
               <div className="flex items-center gap-2 rounded-xl border border-cyan-300/15 bg-cyan-300/[0.04] px-4 py-3 text-xs text-cyan-100">
                 <LoaderCircle size={15} className="animate-spin" />
